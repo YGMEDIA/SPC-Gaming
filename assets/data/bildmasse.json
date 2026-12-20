@@ -3,6 +3,10 @@
     112,
     112
   ],
+  "/assets/img/black-friday.jpg": [
+    1600,
+    900
+  ],
   "/assets/img/blog/controller-fuer-tablet.jpg": [
     1600,
     900
@@ -27,7 +31,7 @@
     1600,
     900
   ],
-  "/assets/img/blog/geschenke-fuer-mobile-gamer.svg": [
+  "/assets/img/blog/geschenke-fuer-mobile-gamer.jpg": [
     1600,
     900
   ],
@@ -52,6 +56,10 @@
     900
   ],
   "/assets/img/blog/was-ist-ein-smartphone-controller.jpg": [
+    1600,
+    900
+  ],
+  "/assets/img/blog/was-kostet-ein-handy-controller.jpg": [
     1600,
     900
   ],

@@ -250,11 +250,11 @@ def baue(lesezeit=4):
   <meta property="og:title" content="{esc(voll_titel)}">
   <meta property="og:description" content="{esc(beschreibung)}">
   <meta property="og:url" content="{URL}">
-  <meta property="og:image" content="https://smartphone-controller.com/assets/img/og-default.jpg">
+  <meta property="og:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(voll_titel)}">
   <meta name="twitter:description" content="{esc(beschreibung)}">
-  <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/og-default.jpg">
+  <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
   <link rel="stylesheet" href="/assets/css/style.css?v=feb620c6">
   <style>
 .pr-tabelle{{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}}
@@ -307,6 +307,8 @@ def baue(lesezeit=4):
       <div class="article-byline">Von <a href="/redaktion/">Yannick Gerber</a> · {lesezeit} Min. Lesezeit · Datenstand {DATENSTAND}</div>
     </div>
   </section>
+
+  <div class="container" style="max-width:820px"><figure class="article-hero-img"><img src="/assets/img/blog/was-kostet-ein-handy-controller.jpg" width="1600" height="900" alt="Drei Smartphone-Controller auf aufsteigenden Podesten in dunklem Navy mit blauem Akzentlicht" loading="lazy"></figure></div>
 
   <section class="section"><div class="container" style="max-width:820px">
 
