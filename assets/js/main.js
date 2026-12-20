@@ -27,6 +27,40 @@
     wait_for_update: 500
   });
 
+  /* ---------- Bildmarke ---------- */
+  // Dunkles Navy, zwei blaue Griffe, dazwischen das eingespannte Handy: die Bildmarke
+  // der Domain. Bis zum 20.12.2026 stand hier und im Footer ein generisches
+  // Gamepad-Icon, das mit der Marke nichts zu tun hatte -- die Marke selbst lag seit dem
+  // Pinterest-Konto im Repo und war auf der eigenen Seite nirgends zu sehen.
+  // INLINE statt <img src="/assets/img/brand/logo-mark.svg">: Das Zeichen steht im Kopf
+  // JEDER Seite, dieses Script baut den Header synchron, und ein eigener Request fuer
+  // 1 kB Dekoration zeigte die Marke erst eine Runde spaeter -- sichtbar als Nachladen
+  // genau an der Stelle, die das Vertrauen tragen soll.
+  // Der Inhalt zwischen <svg> und </svg> ist ZEICHENGLEICH mit
+  // assets/img/brand/logo-mark.svg. verify.py meldet jede Abweichung: geaendert wird die
+  // Marke in der SVG-Datei, nie hier. Die aeusseren Attribute duerfen abweichen, die
+  // Datei traegt feste 512 Pixel und eine Beschriftung, hier skaliert das CSS und der
+  // umgebende Link traegt die Beschriftung bereits.
+  const LOGO_MARK = `<svg viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0b2540"/>
+  <g transform="translate(256,256) scale(1.26) translate(-256,-256)">
+  <!-- Griffe links und rechts: die Teleskop-Klammer, die diese Seite beschreibt -->
+  <rect x="96"  y="176" width="86" height="160" rx="30" fill="#0a7ef0"/>
+  <rect x="330" y="176" width="86" height="160" rx="30" fill="#0a7ef0"/>
+  <!-- Das eingespannte Handy -->
+  <rect x="170" y="196" width="172" height="120" rx="16" fill="#ffffff"/>
+  <rect x="186" y="212" width="140" height="88"  rx="8"  fill="#cfe3f7"/>
+  <!-- Stick links -->
+  <circle cx="139" cy="256" r="26" fill="#0b2540"/>
+  <circle cx="139" cy="256" r="12" fill="#eef4fb"/>
+  <!-- Tasten rechts -->
+  <circle cx="373" cy="228" r="13" fill="#0b2540"/>
+  <circle cx="373" cy="284" r="13" fill="#0b2540"/>
+  <circle cx="349" cy="256" r="13" fill="#0b2540"/>
+  <circle cx="397" cy="256" r="13" fill="#0b2540"/>
+  </g>
+</svg>`;
+
   /* ---------- Header HTML ---------- */
   function buildHeader(activePage) {
     const nav = [
@@ -62,7 +96,7 @@
 <div class="header-main">
   <a href="/" class="logo" aria-label="smartphone-controller.com – Startseite">
     <span class="logo-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M6 9h12a3 3 0 013 3v0a3 3 0 01-3 3h-1l-1.5-2h-7L7 15H6a3 3 0 01-3-3v0a3 3 0 013-3z" stroke="#fff" stroke-width="1.8"/><circle cx="8" cy="12" r="1.1" fill="#fff"/><circle cx="16.5" cy="11" r=".9" fill="#fff"/><circle cx="16.5" cy="13" r=".9" fill="#fff"/></svg>
+      ${LOGO_MARK}
     </span>
     <span class="logo-text">smartphone-controller<span class="logo-tld">.com</span></span>
   </a>
@@ -118,7 +152,7 @@
       <div class="foot-brand-logo">
         <a href="/" class="logo" aria-label="smartphone-controller.com">
           <span class="logo-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M6 9h12a3 3 0 013 3v0a3 3 0 01-3 3h-1l-1.5-2h-7L7 15H6a3 3 0 01-3-3v0a3 3 0 013-3z" stroke="#fff" stroke-width="1.8"/><circle cx="8" cy="12" r="1.1" fill="#fff"/><circle cx="16.5" cy="11" r=".9" fill="#fff"/><circle cx="16.5" cy="13" r=".9" fill="#fff"/></svg>
+            ${LOGO_MARK}
           </span>
           <span class="logo-text">smartphone-controller<span class="logo-tld">.com</span></span>
         </a>

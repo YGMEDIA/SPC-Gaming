@@ -241,6 +241,11 @@ def baue(lesezeit=4):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0b2540">
   <title>{esc(voll_titel)}</title>
   <meta name="description" content="{esc(beschreibung)}">
   <link rel="canonical" href="{URL}">
@@ -255,7 +260,7 @@ def baue(lesezeit=4):
   <meta name="twitter:title" content="{esc(voll_titel)}">
   <meta name="twitter:description" content="{esc(beschreibung)}">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
-  <link rel="stylesheet" href="/assets/css/style.css?v=feb620c6">
+  <link rel="stylesheet" href="/assets/css/style.css?v=b94b6596">
   <style>
 .pr-tabelle{{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}}
 .pr-tabelle th,.pr-tabelle td{{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
@@ -363,7 +368,7 @@ def baue(lesezeit=4):
     <p class="foot-legal"><a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a> · <a href="/affiliate-hinweis/">Affiliate</a> · <a href="/sitemap.xml">Sitemap</a> · © 2026 YG MEDIA</p>
   </div>
 </footer>
-<script src="/assets/js/main.js?v=74cdf24b"></script>
+<script src="/assets/js/main.js?v=ae0ed55c"></script>
 </body>
 </html>
 '''

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="smartphone-controller.com">
+  <rect width="512" height="512" fill="#0b2540"/>
+  <g transform="translate(256,256) scale(1.26) translate(-256,-256)">
+  <!-- Griffe links und rechts: die Teleskop-Klammer, die diese Seite beschreibt -->
+  <rect x="96"  y="176" width="86" height="160" rx="30" fill="#0a7ef0"/>
+  <rect x="330" y="176" width="86" height="160" rx="30" fill="#0a7ef0"/>
+  <!-- Das eingespannte Handy -->
+  <rect x="170" y="196" width="172" height="120" rx="16" fill="#ffffff"/>
+  <rect x="186" y="212" width="140" height="88"  rx="8"  fill="#cfe3f7"/>
+  <!-- Stick links -->
+  <circle cx="139" cy="256" r="26" fill="#0b2540"/>
+  <circle cx="139" cy="256" r="12" fill="#eef4fb"/>
+  <!-- Tasten rechts -->
+  <circle cx="373" cy="228" r="13" fill="#0b2540"/>
+  <circle cx="373" cy="284" r="13" fill="#0b2540"/>
+  <circle cx="349" cy="256" r="13" fill="#0b2540"/>
+  <circle cx="397" cy="256" r="13" fill="#0b2540"/>
+  </g>
+</svg>

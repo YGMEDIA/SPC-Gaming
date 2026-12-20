@@ -315,7 +315,18 @@ _AMAZON_LINK = (r'amazon\.[a-z.]{2,6}/(?:[^"\'\s?]*/)*?'
 
 # ---------- 3 · Seiten-Checks ----------
 existing = {'/'} | {'/' + os.path.dirname(p) + '/' for p in pages}
-existing |= {'/sitemap.xml', '/robots.txt', '/llms.txt'}
+# Bis zum 20.12.2026 standen hier zusaetzlich '/sitemap.xml', '/robots.txt' und
+# '/llms.txt' als feste Namen. Diese Liste hatte beide Fehler auf einmal, und zwar aus
+# derselben Zeile:
+#   FEHLALARM: Jede andere Datei im Wurzelverzeichnis galt als kaputter Link, obwohl sie
+#   dort liegt. Beim Favicon-Satz waren das auf einen Schlag 516 Meldungen fuer vier
+#   Dateien, die alle existieren.
+#   LOCH: Die drei Namen wurden NIE gegen die Platte geprueft. Waere robots.txt
+#   geloescht worden, haette das Gate den Link darauf weiter als heil gemeldet.
+# Nach P-13 Mechanismus 16 hat ein Gate mit Loch UND Fehlalarm die falsche Regel, nicht
+# die zu enge. Die richtige Regel steht unten: ein Link auf eine DATEI wird gegen die
+# Platte geprueft, ein Link auf ein VERZEICHNIS gegen die Seitenliste. Genau so, wie es
+# fuer /assets/ schon immer lief.
 schema_count = 0
 for p in pages:
     s = open(p, encoding='utf-8').read()
@@ -343,10 +354,14 @@ for p in pages:
         except Exception as e:
             err(f"JSON-LD kaputt in {p}: {e}")
     for href in re.findall(r'href="(/[^"#?]*)"', s):
-        h = href if href.endswith(('/', '.xml', '.txt', '.jpg', '.jpeg', '.png', '.webp', '.svg', '.css', '.js', '.ico')) else href + '/'
-        if h.startswith('/assets/'):
-            if not os.path.exists(h.lstrip('/')): err(f"Asset fehlt: {href} (in {p})")
-        elif h not in existing:
+        # Datei oder Verzeichnis? Eine Endung entscheidet. Gemessen am 20.12.2026 traegt
+        # KEIN Seitenverzeichnis dieser Domain einen Punkt im Namen, die Unterscheidung
+        # ist hier also eindeutig. Kaeme je eines dazu, meldete dieses Gate es sofort als
+        # fehlende Datei — es faellt auf, statt still durchzulassen.
+        if not href.endswith('/') and os.path.splitext(href)[1]:
+            if not os.path.exists(href.lstrip('/')):
+                err(f"Datei fehlt: {href} (in {p}) (§B5)")
+        elif (href if href.endswith('/') else href + '/') not in existing:
             err(f"Interner Link kaputt: {href} (in {p}) (§B5)")
     # Amazon nie hart verlinkt (außer JS baut sie) — im statischen HTML nur data-asin.
     # Das Muster hiess `amazon\.de/dp/` und verlangte `dp` DIREKT hinter der Domain. Die
@@ -4315,6 +4330,65 @@ if _SOLL_HEADER:
             err(f"§A2: {_f} weicht im site-header von scripts/sync_header.py ab — "
                 f"'python3 scripts/sync_header.py' laufen lassen; steht die Abweichung "
                 f"absichtlich dort, gehoert sie ins nav-Array in main.js")
+
+# Bildmarke in Kopf und Fuss (§A2, 20.12.2026). main.js baut Header und Footer und trug
+# dort bis zu diesem Tag ein generisches Gamepad-Icon -- nicht die Marke, sondern ein
+# beliebiger Umriss. Die echte Bildmarke steht in assets/img/brand/logo-mark.svg und lag
+# seit dem Pinterest-Konto im Repo, ohne auf der eigenen Seite je aufzutauchen.
+# Jetzt steht sie INLINE in main.js, und damit gibt es die Geometrie an zwei Orten. Das
+# ist genau die Lage, aus der in diesem Repo schon Header, Footer und CLAUDE.md
+# auseinandergelaufen sind, deshalb hier ein Gate statt eines guten Vorsatzes: der
+# Inhalt zwischen <svg> und </svg> muss ZEICHENGLEICH sein. Die aeusseren Attribute
+# duerfen abweichen (die Datei traegt feste 512 Pixel und eine Beschriftung, die Inline-
+# Fassung skaliert ueber CSS und steht in einem bereits beschrifteten Link).
+_MARKE_SVG = 'assets/img/brand/logo-mark.svg'
+if not os.path.exists(_MARKE_SVG):
+    err(f"§A2: {_MARKE_SVG} fehlt — die Bildmarke in Kopf und Fuss ist damit unbelegt")
+elif not os.path.exists('assets/js/main.js'):
+    err("§A2: assets/js/main.js fehlt — Bildmarke nicht pruefbar")
+else:
+    _msvg = open(_MARKE_SVG, encoding='utf-8').read()
+    _mjs = open('assets/js/main.js', encoding='utf-8').read()
+    _minner = re.match(r'<svg[^>]*>\n(.*)</svg>\s*\Z', _msvg, re.S)
+    _mkonst = re.search(r'const LOGO_MARK = `<svg[^>]*>\n(.*?)</svg>`;', _mjs, re.S)
+    if not _minner:
+        err(f"§A2: {_MARKE_SVG} hat nicht die erwartete Form (ein <svg>-Element mit "
+            f"Inhalt ab der zweiten Zeile) — Inline-Fassung nicht vergleichbar")
+    elif not _mkonst:
+        err("§A2: assets/js/main.js fuehrt keine LOGO_MARK-Konstante mehr — Kopf- und "
+            "Fusszeilen-Logo zeigen dann nicht mehr nachweislich die Bildmarke")
+    elif _mkonst.group(1) != _minner.group(1):
+        err(f"§A2: die Bildmarke in main.js weicht von {_MARKE_SVG} ab — geaendert wird "
+            f"sie in der SVG-Datei, danach die Konstante LOGO_MARK zeichengleich "
+            f"nachziehen (und 'python3 scripts/gen_favicon.py' fuer den Favicon-Satz)")
+    # Beide Einbauorte muessen die Konstante auch wirklich benutzen. Ohne diese Zaehlung
+    # koennte eine der beiden Stellen auf ein handgeschriebenes SVG zurueckfallen,
+    # waehrend die Konstante daneben weiter korrekt dasteht.
+    elif _mjs.count('${LOGO_MARK}') != 2:
+        err(f"§A2: main.js setzt ${{LOGO_MARK}} {_mjs.count('${LOGO_MARK}')}x ein, "
+            f"erwartet 2 (Kopfzeile und Fusszeile)")
+
+# Favicon-Satz (§A2/§D, 20.12.2026). Bis zu diesem Tag hatte die Domain KEIN Favicon:
+# keine favicon.ico im Wurzelverzeichnis, kein <link rel="icon"> auf einer der 129 Seiten.
+# Im Tab, in den Lesezeichen und direkt neben jedem Google-Treffer stand das leere
+# Standardsymbol, waehrend die Marke seit dem Pinterest-Konto eine Bildmarke hatte.
+# Zwei Gates, weil es zwei Fehlerarten sind: die DATEIEN koennen fehlen oder nicht mehr
+# zur Marke passen (gen_favicon.py), und die EINBINDUNG kann auf einzelnen Seiten fehlen
+# oder abweichen (sync_favicon.py). Der zweite Fall ist der wahrscheinlichere: der <head>
+# steht pro Datei im HTML, vier Generatoren tragen ihn als Literal, und genau so sind in
+# diesem Repo schon Header und Footer auseinandergelaufen.
+# Beide --check-Modi kommen ohne `sips` aus und laufen deshalb auch in CI auf Linux.
+for _skript, _was in [('gen_favicon.py', 'Der Favicon-Satz'),
+                      ('sync_favicon.py', 'Die Favicon-Einbindung')]:
+    if not os.path.exists('scripts/' + _skript):
+        err(f"§A2: scripts/{_skript} fehlt — {_was} ist nicht pruefbar")
+        continue
+    _rf = _gate(_skript, '--check')
+    if _rf.returncode != 0:
+        _letzte = (_rf.stdout.strip().splitlines() or _rf.stderr.strip().splitlines()
+                   or ['ohne Ausgabe'])[-1]
+        err(f"§A2: {_was} stimmt nicht — 'python3 scripts/{_skript}' laufen lassen. "
+            f"{_letzte}")
 
 # Cache-Busting fuer JEDES nachgeladene Asset. main.js traegt Impressum-, Datenschutz- und
 # Affiliate-Hinweis; ohne Versionsparameter behalten wiederkehrende Besucher eine alte
