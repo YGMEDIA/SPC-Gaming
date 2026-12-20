@@ -122,6 +122,45 @@ VORLAGE_FOTO = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><st
 </body></html>"""
 
 
+# Vorlage C: hell statt dunkel, Zahl als Held, Text dominiert die obere Haelfte.
+# Warum der Bruch mit Vorlage A und B: Eine Suche auf Pinterest nach
+# "geschenke fuer gamer", "gaming geschenke ideen" und "handy controller gaming"
+# zeigt in den vorderen Ergebnissen fast durchgehend dasselbe Muster: heller
+# Grund, eine grosse Zahl in der Schlagzeile ("34 Christmas Gifts", "31
+# Gamer-Approved", "12 Geschenke fuer Gamer"), Text ueber die halbe Flaeche, und
+# der Text liegt auf dem Bild statt daneben. Unsere dunklen Navy-Pins sind sauber
+# gebaut, treten im hellen Feed aber zurueck und haben zu kleinen Text.
+# Die Zahl ist optional: ohne sie faellt der Block weg (.zahl:empty) und die
+# Schlagzeile trägt allein.
+VORLAGE_HELL = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{width:{b}px;height:{h}px;background:#eef4fb;color:#0b2540;
+  font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  display:flex;flex-direction:column;padding:60px 58px 52px}}
+.chip{{align-self:flex-start;background:#0a6ed1;color:#fff;font-size:25px;font-weight:800;
+  letter-spacing:1.4px;text-transform:uppercase;padding:12px 23px;border-radius:9px}}
+.kopf{{margin-top:32px}}
+.zahl{{font-size:186px;line-height:.84;font-weight:900;color:#0a6ed1;letter-spacing:-8px}}
+.zahl:empty{{display:none}}
+h1{{font-size:{groesse}px;line-height:1.04;font-weight:800;letter-spacing:-1.8px;margin-top:16px}}
+.unter{{margin-top:24px;font-size:31px;line-height:1.4;color:#3c5a7a;font-weight:500}}
+.foto{{flex:1;margin-top:34px;border-radius:26px;background:url("{bild}") center/cover no-repeat}}
+.fuss{{margin-top:30px;display:flex;align-items:center;justify-content:space-between}}
+.marke{{display:flex;align-items:center;gap:15px}}
+.marke img{{width:56px;height:56px;border-radius:14px;display:block}}
+.marke span{{font-size:26px;font-weight:700}}
+.cta{{background:#0b2540;color:#fff;font-size:28px;font-weight:700;padding:17px 30px;border-radius:999px}}
+</style></head><body>
+<div class="chip">{eyebrow}</div>
+<div class="kopf"><div class="zahl">{zahl}</div><h1>{titel}</h1><div class="unter">{unter}</div></div>
+<div class="foto"></div>
+<div class="fuss">
+  <div class="marke"><img src="{logo}"><span>smartphone-controller.com</span></div>
+  <div class="cta">{cta}</div>
+</div>
+</body></html>"""
+
+
 def datauri(pfad):
     typ = mimetypes.guess_type(pfad)[0] or "application/octet-stream"
     with open(pfad, "rb") as f:
@@ -159,6 +198,10 @@ def werte():
     kpreise = [pd.preis_zahl(p) for p in ctrl if pd.preis_zahl(p)]
     w['p_ctrl_min'], w['p_ctrl_max'] = min(kpreise), max(kpreise)
     w['p_min_alles'] = min(pd.preis_zahl(p) for p in ps if pd.preis_zahl(p))
+    w['n_alles'] = len(ps)
+    w['n_zubehoer'] = sum(1 for p in ps if pd.text(p, 'type') == 'zubehoer')
+    w['n_gamesir'] = sum(1 for p in ctrl if pd.text(p, 'brand') == 'GameSir')
+    w['n_backbone'] = sum(1 for p in ctrl if pd.text(p, 'brand') == 'Backbone')
     return w
 
 
@@ -171,6 +214,7 @@ BELEGE = {
     'n_tablet': 3, 'n_ctrl': 28,
     'n_hall': 11, 'p_hall_billig': 28,
     'p_ctrl_min': 23, 'p_ctrl_max': 190, 'p_min_alles': 7,
+    'n_alles': 42, 'n_zubehoer': 14, 'n_gamesir': 5, 'n_backbone': 3,
 }
 
 
@@ -185,6 +229,8 @@ def pruefe(w):
         'n_hall': w['n_hall'], 'p_hall_billig': w['p_hall_billig'],
         'p_ctrl_min': w['p_ctrl_min'], 'p_ctrl_max': w['p_ctrl_max'],
         'p_min_alles': w['p_min_alles'],
+        'n_alles': w['n_alles'], 'n_zubehoer': w['n_zubehoer'],
+        'n_gamesir': w['n_gamesir'], 'n_backbone': w['n_backbone'],
     }
     abweichung = {k: (v, ist[k]) for k, v in BELEGE.items() if ist[k] != v}
     return abweichung
@@ -257,6 +303,48 @@ def pins2(w):
 
 # Wohin jeder Pin verlinkt. Steht hier, damit das Ziel beim Hochladen nicht aus
 # dem Gedaechtnis kommt; main() druckt es mit aus.
+def pins3(w):
+    """Satz C: helle Vorlage, Zahl als Held. Sechs Themen, die noch keinen Pin haben.
+    Der achte Wert je Zeile ist die grosse Zahl; leer heisst, die Schlagzeile trägt allein."""
+    return [
+        ("de3-sortiment", "blog/mobile-gaming-setup.jpg", "Das Sortiment",
+         "Modelle im Test, ehrlich sortiert",
+         f"{w['n_ctrl']} Controller und {w['n_zubehoer']} Zubehörteile. Jedes mit echten "
+         "Schwächen im Text, nicht nur mit Bestnoten.",
+         "Alle ansehen", 72, str(w['n_alles'])),
+
+        ("de3-duell", "blog/gamesir-oder-backbone.jpg", "Markenduell",
+         "GameSir oder Backbone?",
+         f"{w['n_gamesir']} GameSir gegen {w['n_backbone']} Backbone im Test. Wer gewinnt, "
+         "hängt weniger vom Preis ab als von deinem Handy.",
+         "Zum Duell", 78, f"{w['n_gamesir']}:{w['n_backbone']}"),
+
+        ("de3-zubehoer", "blog/finger-sleeves-sinnvoll.jpg", "Zubehör",
+         f"Zubehörteile im Test, ab {w['p_min_alles']} Euro",
+         "Trigger, Finger Sleeves und Kühler. Was im Spiel wirklich etwas bringt "
+         "und was nur Geld kostet.",
+         "Zum Zubehör", 68, str(w['n_zubehoer'])),
+
+        ("de3-setup", "blog/mobile-gaming-setup.jpg", "Komplettanleitung",
+         "Das komplette Mobile-Gaming-Setup",
+         "Was du wirklich brauchst, in welcher Reihenfolge du es kaufst, und worauf "
+         "du getrost verzichten kannst.",
+         "Setup ansehen", 74, ""),
+
+        ("de3-huelle", "blog/huellen-kompatibilitaet.jpg", "Häufiger Fehler",
+         "Muss die Hülle runter?",
+         "Die häufigste Enttäuschung am ersten Abend. Welche Hüllen durchpassen "
+         "und bei welchen es keine Chance gibt.",
+         "Nachlesen", 82, ""),
+
+        ("de3-finder", "blog/was-ist-ein-smartphone-controller.jpg", "Kaufhilfe",
+         "Welcher Controller passt zu dir?",
+         "Handy, Budget und Spielgewohnheiten angeben, der Finder sortiert den Rest "
+         "aus und nennt die Schwächen dazu.",
+         "Finder starten", 76, ""),
+    ]
+
+
 ZIELE = {
     "de-android": "/vergleich/beste-android-controller/",
     "de-iphone": "/vergleich/beste-iphone-controller/",
@@ -270,16 +358,22 @@ ZIELE = {
     "de2-verbindet": "/blog/controller-verbindet-nicht/",
     "de2-preis": "/blog/was-kostet-ein-handy-controller/",
     "de2-geschenk": "/blog/geschenke-fuer-mobile-gamer/",
+    "de3-sortiment": "/produkte/",
+    "de3-duell": "/blog/gamesir-oder-backbone/",
+    "de3-zubehoer": "/zubehoer/trigger/",
+    "de3-setup": "/blog/mobile-gaming-setup/",
+    "de3-huelle": "/blog/huellen-kompatibilitaet/",
+    "de3-finder": "/controller-finder/",
 }
 
 
-def rendere(ziel, vorlage, name, bild, eyebrow, titel, unter, cta, groesse):
+def rendere(ziel, vorlage, name, bild, eyebrow, titel, unter, cta, groesse, zahl=''):
     doc = vorlage.format(
         b=BREITE, h=HOEHE, groesse=groesse,
         bild=datauri(os.path.join(ROOT, 'assets/img', bild)),
         logo=datauri(os.path.join(ROOT, 'assets/img/brand/logo-mark-512.png')),
         eyebrow=html.escape(eyebrow), titel=html.escape(titel),
-        unter=html.escape(unter), cta=html.escape(cta))
+        unter=html.escape(unter), cta=html.escape(cta), zahl=html.escape(str(zahl)))
     htmlpfad = os.path.join(ziel, f"{name}.html")
     with open(htmlpfad, 'w', encoding='utf-8') as f:
         f.write(doc)
@@ -315,7 +409,9 @@ def main():
     if not os.path.exists(CHROME):
         print(f"Chrome nicht gefunden: {CHROME}")
         return 2
-    alle = [(VORLAGE, p) for p in pins(w)] + [(VORLAGE_FOTO, p) for p in pins2(w)]
+    alle = ([(VORLAGE, p) for p in pins(w)]
+            + [(VORLAGE_FOTO, p) for p in pins2(w)]
+            + [(VORLAGE_HELL, p) for p in pins3(w)])
     for vorlage, p in alle:
         print(f"  {rendere(ziel, vorlage, *p)}  ->  {ZIELE[p[0]]}")
     print(f"\n{len(alle)} Pins in {ziel}")
