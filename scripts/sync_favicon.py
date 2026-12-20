@@ -71,41 +71,55 @@ ZEILE = re.compile(
     r'|<meta[^>]*\bname="theme-color"[^>]*>)[ \t]*\n', re.M)
 
 
-def _lauf(text):
-    """Start und Ende des zusammenhaengenden Favicon-Blocks, oder None."""
-    treffer = list(ZEILE.finditer(text))
-    if not treffer:
-        return None
-    start, ende = treffer[0].start(), treffer[0].end()
-    for m in treffer[1:]:
-        if m.start() != ende:          # Luecke: nur der erste Lauf zaehlt
-            break
-        ende = m.end()
-    return start, ende
-
-
 def einsetzen(text, datei):
-    """Den Block setzen, ersetzen oder unveraendert lassen. Gibt (neu, hinweis) zurueck."""
-    lauf = _lauf(text)
-    if lauf:
-        if text[lauf[0]:lauf[1]] == BLOCK:
-            return text, None
-        return text[:lauf[0]] + BLOCK + text[lauf[1]:], 'ersetzt'
+    """Den Block setzen, ersetzen oder unveraendert lassen. Gibt (neu, hinweis) zurueck.
 
-    anker = VIEWPORT if VIEWPORT in text else CHARSET
-    if anker not in text:
+    Vorgehen: JEDE Favicon-Zeile aus der Datei nehmen, egal wo sie steht, und genau
+    einen Block an den Anker setzen. Die erste Fassung betrachtete nur den ERSTEN
+    zusammenhaengenden Lauf und brach bei der ersten Luecke ab. Damit rutschte genau
+    der Fall durch, gegen den der Kommentar oben geschrieben ist: eine zweite,
+    widersprechende Einbindung ein paar Zeilen weiter unten blieb stehen, und --check
+    meldete nichts (nachgestellt am 20.12.2026 an index.html, exit 0). Welche von zwei
+    Zeilen der Browser nimmt, entscheidet dann die Reihenfolge, nicht dieses Repo.
+
+    Dass dabei eine absichtlich woanders gesetzte Icon-Zeile verschwindet, ist gewollt:
+    dieses Script ist die einzige Pflegestelle der Einbindung, so wie sync_header.py es
+    fuer die Navigation ist.
+    """
+    treffer = list(ZEILE.finditer(text))
+    if treffer:
+        teile, letzte = [], 0
+        for m in treffer:
+            teile.append(text[letzte:m.start()])
+            letzte = m.end()
+        teile.append(text[letzte:])
+        ohne = ''.join(teile)
+        hinweis = 'ersetzt'
+    else:
+        ohne, hinweis = text, 'gesetzt'
+
+    anker = VIEWPORT if VIEWPORT in ohne else CHARSET
+    if anker not in ohne:
         return text, f'FEHLER: {datei} hat weder viewport- noch charset-Zeile in der '\
                      f'erwarteten Schreibweise — Anker in scripts/sync_favicon.py pruefen'
-    return text.replace(anker, anker + BLOCK, 1), 'gesetzt'
+    neu = ohne.replace(anker, anker + BLOCK, 1)
+    return (text, None) if neu == text else (neu, hinweis)
 
 
 def dateien():
-    """Dieselbe Seitenmenge wie verify.py, dazu die vier Vorlagen."""
-    seiten = sorted(glob.glob('**/index.html', recursive=True))
+    """Jede ausgelieferte HTML-Datei, dazu die vier Vorlagen.
+
+    Bewusst `**/*.html` und nicht `**/index.html` + 404.html, obwohl das heute genau
+    dieselben 129 Dateien ergibt: Eine kuenftige ausgelieferte Seite mit anderem Namen
+    (eine Verifizierungsdatei, eine offline.html) bekaeme sonst keinen Favicon-Block,
+    und niemandem fiele es auf -- ein blinder Fleck, der still bleibt, bis jemand die
+    Datei im Tab sieht. SPC-Gaming-Visuals/ liegt ausserhalb der Site und wird vom
+    Deploy ohnehin ausgeschlossen.
+    """
+    seiten = sorted(glob.glob('**/*.html', recursive=True))
     seiten = [p for p in seiten
-              if not p.startswith(('brain/', 'scripts/', '.github/', 'node_modules/'))]
-    if os.path.exists('404.html'):
-        seiten.append('404.html')
+              if not p.startswith(('brain/', 'scripts/', '.github/', 'node_modules/',
+                                   'SPC-Gaming-Visuals/'))]
     return seiten, [v for v in VORLAGEN if os.path.exists(v)]
 
 

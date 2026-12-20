@@ -31,8 +31,9 @@ WARUM EIN EIGENES ICO-SCHREIBEN: `sips` kann kein .ico (nur .icns, und das liest
 Browser), `iconutil` ebenfalls nicht. Das ICO-Format ist aber nur ein Verzeichnis plus
 BITMAPINFOHEADER; sips liefert mit `-s format bmp` genau die Pixeldaten dafuer.
 
-Aufruf:  python3 scripts/gen_favicon.py           (bauen)
-         python3 scripts/gen_favicon.py --check   (Bestand gegen das Soll pruefen)
+Aufruf:  python3 scripts/gen_favicon.py                      (bauen)
+         python3 scripts/gen_favicon.py --check              (Bestand pruefen)
+         python3 scripts/gen_favicon.py --marke-bestaetigen  (nach Markenwechsel)
 
 --check kommt OHNE sips aus und laeuft deshalb auch in CI auf Linux. Geprueft wird die
 Struktur, nicht die Bytegleichheit: dass jede Stufe existiert, dass das ICO-Verzeichnis
@@ -54,6 +55,21 @@ os.chdir(ROOT)
 
 MARKE_SVG = 'assets/img/brand/logo-mark.svg'
 MARKE_PNG = 'assets/img/brand/logo-mark-1024.png'
+
+# Die Marke hat zwei Quellen, und niemand kann sie hier ineinander ueberfuehren: die
+# Form steht in der SVG, die Rasterstufen stammen alle aus der PNG, und ein
+# SVG-Rasterizer ist auf diesem Rechner nicht installiert. Ohne Bindung zerfaellt das
+# bei der ersten Markenaenderung lautlos: wer nur die SVG anfasst, bekommt eine neue
+# Marke in Kopf und Fuss (die haengt an der SVG) und die ALTE im Browser-Tab (die haengt
+# an der PNG) -- zwei verschiedene Marken auf derselben Seite, und jedes Gate gruen.
+# Nachgestellt am 20.12.2026 und genau so eingetreten.
+# marke-stand.json ist der Beleg, dass beide Dateien zuletzt ZUSAMMEN bestaetigt wurden,
+# gefuehrt als Inhalts-Hash. Aendert sich eine von beiden allein, faellt das auf.
+# WAS DIESER BELEG NICHT IST: eine Aussage darueber, ob die PNG die SVG zeigt. Das kann
+# hier niemand pruefen. Er sagt nur: ein Mensch hat die beiden einmal zusammen
+# abgenommen, und seitdem hat sich keine der beiden hinter dem Ruecken der anderen
+# geaendert.
+MARKE_STAND = 'assets/img/brand/marke-stand.json'
 
 ICO_STUFEN = [16, 32, 48]
 ICO_DATEI = 'favicon.ico'
@@ -86,6 +102,37 @@ def svg_soll():
 
 
 # ---------------------------------------------------------------- PNG lesen
+
+def _hash(pfad):
+    import hashlib
+    return hashlib.sha256(open(pfad, 'rb').read()).hexdigest()[:16]
+
+
+def marke_stand_soll():
+    return json.dumps({MARKE_SVG: _hash(MARKE_SVG), MARKE_PNG: _hash(MARKE_PNG)},
+                      indent=2) + '\n'
+
+
+def marke_stand_pruefen():
+    """Gibt eine Fehlermeldung zurueck, oder None."""
+    for pfad in (MARKE_SVG, MARKE_PNG):
+        if not os.path.exists(pfad):
+            return f'{pfad} fehlt — die Bildmarke ist damit unbelegt'
+    if not os.path.exists(MARKE_STAND):
+        return (f'{MARKE_STAND} fehlt — ohne ihn ist nicht belegt, dass {MARKE_SVG} und '
+                f'{MARKE_PNG} dieselbe Marke zeigen '
+                f'(python3 scripts/gen_favicon.py --marke-bestaetigen)')
+    stand = json.load(open(MARKE_STAND, encoding='utf-8'))
+    abweichung = [p for p in (MARKE_SVG, MARKE_PNG) if stand.get(p) != _hash(p)]
+    if abweichung:
+        return (f'{" und ".join(abweichung)} hat sich seit der letzten gemeinsamen '
+                f'Abnahme geaendert. Wurde die Marke geaendert, muss BEIDES nachgezogen '
+                f'werden: {MARKE_PNG} neu aus {MARKE_SVG} rendern (hier gibt es keinen '
+                f'Rasterizer), danach "python3 scripts/gen_favicon.py '
+                f'--marke-bestaetigen" und "python3 scripts/gen_favicon.py". Sonst zeigt '
+                f'der Browser-Tab eine andere Marke als Kopf- und Fusszeile')
+    return None
+
 
 def png_masse(pfad):
     """Breite/Hoehe aus dem IHDR eines PNG. Ohne Fremdbibliothek, damit --check
@@ -226,9 +273,11 @@ def sips(*args):
 
 
 def bauen():
-    for pfad in (MARKE_SVG, MARKE_PNG):
-        if not os.path.exists(pfad):
-            raise SystemExit(f'FEHLER: {pfad} fehlt — ohne die Bildmarke kein Favicon')
+    # Nicht aus einem ungeklaerten Stand bauen: sonst entsteht ein Favicon-Satz aus einer
+    # Rastervorlage, die vielleicht nicht mehr die Marke der SVG zeigt.
+    fehler = marke_stand_pruefen()
+    if fehler:
+        raise SystemExit(f'FEHLER: {fehler}')
 
     tmp = os.path.join(os.environ.get('TMPDIR', '/tmp'), 'spc-favicon')
     os.makedirs(tmp, exist_ok=True)
@@ -259,6 +308,11 @@ def bauen():
 
 def pruefen():
     fehler = []
+
+    # 0) Zuerst: zeigen SVG und Rastervorlage noch nachweislich dieselbe Marke?
+    _stand = marke_stand_pruefen()
+    if _stand:
+        fehler.append(_stand)
 
     # 1) ICO: Verzeichnis und Kopfdaten muessen sich decken. Ein Eintrag, der 48x48
     #    behauptet und 16x16 liefert, faellt sonst niemandem auf.
@@ -337,6 +391,17 @@ def pruefen():
 
 
 def main():
+    if '--marke-bestaetigen' in sys.argv:
+        # Der Mensch erklaert hiermit: logo-mark.svg und logo-mark-1024.png zeigen
+        # dieselbe Marke. Das Script kann das nicht nachrechnen, es haelt nur fest,
+        # WELCHE zwei Dateien abgenommen wurden.
+        for pfad in (MARKE_SVG, MARKE_PNG):
+            if not os.path.exists(pfad):
+                raise SystemExit(f'FEHLER: {pfad} fehlt')
+        open(MARKE_STAND, 'w', encoding='utf-8').write(marke_stand_soll())
+        print(f'{MARKE_STAND} geschrieben: {MARKE_SVG} und {MARKE_PNG} gelten ab jetzt '
+              f'als gemeinsam abgenommen')
+        return 0
     if '--check' in sys.argv:
         return pruefen()
     return bauen()

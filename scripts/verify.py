@@ -314,6 +314,32 @@ _AMAZON_LINK = (r'amazon\.[a-z.]{2,6}/(?:[^"\'\s?]*/)*?'
                 r'|amzn\.(?:to|eu)/')
 
 # ---------- 3 · Seiten-Checks ----------
+_LISTE = {}
+
+
+def _liegt_da(_rel):
+    """os.path.exists, aber gross- und kleinschreibungsgenau.
+
+    macOS ist case-insensitiv, GitHub Pages ist es nicht: `os.path.exists('FAVICON.ICO')`
+    ist auf diesem Rechner True, live waere der Link ein 404. Ein Gate, das genau auf
+    dem Rechner blind ist, auf dem es laeuft, prueft die falsche Wirklichkeit. Deshalb
+    Bestandteil fuer Bestandteil gegen das echte Verzeichnislisting.
+    """
+    _teil = ''
+    for _name in _rel.split('/'):
+        if not _name:
+            return False
+        if _teil not in _LISTE:
+            try:
+                _LISTE[_teil] = set(os.listdir(_teil or '.'))
+            except (NotADirectoryError, FileNotFoundError, PermissionError):
+                _LISTE[_teil] = set()
+        if _name not in _LISTE[_teil]:
+            return False
+        _teil = f'{_teil}/{_name}' if _teil else _name
+    return True
+
+
 existing = {'/'} | {'/' + os.path.dirname(p) + '/' for p in pages}
 # Bis zum 20.12.2026 standen hier zusaetzlich '/sitemap.xml', '/robots.txt' und
 # '/llms.txt' als feste Namen. Diese Liste hatte beide Fehler auf einmal, und zwar aus
@@ -354,13 +380,21 @@ for p in pages:
         except Exception as e:
             err(f"JSON-LD kaputt in {p}: {e}")
     for href in re.findall(r'href="(/[^"#?]*)"', s):
-        # Datei oder Verzeichnis? Eine Endung entscheidet. Gemessen am 20.12.2026 traegt
-        # KEIN Seitenverzeichnis dieser Domain einen Punkt im Namen, die Unterscheidung
-        # ist hier also eindeutig. Kaeme je eines dazu, meldete dieses Gate es sofort als
-        # fehlende Datei — es faellt auf, statt still durchzulassen.
-        if not href.endswith('/') and os.path.splitext(href)[1]:
-            if not os.path.exists(href.lstrip('/')):
-                err(f"Datei fehlt: {href} (in {p}) (§B5)")
+        # Ein Link auf die index.html-Form erzeugt eine zweite URL fuer dieselbe Seite.
+        # Vor dem 20.12.2026 fiel das nebenbei durch das Gate (die Form stand nicht in
+        # `existing`); mit der Pruefung gegen die Platte liegt die Datei da und waere
+        # stumm durchgegangen. Also ausdruecklich benannt statt als Nebenwirkung.
+        if href.endswith('/index.html'):
+            err(f"§B2: {p} verlinkt {href} — kanonisch ist die Verzeichnisform ohne "
+                f"index.html, sonst zeigen zwei URLs dieselbe Seite")
+        # Datei oder Verzeichnis? Eine Endung entscheidet, und unter /assets/ wird
+        # ohnehin alles gegen die Platte geprueft — dort liegen auch Verzeichnisse, auf
+        # die verlinkt werden darf. Gemessen am 20.12.2026 traegt KEIN Seitenverzeichnis
+        # dieser Domain einen Punkt im Namen, die Unterscheidung ist also eindeutig.
+        elif href.startswith('/assets/') or (not href.endswith('/')
+                                             and os.path.splitext(href)[1]):
+            if not _liegt_da(href.strip('/')):
+                err(f"Verlinktes Ziel fehlt: {href} (in {p}) (§B5)")
         elif (href if href.endswith('/') else href + '/') not in existing:
             err(f"Interner Link kaputt: {href} (in {p}) (§B5)")
     # Amazon nie hart verlinkt (außer JS baut sie) — im statischen HTML nur data-asin.
@@ -4338,10 +4372,18 @@ if _SOLL_HEADER:
 # Jetzt steht sie INLINE in main.js, und damit gibt es die Geometrie an zwei Orten. Das
 # ist genau die Lage, aus der in diesem Repo schon Header, Footer und CLAUDE.md
 # auseinandergelaufen sind, deshalb hier ein Gate statt eines guten Vorsatzes: der
-# Inhalt zwischen <svg> und </svg> muss ZEICHENGLEICH sein. Die aeusseren Attribute
-# duerfen abweichen (die Datei traegt feste 512 Pixel und eine Beschriftung, die Inline-
-# Fassung skaliert ueber CSS und steht in einem bereits beschrifteten Link).
+# Inhalt zwischen <svg> und </svg> muss ZEICHENGLEICH sein.
+# DAS OEFFNENDE TAG GEHOERT DAZU, und die erste Fassung dieses Gates hat es ausgelassen.
+# Sie verglich nur den Inhalt und erklaerte die aeusseren Attribute fuer Dekor. `viewBox`
+# ist aber kein Dekor, sondern das Koordinatensystem: `viewBox="0 0 64 64"` statt
+# "0 0 512 512" zeigt von der Marke nur noch die linke obere Ecke, in Kopf UND Fuss, auf
+# 129 Seiten -- und das Gate blieb dabei gruen (nachgestellt am 20.12.2026, voller
+# Ablauf inklusive bump_asset_version). Geprueft wird deshalb das Tag als Ganzes gegen
+# ein Literal.
 _MARKE_SVG = 'assets/img/brand/logo-mark.svg'
+# Bewusst anders als in der Datei: dort stehen feste 512 Pixel und eine Beschriftung,
+# hier skaliert das CSS, und der umgebende Link traegt die Beschriftung bereits.
+_MARKE_TAG = '<svg viewBox="0 0 512 512">'
 if not os.path.exists(_MARKE_SVG):
     err(f"§A2: {_MARKE_SVG} fehlt — die Bildmarke in Kopf und Fuss ist damit unbelegt")
 elif not os.path.exists('assets/js/main.js'):
@@ -4350,23 +4392,44 @@ else:
     _msvg = open(_MARKE_SVG, encoding='utf-8').read()
     _mjs = open('assets/js/main.js', encoding='utf-8').read()
     _minner = re.match(r'<svg[^>]*>\n(.*)</svg>\s*\Z', _msvg, re.S)
-    _mkonst = re.search(r'const LOGO_MARK = `<svg[^>]*>\n(.*?)</svg>`;', _mjs, re.S)
+    _mkonst = re.search(r'const LOGO_MARK = `(<svg[^>]*>)\n(.*?)</svg>`;', _mjs, re.S)
+    # Der viewBox der Datei muss zu dem passen, den die Inline-Fassung fest fuehrt. Sonst
+    # zeigte das Literal oben auf ein Koordinatensystem, das die Marke gar nicht mehr hat.
+    _msvgbox = re.search(r'viewBox="([^"]*)"', _msvg)
     if not _minner:
         err(f"§A2: {_MARKE_SVG} hat nicht die erwartete Form (ein <svg>-Element mit "
             f"Inhalt ab der zweiten Zeile) — Inline-Fassung nicht vergleichbar")
+    elif not _msvgbox or _msvgbox.group(1) != '0 0 512 512':
+        err(f"§A2: {_MARKE_SVG} fuehrt viewBox "
+            f"\"{_msvgbox.group(1) if _msvgbox else 'gar keinen'}\", die Inline-Fassung "
+            f"in main.js ist auf \"0 0 512 512\" festgelegt — beide zusammen aendern, "
+            f"sonst zeigt eine von zwei Stellen einen Ausschnitt")
     elif not _mkonst:
         err("§A2: assets/js/main.js fuehrt keine LOGO_MARK-Konstante mehr — Kopf- und "
             "Fusszeilen-Logo zeigen dann nicht mehr nachweislich die Bildmarke")
-    elif _mkonst.group(1) != _minner.group(1):
+    elif _mkonst.group(1) != _MARKE_TAG:
+        err(f"§A2: die Bildmarke in main.js oeffnet mit {_mkonst.group(1)}, erwartet "
+            f"{_MARKE_TAG} — ein abweichender viewBox schneidet oder zoomt das Zeichen "
+            f"in Kopf und Fuss, ohne dass am Inhalt etwas falsch waere")
+    elif _mkonst.group(2) != _minner.group(1):
         err(f"§A2: die Bildmarke in main.js weicht von {_MARKE_SVG} ab — geaendert wird "
             f"sie in der SVG-Datei, danach die Konstante LOGO_MARK zeichengleich "
             f"nachziehen (und 'python3 scripts/gen_favicon.py' fuer den Favicon-Satz)")
-    # Beide Einbauorte muessen die Konstante auch wirklich benutzen. Ohne diese Zaehlung
-    # koennte eine der beiden Stellen auf ein handgeschriebenes SVG zurueckfallen,
-    # waehrend die Konstante daneben weiter korrekt dasteht.
-    elif _mjs.count('${LOGO_MARK}') != 2:
-        err(f"§A2: main.js setzt ${{LOGO_MARK}} {_mjs.count('${LOGO_MARK}')}x ein, "
-            f"erwartet 2 (Kopfzeile und Fusszeile)")
+    else:
+        # Beide Einbauorte muessen die Konstante auch wirklich benutzen -- und zwar JE
+        # EINER. Die erste Fassung zaehlte nur, wie oft ${LOGO_MARK} vorkommt, und das
+        # misst eine Anzahl, keine Orte: zweimal im Header und gar nichts im Footer ergab
+        # ebenfalls 2, waehrend der Footer auf ein handgeschriebenes SVG zurueckfiel und
+        # verify gruen blieb (nachgestellt am 20.12.2026).
+        for _fn in ('buildHeader', 'buildFooter'):
+            _mfn = re.search(r'function ' + _fn + r'\([^)]*\)\s*\{(.*?)\n  \}', _mjs, re.S)
+            if not _mfn:
+                err(f"§A2: {_fn}() in main.js nicht auffindbar — ob dort die Bildmarke "
+                    f"steht, laesst sich damit nicht pruefen")
+            elif _mfn.group(1).count('${LOGO_MARK}') != 1:
+                err(f"§A2: {_fn}() in main.js setzt ${{LOGO_MARK}} "
+                    f"{_mfn.group(1).count('${LOGO_MARK}')}x ein, erwartet genau 1 — "
+                    f"diese Stelle zeigt sonst nicht die Bildmarke")
 
 # Favicon-Satz (§A2/§D, 20.12.2026). Bis zu diesem Tag hatte die Domain KEIN Favicon:
 # keine favicon.ico im Wurzelverzeichnis, kein <link rel="icon"> auf einer der 129 Seiten.
