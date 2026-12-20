@@ -395,17 +395,45 @@
   // _ga und _pin_unauth stehen laesst, ist keiner. Erfasst werden nur Erstanbieter-
   // Cookies auf dieser Domain; was Dritte auf IHRER Domain gesetzt haben, kann eine
   // Seite technisch nicht loeschen, deshalb zusaetzlich der Neuladen-Schritt unten.
+
+  // Was einen Widerruf ueberleben DARF. Heute nichts: Diese Seite setzt selbst keine
+  // Cookies, die Entscheidung liegt in localStorage (gemessen: vor jeder Zustimmung ist
+  // document.cookie leer). Deshalb die Umkehrung, statt eine Liste zu loeschender Namen
+  // zu pflegen.
+  // Der Grund ist nicht Bequemlichkeit: WELCHE Cookies gesetzt werden, entscheidet der
+  // GTM-Container, und der wird in einer Weboberflaeche bearbeitet, ohne eine Zeile in
+  // diesem Repo. Eine Namensliste veraltet dort lautlos, und mit ihr wird die Zusage in
+  // der Datenschutzerklaerung lautlos unwahr. Ein Pruefer hat das an `_gcl_au` gezeigt:
+  // Es entsteht, sobald im Container ein Google-Ads-Tag oder der Conversion-Linker
+  // aktiviert wird, und keine der frueheren Regeln kannte es.
+  // Wer hier je einen Namen eintraegt, tut das bewusst und begruendet ihn.
+  const CONSENT_KEEP_COOKIES = [];
+
+  // Nur beim lokalen Entwickeln auffaellig: Auf localhost sind Cookies nicht an den Port
+  // gebunden. Steht diese Seite dort auf 'declined', raeumt sie auch die Cookies anderer
+  // Projekte auf localhost weg. Unter der echten Domain liegt nichts anderes, dort ist
+  // der Radius genau richtig.
+
   function dropTrackingCookies() {
     const host = window.location.hostname;
-    const parts = host.split('.');
+    const labels = host.split('.');
     const domains = ['', host, '.' + host];
-    if (parts.length > 2) domains.push('.' + parts.slice(-2).join('.'));
+    if (labels.length > 2) domains.push('.' + labels.slice(-2).join('.'));
+    // Ein Cookie laesst sich nur auf GENAU dem Pfad loeschen, auf dem es gesetzt wurde.
+    // GA und Pinterest setzen auf '/', aber das ist eine Annahme ueber fremde Skripte,
+    // keine Garantie. Deshalb zusaetzlich jeder Abschnitt des aktuellen Pfades.
+    const paths = ['/'];
+    window.location.pathname.split('/').filter(Boolean).reduce((acc, segment) => {
+      const path = acc + segment + '/';
+      paths.push(path, path.slice(0, -1));
+      return path;
+    }, '/');
     document.cookie.split(';')
       .map(c => c.split('=')[0].trim())
-      .filter(n => /^_ga/.test(n) || /^_pin/.test(n) || /^_pinterest/.test(n))
-      .forEach(n => domains.forEach(d => {
-        document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
-      }));
+      .filter(n => n && CONSENT_KEEP_COOKIES.indexOf(n) === -1)
+      .forEach(n => paths.forEach(path => domains.forEach(d => {
+        document.cookie = n + '=; Max-Age=0; path=' + path + (d ? '; domain=' + d : '');
+      })));
   }
 
   // Das Banner wird an zwei Stellen gebraucht: beim ersten Besuch, und beim Widerruf

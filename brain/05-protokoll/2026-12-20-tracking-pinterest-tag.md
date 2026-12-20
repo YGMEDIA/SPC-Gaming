@@ -85,6 +85,12 @@ beim Entladen, das der Widerruf selbst ausloest, also NACH dem Raeumen. Nicht na
 heisst nicht widerlegt, deshalb raeumt `initConsent()` jetzt bei jedem Seitenaufruf mit
 `declined` erneut. Danach ist der Wettlauf gleichgueltig, wer ihn gewinnt.
 
+Nachtrag, Positivliste statt Namensliste: `_gcl_au` kuenstlich gepflanzt, dazu ein frei
+erfundenes `irgendwas_neues`, beide mit 400 Tagen, dann `/produkte/` aufgerufen. Beide weg,
+Seite laeuft (42 Karten gerendert). Gegenprobe: Nach Zustimmung laufen `pintrk` 3.0 und GTM,
+die Cookies bleiben ueber einen Seitenwechsel erhalten. Die Raeumung greift nur bei
+`declined`.
+
 ## Gelernt
 1. **Ein Werbepixel erbt die Einwilligung fuer Analytics nicht.** Wer ein Pixel hinter einen
    bestehenden Consent haengt, ohne den Text zu aendern, hat technisch ein Gate und rechtlich
@@ -109,7 +115,17 @@ heisst nicht widerlegt, deshalb raeumt `initConsent()` jetzt bei jedem Seitenauf
 6. **Ein Widerrufsversprechen ohne Widerrufsweg ist ein Mangel, auch wenn er alt ist.**
    Der Satz stand seit dem Consent-Banner da. Erst das Pixel hat ihn teuer gemacht. Wer
    eine bestehende Zusage ein zweites Mal gibt, muss sie beim zweiten Mal einloesen.
-7. **Eine Rechtsseite, die nicht beschreibt was laeuft, ist das groessere Risiko als das Tag.**
+7. **Eine Namensliste zu loeschender Cookies veraltet an einem Ort, den dieses Repo nicht
+   sieht.** Ein Pruefer zeigte, dass `_gcl_au` von keiner der Regeln erfasst war. Heute
+   folgenlos, aber der Mechanismus ist unangenehm: WELCHE Cookies entstehen, entscheidet
+   der GTM-Container, und der wird in einer Weboberflaeche bearbeitet, ohne eine Zeile hier.
+   Ein Google-Ads-Tag im Container haette die Zusage in der Datenschutzerklaerung lautlos
+   unwahr gemacht. Deshalb jetzt die Umkehrung: beim Widerruf faellt ALLES, ausser was in
+   `CONSENT_KEEP_COOKIES` steht (heute leer, denn die Seite setzt selbst keine Cookies).
+   Die Regel muss nicht mehr wissen, wie der naechste Cookie heisst.
+   Allgemeiner: Wo eine Zusage von einer Liste abhaengt, die anderswo gepflegt wird, ist die
+   Liste der Fehler, nicht ihr Inhalt.
+8. **Eine Rechtsseite, die nicht beschreibt was laeuft, ist das groessere Risiko als das Tag.**
    In Abschnitt 7 stand noch, GA4 sei "vorbereitet, aber noch nicht aktiv eingebunden", obwohl
    GTM laengst lief. Solche Saetze veralten still. Beim naechsten Tracking-Eingriff gehoert die
    Datenschutzseite zur Pruefliste, nicht zur Nacharbeit.
