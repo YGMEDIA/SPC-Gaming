@@ -124,3 +124,44 @@ eine Offenlegung auf öffentlichem Material. Nicht gesetzt, Entscheidung liegt b
    und Fußleiste 300 Pixel Navy stehen und wirkte unfertig. Die Kopfgruppe mit
    `margin:auto 0` zwischen Foto und Fuß zu zentrieren hat es gelöst. Pins vor dem
    Hochladen ansehen, nicht nur rendern.
+
+---
+
+## Nachtrag am selben Abend: KI-Kennzeichnung auf allen zwölf Pins
+
+**Was.** Yasin hat bestätigt, dass die Keyvisuals in `assets/img/blog/` KI-generiert sind.
+Daraufhin bei allen zwölf veröffentlichten Pins „Als KI-modifiziert markieren"
+eingeschaltet. Das Label „KI-modifiziert" steht jetzt sichtbar auf jedem Pin.
+
+**Wie.** Der Schalter sitzt nicht nur im Pin-Builder, sondern auch im Bearbeiten-Dialog
+eines veröffentlichten Pins: Pin öffnen, Drei-Punkte-Menü, „Pin bearbeiten", Schalter,
+„Merken". `/pin/<id>/edit/` als URL funktioniert nicht, das leitet auf die normale
+Pin-Ansicht um.
+
+Die Unter-Checkbox „Dieser Pin enthält eine KI-generierte Person oder Stimme" bleibt aus.
+Sie ist ohnehin deaktiviert, und auf unseren Motiven ist weder eine Person noch eine
+Stimme.
+
+**Verify.** Pro Pin die Rückmeldung `Checkbox checked (previous: unchecked)`
+beziehungsweise der Schalter im Bild vor dem Speichern, danach das Label „KI-modifiziert"
+auf dem Pin nachgesehen. Die drei Pins, bei denen der Speichern-Klick über Koordinaten
+lief, zusätzlich einzeln nachgeprüft. Pinnwand-Zählung danach: 12 Pins gesamt, 9 auf
+„Handy Controller Test und Vergleich", 3 auf „Mobile Gaming Zubehör".
+
+**Gelernt, und das ist der eigentliche Punkt.**
+
+7. **Koordinaten-Klicks in einem Blind-Batch sind unzuverlässig, sobald sich das Layout
+   bewegt.** Ich habe drei Pins in einem Rutsch abgearbeitet. Bei einem saß der Dialog
+   zehn Pixel tiefer (die Beschreibung ist unterschiedlich lang), der Klick ging daneben,
+   der Pin wurde ohne Label gespeichert. Beim nächsten war die Seite noch nicht geladen,
+   der Dialog ging gar nicht auf, und der Speichern-Klick landete im Vorschlagsfeed
+   daneben. Folgenlos, aber nur mit Glück: an der Stelle sitzen fremde Pins mit
+   Merken-Knopf. Geprüft und ausgeschlossen über die Pin-Zahl der Pinnwände.
+
+8. **Richtig ist `find` plus `form_input` mit Ref.** `form_input(ref, true)` setzt einen
+   Zustand statt ihn umzuschalten, meldet den vorherigen Wert zurück
+   (`previous: unchecked`) und braucht keine Koordinate. Der Speichern-Knopf ist über
+   `find` als `button "Merken" in "Löschen Merken"` eindeutig, im Unterschied zum
+   gleichnamigen Merken-Knopf der Pin-Ansicht. Damit lief der Rest ohne einen Fehlgriff.
+   Regel fürs nächste Mal: Koordinaten nur, wenn kein Ref erreichbar ist, und nie
+   mehrere Schritte blind hintereinander, die etwas speichern.

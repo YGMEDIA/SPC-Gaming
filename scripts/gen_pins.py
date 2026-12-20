@@ -16,6 +16,13 @@ ohnehin da ist. Zwei Fallstricke stecken darum fest verdrahtet drin:
   * Die Fensterbreite muss zur Breite im SVG/HTML passen, sonst sitzt das
     Motiv klein in der oberen linken Ecke.
 
+BEIM HOCHLADEN NICHT VERGESSEN (Yasin, 20.12.2026): Die Keyvisuals in
+assets/img/blog/ sind KI-generiert. Jeder Pin, der eines davon nutzt, bekommt auf
+Pinterest den Schalter "Als KI-modifiziert markieren". Die Unter-Checkbox
+"KI-generierte Person oder Stimme" bleibt aus. Nachtraeglich geht das ueber das
+Drei-Punkte-Menue des Pins, "Pin bearbeiten"; die URL /pin/<id>/edit/ funktioniert
+nicht.
+
 Aufruf:  python3 scripts/gen_pins.py [zielordner]
          python3 scripts/gen_pins.py --check    (nur Zahlen pruefen, nichts rendern)
 """
