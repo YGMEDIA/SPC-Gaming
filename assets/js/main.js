@@ -14,6 +14,20 @@
   const GTM_CONTAINER_ID = 'GTM-PV7MKJ8P';
   const CONSENT_KEY = 'spc_cookie_consent'; // 'accepted' | 'declined'
 
+  // --- Pinterest-Tag ---
+  // Tag-ID aus dem Anzeigenkonto 549771126677. Laedt NUR nach aktiver Zustimmung,
+  // zusammen mit GTM ueber loadTracking().
+  // Zwei Teile aus Pinterests mitgeliefertem Baustein sind BEWUSST nicht uebernommen:
+  //   1. {em: '<user_email_address>'} -- "Enhanced Match" uebertraegt die E-Mail-Adresse
+  //      des Besuchers an Pinterest. Wir erheben gar keine; und selbst mit einer waere
+  //      das eine eigene Einwilligung, nicht die hier erteilte.
+  //   2. Der <noscript>-Zaehlpixel. Der feuert OHNE JavaScript und damit ohne jede
+  //      Moeglichkeit, vorher die Zustimmung zu pruefen. Ein Zaehlpixel am Consent
+  //      vorbei ist genau der Fehler, den dieses Konstrukt verhindern soll.
+  // Der Baustein steht hier ausgeschrieben statt minifiziert: er laeuft im Browser jedes
+  // Besuchers, also soll lesbar sein, was er tut.
+  const PINTEREST_TAG_ID = '2613130703481';
+
   // --- Google Consent Mode v2 (Pflicht für EU-Traffic) ---
   // Setzt alle Consent-Signale VOR dem GTM-Load auf 'denied'.
   // Erst nach aktiver Zustimmung wird auf 'granted' aktualisiert.
@@ -202,6 +216,7 @@
     <div class="foot-legal">
       <a href="/impressum/">Impressum</a>
       <a href="/datenschutz/">Datenschutz</a>
+      <a href="#" id="consentReset">Cookie-Einstellungen</a>
       <a href="/affiliate-hinweis/">Affiliate</a>
       <a href="/sitemap.xml">Sitemap</a>
       <span>© 2026 YG MEDIA</span>
@@ -325,6 +340,34 @@
     })(window, document, 'script', 'dataLayer', GTM_CONTAINER_ID);
   }
 
+  function loadPinterest() {
+    if (!PINTEREST_TAG_ID) return; // keine ID hinterlegt -> nichts laden
+    if (window.__pinterestLoaded) return;
+    window.__pinterestLoaded = true;
+    if (!window.pintrk) {
+      window.pintrk = function () {
+        window.pintrk.queue.push(Array.prototype.slice.call(arguments));
+      };
+      window.pintrk.queue = [];
+      window.pintrk.version = '3.0';
+      const el = document.createElement('script');
+      el.async = true;
+      el.src = 'https://s.pinimg.com/ct/core.js';
+      const first = document.getElementsByTagName('script')[0];
+      first.parentNode.insertBefore(el, first);
+    }
+    window.pintrk('load', PINTEREST_TAG_ID);
+    window.pintrk('page');
+  }
+
+  // Eine einzige Stelle, an der nach Zustimmung geladen wird. Vorher riefen zwei
+  // Stellen loadGTM() direkt auf; ein dritter Dienst waere frueher oder spaeter nur
+  // an einer der beiden gelandet und haette fuer einen Teil der Besucher gefehlt.
+  function loadTracking() {
+    loadGTM();
+    loadPinterest();
+  }
+
   function buildConsentBanner() {
     const el = document.createElement('div');
     el.className = 'cookie-banner';
@@ -335,8 +378,9 @@
       <div class="cookie-inner">
         <div class="cookie-text">
           <strong>Wir respektieren deine Privatsphäre.</strong>
-          Wir nutzen nur technisch notwendige Cookies. Zusätzlich möchten wir anonyme Statistik-Cookies
-          (Google Analytics) setzen, um unser Angebot zu verbessern. Du entscheidest.
+          Wir nutzen nur technisch notwendige Cookies. Zusätzlich möchten wir Statistik-Cookies
+          (Google Analytics) und Marketing-Cookies (Pinterest) setzen, um unser Angebot zu verbessern
+          und zu sehen, welche Inhalte ankommen. Du entscheidest.
           <a href="/datenschutz/">Mehr in der Datenschutzerklärung</a>.
         </div>
         <div class="cookie-actions">
@@ -347,25 +391,79 @@
     return el;
   }
 
-  function initConsent() {
-    const consent = getConsent();
-    if (consent === 'accepted') { loadGTM(); return; }
-    if (consent === 'declined') { return; }
+  // Beim Widerruf muessen auch die bereits gesetzten Kennungen weg. Ein Widerruf, der
+  // _ga und _pin_unauth stehen laesst, ist keiner. Erfasst werden nur Erstanbieter-
+  // Cookies auf dieser Domain; was Dritte auf IHRER Domain gesetzt haben, kann eine
+  // Seite technisch nicht loeschen, deshalb zusaetzlich der Neuladen-Schritt unten.
+  function dropTrackingCookies() {
+    const host = window.location.hostname;
+    const parts = host.split('.');
+    const domains = ['', host, '.' + host];
+    if (parts.length > 2) domains.push('.' + parts.slice(-2).join('.'));
+    document.cookie.split(';')
+      .map(c => c.split('=')[0].trim())
+      .filter(n => /^_ga/.test(n) || /^_pin/.test(n) || /^_pinterest/.test(n))
+      .forEach(n => domains.forEach(d => {
+        document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
+      }));
+  }
 
-    // Noch keine Entscheidung → Banner zeigen
+  // Das Banner wird an zwei Stellen gebraucht: beim ersten Besuch, und beim Widerruf
+  // ueber den Fusszeilen-Link. Deshalb eine Funktion statt eines Blocks in initConsent.
+  function showConsentBanner() {
+    // :not([data-closing]) statt nur '.cookie-banner': Ein schliessendes Banner steht
+    // noch 300 ms im DOM, und solange tat ein Klick auf den Fusszeilen-Link nichts.
+    if (document.querySelector('.cookie-banner:not([data-closing])')) return;
     const banner = buildConsentBanner();
     document.body.appendChild(banner);
     requestAnimationFrame(() => banner.classList.add('is-visible'));
 
     function close() {
+      banner.dataset.closing = '1';
       banner.classList.remove('is-visible');
       setTimeout(() => banner.remove(), 300);
     }
     banner.querySelector('#cookieAccept').addEventListener('click', () => {
-      setConsent('accepted'); loadGTM(); close();
+      setConsent('accepted'); loadTracking(); close();
     });
     banner.querySelector('#cookieDecline').addEventListener('click', () => {
-      setConsent('declined'); close();
+      setConsent('declined');
+      dropTrackingCookies();
+      // Lief in dieser Sitzung schon etwas, reicht Schliessen nicht: die Skripte sind
+      // geladen und wuerden bis zum naechsten Seitenwechsel weiterlaufen. Neu laden.
+      if (window.__gtmLoaded || window.__pinterestLoaded) { window.location.reload(); return; }
+      close();
+    });
+  }
+
+  function initConsent() {
+    const consent = getConsent();
+    if (consent === 'accepted') { loadTracking(); return; }
+    if (consent === 'declined') {
+      // Auch hier raeumen, nicht nur im Moment der Ablehnung. Grund: Ein Pruefer hat
+      // gemessen, dass GA4 seine Sitzungskennung (_ga_<ID>) beim Entladen schreibt, das
+      // der Widerruf selbst ausloest -- also NACH dropTrackingCookies(). Ein Wettlauf,
+      // kein Loch in der Loeschroutine. Ich konnte ihn lokal nicht nachstellen, kann ihn
+      // damit aber auch nicht ausschliessen. Dieser Aufruf laeuft nach dem Neuladen und
+      // gewinnt den Wettlauf nicht, er macht ihn bedeutungslos. Zweiter Nutzen: Er raeumt
+      // auch, was auf anderem Weg liegen geblieben ist, bei JEDEM Aufruf einer Seite.
+      dropTrackingCookies();
+      return;
+    }
+    showConsentBanner(); // noch keine Entscheidung
+  }
+
+  // Widerrufs-Einstieg. Art. 7 Abs. 3 DSGVO verlangt, dass der Widerruf so einfach ist
+  // wie die Zustimmung. Bis zum 20.12.2026 versprachen Banner UND Datenschutzerklaerung
+  // "jederzeit widerrufen", und der einzige Weg dahin war, die Browserdaten zu loeschen.
+  // Im statischen No-JS-Fuss fehlt der Link bewusst: ohne JavaScript laedt hier gar kein
+  // Tracking, dort gibt es also nichts zu widerrufen.
+  function initConsentReset() {
+    const link = document.getElementById('consentReset');
+    if (!link) return;
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      showConsentBanner();
     });
   }
 
@@ -379,6 +477,7 @@
 
     if (headerEl) headerEl.innerHTML = buildHeader(activePage);
     if (footerEl) footerEl.innerHTML = buildFooter();
+    initConsentReset(); // braucht den gebauten Fuss
 
     // Enhance static + future dynamic product cards
     enhance(document);

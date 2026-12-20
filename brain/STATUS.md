@@ -1,3 +1,52 @@
+## 20.12.2026 (Abend): Pinterest-Kanalrecherche, Vorlage C, 18 Pins
+
+Yasins Einwand "die Bilder sind zu statisch und weniger emotional" hielt der Pruefung
+stand. Vier Suchen im Kanal zeigen durchgehend: heller Grund, grosse Zahl in der
+Schlagzeile, Text ueber die halbe Flaeche, sichtbarer Handlungsknopf. Unsere dunklen
+Navy-Pins mit kleinem Textblock unter dem Foto treten dagegen zurueck. Daraus
+**Vorlage C** (hell, Zahl als Held) und sechs neue Pins auf Ziele ohne bisherigen Pin.
+Stand jetzt: **18 Pins**, 13 auf "Handy Controller Test und Vergleich", 5 auf
+"Mobile Gaming Zubehoer". Alle sechs direkt bei der Erstellung als KI-modifiziert
+markiert, das spart das Nachziehen.
+
+Verworfen und im Protokoll begruendet: das nummerierte Produktraster, das
+zweithaeufigste Format der Geschenke-Kategorie. products.json fuehrt unter `img` nur
+Amazon-CDN-Adressen, eigene Produktbilder haben wir sechs. Amazon-Bilder auf Pinterest
+hochzuladen verstoesst gegen die PartnerNet-Bedingungen. Dafuer braeuchten wir eigene
+Produktfotos, das waere ein eigenes Vorhaben.
+
+## 20.12.2026 (Abend): Die Marke steht jetzt auf der eigenen Seite
+
+Die Bildmarke lag seit dem Pinterest-Konto im Repo und war auf smartphone-controller.com
+nirgends zu sehen; im Tab stand gar nichts, in Kopf und Fuss ein generisches Gamepad-Icon.
+Beides behoben (Commits `5e99c90` und `623287d`, beide live). Favicon-Satz aus
+`assets/img/brand/logo-mark.svg`: `favicon.ico` (16/32/48), `favicon.svg`,
+`apple-touch-icon.png`, zwei PWA-Stufen und `site.webmanifest`, live geprueft, alle 200,
+das Manifest als `application/manifest+json`. Kopf und Fuss tragen die echte Marke, inline
+und per Gate an die Datei gebunden.
+
+**Betriebsregel, die daraus folgt:** Wer die Bildmarke je aendert, muss
+`logo-mark-1024.png` neu rendern, dann `python3 scripts/gen_favicon.py --marke-bestaetigen`,
+dann `python3 scripts/gen_favicon.py`. Sonst weigert sich der Generator und verify wird rot.
+Grund: Kopf und Fuss haengen an der SVG, der ganze Rastersatz an der PNG, und vorher konnte
+das lautlos zu zwei verschiedenen Marken auf derselben Seite fuehren. `marke-stand.json`
+bindet beide aneinander.
+
+**Drei Gate-Funde nebenbei, alle ungefragt und alle belegt.** (1) Das §B5-Linkgate hatte
+Loch und Fehlalarm aus derselben Zeile: Es kannte drei Wurzeldateien als Namensliste, hielt
+jede andere fuer kaputt (516 Fehlalarme) und pruefte seine drei Namen nie gegen die Platte,
+ein geloeschtes robots.txt waere gruen geblieben. (2) Das Markengate verglich nur den Inhalt
+zwischen `<svg>` und `</svg>`; eine geaenderte `viewBox` haette die Marke auf 129 Seiten
+zerschnitten, bei gruenem verify. (3) Die Marke hatte zwei Quellen, nur eine war gegated.
+Alle drei nachgestellt, bestaetigt, geschlossen.
+
+**Offen, bewusst zurueckgestellt:** `sizes="48x48"` am ICO koennte ehrlicher
+`"16x16 32x32 48x48"` lauten; folgenlos, wuerde aber alle 129 Seiten neu schreiben. Und der
+statische No-JS-Header traegt weiter nur den Schriftzug ohne Bildmarke, weil sie dort rund
+129 kB ausgeliefertes Gewicht kostete fuer ein Zeichen, das `main.js` sofort danach setzt.
+Fuer JS-lose Crawler bleibt die Marke damit unsichtbar. Das Favicon steht statisch im
+`<head>` und ist davon nicht betroffen.
+
 # SPC STATUS
 
 > Lebendiges Session-Gedächtnis. Hält fest, was zuletzt passiert ist, was läuft und was als Nächstes kommt.
@@ -115,7 +164,7 @@ Regel: Ein Todo steht an genau EINEM Ort; diese Tabelle verlinkt nur. Neue Todos
 | **Eine Vorbedingung, die der Prueffling selbst stellt** | §A5/§A4 | **GESCHLOSSEN 01.10.:** Das og-Gate begann mit „hat die Seite ein Product-Schema?". Schema entfernen oder `@type` auf `Thing` setzen schaltete die komplette Bildpruefung ab — alle vier Bilder fremd, verify gruen. Vorbedingung haengt jetzt an Pfad/`detail`, und eine Produktseite OHNE Product-Schema ist selbst ein Befund. |
 | **Verwaiste Detailseiten hatten kein Gate** | §A1 | **GESCHLOSSEN 01.10.:** Die Liste wurde seit Langem berechnet und nie benutzt. Beim Einbau meldete sie prompt alle 10 Longtail-Seiten falsch — sie werden von `gen_longtail.py` gebaut, meine Bekannt-Menge kannte nur products.json. Korrigiert und an einer echten Waise rot bewiesen. |
 | **Das og:image-Gate liess sich mit einem Leerzeichen abschalten** | §A5 | **GESCHLOSSEN 01.10.:** `if '"@type": "Product"' not in _h` — ein Leerzeichen mehr (`"@type" : "Product"`) und das Gate war still. Damit stand der Ursprungsbefund wieder offen: fremdes Bild als og:image, twitter:image UND sichtbares Foto, alle vier Gates gruen. 15 Zeilen darueber parst das Schwestergate korrekt. Jetzt wird geparst. |
-| **Identitaetspruefung deckte 41 von 42 Seiten ab** | §A5 | **GESCHLOSSEN 01.10.:** `_name_passt()` stand hinter `if not _bilder: continue`. Ein Product-Schema OHNE image-Feld konnte beliebig behaupten, ein anderes Produkt zu sein — genau eine Seite im Repo hat so eins, und genau deshalb fiel es nicht auf. Dazu neu: `offers.url` traegt eine ASIN, die niemand prueffte, waehrend fuer `data-asin` genau das laengst geprueft wird. |
+| **Identitaetspruefung deckte 41 von 42 Seiten ab** | §A5 | **GESCHLOSSEN 01.10.:** `_name_passt()` stand hinter `if not _bilder: continue`. Ein Product-Schema OHNE image-Feld konnte beliebig behaupten, ein anderes Produkt zu sein — genau eine Seite im Repo hat so eins, und genau deshalb fiel es nicht auf. Dazu neu: `offers.url` traegt eine ASIN, die niemand pruefte, waehrend fuer `data-asin` genau das laengst geprueft wird. |
 | **`CHIP_REST`-Fix verengte die Pruefung** | §A1 | **GESCHLOSSEN 01.10.:** Ohne DOTALL fand das neue Muster zwei Faelle nicht mehr, die das alte meldete: Chipinhalt auf eigener Zeile und fehlendes `</span>` (dort frass der Schreiber zusaetzlich den naechsten Chip). Jetzt `[\s\S]`, Abbruch am oeffnenden `<span`, else-Zweig fuer "Label da, Chip nicht abgrenzbar". |
 | **Das Rohes-`<`-Gate war gegenueber seiner Begruendung invertiert** | §A2 | **GESCHLOSSEN 01.10.:** Es meldete `<10mm` (harmlos, der Parser behaelt den Text) und liess `<ab 20` durch (schaedlich, der Parser frisst bis zum naechsten `>`). Mit `html.parser` nachgemessen. Geprueft wird jetzt gegen die tatsaechlich verwendeten Elementnamen. |
 | **Review-Seiten hingen fuer ihre Identitaet an einer Behauptung der Seite** | §A1 | **GESCHLOSSEN 01.10.:** Allein ueber `data-asin` aufgeloest. Ein zweiter, legitimer Kauf-Button machte verify rot UND liess das og-Gate still durchlaufen. verify und sync loesen jetzt gleich auf: Pfad, dann `detail` aus products.json, erst dann ASIN. Dazu listenfest gegen `"@type": ["Product"]`, das verify mit TypeError abstuerzen liess. |
@@ -167,7 +216,7 @@ Regel: Ein Todo steht an genau EINEM Ort; diese Tabelle verlinkt nur. Neue Todos
 3. **Termin 27.-30.11. (Black-Friday-Wochenende):** Amazon-Screenshots der echten Preise unserer Top-Modelle → ich pflege die Deal-Sektion auf /black-friday/ live.
 4. **ERLEDIGT 06.10. (deine Entscheidung): Die sechs nicht kaufbaren Produkte bleiben im Sortiment** — „lass die kommen bestimmt wieder auf lager dann". Das trägt, weil die Seiten die Lage jetzt selbst sagen: Badge, Kaufleiste und `offers.availability` kommen aus `stock` und werden von Gates gehalten. **Offen bleibt davon nur die ASIN-Frage beim Backbone Pro:** Unser Affiliate-Link zeigt auf B0DQM23MLZ, und Amazon leitet von dort auf **B0GN92GV2Z** um. Solange das Produkt nicht lieferbar ist, kostet das nichts; sobald es zurückkommt, sollte die ASIN im Datenkern stimmen, sonst zählt ein Kauf womöglich nicht auf unser PartnerNet-Konto. Beim nächsten Vollabgleich (Anfang November) prüfe ich das mit und melde mich, wenn die Umleitung bestehen bleibt. Alter Stand (zur Nachvollziehbarkeit): `backbone-pro` · `gamesir-x3-pro` · `hellcool-controller` · `toaluea-trigger-joystick` → „Derzeit nicht verfügbar" · `turtle-beach-atom` → nur gebraucht (10,55 €) · `shanwan-metallic` → nur Drittanbieter. Beleg: `03-research/raw/amazon/2026-10-06-vollabgleich-42.md` Die Seiten sagen die Wahrheit, aber die Frage „drin lassen oder raus" ist deine: `backbone-pro` (nicht verfügbar **und** die ASIN leitet auf B0GN92GV2Z um — unser Affiliate-Link zeigt ins Leere) · `gamesir-x3-pro` · `hellcool-controller` · `toaluea-trigger-joystick` · `turtle-beach-atom` (nur gebraucht, 10,55 €) · `shanwan-metallic` (nur Drittanbieter, keine Buybox). Beim Backbone Pro hängt zusätzlich eine Black-Friday-Schwelle und mehrere Premium-Empfehlungen daran.
 5. **ERLEDIGT 20.12. (deine Entscheidung): Pins bleiben immer deutsch.** „Bitte weiterhin auf weitere Pins machen, immer auf Deutsch“. Kein englischer Strang. Deckt sich mit der Begründung: Links zeigen auf amazon.de, die Zielseiten sind deutsch.
-6. **NEU 20.12. — Pinterest-Tag:** Pinterest bietet ein Conversion-Pixel für die Seite an. Das ist ein Tracking-Skript und muss an den Consent-Banner, deshalb habe ich es NICHT installiert. Deine Entscheidung.
+6. **ERLEDIGT 20.12. — Pinterest-Tag ist eingebaut, hinter der Einwilligung.** Anzeigenkonto 549771126677, **Tag-ID 2613130703481**. Das Pixel laedt nur nach aktiver Zustimmung, gemeinsam mit GTM ueber eine einzige Stelle (`loadTracking`). Pinterests mitgelieferter Baustein wurde um zwei Teile gekuerzt: `{em: '<user_email_address>'}` (Enhanced Match, uebertraegt E-Mail-Adressen) und den `<noscript>`-Zaehlpixel, der ohne JavaScript und damit ohne Einwilligung feuern wuerde. Banner-Text deckt jetzt Statistik UND Marketing ab, Datenschutzerklaerung Abschnitt 7 entsprechend ergaenzt. **Neu dabei und eigentlich ueberfaellig: ein echter Widerruf.** Fusszeilen-Link „Cookie-Einstellungen“ holt das Banner zurueck, loescht bei Ablehnung die gesetzten `_ga`- und `_pin`-Cookies und laedt neu, damit bereits geladene Dienste nicht weiterlaufen. **Zusaetzlich raeumt `initConsent()` bei JEDEM Seitenaufruf mit `declined` erneut** -- das ist die Massnahme, die den Widerruf robust macht: Ein Pruefer hat gemessen, dass GA4 seine Sitzungskennung beim Entladen schreibt, also nach dem Raeumen, und der Rueckstand 400 Tage liegen bleibt. Lokal nicht nachstellbar, deshalb nicht weggewogen, sondern gegenstandslos gemacht. Vorher versprachen Banner und Datenschutzseite „jederzeit widerrufen“, der einzige Weg dahin war aber, die Browserdaten zu loeschen (Art. 7 Abs. 3 DSGVO). **Offen und nur mit Yasins Blick zu klaeren:** Im Pinterest-Konto ist „Automatisches Enhanced Match“ standardmaessig AN (E-Mail, Telefon, externe ID, Name, Anschrift, Geschlecht, Geburtsdatum). Zweimal abgeschaltet, beide Male stand es beim naechsten Oeffnen wieder an: Der Einrichtungsdialog setzt auf Standard zurueck, solange Pinterest das Tag nicht als installiert fuehrt. Deshalb behauptet die Datenschutzseite dazu NICHTS mehr, sondern nur noch das Beweisbare (unser Code uebertraegt keine Nutzerfelder). Nach dem Deploy, sobald das Tag feuert, erneut pruefen.
 7. **ERLEDIGT 20.12. (deine Entscheidung): KI-Kennzeichnung ist gesetzt.** „Ja, sind KI-generiert, zieh die Kennzeichnung nach“. „Als KI-modifiziert markieren“ steht jetzt auf allen zwölf Pins, Label pro Pin nachgesehen. Die Unter-Checkbox „KI-generierte Person oder Stimme“ bleibt aus. Der Schalter sitzt auch im Bearbeiten-Dialog veröffentlichter Pins: Drei-Punkte-Menü, „Pin bearbeiten“; die URL /pin/<id>/edit/ funktioniert nicht.
 8. **NEU 20.12. — KI-Kennzeichnung auf der Website selbst:** Auf Pinterest tragen jetzt alle Pins „KI-modifiziert“. Auf der Website steht an den Keyvisuals nichts, und das gilt nicht nur für die drei neuen, sondern für alle. Ob das reicht, ist eine Rechtsfrage (§C) und deine Entscheidung, nicht meine. Ich habe von mir aus nichts ergänzt, weil eine Kennzeichnung an jedem Artikelbild auch ein sichtbarer Eingriff ins Seitenbild wäre. Sag mir, ob ein knapper Hinweis rein soll, zum Beispiel eine Zeile in der Bildunterschrift oder ein Satz im Impressum, dann baue ich es.
 9. **Dauerhinweis:** Chrome offen lassen genügt — Bild-/Video-/Daten-Beschaffung läuft autonom (P-9/P-10).
