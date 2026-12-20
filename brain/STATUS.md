@@ -5,7 +5,7 @@
 > Lesereihenfolge für neue Sessions: INDEX.md → diese Datei → gezielt weiter.
 > Historie vor dem Brain (Juni bis 11.07.2026) ist unten als Kompakt-Archiv erhalten; Details liegen in den Chat-Verläufen.
 
-**Letzte Aktualisierung:** 2026-11-01 (**Tablet-Hub ausgebaut**, zweiter dünner Fund aus derselben Messung: 131 → 650 Wörter, fünf Prüfrunden, dabei drei live falsche Aussagen im Nachbarartikel gefunden. Davor am selben Tag: **Zubehör-Ast ausgebaut** — die Maßnahme aus GSC-Lauf 8. Vier Thin Pages auf Standard, neuer Generator mit sechs bewiesenen Mechanismen, Pattern P-19. Sieben Prüfrunden, 15 Blocker, alle berechtigt, keiner live. Davor am selben Tag: **GSC-Lauf 8 ausgewertet**: erster Klick seit Anfang August, Impressionen minus 55 % — fast vollständig die Startseite —, und zum dritten Mal in Folge liegt die stärkste Nachfrage auf der dünnsten Seite. Maßnahme 5 geparkt, Zubehör-Ast als nächster Bauschritt. Davor 2026-10-18: Vergleichsseiten. Davor 2026-10-06: **Vollabgleich über alle 42 Produkte**, selbst bei Amazon gelesen: 12 Preise · 29 Bewertungen · 6 Produkte nicht neu kaufbar · Datenstand auf Oktober 2026. Verfügbarkeit kommt jetzt aus dem Datenkern (`stock`), `scripts/preiswelle.py` zieht den Fließtext nach, `scripts/datenstand.py` hält den Datenstand an EINER Stelle. Vierzehn prüfbare Gates plus das neue Black-Friday-Schwellen-Gate, alle exit 0)
+**Letzte Aktualisierung:** 2026-12-20 (**Kanalwechsel auf Pinterest**, weil Google messbar nicht liefert: GSC selbst ausgelesen, 3 Monate 19.09.-18.12. ergeben **1 Klick, 222 Impressionen, Position 49,2** und **keine einzige von 80 Queries in den Top 20** (beste: 23,0 bei 1 Impression). Maßnahme 5 damit endgültig tot. Dafür steht jetzt ein Pinterest-Unternehmenskonto mit verifizierter Domain, erstem Logo der Marke überhaupt, zwei Pinnwänden und sechs Pins, deren Zahlen `scripts/gen_pins.py` gegen products.json prüft. Davor 2026-11-01: **Tablet-Hub ausgebaut**, zweiter dünner Fund aus derselben Messung: 131 → 650 Wörter, fünf Prüfrunden, dabei drei live falsche Aussagen im Nachbarartikel gefunden. Davor am selben Tag: **Zubehör-Ast ausgebaut** — die Maßnahme aus GSC-Lauf 8. Vier Thin Pages auf Standard, neuer Generator mit sechs bewiesenen Mechanismen, Pattern P-19. Sieben Prüfrunden, 15 Blocker, alle berechtigt, keiner live. Davor am selben Tag: **GSC-Lauf 8 ausgewertet**: erster Klick seit Anfang August, Impressionen minus 55 % — fast vollständig die Startseite —, und zum dritten Mal in Folge liegt die stärkste Nachfrage auf der dünnsten Seite. Maßnahme 5 geparkt, Zubehör-Ast als nächster Bauschritt. Davor 2026-10-18: Vergleichsseiten. Davor 2026-10-06: **Vollabgleich über alle 42 Produkte**, selbst bei Amazon gelesen: 12 Preise · 29 Bewertungen · 6 Produkte nicht neu kaufbar · Datenstand auf Oktober 2026. Verfügbarkeit kommt jetzt aus dem Datenkern (`stock`), `scripts/preiswelle.py` zieht den Fließtext nach, `scripts/datenstand.py` hält den Datenstand an EINER Stelle. Vierzehn prüfbare Gates plus das neue Black-Friday-Schwellen-Gate, alle exit 0)
 
 ---
 
@@ -166,7 +166,9 @@ Regel: Ein Todo steht an genau EINEM Ort; diese Tabelle verlinkt nur. Neue Todos
 2. **Key-Visuals für 2 neue Seiten** (bewährtes Muster, Download slug-benannt): (a) `geschenke-fuer-mobile-gamer`: "Eine elegante Geschenkbox mit Schleife neben einem Smartphone-Gaming-Controller auf dunkler navy-blauer Fläche, weiches blaues Akzentlicht, festliche Produktfotografie, 16:9" · (b) `black-friday`: "Smartphone-Gaming-Controller mit einem schlichten Preisschild-Anhänger auf dunkler navy-blauer Fläche, dramatisches blaues Akzentlicht, minimalistische Produktfotografie, 16:9"
 3. **Termin 27.-30.11. (Black-Friday-Wochenende):** Amazon-Screenshots der echten Preise unserer Top-Modelle → ich pflege die Deal-Sektion auf /black-friday/ live.
 4. **ERLEDIGT 06.10. (deine Entscheidung): Die sechs nicht kaufbaren Produkte bleiben im Sortiment** — „lass die kommen bestimmt wieder auf lager dann". Das trägt, weil die Seiten die Lage jetzt selbst sagen: Badge, Kaufleiste und `offers.availability` kommen aus `stock` und werden von Gates gehalten. **Offen bleibt davon nur die ASIN-Frage beim Backbone Pro:** Unser Affiliate-Link zeigt auf B0DQM23MLZ, und Amazon leitet von dort auf **B0GN92GV2Z** um. Solange das Produkt nicht lieferbar ist, kostet das nichts; sobald es zurückkommt, sollte die ASIN im Datenkern stimmen, sonst zählt ein Kauf womöglich nicht auf unser PartnerNet-Konto. Beim nächsten Vollabgleich (Anfang November) prüfe ich das mit und melde mich, wenn die Umleitung bestehen bleibt. Alter Stand (zur Nachvollziehbarkeit): `backbone-pro` · `gamesir-x3-pro` · `hellcool-controller` · `toaluea-trigger-joystick` → „Derzeit nicht verfügbar" · `turtle-beach-atom` → nur gebraucht (10,55 €) · `shanwan-metallic` → nur Drittanbieter. Beleg: `03-research/raw/amazon/2026-10-06-vollabgleich-42.md` Die Seiten sagen die Wahrheit, aber die Frage „drin lassen oder raus" ist deine: `backbone-pro` (nicht verfügbar **und** die ASIN leitet auf B0GN92GV2Z um — unser Affiliate-Link zeigt ins Leere) · `gamesir-x3-pro` · `hellcool-controller` · `toaluea-trigger-joystick` · `turtle-beach-atom` (nur gebraucht, 10,55 €) · `shanwan-metallic` (nur Drittanbieter, keine Buybox). Beim Backbone Pro hängt zusätzlich eine Black-Friday-Schwelle und mehrere Premium-Empfehlungen daran.
-5. **Dauerhinweis:** Chrome offen lassen genügt — Bild-/Video-/Daten-Beschaffung läuft autonom (P-9/P-10).
+5. **NEU 20.12. — Pin-Sprache entscheiden:** Du hast „halt **auch** auf englischer Sprache" gesagt, ich habe die ersten sechs Pins auf Deutsch gebaut. Grund: Die Links zeigen auf amazon.de, die Zielseiten sind deutsch. Englische Pins erreichen mehr Leute, aber der Traffic landet auf einer deutschen Seite und kauft kaum. Sag Bescheid, ob ich einen englischen Strang mit eigenen Pinnwänden danebenstelle (die würden dann sinnvollerweise auf englischsprachige Inhalte zeigen, die es noch nicht gibt).
+6. **NEU 20.12. — Pinterest-Tag:** Pinterest bietet ein Conversion-Pixel für die Seite an. Das ist ein Tracking-Skript und muss an den Consent-Banner, deshalb habe ich es NICHT installiert. Deine Entscheidung.
+7. **Dauerhinweis:** Chrome offen lassen genügt — Bild-/Video-/Daten-Beschaffung läuft autonom (P-9/P-10).
 (Erledigt & ausgetragen 27.07.: **6 Indexierungs-Anträge von Yasin gestellt 27.07.** (Kontrolle = gsc-loop Lauf 3 Punkt 3) · Autoren-Paket 19.07. (Foto-Tausch jederzeit möglich: autor.jpg in Downloads) · Rich-Results-Test 19.07. · alle Key-Visuals 19.07. — Prompt-Muster für künftige Artikel: Motiv + "auf dunkler navy-blauer Fläche, blaues Akzentlicht, Produktfotografie, 16:9", Download slug-benannt.)
 
 ## Später-Merkposten
@@ -176,7 +178,7 @@ Regel: Ein Todo steht an genau EINEM Ort; diese Tabelle verlinkt nur. Neue Todos
 - **offers-Feld in 6 Review-Schemas nachrüsten** (razer-kishi-v3-pro, backbone-pro, backbone-one-ps, gamesir-x3-pro, turtle-beach-atom, asus-rog-tessen): Diese älteren Reviews tragen kein `offers` im Product-Schema, damit fehlt das Preis-Snippet in den Suchergebnissen. Kein Verstoß (review + aggregateRating vorhanden), aber verschenkte Sichtbarkeit. Preise sind seit 21.07. alle belegt.
 - **Microsoft Clarity** (Heatmaps) via GTM nachrüsten — kein Code-Deploy nötig, erst wenn genug Traffic für auswertbare Daten da ist.
 - **3 freie AnswerThePublic-Anfragen** ungenutzt — aufheben für gezielte Keyword-Vertiefung (z. B. vor Blog-Neuartikeln).
-- Pinterest-Mini-Test (Q4) · TikTok/Shorts-Unboxings · Scheduled-Loop-Automatisierung (nach 2–3 manuellen Läufen je Loop).
+- ~~Pinterest-Mini-Test (Q4)~~ **erledigt 20.12.**, Konto steht und ist bestückt · TikTok/Shorts-Unboxings · Scheduled-Loop-Automatisierung (nach 2–3 manuellen Läufen je Loop).
 
 ---
 
@@ -267,6 +269,33 @@ Regel: Ein Todo steht an genau EINEM Ort; diese Tabelle verlinkt nur. Neue Todos
 ---
 
 ## Nächster geplanter Schritt
+
+**Stand 20.12.: Pinterest steht, Google ist als Hauptkanal abgeschrieben.** Die Messung ist
+eindeutig: drei Monate, 1 Klick, 222 Impressionen, Ø Position 49,2, und von 80 Queries
+liegt keine in den Top 20. Die beste steht auf 23,0 mit einer Impression. Es gibt nichts,
+was sich über Titel oder Snippets heben ließe, weil nichts in Reichweite ist.
+
+**Das Konto ist vollständig eingerichtet:** `de.pinterest.com/smartphonecontroller`,
+Unternehmenskonto (Typ Content-Creator, Ziel Website-Traffic), Bildmarke als Profilbild
+(`assets/img/brand/logo-mark.svg` — die Marke hatte vorher **kein** Logo), Kurzinfo mit
+Keywords, Domain über Meta-Tag in `index.html` verifiziert. Zwei Pinnwände, sechs Pins,
+alle mit Ziel-URL und von Pinterest selbst angehängtem `utm_source=Pinterest`.
+
+**Nächster Schritt:** In 7 bis 14 Tagen die ersten Pinterest-Zahlen lesen (Impressionen,
+Outbound-Klicks pro Pin) und daraus entscheiden, welche Pin-Sorte nachgebaut wird. Erst
+danach mehr Pins, nicht vorher auf Verdacht. Die Pin-Vorlage steht, ein weiterer Satz
+kostet nur noch Text.
+
+**Braucht Yasin:** die Pin-Sprache (Deutsch zuerst oder Englisch parallel, Begründung im
+Protokoll), die Pinterest-Tag-Frage (Conversion-Pixel = Consent-Thema), dazu weiterhin die
+abxylute-S8-Frage und die vier unbelegten Gewichtsangaben.
+
+**Offener Merkposten:** Die Pins tragen Preise. Ändert sich `products.json`, meldet
+`python3 scripts/gen_pins.py --check` das, aber die **bereits veröffentlichten** Pins auf
+Pinterest ändern sich nicht von selbst und müssen dann ersetzt werden.
+
+---
+
 
 **Stand 01.11. (drittes Paket): `/controller/tablet/` ist gebaut, 131 → 650 Wörter.** Neu `scripts/gen_tablet_hub.py` und `scripts/seitenbau.py` als geteiltes Modul (Grammatik aus P-19, Schema-Renderer, Mass-Gate, Beleg-Umgebungsprüfung). Die Extraktion ist AST-geprüft verhaltensneutral, `gen_vergleich.py` und `gen_zubehoer_sections.py` erzeugen unverändert dieselben Dateien.
 
