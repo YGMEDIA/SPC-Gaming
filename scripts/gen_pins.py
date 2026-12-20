@@ -69,6 +69,52 @@ VORLAGE = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>
 </body></html>"""
 
 
+# Vorlage B: Foto oben in voller Staerke, Text darunter auf Navy.
+# Warum zweigeteilt statt Vollflaeche mit Schleier: Die Keyvisuals liegen als
+# 1600x900 vor. Ein randfuellender 1000x1500-Pin muesste sie auf 167 Prozent
+# hochrechnen, das wird weich und braucht dann einen dunklen Schleier, der das
+# Foto ohnehin zudeckt. Das 1000x790-Panel ist in beiden Achsen eine
+# Verkleinerung, bleibt also scharf, und das Foto bleibt sichtbar.
+VORLAGE_FOTO = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>
+  * {{ margin:0; padding:0; box-sizing:border-box }}
+  html,body {{ width:{b}px; height:{h}px; overflow:hidden }}
+  body {{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#0b2540; color:#fff }}
+  .panel {{ position:relative; height:790px; background:url("{bild}") center/cover no-repeat }}
+  .panel .oben {{ position:absolute; inset:0 0 auto 0; height:210px;
+    background:linear-gradient(180deg, rgba(11,37,64,.82) 0%, rgba(11,37,64,0) 100%) }}
+  .panel .unten {{ position:absolute; inset:auto 0 0 0; height:240px;
+    background:linear-gradient(180deg, rgba(11,37,64,0) 0%, #0b2540 100%) }}
+  .marke {{ position:absolute; top:46px; left:62px; z-index:2;
+    display:flex; align-items:center; gap:16px }}
+  .marke img {{ width:62px; height:62px; border-radius:15px; display:block }}
+  .marke span {{ font-size:26px; font-weight:700 }}
+  .eyebrow {{ position:absolute; left:62px; bottom:50px; z-index:2; background:#0a7ef0;
+    font-size:25px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase;
+    padding:12px 23px; border-radius:9px }}
+  .text {{ height:710px; padding:46px 62px 54px; display:flex; flex-direction:column }}
+  .kopf {{ margin:auto 0 }}
+  h1 {{ font-size:{groesse}px; line-height:1.07; font-weight:800; letter-spacing:-1.5px }}
+  .unter {{ margin-top:26px; font-size:33px; line-height:1.42; color:#cfe3f7; font-weight:500 }}
+  .fuss {{ display:flex; align-items:center; justify-content:space-between;
+    border-top:3px solid rgba(255,255,255,.2); padding-top:26px }}
+  .fuss .dom {{ font-size:30px; font-weight:800 }}
+  .fuss .cta {{ font-size:26px; font-weight:700; color:#0b2540; background:#fff;
+    padding:14px 27px; border-radius:999px }}
+</style></head><body>
+  <div class="panel">
+    <div class="oben"></div><div class="unten"></div>
+    <div class="marke"><img src="{logo}"><span>smartphone-controller.com</span></div>
+    <div class="eyebrow">{eyebrow}</div>
+  </div>
+  <div class="text">
+    <div class="kopf"><h1>{titel}</h1><div class="unter">{unter}</div></div>
+    <div class="fuss"><span class="dom">smartphone-controller.com</span>
+      <span class="cta">{cta}</span></div>
+  </div>
+</body></html>"""
+
+
 def datauri(pfad):
     typ = mimetypes.guess_type(pfad)[0] or "application/octet-stream"
     with open(pfad, "rb") as f:
@@ -89,7 +135,23 @@ def werte():
     w['guenstig'], w['p_guenstig'] = hole('8bitdo-ultimate-2c')
     _, w['p_kuehler_gut'] = hole('black-shark-funcooler')
     w['n_tablet'] = sum(1 for p in ps if 'tablet' in (p.get('worksOn') or []))
-    w['n_ctrl'] = sum(1 for p in ps if pd.text(p, 'type') == 'controller')
+    ctrl = [p for p in ps if pd.text(p, 'type') == 'controller']
+    w['n_ctrl'] = len(ctrl)
+
+    # Hall-Effect zaehlt NUR ueber die Zeile ["Sticks", "Hall-Effect"]. Der Razer
+    # Kishi Ultra fuehrt ["Trigger", "Hall-Effect"] und gehoert deshalb nicht dazu.
+    # Eine Textsuche nach "hall" wuerde ihn mitzaehlen und 12 statt 11 ergeben,
+    # im Widerspruch zu /blog/hall-effect-erklaert/.
+    def hall_sticks(p):
+        return any(len(z) > 1 and z[0] == 'Sticks' and 'Hall' in str(z[1])
+                   for z in (p.get('specs') or []))
+
+    hs = [p for p in ctrl if hall_sticks(p)]
+    w['n_hall'] = len(hs)
+    w['p_hall_billig'] = min(pd.preis_zahl(p) for p in hs)
+    kpreise = [pd.preis_zahl(p) for p in ctrl if pd.preis_zahl(p)]
+    w['p_ctrl_min'], w['p_ctrl_max'] = min(kpreise), max(kpreise)
+    w['p_min_alles'] = min(pd.preis_zahl(p) for p in ps if pd.preis_zahl(p))
     return w
 
 
@@ -100,6 +162,8 @@ BELEGE = {
     'p_kuehler_teuer': 70, 'kuehler_teuer_sterne': 3.3, 'p_kuehler_gut': 30,
     'p_guenstig': 28, 'guenstig_sterne': 4.6,
     'n_tablet': 3, 'n_ctrl': 28,
+    'n_hall': 11, 'p_hall_billig': 28,
+    'p_ctrl_min': 23, 'p_ctrl_max': 190, 'p_min_alles': 7,
 }
 
 
@@ -111,6 +175,9 @@ def pruefe(w):
         'p_kuehler_gut': w['p_kuehler_gut'],
         'p_guenstig': w['p_guenstig'], 'guenstig_sterne': w['guenstig'][0],
         'n_tablet': w['n_tablet'], 'n_ctrl': w['n_ctrl'],
+        'n_hall': w['n_hall'], 'p_hall_billig': w['p_hall_billig'],
+        'p_ctrl_min': w['p_ctrl_min'], 'p_ctrl_max': w['p_ctrl_max'],
+        'p_min_alles': w['p_min_alles'],
     }
     abweichung = {k: (v, ist[k]) for k, v in BELEGE.items() if ist[k] != v}
     return abweichung
@@ -146,8 +213,61 @@ def pins(w):
     ]
 
 
-def rendere(ziel, name, bild, eyebrow, titel, unter, cta, groesse):
-    doc = VORLAGE.format(
+# Satz B: sechs Fragen, die Leute wirklich stellen, auf Seiten, die es gibt.
+# Drei Quellen: die Fragencluster aus der KeywordTool-Recherche vom 20.12.
+# ("are mobile controllers worth it", "what mobile games have controller
+# support"), die Search-Console-Nachfrage (hall effect joystick/controller/
+# sticks zusammen 22 Impressionen, der groesste echte Cluster) und der
+# Pinterest-Klassiker Geschenkeratgeber.
+def pins2(w):
+    return [
+        ("de2-lohnt", "blog/was-ist-ein-smartphone-controller.jpg", "Grundlagen",
+         "Lohnt sich ein Handy-Controller wirklich?",
+         f"Was er bringt, was er nicht bringt, und für wen er sich nicht lohnt. "
+         f"{w['n_ctrl']} Modelle im Test.", "Antwort lesen", 76),
+        ("de2-spiele", "blog/controller-mit-handy-verbinden.jpg", "Spiele-Liste",
+         "Welche Handyspiele unterstützen einen Controller?",
+         "Die große Übersicht, samt den Ausnahmen, bei denen es trotz Versprechen "
+         "nicht läuft.", "Zur Liste", 70),
+        ("de2-hall", "blog/hall-effect-vs-tmr.jpg", "Nachgezählt",
+         f"{w['n_hall']} von {w['n_ctrl']} Controllern haben Hall-Effect-Sticks",
+         f"Drift-Schutz gibt es ab {w['p_hall_billig']} Euro. Woran du ihn erkennst, "
+         "und wann er dir nichts bringt.", "Erklärung lesen", 74),
+        ("de2-verbindet", "blog/controller-verbindet-nicht.jpg", "Problemlösung",
+         "Controller verbindet sich nicht mit dem Handy?",
+         "Die häufigsten Ursachen der Reihe nach, von der Hülle bis zum falschen "
+         "Bluetooth-Modus.", "Zur Lösung", 72),
+        ("de2-preis", "blog/guenstige-handy-controller.jpg", "Preise 2026",
+         "Was kostet ein guter Handy-Controller?",
+         f"Von {w['p_ctrl_min']} bis {w['p_ctrl_max']} Euro reicht die Spanne im Test. "
+         "Wo der Aufpreis etwas bringt, und wo nicht.", "Preise ansehen", 78),
+        ("de2-geschenk", "blog/mobile-gaming-setup.jpg", "Geschenkideen",
+         "Geschenke für Mobile Gamer, ehrlich sortiert",
+         f"Ab {w['p_min_alles']} Euro geht es los, nach oben ist viel Luft. "
+         "Mit dem, wovon wir abraten.", "Ideen ansehen", 76),
+    ]
+
+
+# Wohin jeder Pin verlinkt. Steht hier, damit das Ziel beim Hochladen nicht aus
+# dem Gedaechtnis kommt; main() druckt es mit aus.
+ZIELE = {
+    "de-android": "/vergleich/beste-android-controller/",
+    "de-iphone": "/vergleich/beste-iphone-controller/",
+    "de-budget": "/vergleich/beste-budget-controller/",
+    "de-sleeves": "/zubehoer/finger-sleeves/",
+    "de-kuehler": "/zubehoer/handy-kuehler/",
+    "de-tablet": "/controller/tablet/",
+    "de2-lohnt": "/blog/was-ist-ein-smartphone-controller/",
+    "de2-spiele": "/blog/welche-spiele-controller/",
+    "de2-hall": "/blog/hall-effect-erklaert/",
+    "de2-verbindet": "/blog/controller-verbindet-nicht/",
+    "de2-preis": "/blog/was-kostet-ein-handy-controller/",
+    "de2-geschenk": "/blog/geschenke-fuer-mobile-gamer/",
+}
+
+
+def rendere(ziel, vorlage, name, bild, eyebrow, titel, unter, cta, groesse):
+    doc = vorlage.format(
         b=BREITE, h=HOEHE, groesse=groesse,
         bild=datauri(os.path.join(ROOT, 'assets/img', bild)),
         logo=datauri(os.path.join(ROOT, 'assets/img/brand/logo-mark-512.png')),
@@ -188,9 +308,10 @@ def main():
     if not os.path.exists(CHROME):
         print(f"Chrome nicht gefunden: {CHROME}")
         return 2
-    for p in pins(w):
-        print(" ", rendere(ziel, *p))
-    print(f"\n{len(pins(w))} Pins in {ziel}")
+    alle = [(VORLAGE, p) for p in pins(w)] + [(VORLAGE_FOTO, p) for p in pins2(w)]
+    for vorlage, p in alle:
+        print(f"  {rendere(ziel, vorlage, *p)}  ->  {ZIELE[p[0]]}")
+    print(f"\n{len(alle)} Pins in {ziel}")
     return 0
 
 
