@@ -1,3 +1,43 @@
+## 21.12.2026 (spaeter): Alle 18 Altpins geprueft, zwoelf waren falsch
+
+Yasins Auftrag nach dem Satz-D-Befund: „ja mach die restlichen 18 auch." Alle 18 gegen
+den **sichtbaren** Text ihrer Zielseiten geprueft. **Zwoelf von achtzehn mussten korrigiert
+werden**, zwei Drittel, nach aehnlicher Quote wie bei Satz D (vier von sechs).
+
+Die schwersten: `de-tablet` sagte „nur bei **einem einzigen** steht die Groessengrenze",
+die Seite sagt „**alle drei** nennen eine Grenze". `de3-finder` versprach „nennt die
+Schwaechen dazu", im ganzen Quelltext der Finder-Seite steht **kein** Schwaechen-Wort.
+`de2-lohnt` warb mit „28 Modelle im Test", die 28 kommt dort **nirgends** vor.
+
+Die Wendung „im Test" stand in **sieben** der achtzehn Pins und verursachte fuenf Befunde
+allein. Die Seiten sagen „42 Modelle im Sortiment", und `ueber-uns/index.html:67` sagt
+13 Tests + 29 Kurzchecks. Jetzt null Treffer
+fuer „im Test" im Generator. Merksatz: Ein Superlativ kann stimmen und sein Bezugswort
+trotzdem falsch sein.
+
+**Zwei Fehler von mir, vom Pruefer gefunden:** Bei `de2-geschenk` habe ich eine **belegte**
+Aussage gestrichen („wovon wir abraten"), weil meine Wortliste den Abschnitt „Die zwei
+klassischen Fehlkaeufe" nicht traf. §A5 in der Gegenrichtung. Bei `de3-duell` habe ich mich
+verzaehlt: Die Seite nennt drei Backbone, nicht zwei; ungedeckt war nur die 5 und das
+Verhaeltnis „5:3".
+
+**Neues Gate `pruefe_zielseiten()`**, das selbst zweimal nachgeschaerft werden musste:
+(1) Es prueefte die **Heldenzahl nicht**, wenn sie reine Ziffern war, also genau das Feld
+von Regel 3. (2) Es suchte **Teilstrings** und fand „elf" in „helfen" — der Fehler, vor dem
+§A5 Vorschrift 3 warnt, im Pruefwerkzeug selbst. Jetzt 26 statt 24 geprueften Zahlen, mit
+Wortgrenzen, und der Docstring nennt den gemessenen Deckungsraum statt „zuverlaessig".
+
+**Pinterest ist eine eigene Fehlerflaeche.** Titel und Beschreibungen dort tragen dieselben
+Behauptungen wie die Bilder, auch bei Pins, deren Bild haelt. `de-iphone` versprach in der
+Beschreibung „mindestens zwei echten Schwaechen pro Modell" bei 5 Karten und 0 Schwaechen,
+`de-budget` „den Abstrichen" bei 3 Karten und 0 Schwaechen. **Beide live korrigiert.**
+
+**Naechster geplanter Schritt:** (1) **Zwoelf Pins auf Pinterest ersetzen** (Bild laesst
+sich dort nicht tauschen, also loeschen und neu hochladen; Analytics sagt „Keine Daten in
+den vergangenen 30 Tagen", es geht nichts verloren) und die fuenf neuen aus Satz D
+hochladen, alle mit KI-Kennzeichnung. (2) Der sechste Satz-D-Pin, sobald das
+ChatGPT-Kontingent zurueck ist.
+
 ## 21.12.2026: Satz D, Lebensfotos, und ein Pruefbefund, der weiter reicht
 
 Recherchepunkt 6 der Pinterest-Analyse ("Menschen und echte Raeume statt freigestelltem

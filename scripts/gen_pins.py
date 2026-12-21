@@ -46,6 +46,7 @@ Aufruf:  python3 scripts/gen_pins.py [zielordner]
 """
 import base64
 import html
+import re
 import json
 import mimetypes
 import os
@@ -273,8 +274,14 @@ def werte():
     w['p_min_alles'] = min(pd.preis_zahl(p) for p in ps if pd.preis_zahl(p))
     w['n_alles'] = len(ps)
     w['n_zubehoer'] = sum(1 for p in ps if pd.text(p, 'type') == 'zubehoer')
-    w['n_gamesir'] = sum(1 for p in ctrl if pd.text(p, 'brand') == 'GameSir')
-    w['n_backbone'] = sum(1 for p in ctrl if pd.text(p, 'brand') == 'Backbone')
+    # Der Testsieger der Duell-Seite. Eine fruehere Fassung des Pins warb mit
+    # "5 GameSir gegen 3 Backbone": Nachgezaehlt war davon nur die 5 ungedeckt.
+    # Die Seite nennt 4 der 5 GameSir namentlich, aber alle DREI Backbone
+    # ("Backbone startet bei 63 € fuer den One, die PlayStation Edition liegt bei
+    # 75 €, und der kabellose Backbone Pro kostet stolze 190 €"). Ungedeckt war
+    # ausserdem das Verhaeltnis "5:3", das als solches nirgends steht. Regel 1.
+    # Der Testsieger-Preis dagegen steht sichtbar im Lead.
+    _, w['p_testsieger'] = hole('gamesir-g8-galileo')
 
     return w
 
@@ -287,7 +294,7 @@ BELEGE = {
     'n_tablet': 3, 'n_ctrl': 28,
     'n_hall': 11, 'p_hall_billig': 28,
     'p_ctrl_min': 23, 'p_ctrl_max': 190, 'p_min_alles': 7,
-    'n_alles': 42, 'n_zubehoer': 14, 'n_gamesir': 5, 'n_backbone': 3,
+    'n_alles': 42, 'n_zubehoer': 14, 'p_testsieger': 68,
 }
 
 def pruefe(w):
@@ -302,10 +309,127 @@ def pruefe(w):
         'p_ctrl_min': w['p_ctrl_min'], 'p_ctrl_max': w['p_ctrl_max'],
         'p_min_alles': w['p_min_alles'],
         'n_alles': w['n_alles'], 'n_zubehoer': w['n_zubehoer'],
-        'n_gamesir': w['n_gamesir'], 'n_backbone': w['n_backbone'],
+        'p_testsieger': w['p_testsieger'],
     }
     abweichung = {k: (v, ist[k]) for k, v in BELEGE.items() if ist[k] != v}
     return abweichung
+
+
+# Deutsche Zahlwoerter, mit denen eine Seite dieselbe Zahl schreiben darf. Die
+# Tablet-Seite sagt "drei der 28 Controller", der Pin sagt "3 von 28". Dieselbe
+# Aussage, andere Schreibweise, und ohne diese Liste waere das ein Fehlalarm.
+ZAHLWORT = {1: 'ein', 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs',
+            7: 'sieben', 8: 'acht', 9: 'neun', 10: 'zehn', 11: 'elf',
+            12: 'zwölf', 13: 'dreizehn', 14: 'vierzehn'}
+
+
+def seitentext(url):
+    """Sichtbarer Text einer Zielseite. Scripte, Stile und Kommentare fliegen raus,
+    denn genau dort steht auch die Meta-Beschreibung, die laut Vorschrift Regel 1
+    NICHT als Beleg zaehlt."""
+    pfad = os.path.join(ROOT, url.strip('/'), 'index.html')
+    if not os.path.exists(pfad):
+        return None
+    h = open(pfad, encoding='utf-8').read()
+    h = re.sub(r'<(script|style|template)\b.*?</\1>', ' ', h, flags=re.S | re.I)
+    h = re.sub(r'<!--.*?-->', ' ', h, flags=re.S)
+    h = re.sub(r'<head\b.*?</head>', ' ', h, flags=re.S | re.I)
+    h = re.sub(r'<[^>]+>', ' ', h)
+    return re.sub(r'\s+', ' ', html.unescape(h))
+
+
+def steht_drin(seite, form):
+    """Steht diese Zahl als EIGENES Wort auf der Seite, nicht als Teilstueck?
+
+    §A5 Vorschrift 3: Wo eine Identitaet gemeint ist, gehoert ein Gleichheitszeichen
+    hin, kein Teilstring. Die erste Fassung dieser Pruefung hat genau dagegen
+    verstossen: Sie suchte "elf" (das Zahlwort zu 11) per `in` und fand es in
+    "helfen". Ebenso "ein" in "deinem", "acht" in "beachten", "vier" in "vierzehn".
+    Drei der damals 24 gruenen Treffer waren solche Zufaelle. Ein Gate, das den
+    Fehler begeht, vor dem die Constitution warnt, ist schlimmer als keines.
+    """
+    if form[0].isdigit():
+        # Links kein Trennzeichen und keine Ziffer, rechts weder Ziffer noch ein
+        # Trennzeichen mit Ziffer dahinter: 14 trifft weder in 142 noch in 14,90.
+        return re.search(r'(?<![\d.,])' + re.escape(form) + r'(?![\d]|[.,]\d)',
+                         seite) is not None
+    # Zahlwoerter ohne Ruecksicht auf Gross-/Kleinschreibung: /blog/hall-effect-erklaert/
+    # beginnt den Satz mit "Elf der 28 Controller". Die strengere Wortgrenze hat
+    # diesen Fall beim ersten Lauf gemeldet, und zwar zu Recht: Der Pin stimmt,
+    # der Vergleich war zu eng.
+    return re.search(r'\b' + re.escape(form) + r'\b', seite, re.IGNORECASE) is not None
+
+
+def pruefe_zielseiten(w):
+    """Jede Zahl auf einem Pin muss auf seiner Zielseite sichtbar vorkommen.
+
+    Das ist das Maschinen-Gate zu Regel 1 der Vorschrift oben. pruefe() vergleicht
+    die Pin-Zahlen mit products.json und merkt deshalb NICHT, wenn eine Zahl zwar
+    stimmt, auf der Zielseite aber nirgends auftaucht. Genau so stand wochenlang
+    "5 GameSir gegen 3 Backbone" live: im Datenkern richtig, auf der Duell-Seite
+    unsichtbar. Hier faellt das auf.
+
+    WAS DIESES GATE NICHT KANN, damit niemand mehr hineinliest als drinsteht:
+      * Einstellige Zahlen werden uebersprungen. Eine "5" steht auf fast jeder
+        Seite irgendwo ("4,2 von 5 Sternen"), der Treffer beweist also nichts.
+        Der alte Pin "5 GameSir gegen 3 Backbone" waere hier NICHT aufgefallen;
+        gefunden hat ihn Handarbeit. Lieber uebersprungen als ein Gruen, das
+        nichts bedeutet.
+      * Zahlwoerter im Pin ("Zwei Modelle") werden nicht geprueft, nur Ziffern.
+        Umgekehrt darf die SEITE ihre Zahl als Wort schreiben, aber nur bei ganzen
+        Zahlen und wegen der Einstelligen-Regel praktisch nur fuer 10 bis 14.
+        Nie fuer Dezimalzahlen: "vier" ist kein Beleg fuer 4,6.
+      * Eine Aussage ueber "jedes" oder "alle" bleibt ganz Handarbeit, dafuer
+        gibt es Regel 2. Ein Gate kann zaehlen, aber nicht lesen, worauf sich
+        das "jedes" bezieht.
+      * ES PRUEFT ANWESENHEIT, NICHT BEDEUTUNG, und das ist die wichtigste
+        Grenze. Gemessen ueber alle 23 Zielseiten steht im Mittel rund ein
+        Fuenftel aller zweistelligen Zahlen irgendwo auf einer beliebigen Seite,
+        auf /produkte/ sogar weit ueber die Haelfte; dreistellig faellt das auf
+        etwa ein Prozent, dort ist die Pruefung scharf. Ein Gruen bei einer
+        zweistelligen Zahl kann also Zufall sein: Die 14 von de3-zubehoer trifft
+        auch den Preis "7 € bis 14 €" statt der Stueckzahl. Und "42 Modelle im
+        Sortiment" steht im Kopf fast jeder Seite, eine falsche 42 kann das Gate
+        nirgends fangen. §A5 vierte Belegpruefung (stimmt die Umgebung des
+        Treffers mit der Richtung der Aussage ueberein?) bleibt Handarbeit.
+    Es faengt also eine Sorte Fehler, und auch die nicht luckenlos: mehrstellige
+    Zahlen, die der Pin behauptet und die Zielseite nirgends zeigt. Das sind die,
+    die beim naechsten Preis-Update still auseinanderlaufen. Wer mehr daraus
+    liest, als hier steht, verlaesst sich auf ein Gruen, das es nicht gibt.
+    """
+    befunde = []
+    geprueft = 0
+    alle = pins(w) + pins2(w) + pins3(w) + pins4(w)
+    for eintrag in alle:
+        slug = eintrag[0]
+        url = ZIELE[slug]
+        seite = seitentext(url)
+        if seite is None:
+            befunde.append((slug, url, 'Zielseite fehlt'))
+            continue
+        # NICHT str(f).isdigit(): das warf auch die Heldenzahl '42' raus, also genau
+        # das Feld, fuer das Regel 3 der Vorschrift geschrieben wurde. Die Schrift-
+        # groesse ist der einzige int, die Heldenzahl immer str.
+        text = ' '.join(str(f) for f in eintrag[2:] if not isinstance(f, int))
+        for roh in re.findall(r'\d[\d.]*(?:,\d+)?', text):
+            if roh.rstrip('.') in ('2026', '2025'):      # Jahreszahl im Eyebrow
+                continue
+            if len(re.sub(r'\D', '', roh)) < 2:          # einstellig, siehe oben
+                continue
+            geprueft += 1
+            formen = {roh, roh.replace('.', ''), roh.replace(',', '.')}
+            # NUR fuer ganze Zahlen. Eine fruehere Fassung schnitt bei 4,6 alles ab
+            # dem Komma ab und liess "vier" als Schreibweise gelten. Da jede Sternzahl
+            # in diesem Sortiment mit 3 oder 4 beginnt und "drei" auf 14 von 23
+            # Zielseiten eigenstaendig vorkommt, waere eine FALSCHE Bewertung auf gut
+            # der Haelfte der Seiten allein dadurch gruen geworden, dass die Seite
+            # irgendwo "drei" schreibt. §A5 Vorschrift 1: Wer eine Ableitung erlaubt,
+            # misst ihren Deckungsraum.
+            if roh.isdigit() and int(roh) in ZAHLWORT:
+                formen.add(ZAHLWORT[int(roh)])
+            if not any(f and steht_drin(seite, f) for f in formen):
+                befunde.append((slug, url, f'"{roh}" steht nicht im sichtbaren Text'))
+    return befunde, geprueft
 
 def pins(w):
     S, A = pd.sterne_text, pd.anzahl_text
@@ -321,10 +445,10 @@ def pins(w):
          "Zur Bestenliste", 90),
         ("de-budget", "blog/guenstige-handy-controller.jpg", "Unter 50 Euro",
          "Gute Handy-Controller unter 50 Euro",
-         f"Der bestbewertete Controller im Test kostet {w['p_guenstig']} Euro "
+         f"Der bestbewertete Controller im Sortiment kostet {w['p_guenstig']} Euro "
          f"und hat {S(w['guenstig'][0])} Sterne.", "Preise ansehen", 86),
         ("de-sleeves", "blog/finger-sleeves-sinnvoll.jpg", "Überraschend",
-         f"Das meistbewertete Produkt im Test kostet {w['p_sleeves']} Euro",
+         f"Das meistbewertete Produkt im Sortiment kostet {w['p_sleeves']} Euro",
          f"{A(w['sleeves'][1])} Amazon-Bewertungen bei {S(w['sleeves'][0])} Sternen. "
          "Kein Controller kommt da ran.", "Warum das so ist", 84),
         ("de-kuehler", "blog/handy-kuehler-sinnvoll.jpg", "Ehrlich geprüft",
@@ -333,7 +457,8 @@ def pins(w):
          f"kostet {w['p_kuehler_gut']}. Alle Zahlen offen.", "Vergleich ansehen", 82),
         ("de-tablet", "blog/controller-fuer-tablet.jpg", "Nachgezählt",
          f"Nur {w['n_tablet']} von {w['n_ctrl']} Controllern passen ans Tablet",
-         "Und nur bei einem einzigen steht die Größengrenze im Datenblatt.",
+         "Alle drei nennen eine Grenze, aber in verschiedenen Maßen: 8 Zoll bei "
+         "zweien, 215 mm beim dritten.",
          "Welche das sind", 84),
     ]
 
@@ -347,8 +472,8 @@ def pins2(w):
     return [
         ("de2-lohnt", "blog/was-ist-ein-smartphone-controller.jpg", "Grundlagen",
          "Lohnt sich ein Handy-Controller wirklich?",
-         f"Was er bringt, was er nicht bringt, und für wen er sich nicht lohnt. "
-         f"{w['n_ctrl']} Modelle im Test.", "Antwort lesen", 76),
+         "Was er bringt, was er nicht bringt, und für wen er sich nicht lohnt. "
+         "Clip-Controller und Bluetooth-Gamepad im Vergleich.", "Antwort lesen", 76),
         ("de2-spiele", "blog/controller-mit-handy-verbinden.jpg", "Spiele-Liste",
          "Welche Handyspiele unterstützen einen Controller?",
          "Die große Übersicht, samt den Ausnahmen, bei denen es trotz Versprechen "
@@ -363,12 +488,14 @@ def pins2(w):
          "Bluetooth-Modus.", "Zur Lösung", 72),
         ("de2-preis", "blog/guenstige-handy-controller.jpg", "Preise 2026",
          "Was kostet ein guter Handy-Controller?",
-         f"Von {w['p_ctrl_min']} bis {w['p_ctrl_max']} Euro reicht die Spanne im Test. "
+         f"Die {w['n_ctrl']} Controller im Sortiment kosten zwischen "
+         f"{w['p_ctrl_min']} und {w['p_ctrl_max']} Euro. "
          "Wo der Aufpreis etwas bringt, und wo nicht.", "Preise ansehen", 78),
         ("de2-geschenk", "blog/mobile-gaming-setup.jpg", "Geschenkideen",
          "Geschenke für Mobile Gamer, ehrlich sortiert",
          f"Ab {w['p_min_alles']} Euro geht es los, nach oben ist viel Luft. "
-         "Mit dem, wovon wir abraten.", "Ideen ansehen", 76),
+         "Nach Preisklassen sortiert, mit den zwei klassischen Fehlkäufen.",
+         "Ideen ansehen", 76),
     ]
 
 # Wohin jeder Pin verlinkt. Steht hier, damit das Ziel beim Hochladen nicht aus
@@ -378,21 +505,21 @@ def pins3(w):
     Der achte Wert je Zeile ist die grosse Zahl; leer heisst, die Schlagzeile trägt allein."""
     return [
         ("de3-sortiment", "blog/mobile-gaming-setup.jpg", "Das Sortiment",
-         "Modelle im Test, ehrlich sortiert",
+         "Modelle im Sortiment, ehrlich sortiert",
          f"{w['n_ctrl']} Controller und {w['n_zubehoer']} Zubehörteile auf einer Seite, "
          "jedes mit Preis und eigenem Kurzcheck oder Test.",
          "Alle ansehen", 72, str(w['n_alles'])),
 
         ("de3-duell", "blog/gamesir-oder-backbone.jpg", "Markenduell",
          "GameSir oder Backbone?",
-         f"{w['n_gamesir']} GameSir gegen {w['n_backbone']} Backbone im Test. Wer gewinnt, "
-         "hängt weniger vom Preis ab als von deinem Handy.",
-         "Zum Duell", 78, f"{w['n_gamesir']}:{w['n_backbone']}"),
+         f"Der Testsieger kostet {w['p_testsieger']} Euro und kommt von GameSir. "
+         "Backbone liegt bei Verarbeitung, Gewicht und App vorn.",
+         "Zum Duell", 72, f"{w['p_testsieger']} €"),
 
         ("de3-zubehoer", "blog/finger-sleeves-sinnvoll.jpg", "Zubehör",
-         f"Zubehörteile im Test, ab {w['p_min_alles']} Euro",
-         "Trigger, Finger Sleeves und Kühler. Was im Spiel wirklich etwas bringt "
-         "und was nur Geld kostet.",
+         f"Zubehör fürs Handy-Gaming, ab {w['p_min_alles']} Euro",
+         f"{w['n_zubehoer']} Artikel in drei Kategorien: Finger Sleeves, Trigger und "
+         "Kühler. Welches Zubehör sich lohnt und welches nicht.",
          "Zum Zubehör", 68, str(w['n_zubehoer'])),
 
         ("de3-setup", "blog/mobile-gaming-setup.jpg", "Komplettanleitung",
@@ -403,14 +530,14 @@ def pins3(w):
 
         ("de3-huelle", "blog/huellen-kompatibilitaet.jpg", "Häufiger Fehler",
          "Muss die Hülle runter?",
-         "Die häufigste Enttäuschung am ersten Abend. Welche Hüllen durchpassen "
-         "und bei welchen es keine Chance gibt.",
+         "Dünne Hardcases unter zwei Millimetern gehen meist durch, Outdoor- und "
+         "Ring-Hüllen praktisch nie. Mit Tabelle, welcher Controller Platz lässt.",
          "Nachlesen", 82, ""),
 
         ("de3-finder", "blog/was-ist-ein-smartphone-controller.jpg", "Kaufhilfe",
          "Welcher Controller passt zu dir?",
-         "Handy, Budget und Spielgewohnheiten angeben, der Finder sortiert den Rest "
-         "aus und nennt die Schwächen dazu.",
+         "Drei Fragen: Handy, Budget und was dir wichtig ist. Danach bleiben die "
+         "Modelle übrig, die wirklich passen.",
          "Finder starten", 76, ""),
     ]
 
@@ -479,7 +606,7 @@ ZIELE = {
     "de2-geschenk": "/blog/geschenke-fuer-mobile-gamer/",
     "de3-sortiment": "/produkte/",
     "de3-duell": "/blog/gamesir-oder-backbone/",
-    "de3-zubehoer": "/zubehoer/trigger/",
+    "de3-zubehoer": "/zubehoer/",
     "de3-setup": "/blog/mobile-gaming-setup/",
     "de3-huelle": "/blog/huellen-kompatibilitaet/",
     "de3-finder": "/controller-finder/",
@@ -538,8 +665,20 @@ def main():
               "ueberein. BELEGE und die Pin-Texte anpassen, dann neu rendern und die "
               "betroffenen Pins auf Pinterest ersetzen.")
         return 1
+    ziele, n_zahlen = pruefe_zielseiten(w)
+    if ziele:
+        for slug, url, was in ziele:
+            print(f"  UNGEDECKT {slug} -> {url}: {was}")
+        print(f"\n{len(ziele)} Befund(e): Ein Pin verspricht eine Zahl, die seine "
+              "Zielseite nicht sichtbar nennt. Vorschrift Regel 1. Entweder den "
+              "Pin-Text auf die Seite ziehen oder den Pin umhaengen.")
+        return 1
     if nur_pruefen:
         print(f"Pin-Zahlen gegen products.json geprueft: {len(BELEGE)} Werte, 0 Befunde")
+        n_pins = len(pins(w)) + len(pins2(w)) + len(pins3(w)) + len(pins4(w))
+        print(f"Pin-Zahlen gegen den sichtbaren Text der Zielseiten geprueft: "
+              f"{n_zahlen} Vorkommen mehrstelliger Zahlen auf {n_pins} Pins, 0 Befunde "
+              "(einstellige uebersprungen, siehe pruefe_zielseiten)")
         return 0
 
     ziel = next((a for a in sys.argv[1:] if not a.startswith('-')), None)
