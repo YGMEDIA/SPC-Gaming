@@ -1,3 +1,29 @@
+## 21.12.2026 (zuletzt): Zwoelf Pins auf Pinterest ersetzt, zwei neue Befunde dabei
+
+Yasin: „ersetz die alten pins auf pinterest." Erledigt. **23 Pins stehen jetzt im Profil**:
+17 neu hochgeladen (12 Ersatz + 5 aus Satz D), 6 unveraendert, 12 geloescht. Loeschen kostete
+nichts, die Analytics sagten fuer beide Pinnwaende „Keine Daten in den vergangenen 30 Tagen".
+
+**Die Pinterest-Felder sind eine eigene Fehlerflaeche.** Beim Kuehler-Pin war das **Bild
+sauber**, aber Titel und Beschreibung sagten „Handy-Kuehler im Test" — auf einer Seite, die
+das Wort „Test" **kein einziges Mal** enthaelt. Dieselbe Wendung stand auch in der
+**Profilbeschreibung** des Kontos. Beide live korrigiert, die Profilbeschreibung Wort fuer
+Wort aus der Selbstbeschreibung der Seite. Damit stand „im Test" an **vierzehn** Stellen des
+Kanals, nicht an sieben.
+
+**Dieselbe Pruefung wie bei den Bildern auch auf die Pinterest-Texte angewandt**:
+`steht_drin()` gegen den sichtbaren Seitentext, 17 Texte, 28 Zahlen, **0 Befunde**, bevor der
+erste Upload rausging. Danach das Profil maschinell ausgelesen: 23 Pins, **null Treffer** fuer
+„im Test", „Schwaechen pro Modell", „abraten", „Fuenf gegen drei", „haeufigste Enttaeuschung".
+
+KI-Kennzeichnung bei allen 17 gesetzt; die Unterkennzeichnung „KI-generierte Person" bei den
+sechs Pins mit sichtbarem Menschen (fuenf Satz-D-Fotos plus `de3-zubehoer`, Finger in Nahaufnahme).
+
+**Naechster geplanter Schritt:** (1) Die **Pinnwand-Beschreibungen** gegen dieselbe Vorschrift
+pruefen, die letzte ungepruefte Textflaeche des Kanals. (2) Der sechste Satz-D-Pin fuer
+`/controller/beste/`, sobald das ChatGPT-Bildkontingent zurueck ist. (3) Enhanced Match, sobald
+Pinterest den Tag als installiert erkennt.
+
 ## 21.12.2026 (spaeter): Alle 18 Altpins geprueft, zwoelf waren falsch
 
 Yasins Auftrag nach dem Satz-D-Befund: „ja mach die restlichen 18 auch." Alle 18 gegen
