@@ -1,3 +1,41 @@
+## 21.12.2026 (Content): Fuenf Gewichtsangaben ohne Beleg entfernt, Gate dahinter
+
+Naechster Punkt aus der Liste. **Pruefen ging nicht:** amazon.de ist fuer mich in Chrome
+seit heute gesperrt („Claude cannot access this site. Don't retry it or try this site
+another way."). Nicht umgangen. Die Beleg-Dateien vom 30.09./06.10. nennen fuer keines der
+Produkte ein Gewicht.
+
+**Gemessen statt der Liste vertraut:** LOOP-STATE zaehlte vier offene Stellen, ueber alle
+129 Seiten waren es **fuenf**. Die fuenfte („Ultrakompakt (138 g)" beim Backbone One PS)
+trug das belegte Gewicht des Geschwisters und sah deshalb gedeckt aus. Ausserhalb der
+Detailseiten stehen 52 sichtbare Gramm-Angaben und eine im FAQ-Schema (das Gate liest
+beides, also 53), alle vom Datenkern gedeckt.
+
+**Nachtrag, selber Tag:** „Pruefen ging nicht" stimmt nur fuer Amazon selbst. Unter
+`SPC-Gaming-Visuals/PDF/` liegen 44 Abzuege von Amazon-Produktseiten vom 07./08.07.2026,
+die niemand ausgewertet hatte. Der Abzug des Atom nennt 181,44 Gramm: die gestrichenen
+„ca. 181 g" waren richtig, die „140 g" falsch. Auswertung mit Beleg-Datei ist das naechste
+Daten-Paket. **Pruefer (frischer Kontext): Freigabe**, dazu 13 offene, nicht blockierende
+Punkte, sie stehen im Protokoll und als Zeile in der Warteschlange des LOOP-STATE.
+
+Raus sind: X3 Pro 250 g · Turtle Beach Atom 181 g UND 140 g (Selbstwiderspruch auf einer
+Seite) · Backbone Pro 160 g · Backbone One PS 138 g. Wo das Adjektiv die Gewichtsaussage
+war („Leicht", „Schwer"), ging der ganze Punkt.
+
+**Neu in `verify.py`:** zweistufiges Gewichts-Gate. Eigene Detailseite: nur das eigene
+Gewicht aus dem Datenkern. Ueberall sonst: das Gewicht irgendeines Produkts. Stufe 2 prueft
+die Zuordnung nicht; ihr Deckungsraum wird gemessen (4 von 581 Werten).
+
+Verify: gruen · sechs Proben (vier rot mit je genau einem Befund, zwei Kontrollen gruen).
+
+**Braucht Yasin:** Screenshots, falls die Gewichte zurueck sollen (ASINs in LOOP-STATE),
+und Titel plus Feature-Bullets von B0FJ1GGMMZ fuer den abxylute-S8-Widerspruch.
+
+**Naechster geplanter Schritt:** Durchgang ueber die ganze Site (Yasin, 21.12.: „geh die
+seite noch mal durch, optimier, bring mehr leben, reichweite, traffic, design rein").
+Reihenfolge: erst messen (GSC-Lauf 9, Sichtpruefung Desktop und Handy, Ladegewicht), dann
+in Paketen bauen, jedes mit verify, Pruefer und eigenem Commit.
+
 ## 21.12.2026 (Site): Der Controller-Finder liefert jetzt ohne JavaScript
 
 `/controller-finder/` sagte eine Empfehlung zu und lieferte sie nur per JS:

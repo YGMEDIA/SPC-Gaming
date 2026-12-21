@@ -5359,6 +5359,72 @@ _v3, _v3p = _produkt('razer-kishi-v3'), _produkt('razer-kishi-v3-pro')
 _behauptung(_v3 is not None and _v3p is not None and _bew(_v3)[0] >= _bew(_v3p)[0],
             '"der Mehrpreis kostet Zufriedenheit" gilt nicht mehr: der V3 Pro liegt jetzt vorn')
 
+# ---------- §A5 · Gewichtsangaben gegen den Datenkern (21.12.2026) ----------
+# Bis zum 21.12.2026 standen fuenf Gewichtsangaben auf vier Testseiten, die NIRGENDS
+# belegt waren: nicht in products.json, nicht unter 03-research/raw/amazon/. Eine Seite
+# widersprach sich dabei selbst (Turtle Beach Atom: "ca. 181 g" in der Spec-Tabelle,
+# "Leicht (140 g)" in der Pro-Liste). Der offene Punkt in LOOP-STATE zaehlte vier
+# Stellen, die Messung ueber alle Seiten fand fuenf: "Ultrakompakt (138 g)" beim
+# Backbone One PS trug das belegte Gewicht des GESCHWISTERS (Backbone One 2. Gen).
+#
+# Zwei Stufen, weil genau dieser fuenfte Fall eine einstufige Regel durchlaeuft:
+#   1 Auf der EIGENEN Detailseite eines Produkts zaehlt nur das eigene Gewicht aus dem
+#     Datenkern (`claim` oder `specs`). Karten anderer Produkte auf derselben Seite sind
+#     davon ausgenommen und fallen unter Stufe 2.
+#   2 Ueberall sonst (Hubs, Blog, Vergleiche, llms.txt) muss die Zahl wenigstens das
+#     Gewicht IRGENDEINES Produkts im Datenkern sein.
+# Stufe 2 prueft die Zuordnung Zahl zu Produkt NICHT. "Der G8 Galileo wiegt 138 g"
+# liefe durch. Das ist die ehrliche Grenze dieser Stufe; sie haelt erfundene Zahlen
+# draussen, keine vertauschten. Ihr Deckungsraum wird deshalb gemessen statt geschaetzt
+# (§A5, Vorschrift 1): Anteil der zulaessigen Werte am Bereich 20 bis 600 Gramm.
+#
+# Identitaet statt Teilstring (§A5, Vorschrift 3): eigenstaendiges Zahl-Token, weder
+# Wortzeichen noch Dezimalnachbarn davor, kein Wortzeichen danach. "5G", "2,4 GHz" und
+# "30 gratis" treffen nicht.
+_GRAMM = re.compile(r'(?<![\w,.])(\d{2,4}(?:,\d)?)\s?(?:g|Gramm)(?!\w)')
+
+
+def _kern_gewichte(_p):
+    return set(_GRAMM.findall(' \u00b6 '.join(
+        [_pfeld(_p, 'claim')] + [f'{_k} {_v}' for _k, _v in _spec_paare(_p)])))
+
+
+_gew_je_detail = {}
+_gew_alle = set()
+for _p in items:
+    if not isinstance(_p, dict):
+        continue
+    _gw = _kern_gewichte(_p)
+    _gew_alle |= _gw
+    _gew_je_detail[_pfeld(_p, 'detail').strip('/') + '/index.html'] = (_pfeld(_p, 'slug'), _gw)
+
+_GEW_BEREICH = range(20, 601)
+_gew_anteil = len({_g for _g in _gew_alle if _g.isdigit() and int(_g) in _GEW_BEREICH}) / len(_GEW_BEREICH)
+if _gew_anteil > 0.05:
+    err(f"§A5: Stufe 2 des Gewichts-Gates laesst {_gew_anteil:.0%} aller Werte von 20 bis "
+        f"600 Gramm zu — das ist keine Pruefung mehr. Die Zuordnung Zahl zu Produkt muss "
+        f"dann geprueft werden, nicht nur die Zahl")
+
+_KARTE_BLOCK = re.compile(r'<article class="pcard\b.*?</article>', re.S)
+for _f in pages + ['llms.txt']:
+    if not os.path.exists(_f):
+        continue
+    _roh = open(_f, encoding='utf-8').read()
+    if _f in _gew_je_detail:
+        _slug, _eigen = _gew_je_detail[_f]
+        _karten = ' \u00b6 '.join(_KARTE_BLOCK.findall(_roh))
+        _rest = _KARTE_BLOCK.sub(' ', _roh)
+        for _g in sorted(set(_GRAMM.findall(_text_und_metas(_rest))) - _eigen):
+            err(f"§A5: {_f} nennt {_g} g, im Datenkern steht fuer {_slug} "
+                f"{'kein Gewicht' if not _eigen else ' / '.join(sorted(_eigen)) + ' g'}. "
+                f"Ein Gewicht kommt mit Beleg in products.json oder gar nicht auf die Seite")
+        _pruef = _text_und_metas(_karten) if _karten else ''
+    else:
+        _pruef = _text_und_metas(_roh) if _f.endswith('.html') else _roh
+    for _g in sorted(set(_GRAMM.findall(_pruef)) - _gew_alle):
+        err(f"§A5: {_f} nennt {_g} g, kein Produkt im Datenkern traegt dieses Gewicht. "
+            f"Ein Gewicht kommt mit Beleg in products.json oder gar nicht auf die Seite")
+
 # ---------- Ergebnis ----------
 print(f"Geprüft: {len(pages)} Seiten · {schema_count} JSON-LD-Blöcke · {len(items)} Produkte")
 for w in WARN: print(f"  WARN  {w}")
