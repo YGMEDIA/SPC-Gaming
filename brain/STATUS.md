@@ -1,3 +1,46 @@
+## 21.12.2026: Satz D, Lebensfotos, und ein Pruefbefund, der weiter reicht
+
+Recherchepunkt 6 der Pinterest-Analyse ("Menschen und echte Raeume statt freigestelltem
+Produkt im Nichts") ist bedient. Vorher nachgesehen statt geraten: Alle 14 Keyvisuals in
+`assets/img/blog/` sind dunkle Studio-Renderings, kein einziges mit einem Menschen.
+
+**Fuenf Lebensfotos** in `SPC-Gaming-Visuals/pins/` (nicht in `assets/`: dort waeren sie
+mit deployt worden, obwohl keine Seite sie nutzt; `SPC-Gaming-Visuals/` ist versioniert
+und steht schon auf der Ausschlussliste des Deploys). **Vorlage D**: Foto randfuellend,
+Text auf einer eigenen hellen Flaeche unten. **Satz D**: fuenf Pins, 23 Vorlagen gesamt.
+
+**Der wichtigere Teil ist der Pruefbefund.** Der Pruefer blockierte, und zu Recht: **vier
+von sechs** Pin-Texten versprachen etwas, das auf der Zielseite nicht steht. Darunter
+"Aus 28 getesteten Modellen" (die Seite sagt sichtbar 27 gewaehlt und 13 ausfuehrlich
+getestet; die 28 war im Repo schon einmal wegkorrigiert worden) und "was ein Bann kostet"
+auf einer Seite, die genau diese Frage mit "Nein" beantwortet. Ursache war die Methode:
+Ich hatte gegen die **Meta-Beschreibungen** geprueft statt gegen den sichtbaren Seitentext.
+
+**Neue Vorschrift daraus, zwei Haelften** (steht in der Docstring von `pins4`, nicht nur
+im Protokoll): (1) Jede Aussage auf einem Pin muss im **sichtbaren** Text der Zielseite
+stehen; Meta-Beschreibung, og:description und Titel zaehlen nicht. (2) Eine Aussage ueber
+**„jedes" oder „alle" wird ausgezaehlt, nicht gelesen.** Die zweite Haelfte kam aus dem
+zweiten Prueflauf: Ich hatte Regel 1 befolgt und trotzdem wieder danebengegriffen.
+„Jedes mit Preis und Amazon-Bewertung" steht sichtbar auf `/produkte/`, gilt aber nur fuer
+27 von 42 Karten. Derselbe Massstab wie §A4 fuer Schema-Werte, nur haerter, weil der Pin
+die Tuer ist.
+
+Zwei **alte** Pins fielen dabei mit auf und sind korrigiert (`de-android` und
+`de3-sortiment` behaupteten Schwaechen-Angaben, die ihre Zielseiten nicht zeigen).
+
+**Bildquelle, Stand heute:** Canva gibt ueber den Connector nur 133x200-Vorschaubilder
+heraus, der Weg zur vollen Aufloesung braucht AI-Credits, die nach einer Generierung leer
+waren. Figma liefert eine Download-URL, aber das Konto ist starter mit Sitz View.
+Geliefert hat **ChatGPT** in Yasins Chrome, 1024x1536 im Pin-Verhaeltnis, Download in der
+Grossansicht oben rechts. Wer hier weitermacht: ChatGPT nehmen, nicht Canva.
+
+**Naechster geplanter Schritt:** (1) Der sechste Pin fuer `/controller/beste/`, sobald das
+ChatGPT-Kontingent zurueck ist (war bis 14:20 erschoepft). Motiv ohne Haende, Controller
+im oberen Bilddrittel; das erste hatte eine Hand mit drei Fingern, Geraete auf der Kante
+der Textflaeche und ein Konsolen-Pad statt eines Handy-Controllers. (2) **Die uebrigen 18
+Pins gegen ihre Zielseiten pruefen.** Zwei fielen heute nur zufaellig auf. Bei vier
+Treffern aus sechs im neuen Satz ist mit weiteren zu rechnen.
+
 ## 20.12.2026 (Abend): Pinterest-Kanalrecherche, Vorlage C, 18 Pins
 
 Yasins Einwand "die Bilder sind zu statisch und weniger emotional" hielt der Pruefung

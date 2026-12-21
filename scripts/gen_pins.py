@@ -16,12 +16,30 @@ ohnehin da ist. Zwei Fallstricke stecken darum fest verdrahtet drin:
   * Die Fensterbreite muss zur Breite im SVG/HTML passen, sonst sitzt das
     Motiv klein in der oberen linken Ecke.
 
-BEIM HOCHLADEN NICHT VERGESSEN (Yasin, 20.12.2026): Die Keyvisuals in
-assets/img/blog/ sind KI-generiert. Jeder Pin, der eines davon nutzt, bekommt auf
-Pinterest den Schalter "Als KI-modifiziert markieren". Die Unter-Checkbox
-"KI-generierte Person oder Stimme" bleibt aus. Nachtraeglich geht das ueber das
-Drei-Punkte-Menue des Pins, "Pin bearbeiten"; die URL /pin/<id>/edit/ funktioniert
-nicht.
+BEIM HOCHLADEN NICHT VERGESSEN (Yasin, 20.12.2026): Alle Bilder, aus denen Pins
+gebaut werden, sind KI-generiert. Jeder Pin bekommt auf Pinterest den Schalter
+"Als KI-modifiziert markieren". Nachtraeglich geht das ueber das Drei-Punkte-Menue
+des Pins, "Pin bearbeiten"; die URL /pin/<id>/edit/ funktioniert nicht.
+
+Die Unter-Checkbox "KI-generierte Person oder Stimme" haengt an der Bildquelle:
+  * Keyvisuals aus assets/img/blog/ (Saetze A bis C): bleibt AUS. Es sind
+    Produktaufnahmen ohne Menschen, bis auf Finger in Sleeves.
+  * Lebensfotos aus SPC-Gaming-Visuals/pins/ (Satz D): wird GESETZT. Auf jedem
+    dieser Bilder ist ein Mensch zu sehen, bei de4-cloud Kopf und Schulter.
+
+VORSCHRIFT FUER JEDEN PIN-TEXT, aus zwei Pruefbefunden vom 21.12.2026. Sie gilt
+fuer ALLE Saetze, also fuer pins(), pins2(), pins3() und pins4() gleichermassen:
+  1. Jede Aussage muss im SICHTBAREN Text der Zielseite stehen. Meta-Beschreibung,
+     og:description und Titel zaehlen nicht, die sind selbst nur Behauptung. Eine
+     fruehere Fassung nannte die Meta-Beschreibungen als Pruefweg. Genau daher kamen
+     zwei von vier Befunden.
+  2. Eine Aussage ueber "jedes" oder "alle" wird AUSGEZAEHLT, nicht gelesen. Dass
+     "Preis und Bewertung" sichtbar auf einer Seite stehen, heisst nicht, dass sie bei
+     jeder Karte stehen. Auf /produkte/ tragen 42 von 42 Karten einen Preis, aber nur
+     27 von 42 eine Bewertung. Regel 1 allein haette diesen Satz durchgelassen, und hat
+     es beim ersten Reparaturversuch auch getan.
+  3. Das gilt auch fuer die Schlagzeile und die grosse Zahl, nicht nur fuer den
+     Untertitel. Eine Zahl auf einem Pin ist ein Versprechen an der Tuer.
 
 Aufruf:  python3 scripts/gen_pins.py [zielordner]
          python3 scripts/gen_pins.py --check    (nur Zahlen pruefen, nichts rendern)
@@ -75,7 +93,6 @@ VORLAGE = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>
   </div>
 </body></html>"""
 
-
 # Vorlage B: Foto oben in voller Staerke, Text darunter auf Navy.
 # Warum zweigeteilt statt Vollflaeche mit Schleier: Die Keyvisuals liegen als
 # 1600x900 vor. Ein randfuellender 1000x1500-Pin muesste sie auf 167 Prozent
@@ -121,7 +138,6 @@ VORLAGE_FOTO = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><st
   </div>
 </body></html>"""
 
-
 # Vorlage C: hell statt dunkel, Zahl als Held, Text dominiert die obere Haelfte.
 # Warum der Bruch mit Vorlage A und B: Eine Suche auf Pinterest nach
 # "geschenke fuer gamer", "gaming geschenke ideen" und "handy controller gaming"
@@ -160,12 +176,69 @@ h1{{font-size:{groesse}px;line-height:1.04;font-weight:800;letter-spacing:-1.8px
 </div>
 </body></html>"""
 
+# Vorlage D: das Foto traegt den ganzen Pin, der Text liegt darauf.
+#
+# Warum eine vierte Vorlage: Die Pinterest-Recherche vom 20.12. nannte sechs Merkmale
+# reichweitenstarker Pins. Vorlage C bedient fuenf davon. Punkt 6, "Menschen und echte
+# Raeume statt freigestelltem Produkt im Nichts", war mit unseren Keyvisuals nicht zu
+# machen: alle 14 sind dunkle Studio-Renderings ohne Menschen. Diese Vorlage setzt
+# deshalb auf eigens erzeugte Lebensfotos aus SPC-Gaming-Visuals/pins/.
+#
+# Der Text sitzt auf einer eigenen warm-weissen Flaeche am unteren Rand, mit einem
+# 150px-Verlauf darueber. Die erste Fassung hatte stattdessen einen Verlauf ueber die
+# unteren 66 Prozent, direkt auf dem Foto. Das sah bei drei von sechs Pins gut aus und
+# bei den anderen drei schlecht: Liegt das Motiv in der unteren Bildhaelfte, wie das
+# Gamepad in der Handflaeche oder die drei Controller auf dem Tisch (letzteres Bild ist
+# inzwischen aus dem Repo, siehe Docstring von pins4), wusch der Verlauf genau das weg,
+# worum es ging. Eine Vorlage, deren Ergebnis davon abhaengt, wo in der
+# Vorlage zufaellig das Motiv sitzt, ist keine Vorlage. Die Flaeche ist unabhaengig
+# davon lesbar und gibt dem Foto den ganzen Rest.
+#
+# Weiss statt Navy ist der Unterschied zu Vorlage A, die das Foto unter einem dunklen
+# Schleier begrub: Der Pin bleibt hell genug, um im Feed nicht zurueckzutreten
+# (Recherchepunkt 1), und der Mensch im Bild bleibt sichtbar (Punkt 6).
+VORLAGE_LEBEN = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+html,body{{width:{b}px;height:{h}px;overflow:hidden}}
+body{{position:relative;color:#0b2540;
+  font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}}
+.foto{{position:absolute;inset:0;background:url("{bild}") center/cover no-repeat}}
+.inhalt{{position:absolute;left:0;right:0;bottom:0;background:#fcfbf9;padding:36px 58px 52px}}
+.verlauf{{position:absolute;left:0;right:0;bottom:100%;height:150px;
+  background:linear-gradient(180deg,rgba(252,251,249,0),#fcfbf9)}}
+.chip{{display:inline-block;background:#0a6ed1;color:#fff;font-size:25px;font-weight:800;
+  letter-spacing:1.4px;text-transform:uppercase;padding:12px 23px;border-radius:9px}}
+.zahl{{font-size:172px;line-height:.82;font-weight:900;color:#0a6ed1;letter-spacing:-8px;
+  margin-top:26px}}
+.zahl:empty{{display:none}}
+h1{{font-size:{groesse}px;line-height:1.04;font-weight:800;letter-spacing:-1.8px;margin-top:20px}}
+.unter{{margin-top:22px;font-size:30px;line-height:1.4;color:#52617a;font-weight:500}}
+.fuss{{margin-top:34px;display:flex;align-items:center;justify-content:space-between}}
+.marke{{display:flex;align-items:center;gap:15px}}
+.marke img{{width:54px;height:54px;border-radius:13px;display:block}}
+.marke span{{font-size:25px;font-weight:700}}
+.cta{{background:#0b2540;color:#fff;font-size:28px;font-weight:700;padding:17px 30px;
+  border-radius:999px;white-space:nowrap}}
+.cta::after{{content:"  →"}}
+</style></head><body>
+<div class="foto"></div>
+<div class="inhalt">
+  <div class="verlauf"></div>
+  <div class="chip">{eyebrow}</div>
+  <div class="zahl">{zahl}</div>
+  <h1>{titel}</h1>
+  <div class="unter">{unter}</div>
+  <div class="fuss">
+    <div class="marke"><img src="{logo}"><span>smartphone-controller.com</span></div>
+    <div class="cta">{cta}</div>
+  </div>
+</div>
+</body></html>"""
 
 def datauri(pfad):
     typ = mimetypes.guess_type(pfad)[0] or "application/octet-stream"
     with open(pfad, "rb") as f:
         return f"data:{typ};base64," + base64.b64encode(f.read()).decode()
-
 
 def werte():
     """Liest die Zahlen, die in den Pins stehen, aus products.json."""
@@ -202,8 +275,8 @@ def werte():
     w['n_zubehoer'] = sum(1 for p in ps if pd.text(p, 'type') == 'zubehoer')
     w['n_gamesir'] = sum(1 for p in ctrl if pd.text(p, 'brand') == 'GameSir')
     w['n_backbone'] = sum(1 for p in ctrl if pd.text(p, 'brand') == 'Backbone')
-    return w
 
+    return w
 
 # Was in den Pins steht, muss hier stimmen. Aendert sich der Datenkern, bricht
 # gen_pins ab, statt einen Pin mit veralteter Zahl zu rendern.
@@ -216,7 +289,6 @@ BELEGE = {
     'p_ctrl_min': 23, 'p_ctrl_max': 190, 'p_min_alles': 7,
     'n_alles': 42, 'n_zubehoer': 14, 'n_gamesir': 5, 'n_backbone': 3,
 }
-
 
 def pruefe(w):
     ist = {
@@ -235,13 +307,13 @@ def pruefe(w):
     abweichung = {k: (v, ist[k]) for k, v in BELEGE.items() if ist[k] != v}
     return abweichung
 
-
 def pins(w):
     S, A = pd.sterne_text, pd.anzahl_text
     return [
         ("de-android", "blog/was-ist-ein-smartphone-controller.jpg", "Bestenliste 2026",
          "Die besten Android-Controller 2026",
-         "Mit Preisen, Amazon-Bewertungen und mindestens zwei echten Schwächen pro Modell.",
+         "Sortiert nach Plattform-Reichweite, Stick-Technik, Verbindung und Preis, nicht "
+         "nach der Sternzahl. Mit Bewertung und Anzahl bei jedem Platz.",
          "Zur Bestenliste", 90),
         ("de-iphone", "blog/controller-iphone-15-16-usb-c.jpg", "Bestenliste 2026",
          "Die besten iPhone-Controller 2026",
@@ -264,7 +336,6 @@ def pins(w):
          "Und nur bei einem einzigen steht die Größengrenze im Datenblatt.",
          "Welche das sind", 84),
     ]
-
 
 # Satz B: sechs Fragen, die Leute wirklich stellen, auf Seiten, die es gibt.
 # Drei Quellen: die Fragencluster aus der KeywordTool-Recherche vom 20.12.
@@ -300,7 +371,6 @@ def pins2(w):
          "Mit dem, wovon wir abraten.", "Ideen ansehen", 76),
     ]
 
-
 # Wohin jeder Pin verlinkt. Steht hier, damit das Ziel beim Hochladen nicht aus
 # dem Gedaechtnis kommt; main() druckt es mit aus.
 def pins3(w):
@@ -309,8 +379,8 @@ def pins3(w):
     return [
         ("de3-sortiment", "blog/mobile-gaming-setup.jpg", "Das Sortiment",
          "Modelle im Test, ehrlich sortiert",
-         f"{w['n_ctrl']} Controller und {w['n_zubehoer']} Zubehörteile. Jedes mit echten "
-         "Schwächen im Text, nicht nur mit Bestnoten.",
+         f"{w['n_ctrl']} Controller und {w['n_zubehoer']} Zubehörteile auf einer Seite, "
+         "jedes mit Preis und eigenem Kurzcheck oder Test.",
          "Alle ansehen", 72, str(w['n_alles'])),
 
         ("de3-duell", "blog/gamesir-oder-backbone.jpg", "Markenduell",
@@ -344,6 +414,55 @@ def pins3(w):
          "Finder starten", 76, ""),
     ]
 
+def pins4(w):
+    """Satz D: Lebensfotos, Vorlage D. Fuenf Seiten, die noch keinen Pin hatten.
+
+    Ein sechster Pin fuer /controller/beste/ war gebaut und wurde wieder herausgenommen:
+    Sein Motiv (drei Controller von oben) hatte eine Hand mit drei Fingern, die Geraete
+    lagen genau auf der Kante der Textflaeche, und eines davon war ein Konsolen-Pad statt
+    eines Handy-Controllers. Drei Maengel in einem Bild. Das Bildkontingent war zum
+    Zeitpunkt der Korrektur erschoepft; der Pin kommt mit einem neuen Motiv nach, dann
+    auch wieder mit den Zahlen 10 (deklariertes numberOfItems der Seite) und 27
+    (Controller ab A6_SCHWELLE, die Menge aus der die Liste waehlt). NICHT 28: Die Seite
+    waehlt aus 27, und ausfuehrlich getestet sind 13.
+
+    Themenwahl nach einem Kriterium: Taugt das Thema fuer ein Bild mit einem Menschen
+    darin? Die Markenduelle (/vergleich/...) bleiben deshalb aussen vor, die leben von
+    Tabellen, nicht von Haenden.
+
+    Es gilt die VORSCHRIFT FUER JEDEN PIN-TEXT oben in der Modul-Docstring.
+    """
+    return [
+        ("de4-cloud", "pins/wohnzimmer-haende-controller.jpg", "Cloud Gaming",
+         "Dein Handy wird zur Konsole",
+         "Xbox Game Pass, GeForce NOW und PS Remote Play am Controller. Was flüssig "
+         "läuft und was du wirklich dafür brauchst.",
+         "Guide lesen", 78, ""),
+
+        ("de4-trigger", "pins/trigger-am-handy.jpg", "Ehrliche Antwort",
+         "Sind Trigger bei PUBG Mobile erlaubt?",
+         "Kapazitive Trigger ja, Bluetooth-Controller nicht im Ranked-Modus. Warum "
+         "für Trigger kein Bann droht und wo die Grenze verläuft.",
+         "Nachlesen", 68, ""),
+
+        ("de4-usbc", "pins/usb-c-stecker.jpg", "Anschluss",
+         "USB-C oder Bluetooth?",
+         "USB-C hat weniger Verzögerung und lädt das Handy mit. Bluetooth ist "
+         "flexibler. Wann welcher der bessere ist.",
+         "Vergleich lesen", 80, ""),
+
+        ("de4-mini", "pins/mini-gamepad-hand.jpg", "Unterwegs",
+         "Wenn der Controller in die Tasche passen muss",
+         "Kompakte Bluetooth-Gamepads für unterwegs. Zwei Modelle, beide mit Preis "
+         "und Amazon-Bewertung.",
+         "Modelle ansehen", 64, ""),
+
+        ("de4-universal", "pins/handy-einsetzen.jpg", "Multi-Plattform",
+         "Ein Controller für iPhone, Android, PC und Switch",
+         "Die besten Multi-Plattform-Modelle im Vergleich. Zu jedem der Preis und ein "
+         "eigener Check, mit dem was ihm fehlt.",
+         "Modelle ansehen", 58, ""),
+    ]
 
 ZIELE = {
     "de-android": "/vergleich/beste-android-controller/",
@@ -364,13 +483,36 @@ ZIELE = {
     "de3-setup": "/blog/mobile-gaming-setup/",
     "de3-huelle": "/blog/huellen-kompatibilitaet/",
     "de3-finder": "/controller-finder/",
+    "de4-cloud": "/blog/cloud-gaming-smartphone/",
+    "de4-trigger": "/blog/trigger-erlaubt-pubg/",
+    "de4-usbc": "/blog/usb-c-vs-bluetooth/",
+    "de4-mini": "/controller/mini-gamepad/",
+    "de4-universal": "/controller/universal/",
 }
 
+# Zwei Bildquellen, mit Absicht getrennt.
+#   assets/img/...          Keyvisuals, die auch auf Seiten der Website stehen.
+#                           Werden mit deployt, weil sie dort gebraucht werden.
+#   SPC-Gaming-Visuals/...  Reiner Rohstoff fuer Pins. Git-versioniert, also
+#                           reproduzierbar, aber vom Deploy ausgenommen
+#                           (.github/workflows/deploy.yml). Die Lebensfotos liegen
+#                           hier, weil sie auf keiner Seite vorkommen: ausgeliefert
+#                           waeren sie tote Last unter der eigenen Domain, offen
+#                           abrufbar und bildindexierbar, ohne Seite drumherum und
+#                           ohne die KI-Kennzeichnung, die nur auf Pinterest mitreist.
+def bildpfad(name):
+    wurzel = 'SPC-Gaming-Visuals' if name.startswith('pins/') else 'assets/img'
+    pfad = os.path.join(ROOT, wurzel, name)
+    # Ohne diesen Waechter stirbt ein falscher Pfad mitten im Lauf als nackter
+    # FileNotFoundError, nachdem schon die halben Pins geschrieben sind.
+    if not os.path.exists(pfad):
+        raise SystemExit(f"Pin-Bild fehlt: {os.path.relpath(pfad, ROOT)}")
+    return pfad
 
 def rendere(ziel, vorlage, name, bild, eyebrow, titel, unter, cta, groesse, zahl=''):
     doc = vorlage.format(
         b=BREITE, h=HOEHE, groesse=groesse,
-        bild=datauri(os.path.join(ROOT, 'assets/img', bild)),
+        bild=datauri(bildpfad(bild)),
         logo=datauri(os.path.join(ROOT, 'assets/img/brand/logo-mark-512.png')),
         eyebrow=html.escape(eyebrow), titel=html.escape(titel),
         unter=html.escape(unter), cta=html.escape(cta), zahl=html.escape(str(zahl)))
@@ -384,7 +526,6 @@ def rendere(ziel, vorlage, name, bild, eyebrow, titel, unter, cta, groesse, zahl
                     f"file://{htmlpfad}"], capture_output=True)
     os.remove(htmlpfad)
     return png
-
 
 def main():
     nur_pruefen = '--check' in sys.argv
@@ -411,12 +552,12 @@ def main():
         return 2
     alle = ([(VORLAGE, p) for p in pins(w)]
             + [(VORLAGE_FOTO, p) for p in pins2(w)]
-            + [(VORLAGE_HELL, p) for p in pins3(w)])
+            + [(VORLAGE_HELL, p) for p in pins3(w)]
+            + [(VORLAGE_LEBEN, p) for p in pins4(w)])
     for vorlage, p in alle:
         print(f"  {rendere(ziel, vorlage, *p)}  ->  {ZIELE[p[0]]}")
     print(f"\n{len(alle)} Pins in {ziel}")
     return 0
-
 
 if __name__ == '__main__':
     sys.exit(main())
