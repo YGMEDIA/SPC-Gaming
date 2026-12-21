@@ -1,3 +1,30 @@
+## 21.12.2026 (Abschluss Kanal): Pinnwand-Beschreibungen waren leer
+
+Letzte ungepruefte Textflaeche. Befund war kein Fehler, sondern eine Luecke: **beide
+Pinnwand-Beschreibungen waren leer**. Gefuellt, jede Aussage vorher gezaehlt.
+
+**Das Zaehlen hat einen Fehler abgefangen:** Mein Entwurf sagte „Trigger, Finger Sleeves,
+Kuehler **und Huellen**". Die 14 Zubehoerteile sind 4 Sleeves, 3 Kuehler, 7 Trigger.
+**Null Huellen** im Sortiment, der Huellen-Text ist ein Blogartikel. Haette ich das
+plausibel gelesen statt gezaehlt, waere der naechste falsche Kanaltext fertig gewesen.
+
+**Der Pinnwand-Name „Handy Controller Test und Vergleich" bleibt**, mit Begruendung: Ein
+Name ist ein Themen-Etikett ohne Mengenangabe. Falsch waren „42 Modelle im Test" und „14
+Zubehoerteile im Test", weil sie alle Produkte als getestet auswiesen. 13 Produkte haben
+einen eigenen Test, die Vergleichsseiten gibt es auch.
+
+Verify: 8 Zahlen, jede gegen eine namentlich benannte Seite, **0 Befunde**. Preis 28/28 und
+14/14, Bewertung 28/28 und 14/14, Tablet 3, Hall-Effect 11, Gruppen 4+3+7=14.
+
+**Damit ist der Pinterest-Kanal vollstaendig geprueft:** 23 Pin-Bilder, 23 Pin-Titel, 23
+Pin-Beschreibungen, 2 Pinnwand-Beschreibungen, 1 Profilbeschreibung.
+
+**Naechster geplanter Schritt:** (1) Der sechste Satz-D-Pin fuer `/controller/beste/`,
+sobald das ChatGPT-Bildkontingent zurueck ist. (2) Enhanced Match, sobald Pinterest den Tag
+als installiert erkennt. (3) Danach keine offene Pinterest-Baustelle mehr; naechster
+Schwerpunkt waere wieder die Site selbst (offene Punkte: abxylute S8, vier ungedeckte
+Gewichtsangaben, `/controller-finder/` ohne statische Produktkarten).
+
 ## 21.12.2026 (zuletzt): Zwoelf Pins auf Pinterest ersetzt, zwei neue Befunde dabei
 
 Yasin: „ersetz die alten pins auf pinterest." Erledigt. **23 Pins stehen jetzt im Profil**:
