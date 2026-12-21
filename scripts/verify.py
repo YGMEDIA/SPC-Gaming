@@ -499,13 +499,64 @@ if os.path.exists('robots.txt'):
                         f"\"Disallow: {_d}\"")
 
 # ---------- 5 · No-JS-Statik (§A2) ----------
+# KARTEN zaehlen, nicht Vorkommen des Klassen-Praefix. Bis 21.12.2026 stand hier
+# `.count('class="pcard')` -- und `class="pcard` steht NEUNMAL pro Karte: pcard, pcard-img,
+# pcard-body, pcard-brand, pcard-name, pcard-claim, pcard-specs, pcard-foot, pcard-actions.
+# Die Mindestzahl 20 war damit faktisch 3: Man konnte 21 der 24 Karten von
+# /controller/ios/ loeschen und der Lauf blieb gruen. Gemessen, nicht vermutet (echte
+# Karten am 21.12.2026: ios 24, android 26, universal 26, produkte 42, finder 16).
+# Es ist dieselbe Falle, vor der der Kommentar in gen_hubs.py seit Monaten warnt; sie
+# stand nur hier, wo niemand sie gesucht hat.
 for f, minimum in [('controller/ios/index.html', 20), ('controller/android/index.html', 20),
-                   ('controller/universal/index.html', 20), ('produkte/index.html', 38)]:
+                   ('controller/universal/index.html', 20), ('produkte/index.html', 38),
+                   # Der Finder lieferte sein Ergebnis bis 21.12.2026 NUR per JavaScript:
+                   # `<div id="finderMatches">` ging leer raus, und diese Seite war damit
+                   # die einzige Produktseite des Hauses ohne eine einzige statische
+                   # Karte -- waehrend sie im Seitentext eine Empfehlung zusagt. Die
+                   # Statik kommt jetzt aus scripts/gen_finder.py.
+                   #
+                   # 10, nicht 16, obwohl heute 16 Karten dastehen. Die Schwelle fragt
+                   # ANWESENHEIT ab, die exakte Deckung beweist das --check-Gate darunter.
+                   # Mit 16 war sie eine Falle ohne Luft: Faellt EIN Modell unter die
+                   # §A6-Schwelle von 3,8 -- gewoehnliche Datenpflege --, bleiben 15
+                   # Karten, die Seite ist korrekt, --check sagt "aktuell", und dieses
+                   # Gate meldete trotzdem einen §A2-Defekt. Gemessen, nicht vermutet.
+                   # Die vier Seiten darueber haben aus demselben Grund Luft (24/20,
+                   # 26/20, 26/20, 42/38).
+                   ('controller-finder/index.html', 10)]:
     if os.path.exists(f):
-        n = open(f, encoding='utf-8').read().count('class="pcard')
+        n = len(re.findall(r'<article class="pcard', open(f, encoding='utf-8').read()))
         if n < minimum: err(f"No-JS-Statik: {f} hat nur {n} statische Karten (min {minimum}) (§A2)")
     else:
-        err(f"Hub fehlt: {f}")
+        err(f"Seite fehlt: {f}")
+
+# Und die Statik des Finders muss zu dem passen, was finder.js HEUTE ausgibt. Ohne diese
+# Pruefung waere der Block eine Momentaufnahme: Eine Aenderung an score() oder an
+# products.json haette die Tabelle still falsch gemacht, und zwar unsichtbar, weil die
+# Kartenzahl dabei gleich bleiben kann.
+if not os.path.exists('scripts/gen_finder.py'):
+    err("scripts/gen_finder.py fehlt — die Finder-Statik ist dann ungeprueft")
+else:
+    import shutil as _sh5
+    if not _sh5.which('node'):
+        # OHNE node ist die Statik UNGEPRUEFT, nicht abweichend. Die erste Fassung
+        # schrieb hier "weichen ab", obwohl nichts abwich und die Seite unberuehrt war:
+        # gen_finder.py bricht ohne node mit Exit 1 ab, und der Rueckgabewert wurde als
+        # Befund gelesen. Das ist genau die Klasse "Fehler mit erfundener Ursache", die
+        # finder_probe.js im eigenen Kopfkommentar abhakt.
+        # Zweitens aendert err() hier das Verhalten des Deploys: .github/workflows/
+        # deploy.yml haelt fest, dass verify ohne node eine WARNUNG und Exit 0 liefert,
+        # und kompensiert selbst mit `grep -q 'node fehlt'`. Ein err() an dieser Stelle
+        # haette das Commit-Gate auf jeder Maschine ohne node unpassierbar gemacht.
+        warn('§A2: node fehlt — die statischen Finder-Empfehlungen wurden NICHT gegen '
+             'assets/js/finder.js geprueft. Sie sind in diesem Lauf ungeprueft, nicht '
+             'bestaetigt')
+    else:
+        _rf2 = _gate('gen_finder.py', '--check')
+        if _rf2.returncode != 0:
+            _l = (_rf2.stdout.strip().splitlines() or [_rf2.stderr.strip()[:200]])[-1]
+            err(f"§A2: die statischen Finder-Empfehlungen weichen von dem ab, was "
+                f"assets/js/finder.js ausgibt. Fix: python3 scripts/gen_finder.py — {_l}")
 
 # ---------- 6 · Marken-Hubs gegen products.json (§A1, 30.09.2026) ----------
 # Die Erfahrungs- und Plattform-Sektionen der vier Marken-Hubs werden generiert und

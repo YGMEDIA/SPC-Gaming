@@ -1,3 +1,43 @@
+## 21.12.2026 (Site): Der Controller-Finder liefert jetzt ohne JavaScript
+
+`/controller-finder/` sagte eine Empfehlung zu und lieferte sie nur per JS:
+`<div id="finderMatches">` ging **leer** raus. Die einzige Produktseite des Hauses ohne
+eine einzige statische Karte (§A2). Neu: `scripts/gen_finder.py` rendert alle **36
+Antwortkombinationen** als Tabelle plus die **16 empfehlbaren Modelle** als echte Karten.
+
+**Die Bauentscheidung:** Der Generator rechnet `score()` NICHT nach, sondern **fuehrt
+`assets/js/finder.js` aus** (ueber das vorhandene `scripts/finder_probe.js` gegen den aus
+`dom_baum.py` geparsten Baum der echten Seite). Eine Python-Portierung waere die dritte
+Fassung derselben Regel gewesen und ab Tag eins eine Divergenzquelle. Ich habe sie
+geschrieben, weggeworfen und als Gegenprobe benutzt: Sie fand unabhaengig dieselben 16
+Modelle.
+
+**Fund neben der Aufgabe:** Das No-JS-Gate zaehlte `class="pcard"` als Teilstring, und der
+steht **neunmal pro Karte**. `min 20` war faktisch `min 3`: Man haette **21 der 24 Karten**
+von `/controller/ios/` loeschen koennen, Lauf gruen. Gemessen: 14 echte Karten = 126
+Treffer. Zaehler korrigiert, bestehende Mindestzahlen passen weiter.
+
+**Pruefer hat blockiert**, fuenf Befunde, alle berechtigt und abgearbeitet: hartcodierte
+„28" im Text (kein Gate faengt sie) · Kartenschwelle 16 ohne Luft (eine Bewertungsaenderung
+haette Fehlalarm ausgeloest) · ohne node behauptete mein Gate eine Abweichung statt
+„ungeprueft" und haette den Deploy-Vertrag gebrochen · ASCII-Umschrift in sichtbarer Copy ·
+Grammatik plus §A6-Unschaerfe (der Satz schrieb den Schwellen-Ausschluss der Rangfolge zu).
+Danach **FREIGABE**.
+
+Dabei zwei eigene Messfehler gefunden: ein `PATH`-Test, der ein aelteres Python waehlte und
+fremde Syntaxfehler als meine Befunde zeigte, und ein `git diff`-Test, der gegen HEAD
+verglich statt gegen den Zustand vor dem Lauf. Und die erste Tabellenfassung war auf 375 px
+unbrauchbar (805 px in 335 px Fenster); jetzt klappt sie unter 700 px zu Bloecken auf.
+
+Verify: gruen, 129 Seiten, **266** JSON-LD-Bloecke · 4 Laeufe identischer Hash · Rot-Tests
+alle gefeuert, ohne node Exit 0 mit 2 Warnungen.
+
+**Naechster geplanter Schritt:** Offene Site-Punkte in dieser Reihenfolge: (1) die **vier
+ungedeckten Gewichtsangaben**, inkl. Turtle Beach Atom (181 g Spec-Tabelle gegen 140 g
+Pro-Liste) und (2) der **abxylute-S8-Widerspruch im Datenkern** - beide brauchen Yasins
+Amazon-Screenshots, also Stopp-Punkt. (3) Der sechste Satz-D-Pin, sobald das Bildkontingent
+zurueck ist. (4) Enhanced Match bei Pinterest.
+
 ## 21.12.2026 (Abschluss Kanal): Pinnwand-Beschreibungen waren leer
 
 Letzte ungepruefte Textflaeche. Befund war kein Fehler, sondern eine Luecke: **beide
