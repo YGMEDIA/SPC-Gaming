@@ -1,3 +1,19 @@
+## 22.12.2026 (Content): Handy-Kühler mit Messwerten statt Behauptungen
+
+Protokoll: `05-protokoll/2026-12-22-content-kuehler-messwerte.md`. Beleg:
+`03-research/raw/messwerte/2026-12-22-handy-kuehler.md`.
+
+Der Ratgeber `blog/handy-kuehler-sinnvoll` ist neu: sechs fremde Tests mit Link, eine Temperaturkurve und Balken aus
+HTML und CSS, ein Selbsttest. Die Kühler-Übersicht zeigt die drei wichtigsten Werte als Kacheln. Die Seiten zum GameSir
+X3 Pro und X3 sagen jetzt, was belegt ist, samt Mängeln aus dem Abzug.
+
+**Gate:** `scripts/messwerte.py`. Jede Zahl in Ziffern zur Kühlwirkung braucht im selben Absatz einen Namen und gehört zu
+einem dort genannten Test. Was es nicht sieht, steht oben im Skript. Wer einen Wert ändert, trägt zuerst die Fundstelle in
+die Belegdatei ein.
+
+**Nächster geplanter Schritt:** Duell-Links, dann zwei neue Artikel (Controller für Call of Duty: Mobile, Controller am
+Samsung Galaxy).
+
 ## 22.12.2026 (Content): Zubehör gegen sein Listing · zwei Produktfotos waren vertauscht
 
 Protokoll: `05-protokoll/2026-12-22-content-zubehoer-gegen-listing.md`. Beleg:
@@ -13,9 +29,6 @@ Sleeves ist neu.
 
 **Gate:** `scripts/zubehoer_pruefung.py`. `LISTING` bindet ASIN, Hauptfoto, Geräte und Merkmale. Wer einen Wert
 ändert, trägt zuerst die Fundstelle in die Belegdatei ein.
-
-**Nächster geplanter Schritt:** der Kühler-Ratgeber mit echten Messwerten (drei Tests gefunden), dann Duell-Links
-und zwei neue Artikel (CoD Mobile, Samsung).
 
 ## 22.12.2026 (Content): Was die Spielregeln wirklich sagen
 

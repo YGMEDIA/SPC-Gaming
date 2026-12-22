@@ -23,7 +23,7 @@ und ein Wort, sie sieht nicht, ob der Satz stimmt. Sie prüft nur Links, und nur
 in note und faq-a: Eine Nennung ohne Link, eine Tabellenzelle, eine Überschrift und jedes andere div (Kurzantwort)
 sieht sie nicht. Regel 7 liest nur „Trigger … ab N €" in dieser Reihenfolge, nicht „Trigger-Sets ab", „für N €"
 oder „Ab N € …".
-Drei richtige Sätze meldet sie zu Unrecht: „Trigger und Controller ab 23 €", „Trigger mit Hülle gibt es ab 17 €" und ein
+Drei richtige Sätze meldet das Modul zu Unrecht: „Trigger und Controller ab 23 €", „Trigger mit Hülle gibt es ab 17 €" und ein
 „haftet magnetisch" statt des Wortes Magnet.
 
 Aufruf:  python3 scripts/zubehoer_pruefung.py     druckt die Befunde, Exit 1 bei Fehlern
@@ -255,7 +255,7 @@ def vergleiche(d):
          _spitze(kue, lambda t: t.sterne, 'razer-phone-cooler', hoch=False)),
         (seite('razer-phone-cooler'), 'mehr als doppelt so viel wie der Black Shark',
          p('razer-phone-cooler') > 2 * p('black-shark-funcooler')),
-        (seite('razer-phone-cooler'), 'Ohne Magnetring bleibt bei uns nur der Jremreo',
+        (seite('razer-phone-cooler'), 'Ohne beides bleibt bei uns nur der Jremreo',
          [t.slug for t in kue if not t.merkmal('Montage').startswith('Magnet') and t.slug != 'razer-phone-cooler']
          == ['magnet-peltier-cooler']),
         (seite('ozkak-6finger'), 'genau auf unserer Empfehlungsschwelle', d['ozkak-6finger'].sterne == SCHWELLE),

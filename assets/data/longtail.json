@@ -80,23 +80,32 @@
     "name": "X3",
     "keyword": "gamesir x3",
     "claim": "Teleskop-Controller mit eingebauter aktiver Kühlung: Der X3 kühlte das Handy beim Spielen. Vorgänger des X3 Pro.",
-    "verdict": "Der GameSir X3 hatte ein Alleinstellungsmerkmal: einen integrierten aktiven Kühler, der die Handy-Rückseite beim Spielen herunterkühlt. Die Idee lebt im aktuellen X3 Pro weiter. Das Original ist als USB-C-Modell für Android konzipiert und heute nur noch schwer zu bekommen.",
+    "verdict": "Der GameSir X3 hat einen eingebauten Kühler, und der wirkte: Bei Digital Trends war der Prozessor nach 20 Minuten Call of Duty: Mobile 30 statt 40 Grad warm. Mehr Bilder pro Sekunde brachte das in diesem Spiel nicht. Heute bekommst du ihn kaum noch, der Nachfolger heißt X3 Pro.",
     "desc": [
-      "Beim X3 steckte zwischen den Griffen ein Lüfter mit Kühlelement, der direkt auf der Handy-Rückseite auflag. Gerade bei fordernden Titeln wie Genshin Impact, die das Smartphone zum Throtteln bringen, war das ein echtes Argument. Angeschlossen wurde per USB-C, der Controller ist laut Hersteller für Android ausgelegt; der Kühler zieht dabei zusätzlichen Strom, weshalb eine Stromversorgung über den Pass-Through-Port sinnvoll war.",
-      "Wer das Konzept heute will, muss nicht zum Altmodell greifen: Der GameSir X3 Pro führt die Kühler-Idee in unserem Sortiment fort, unser Test ordnet ihn ausführlich ein. Ohne Kühl-Anspruch sind der G8 Galileo oder der X2s die vielseitigeren Teleskop-Controller."
+      "Beim X3 sitzt zwischen den Griffen ein Peltier-Kühler mit Lüfter, der direkt auf der Handy-Rückseite aufliegt. Angeschlossen wird das Handy per USB-C, laut Hersteller nur mit Android. Der Kühler braucht ein eigenes Kabel, zum Laden des Handys gibt es einen zweiten Anschluss.",
+      "Drei Tests von 2022 nennen Werte mit und ohne Kühler. Bei Digital Trends blieb Call of Duty: Mobile beide Male fast bei 60 Bildern pro Sekunde, der Prozessor war am Ende aber kühler: 30 statt 40 Grad. Bei The Gadgeteer stieg der niedrigste Wert im Dauertest an einem Galaxy S22 Ultra von 915 auf 1.651 Punkte. 9to5Google las am Akku eines Pixel 6 Pro rund 33 statt 37 Grad ab.",
+      "Der GameSir X3 Pro führt die Idee in unserem Sortiment fort, unser Test ordnet ihn ein. Brauchst du keinen Kühler, ist der G8 Galileo die bessere Wahl: besser bewertet als der X3 Pro und auch fürs iPhone ab Modell 15."
     ],
     "specs": [
       ["Verbindung", "USB-C"],
       ["Plattformen (Herstellerangabe)", "Android"],
       ["Besonderheit", "Integrierter aktiver Kühler auf der Handy-Rückseite"],
       ["Bauform", "Teleskop-Controller (Handy wird eingespannt)"],
+      ["Handy-Länge", "bis 179 mm (Herstellerangabe laut 9to5Google)"],
       ["Erscheinungsjahr", "ca. 2022"]
     ],
     "availability": "Der ursprüngliche X3 ist weitgehend vom Nachfolger X3 Pro abgelöst und bei Amazon.de kaum noch regulär gelistet. Wir führen ihn ohne Kauflink.",
     "alternatives": ["gamesir-x3-pro", "gamesir-g8-galileo", "gamesir-x2s"],
     "faqs": [
-      ["Was macht den GameSir X3 besonders?", "Die integrierte aktive Kühlung: Ein Lüfter mit Kühlelement liegt direkt auf der Handy-Rückseite auf und wirkt dem Leistungs-Throttling bei langen Sessions entgegen. Diese Idee führt der aktuelle X3 Pro fort."],
-      ["Funktioniert der GameSir X3 mit dem iPhone?", "Nein. Der X3 ist laut Hersteller ein USB-C-Controller für Android. Fürs iPhone (ab Modell 15 mit USB-C) sind G8 Galileo oder Razer Kishi V3 die passenden Teleskop-Optionen."]
+      ["Was macht den GameSir X3 besonders?", "Der eingebaute Kühler. Er liegt auf der Handy-Rückseite auf und hielt das Handy in drei Tests kälter. Auch der Nachfolger X3 Pro hat einen."],
+      ["Funktioniert der GameSir X3 mit dem iPhone?", "Nein. Der X3 ist laut Hersteller ein USB-C-Controller für Android. Fürs iPhone (ab Modell 15 mit USB-C) sind G8 Galileo oder Razer Kishi V3 die passenden Teleskop-Optionen."],
+      ["Bringt der Kühler im GameSir X3 mehr FPS?", "Kommt darauf an, ob dein Handy an der Grenze läuft. In Call of Duty: Mobile blieb die Bildrate bei Digital Trends mit und ohne Kühler fast bei 60. Im Testprogramm GFXBench waren es am selben Handy etwa 71 statt 63 Bilder pro Sekunde."],
+      ["Passt der GameSir X3 mit Hülle?", "Nein, nimm die Hülle ab. Bei The Gadgeteer erkannte der Controller das Handy mit Hülle nicht, und laut 9to5Google ist der USB-C-Stecker dafür zu kurz."]
+    ],
+    "quellen": [
+      ["Digital Trends", "https://digitaltrends.com/mobile/gamesir-x3-usb-type-c-controller-gamepad-review"],
+      ["The Gadgeteer", "https://the-gadgeteer.com/2022/06/30/gamesir-x3-type-c-mobile-gaming-controller-review/"],
+      ["9to5Google", "https://9to5google.com/2022/08/12/gamesir-x3-review/"]
     ]
   },
   {

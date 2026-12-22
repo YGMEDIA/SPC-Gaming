@@ -47,6 +47,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import messwerte as mw  # noqa: E402
 import produktdaten as pd                                    # noqa: E402
 from seitenbau import (absatz, anteil, check_units, die_mz, eur,  # noqa: E402
                        faq_block, faqpage_schema, gross, itemlist_schema, komma,
@@ -106,6 +107,19 @@ CSS = (
     '.zub-dick-achse span:first-child{transform:none}\n'
     '@media(max-width:640px){.zub-dick-zeile{grid-template-columns:minmax(0,1fr) auto}'
     '.zub-dick-spur,.zub-dick-achse{grid-column:1/-1;grid-row:2}}\n'
+    # Kuehler: Kacheln "Was bringt ein Handy-Kuehler?", und die Karten einer Kategorie fuellen die Zeile
+    '.zub-werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 16px}\n'
+    '.zub-wert{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);padding:16px 18px}\n'
+    '.zub-wert strong{display:block;font-size:16px;color:var(--ink)}\n'
+    '.zub-wert-paar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0}\n'
+    '.zub-wert-paar b{display:block;font-size:24px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}\n'
+    '.zub-wert-paar small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink-soft)}\n'
+    '.zub-wert-ohne{border-top:4px solid #c2410c;padding-top:9px}\n'
+    '.zub-wert-mit{border-top:4px solid var(--blue);padding-top:9px}\n'
+    '.zub-ext .zub-wert p{margin:12px 0 8px;font-size:14px;line-height:1.5}\n'
+    '.zub-wert>small{font-size:12.5px;color:var(--ink-soft)}\n'
+    '.zub-wert>small a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}\n'
+    '@media(min-width:900px){.section>.container>.grid-auto{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}\n'
     # Kuehler: Karten "Welcher Kuehler haelt an deinem Handy?"
     '.zub-passt{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 12px}\n'
     '.zub-passt-karte{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);'
@@ -137,6 +151,7 @@ CSS = (
 # Jede CSS-Klasse, die der Generator ins Markup schreibt, braucht oben eine Regel.
 # Ausgenommen sind Klassen, die style.css global fuehrt (gemessen, nicht geraten).
 GLOBAL_KLASSEN = {'section', 'container', 'faq-list', 'faq-item', 'faq-a'}
+RATGEBER_KUEHLER = '<a href="/blog/handy-kuehler-sinnvoll/">Handy-Kühler sinnvoll?</a>'
 
 # Zahlen, die weder Preis noch Bewertung noch Spec sind. Jede weitere Zahl im Text
 # muss aus products.json kommen.
@@ -379,6 +394,17 @@ def nur_magnet(row):
     return 'Er hält aber nur per Magnet: Dein Handy braucht einen Magnetring oder einen Magnetaufkleber. '
 
 
+def kuehler_messwerte():
+    """Was ein Kuehler bringt, gemessen von anderen. Zahlen und Quellen: scripts/messwerte.py."""
+    return (
+        '    <h2>Was bringt ein Handy-Kühler?</h2>\n'
+        '    <p>Er lohnt sich, wenn dein Handy beim Spielen heiß wird und dann ruckelt. Dann bleibt es mit Kühler kälter oder '
+        'schneller. Ruckelt bei dir nichts, bekommst du kaum mehr Bilder pro Sekunde.</p>\n'
+        + mw.kacheln_html() +
+        f'    <p>Das sind fremde Messungen, wir haben nicht selbst gemessen. Alle {mw.ZAHLWORT[len(mw.TESTS)]} Tests und eine '
+        f'Anleitung, wie du es an deinem Handy in einer halben Stunde prüfst, stehen im Ratgeber {RATGEBER_KUEHLER}</p>\n')
+
+
 def kuehler_text(rows, L):
     n = len(rows)
     bst, sch = best(rows), schlechtest(rows)
@@ -416,11 +442,7 @@ def kuehler_text(rows, L):
         f'beim <a href="{akku["detail"]}">{vollname(akku)}</a>, einem Trigger-Griff für '
         f'{eur(pd.preis_zahl(akku))} aus der '
         f'<a href="/zubehoer/trigger/">Trigger-Kategorie</a>.</p>\n'
-        + passt_karten(rows) +
-        f'    <p>Ob sich das überhaupt lohnt, hängt stärker vom Spiel ab als vom Gerät. '
-        f'Wir haben das in einem eigenen Artikel auseinandergenommen: '
-        f'<a href="/blog/handy-kuehler-sinnvoll/">Handy-Kühler: sinnvoll oder '
-        f'Hype?</a></p>\n'
+        + passt_karten(rows)
     )
 
 
@@ -603,7 +625,7 @@ def trigger_text(rows, L):
         f'{pd.anzahl_text(teu["count"])} Bewertungen. Vorn liegt der {link(bst)} mit '
         f'{pd.sterne_text(bst["rating"])} aus {pd.anzahl_text(bst["count"])} Bewertungen '
         f'bei {eur(bst["preis"])}. Er ist das einzige unserer {zw(n)} Sets mit Lüfter und '
-        f'Akku, deckt also die Kühlfrage gleich mit ab.</p>\n'
+        f'Akku.</p>\n'
         + f'    <p><strong>Zwei oder vier Auslöser?</strong> '
           f'{gross(anteil(len(vier), n, "Sets"))} {vb(len(vier), "hat", "haben")} vier'
         + (f', {zwn(len(zwei))} {vb(len(zwei), "hat", "haben")} zwei' if zwei else '')
@@ -827,11 +849,10 @@ def faqs_kuehler(rows, L):
     schw = schwache(rows)
     fragen = [
         ('Bringt ein Handy-Kühler wirklich etwas?',
-         'Die Temperatur senkt er messbar. Ob daraus mehr Bilder pro Sekunde werden, '
-         'hängt davon ab, ob dein Handy überhaupt wegen Hitze drosselt, und bei kurzen '
-         'Runden tut es das meist nicht. Wir haben das in einem eigenen Artikel '
-         'auseinandergenommen: <a href="/blog/handy-kuehler-sinnvoll/">Handy-Kühler: '
-         'sinnvoll oder Hype?</a>'),
+         'Ja, wenn dein Handy beim Spielen heiß und dann langsamer wird. Ein Asus ROG Phone 8 Pro hielt im Dauertest von '
+         f'Notebookcheck mit Kühler {mw.kacheln()[1][2]} seiner Leistung, ohne waren es {mw.kacheln()[1][1]}. Läuft dein Spiel '
+         f'schon flüssig, bringt er kaum mehr Bilder: In Call of Duty: Mobile waren es bei Digital Trends mit und ohne Kühler '
+         f'{mw.CODM_FPS} pro Sekunde. Mehr dazu im Ratgeber {RATGEBER_KUEHLER}'),
         ('Welcher Handy-Kühler ist der beste?',
          f'Nach der Bewertungslage in dieser Kategorie führt der '
          f'{bst["name"]} mit {pd.sterne_text(bst["rating"])} Sternen aus '
@@ -839,9 +860,9 @@ def faqs_kuehler(rows, L):
          f'teuerste Kühler bei uns ist nicht der beste: Der {teu["name"]} kostet '
          f'{eur(teu["preis"])} und steht bei {pd.sterne_text(teu["rating"])}.'),
         ('Peltier oder Lüfter: Was ist der Unterschied?',
-         'Ein Lüfter bewegt Luft über die Rückseite, ein Peltier-Element kühlt die '
-         'Kontaktfläche aktiv unter die Umgebungstemperatur. Peltier kühlt deutlich '
-         f'stärker, braucht dafür aber durchgehend Strom. '
+         'Ein Lüfter bläst Raumluft ans Handy, kälter als die Luft wird es damit nicht. Ein Peltier-Element wird selbst '
+         'kalt, beim RedMagic Cooler 6 Pro laut Smartzone in der Luft rund minus 3 Grad. Dafür braucht es durchgehend Strom, und an der '
+         'kalten Fläche kann sich Kondenswasser bilden. '
          f'{gross(anteil(len(rows), len(rows), "Kühler"))} in unserem Sortiment '
          f'{vb(len(rows), "arbeitet", "arbeiten")} mit einem Peltier-Element.'),
         ('Braucht ein Handy-Kühler eine Steckdose?',
@@ -852,7 +873,9 @@ def faqs_kuehler(rows, L):
          f'{vb(len(ohne_akku_belegt(rows)), "nennt", "nennen")} ausdrücklich, dass kein '
          f'eigener Akku verbaut ist.'
          + (f' Für volle Leistung nennt der Hersteller beim {bst["name"]} mehr als {watt.group(1)} Watt. '
-            f'Laut einer Rezension läuft er auch an einer Powerbank.'
+            f'Laut einer Rezension läuft er auch an einer Powerbank, laut einer anderen aber nicht am Anschluss des Handys. Wo '
+            f'das geht, leert es den Akku: Bei Macwelt kosteten zehn Minuten Spielen mit einem anderen Black-Shark-Kühler so '
+            f'rund ein Viertel der Ladung.'
             if watt and bst['slug'] == 'black-shark-funcooler' else '')),
     ]
     if schw:
@@ -1009,8 +1032,11 @@ def allowed_numbers(rows, extra, gesamt):
 
 def check_numbers(block, rows, extra, wo, gesamt):
     """§A1-Drift-Gate: Jede Zahl im erzeugten Text muss aus products.json kommen."""
-    check_units(block, rows, extra, wo)
-    plain = re.sub(r'<[^>]+>', ' ', block)
+    # Fremde Messwerte: Die Kacheln prueft messwerte.py an der fertigen Seite. Im Text und im Schema gilt fuer Saetze, die
+    # einen Test nennen, dessen Zahlenliste statt products.json.
+    plain = re.sub(r'<figure class="zub-werte">.*?</figure>', ' ', block, flags=re.S)
+    plain = mw.ohne_testsaetze(re.sub(r'<[^>]+>', ' ', plain))
+    check_units(plain, rows, extra, wo)
     # Produktnamen tragen selbst Ziffern (FunCooler 6, AK77, L1R1, GXT 735G) und sind
     # keine Messwerte. Laengste zuerst, sonst frisst ein kurzer Name den langen an.
     for nm in sorted({r['name'] for r in list(rows) + list(extra)}
@@ -1230,6 +1256,7 @@ def block_fuer(key, alles, L, html, canonical):
             extra = []
         prosa = (
             '  <section class="section"><div class="container zub-ext" style="max-width:820px">\n'
+            + (kuehler_messwerte() if key == 'kuehler' else '') +
             f'    <h2>{h2}</h2>\n' + txt +
             f'    <h3>{gross(anteil(len(rows), len(rows), k["plural"]))} im Vergleich</h3>\n'
             + tabelle(rows, spalte, wert) +

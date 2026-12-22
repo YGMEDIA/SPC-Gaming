@@ -3558,6 +3558,22 @@ if os.path.exists(_LT):
         if not _bekannt_alt:
             err(f"§A1: {_LT}: {_e.get('slug')} hat keine einzige bekannte Alternative — "
                 f"die Seite verweist auf kein aktuelles Produkt mehr")
+        # Auf der X3-Seite war die "Beste Alternative" ein Modell, das products.json als nicht verfuegbar fuehrt, und
+        # drei Seiten zaehlten so eins unter "aktuell kaufbar" auf (bis 22.12.2026). Gelesen wird die fertige Seite.
+        _lt_seite = f"produkte/{_e.get('slug')}/index.html"
+        if os.path.exists(_lt_seite):
+            _lt_html = open(_lt_seite, encoding="utf-8").read()
+            _ziele = {(_p.get('detail') if isinstance(_p.get('detail'), str) and _p.get('detail')
+                       else f"/produkte/{_p.get('slug')}/"): _p for _p in items if isinstance(_p, dict)}
+            _top = re.search(r'<a class="btn btn-primary" href="([^"]+)">Beste Alternative: ', _lt_html)
+            if _top and _stock(_ziele.get(_top.group(1), {})) != 'ja':
+                err(f"§A6: {_lt_seite} nennt als \"Beste Alternative\" {_top.group(1)}, das ist laut products.json "
+                    f"nicht lieferbar")
+            for _ziel, _preis in re.findall(r'<a href="([^"]+)" class="related-card">.*?<div class="rc-price">(.*?)</div>',
+                                            _lt_html, re.S):
+                _p = _ziele.get(_ziel, {})
+                if _stock(_p) != 'ja' and _STOCK_LABEL.get(_stock(_p), 'nicht verfügbar').lower() not in _preis:
+                    err(f"§A6: {_lt_seite} zeigt {_ziel} ohne den Hinweis, dass es nicht regulaer lieferbar ist")
 
 # products.json gegen das Vokabular in assets/js/produkte.js (§A1). Die Felder `platform`
 # und `type` waren bis 01.10. nur auf Nicht-Leer geprueft, obwohl sie im Browser die
@@ -5659,6 +5675,50 @@ VERBOTEN = [
      'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
     ('Alle modernen Clip-Controller nutzen diesen Anschluss', 'controller/ios/index.html',
      'mehrere Modelle bei uns verbinden sich nur per Bluetooth'),
+    ('senken die Temperatur um 5–10°C', 'blog/handy-kuehler-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('Peltier-Kühler sind deutlich effektiver', 'blog/handy-kuehler-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('spürbare Leistungseinbußen nach 20–30 Minuten', 'blog/handy-kuehler-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('Die ersten 20 bis 30 Minuten laufen butterweich', 'blog/handy-kuehler-sinnvoll/index.html',
+     'Digital Trends nennt rund 5 Minuten, Macwelt die ersten Minuten (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('er verhindert den Einbruch nach den ersten 20 bis 30 Minuten', 'blog/handy-kuehler-sinnvoll/index.html',
+     'Digital Trends nennt rund 5 Minuten, Macwelt die ersten Minuten (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('das Laden ist neben der Grafik der größte Hitzetreiber', 'blog/handy-kuehler-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('Diese zwei Handgriffe bringen oft mehr als jede Hardware', 'blog/handy-kuehler-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('Weniger Hitze ist gut für Akku und Elektronik', 'blog/handy-kuehler-sinnvoll/index.html',
+     'Kondenswasser kann dem Handy schaden, das gehoert zur Antwort (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('dann bleibt vom Kühler vor allem ein angenehmeres Griffgefühl', 'blog/handy-kuehler-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('Bei leichtem Wärmeproblem reicht ein Lüfter', 'blog/handy-kuehler-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('sinnvoll oder Hype?', 'blog/handy-kuehler-sinnvoll/index.html',
+     'alter Titel des Kuehler-Ratgebers, er heisst jetzt "Handy-Kuehler sinnvoll? Was sechs Tests gemessen haben"'),
+    ('bei kurzen Runden tut es das meist nicht', 'zubehoer/handy-kuehler/index.html',
+     'im Test von Macwelt sank die Leistung schon in den ersten Minuten (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('hängt stärker vom Spiel ab als vom Gerät', 'scripts/gen_zubehoer_sections.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('Peltier kühlt deutlich stärker', 'zubehoer/handy-kuehler/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('Löst Überhitzungsprobleme', 'controller/android/gamesir-x3-pro-review/index.html',
+     'zum X3 Pro haben wir keine Messreihe mit und ohne Kuehler gefunden (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('kein anderer Controller kühlt gleichzeitig', 'controller/android/gamesir-x3-pro-review/index.html',
+     'das gilt nur fuer unser Sortiment'),
+    ('hält dein Handy beim Gaming kühl', 'controller/android/gamesir-x3-pro-review/index.html',
+     'zum X3 Pro haben wir keine Messreihe mit und ohne Kuehler gefunden (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('hält das Handy bei langen Sessions kühl', 'controller/android/gamesir-x3-pro-review/index.html',
+     'zum X3 Pro haben wir keine Messreihe mit und ohne Kuehler gefunden (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('wirkt dem Leistungs-Throttling bei langen Sessions entgegen', 'assets/data/longtail.json',
+     'dazu gibt es Messwerte, die stehen jetzt da (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('die das Smartphone zum Throtteln bringen, war das ein echtes Argument', 'assets/data/longtail.json',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md)'),
+    ('Diese aktuell kaufbaren Modelle decken denselben Einsatzzweck ab', 'scripts/gen_longtail.py',
+     'auf drei Seiten war eins davon nicht lieferbar'),
+    ('mit laufendem Hersteller-Support', 'scripts/gen_longtail.py',
+     'dafuer gibt es keinen Beleg'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -7417,6 +7477,17 @@ try:
         err(f'§A5/§A6: {_befund}')
 except (Exception, SystemExit) as _e:                                       # pragma: no cover
     err(f'§A5/§A6: scripts/zubehoer_pruefung.py brach ab, das Zubehör ist UNGEPRUEFT: {type(_e).__name__}: {_e}')
+
+# ---------- §A5/§A6 · Messwerte zu Handy-Kuehlern (22.12.2026) ----------
+# Der Ratgeber behauptete "5 bis 10 Grad" und "Einbruch nach 20 bis 30 Minuten", ohne Quelle. Jetzt stehen dort die
+# Werte aus sechs Tests, zwei davon als Grafik. Grafiken und Kacheln werden an der fertigen Seite geprueft, und eine Zahl
+# in Ziffern zur Kuehlwirkung braucht im selben Absatz einen Namen. Regeln und Grenzen: scripts/messwerte.py. Belege: brain/03-research/raw/messwerte/2026-12-22-handy-kuehler.md.
+try:
+    import messwerte as _mw
+    for _befund in _mw.befunde():
+        err(f'§A5/§A6: {_befund}')
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A5/§A6: scripts/messwerte.py brach ab, die Messwerte sind UNGEPRUEFT: {type(_e).__name__}: {_e}')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

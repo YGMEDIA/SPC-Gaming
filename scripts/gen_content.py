@@ -184,10 +184,10 @@ CONTENT = {
   verdict="Razers Kühler für Android fällt bei vielen Käufern durch: 3,3 Sterne bei 74 Bewertungen, und das für 70 €. Wir sprechen keine Kaufempfehlung aus.",
   desc=["Der Phone Cooler Chroma hält mit Klammern am Handy, laut Razer bei 67 bis 88 Millimeter Breite und ab Android 8.1. Ein Peltier-Element kühlt, ein Lüfter mit sieben Blättern bläst die Wärme weg, dazu leuchten 12 RGB-LEDs. Fürs iPhone nennt das Listing eine eigene Ausführung mit MagSafe.",
    "Die Rezensionen gehen weit auseinander. Ein Käufer berichtet von 27 bis 33 statt 66 Grad an seinem Xiaomi Mi 11 (Juli 2023), auch aus Frankreich und Italien kommt Lob. Ein anderer fand den Kühler sehr laut, und sein Handy überhitzte trotzdem (Juni 2023). Zwei Käufern brach die Halterung, einem schon beim dritten Aufstecken (Australien, Februar 2025). In den Niederlanden ging einer in weniger als einem Jahr kaputt (Mai 2024).",
-   "Der Black Shark FunCooler 6 kostet 30 € und hat 4,2 Sterne, braucht aber einen Magnetring am Handy. Ohne Magnetring bleibt bei uns nur der Jremreo (16 €, 3,6 Sterne). Auch ihn empfehlen wir nicht."],
+   "Der Black Shark FunCooler 6 kostet 30 € und hat 4,2 Sterne, braucht aber einen Magnetring oder Magnetaufkleber am Handy. Ohne beides bleibt bei uns nur der Jremreo (16 €, 3,6 Sterne). Auch ihn empfehlen wir nicht."],
   pros=["Hält ohne Magnetring, an Handys von 67 bis 88 Millimeter Breite","USB-C-Kabel mit 1,5 Metern liegt bei","12 RGB-LEDs mit Razer Chroma"],
   cons=["3,3 Sterne bei 74 Bewertungen, der schwächste Wert unter unseren Kühlern","Mehrere Käufer nennen ihn laut","Zwei Käufern brach die Halterung","70 €, mehr als doppelt so viel wie der Black Shark","Ein passendes Netzteil brauchst du zusätzlich"],
-  faqs=[("Razer oder Black Shark?","Nach Bewertung und Preis der Black Shark: 4,2 statt 3,3 Sterne, 30 statt 70 €. Er braucht aber einen Magnetring am Handy. Der Razer hält mit Klammern auch ohne."),
+  faqs=[("Razer oder Black Shark?","Nach Bewertung und Preis der Black Shark: 4,2 statt 3,3 Sterne, 30 statt 70 €. Er braucht aber einen Magnetring oder Magnetaufkleber am Handy. Der Razer hält mit Klammern auch ohne."),
         ("Funktioniert der Kühler am iPhone?","Diese Ausführung ist laut Titel für Android. Fürs iPhone nennt das Listing eine eigene mit MagSafe.")]),
 "risoka-trigger": dict(
   verdict="Zwei Klemmen mit je zwei Tasten: Die RISOKA-Trigger bringen vier Auslöser mit spürbarem Druckpunkt ans Handy. 20 €, 4,0 Sterne bei 88 Bewertungen.",

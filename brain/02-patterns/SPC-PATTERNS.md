@@ -675,8 +675,19 @@ geschrieben, das ist der Sinn.
 **Vorlagen:** `_LISTING` in `verify.py` (Controller), `LISTING` in `scripts/zubehoer_pruefung.py` (Zubehör).
 **Gesetze:** §A5.
 
+## P-22 · Messwert-Grafik-Pattern [bewiesen 22.12.2026]
+**Wann:** Fremde Messwerte sollen als Bild auf die Seite: Verlauf, Vergleich mit und ohne, Rangfolge.
+**Form:** Die Werte stehen einmal in einem Skript. Es baut daraus HTML und CSS, keine Bilddatei, kein JavaScript.
+Jede Zahl steht auch als Text da, bei einem Verlauf als kleine Tabelle unter der Kurve. Der Titel nennt, was
+gemessen wurde, die Zeile darunter Gerät, Test und Datum.
+**Farben:** ohne Kühler `#c2410c`, mit Kühler `#0a6ed1`, auch bei Farbschwäche unterscheidbar. Die Farbe trägt nie
+allein, daneben steht das Wort.
+**Prüfung:** Das Skript liest die fertige Seite und rechnet aus den Prozentangaben zurück auf Grad und Minuten.
+**Vorlage:** `scripts/messwerte.py`, Seiten `blog/handy-kuehler-sinnvoll` und `/zubehoer/handy-kuehler/`.
+**Gesetze:** §A2, §A5, §A6.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.2 · 2026-12-22*
+*SPC Pattern-Katalog v6.3 · 2026-12-22*

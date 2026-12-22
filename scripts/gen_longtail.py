@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 # B12: dieselbe Lesezeit-Regel wie sync_lesezeit.py und verify.py.
 from lesezeit import minuten as lesezeit_minuten  # noqa: E402
 from datenstand import MONAT as DATENSTAND_MONAT   # §A5, eine Quelle fuers ganze Repo
+from produktdaten import stock, stock_label          # §A5: Verfuegbarkeit nur aus dem Datenkern
 DOMAIN = 'https://smartphone-controller.com'
 
 longtail = json.load(open(f'{ROOT}/assets/data/longtail.json'))
@@ -64,6 +65,10 @@ def build(item, lesezeit):
     specs_rows += '<tr><td>Kategorie</td><td><a href="/controller/">Alle Controller im Überblick</a></td></tr>'
 
     paras = '\n'.join(f'<p>{esc(x)}</p>' for x in item['desc'])
+    # Optional: fremde Tests, auf die sich der Text stützt, als sichtbare Links.
+    if item.get('quellen'):
+        paras += '\n<p>Zum Nachlesen: ' + ', '.join(
+            f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(n)}</a>' for n, u in item['quellen']) + '</p>'
     faq_html = '\n'.join(
         f'<div class="faq-item"><h3 class="faq-q">{esc(q)}</h3><p class="faq-a">{esc(a)}</p></div>'
         for q, a in item['faqs'])
@@ -81,13 +86,15 @@ def build(item, lesezeit):
     alt_cards = ''.join(
         f'<a href="{detail_url(a)}" class="related-card"><span class="rc-icon">🎮</span>'
         f'<div><div class="rc-name">{esc(voller_name(a))}</div>'
-        f'<div class="rc-price">{esc(a["price"] or "Preis auf Amazon")}</div></div>'
+        f'<div class="rc-price">{esc(a["price"] or "Preis auf Amazon")}'
+        f'{"" if stock(a) == "ja" else " · " + esc(stock_label(a).lower())}</div></div>'
         f'<span class="rc-arrow">›</span></a>' for a in alts)
     # Ohne verbleibende Alternative gibt es keine Top-Empfehlung. Das war bis zur
     # 19. Pruefrunde ein IndexError an genau der Stelle, an der der KeyError eine
     # Runde vorher behoben wurde — die Reparatur hatte den Fehler nur zwei Zeilen
     # weiter geschoben. Gemeldet wird der leere Fall jetzt vom Gate in verify.py.
-    top_alt = alts[0] if alts else None
+    # "Beste Alternative" ist nur, was es auch zu kaufen gibt.
+    top_alt = next((a for a in alts if stock(a) == 'ja'), None)
     alt_button = (
         f'<a class="btn btn-primary" href="{detail_url(top_alt)}">'
         f'Beste Alternative: {esc(top_alt["name"])} →</a>'
@@ -205,7 +212,7 @@ def build(item, lesezeit):
           <p style="font-size:12.5px;color:var(--ink-dim)">Angaben laut Hersteller bzw. Archiv-Datenblatt; wir haben dieses Altmodell nicht selbst im aktuellen Test.</p>
 
           <h2>Alternativen im Sortiment</h2>
-          <p>Diese aktuell kaufbaren Modelle decken denselben Einsatzzweck ab, mit laufendem Hersteller-Support:</p>
+          <p>Diese Controller aus unserem Sortiment kannst du dir stattdessen ansehen:</p>
           <div class="grid-auto" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
             {alt_cards}
           </div>
