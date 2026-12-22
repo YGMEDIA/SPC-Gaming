@@ -568,8 +568,8 @@ def pins4(w):
 
         ("de4-trigger", "pins/trigger-am-handy.jpg", "Ehrliche Antwort",
          "Sind Trigger bei PUBG Mobile erlaubt?",
-         "Kapazitive Trigger ja, Bluetooth-Controller nicht im Ranked-Modus. Warum "
-         "für Trigger kein Bann droht und wo die Grenze verläuft.",
+         "Im Turnier nur mit Genehmigung, im normalen Match nennt sie keine Regel, die "
+         "wir gefunden haben. Alle Quellen im Artikel.",
          "Nachlesen", 68, ""),
 
         ("de4-usbc", "pins/usb-c-stecker.jpg", "Anschluss",

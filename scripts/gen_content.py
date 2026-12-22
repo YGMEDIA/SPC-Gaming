@@ -181,10 +181,10 @@ CONTENT = {
 "risoka-trigger": dict(
   verdict="Die RISOKA Dual-Trigger bieten 4 Aktionen über 2 anpassbare Tasten pro Seite mit mechanischem Feedback — ein durchdachtes Trigger-Paar für rund 20 €.",
   desc=["Anders als simple L1R1-Klemmen bieten die RISOKA-Trigger zwei belegbare Tasten pro Seite — insgesamt vier Aktionen, die du in Shootern wie PUBG Mobile oder CoD Mobile auf Schießen, Zielen, Springen und Nachladen legen kannst. Das mechanische Feedback gibt einen klar spürbaren Druckpunkt.",
-   "Die Klemmen passen auf Smartphones bis 11 mm Dicke — mit dünner Hülle klappt das meist noch, dicke Outdoor-Cases musst du abnehmen. Wie alle mechanischen Trigger arbeiten sie rein physisch aufs Display: kein Bluetooth, keine App, kein Bann-Risiko in PUBG & CoD."],
-  pros=["4 Aktionen (2 Tasten pro Seite) statt nur 2","Mechanischer Druckpunkt — klares Feedback","Kein Bluetooth/App — kein Bann-Risiko","Passt auf Smartphones bis 11 mm"],
+   "Die Klemmen passen auf Smartphones bis 11 mm Dicke — mit dünner Hülle klappt das meist noch, dicke Outdoor-Cases musst du abnehmen. Wie alle mechanischen Trigger drücken sie nur aufs Display: kein Bluetooth, keine App. In offiziellen Turnieren von PUBG Mobile brauchen Zusatzgeräte laut Regelwerk eine Genehmigung, frag also vorher nach."],
+  pros=["4 Aktionen (2 Tasten pro Seite) statt nur 2","Mechanischer Druckpunkt — klares Feedback","Kommt ohne Bluetooth und App aus","Passt auf Smartphones bis 11 mm"],
   cons=["Dicke Hüllen müssen ab","Positionierung braucht anfangs Feintuning","Nur 88 Bewertungen — schmale Datenbasis"],
-  faqs=[("Sind Trigger in PUBG Mobile erlaubt?","Ja — mechanische Trigger drücken physisch aufs Display und sind von den Nutzungsbedingungen gedeckt. Verboten sind Software-Hilfen, keine Hardware-Aufsätze."),
+  faqs=[("Sind Trigger in PUBG Mobile erlaubt?","Im offiziellen Turnier nicht ohne Genehmigung. Für normale Matches haben wir keine Regel gefunden, die Trigger-Aufsätze erlaubt oder verbietet. Was genau in den Regeln steht, liest du in unserem Ratgeber zu Triggern in PUBG Mobile."),
         ("Was bringt die zweite Taste pro Seite?","Du kannst z. B. links Zielen + Granate und rechts Schießen + Springen belegen — 6-Finger-Steuerung ohne Verrenkungen.")]),
 "ozkak-6finger": dict(
   verdict="Der Ozkak 4-Auslöser-Grip macht 6-Finger-Gaming möglich: 4 kapazitive Trigger und Gummipuffer zum Displayschutz für 17 €. Die Bewertung liegt mit 3,8 Sternen allerdings genau auf unserer Empfehlungsschwelle und damit am unteren Rand des Sortiments.",
@@ -212,9 +212,9 @@ CONTENT = {
         ("Muss ich die Hülle abnehmen?","Bei 5–9 mm Klemmweite: sehr wahrscheinlich ja. Die meisten Handys sind mit Hülle dicker als 9 mm.")]),
 "ozkak-trigger-l1r1": dict(
   verdict="Der Ozkak 4-Trigger-Grip bietet vergoldete Kontakte und große Klemmweite (5–13 mm) — mit 687 Bewertungen der meistbewertete Trigger-Grip im Sortiment. 18 €.",
-  desc=["Dieser Clip-On-Grip rüstet vier Auslöser (L1/R1/L2/R2) für die 6-Finger-Steuerung nach. Die Kontakte sind vergoldet — das verhindert Korrosion und hält die Auslöse-Präzision über die Zeit stabil. Gearbeitet wird rein physisch aufs Display: kein Bluetooth, kein Akku, kein Bann-Risiko in PUBG oder CoD Mobile.",
+  desc=["Dieser Clip-On-Grip rüstet vier Auslöser (L1/R1/L2/R2) für die 6-Finger-Steuerung nach. Die Kontakte sind vergoldet — das verhindert Korrosion und hält die Auslöse-Präzision über die Zeit stabil. Gedrückt wird direkt aufs Display: kein Bluetooth, kein Akku. In offiziellen Turnieren von PUBG Mobile brauchen Zusatzgeräte laut Regelwerk eine Genehmigung, frag also vorher nach.",
    "Mit einer Klemmweite von 5 bis 13 mm schluckt er auch Handys mit normaler Hülle — das können die günstigeren Mini-Trigger nicht. 4,0 Sterne bei 687 Bewertungen zeigen: solide Massenware mit bekannten Schwächen (Positionierung braucht Übung), aber ohne Ausfall-Drama."],
-  pros=["4 Auslöser mit vergoldeten Kontakten","Große Klemmweite 5–13 mm — hüllentauglich","Kein Bluetooth/Akku — kein Bann-Risiko","687 Bewertungen — meistbewerteter Trigger-Grip"],
+  pros=["4 Auslöser mit vergoldeten Kontakten","Große Klemmweite 5–13 mm — hüllentauglich","Kommt ohne Bluetooth und Akku aus","687 Bewertungen — meistbewerteter Trigger-Grip"],
   cons=["4,0 Sterne — Positionierung braucht Eingewöhnung","Rein mechanisch: hörbares Klicken"],
   faqs=[("Was bringen vergoldete Kontakte?","Gold korrodiert nicht — die Kontaktpunkte bleiben dauerhaft leitfähig und präzise. Bei billigen unbeschichteten Kontakten lässt die Auslösung mit der Zeit nach."),
         ("Warum ist die Bewertung ‚nur' 4,0?","Der häufigste Kritikpunkt ist die anfängliche Positionierung der Auslöser über den Touch-Zonen — das braucht ein paar Versuche. Wer sich die 10 Minuten nimmt, ist danach zufrieden.")]),
@@ -229,11 +229,11 @@ CONTENT = {
 "ozkak-trigger-gamepad": dict(
   verdict="Der einzige Trigger-Grip speziell für Tablets: 4 Auslöser für iPads und Tablets von 7–13 Zoll plus elektronischer Schnellfeuer-Modus mit 5 Stufen. 33 €, aber nur 3,7 Sterne.",
   desc=["Trigger-Grips gibt es viele — aber fast alle sind für Smartphones gebaut. Dieser Ozkak-Grip ist die Ausnahme: Er klemmt an Tablets und iPads von 7 bis 13 Zoll und bringt vier Auslöser für die 6-Finger-Steuerung mit. Wer PUBG Mobile oder CoD Mobile auf dem großen Display spielt, findet kaum Alternativen.",
-   "Besonderheit ist der elektronische Schnellfeuer-Modus mit fünf einstellbaren Stufen — er wiederholt Tastendrücke automatisch. Wichtig: In kompetitiven Shootern bewegt sich automatisiertes Schnellfeuer in einer Grauzone der Nutzungsbedingungen; nutze es verantwortungsvoll bzw. in Single-Player-Titeln. Das Tablet sollte unter 10 mm dick sein."],
+   "Besonderheit ist der elektronische Schnellfeuer-Modus mit fünf einstellbaren Stufen — er wiederholt Tastendrücke automatisch. Wichtig: Lass den Modus in Online-Shootern aus. KRAFTON zählt in seinen Nutzungsbedingungen für PUBG Mobile Automatik-Programme und Mäuse mit Makrofunktion zu den verbotenen Hilfen, und bei der Meisterschaft in Katar 2025 waren Handys mit Auto-Trigger verboten. Das Tablet sollte unter 10 mm dick sein."],
   pros=["Einzigartig: Trigger-Lösung für Tablets 7–13\"","4 Auslöser für 6-Finger-Steuerung","Schnellfeuer mit 5 einstellbaren Stufen"],
-  cons=["3,7 von 5 Sternen bei 280 Bewertungen: keine uneingeschränkte Kaufempfehlung","Schnellfeuer in kompetitiven Shootern Grauzone","Tablet-Dicke auf <10 mm begrenzt (Hülle meist ab)"],
+  cons=["3,7 von 5 Sternen bei 280 Bewertungen: keine uneingeschränkte Kaufempfehlung","Schnellfeuer kann gegen Spielregeln verstoßen","Tablet-Dicke auf <10 mm begrenzt (Hülle meist ab)"],
   faqs=[("Funktioniert der Grip am iPad Pro 12.9?","Ja — die Klemmweite reicht bis 13 Zoll Displaydiagonale. Dicke Hüllen musst du abnehmen (max. ~10 mm Gerätedicke)."),
-        ("Ist der Schnellfeuer-Modus erlaubt?","Mechanische Trigger sind unkritisch — elektronisch automatisiertes Schnellfeuer kann je nach Spiel gegen die Fair-Play-Regeln verstoßen. In PUBG/CoD Mobile empfehlen wir, den Modus deaktiviert zu lassen.")]),
+        ("Ist der Schnellfeuer-Modus erlaubt?","Verlass dich nicht darauf. KRAFTON verbietet in seinen Nutzungsbedingungen für PUBG Mobile Automatik-Programme und Mäuse mit Makrofunktion, und bei der Meisterschaft in Katar 2025 waren Handys mit Auto-Trigger verboten. Lass den Modus in PUBG Mobile und Call of Duty: Mobile aus.")]),
 "razer-kishi-ultra": dict(
   verdict="Der Kishi Ultra kostet 63 € und passt laut Razer auch an ein iPad mini beziehungsweise Tablets bis 8 Zoll. Der Haken: Nur die Trigger arbeiten mit Hall-Sensorik, die Analogsticks nicht.",
   desc=["Der Razer Kishi Ultra ist ein USB-C-Controller, der laut Hersteller nicht nur an iPhone und Android-Smartphones passt, sondern auch an ein iPad mini beziehungsweise Tablets bis 8 Zoll. Das ist im Sortiment die Ausnahme: Die meisten Teleskop-Modelle enden bei der Smartphone-Größe. Dazu kommen ein mecha-taktiles 8-Wege-Steuerkreuz, programmierbare Tasten, eine 3,5-mm-Klinkenbuchse und Passthrough-Laden, damit das Handy während der Session weiterlädt.",

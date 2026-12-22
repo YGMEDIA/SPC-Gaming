@@ -402,10 +402,9 @@ def trigger_text(rows, L):
     vier = [r for r in rows if ausloeser(r) == 4]
     zwei = [r for r in rows if ausloeser(r) == 2]
     return (
-        f'    <p>Trigger lösen ein Problem, das in PUBG Mobile sonst nichts anderes '
-        f'löst: '
-        f'Das Spiel sperrt Controller im normalen Matchmaking, Aufsätze, die physisch '
-        f'auf das Display drücken, nicht. Wir führen {zw(n)} Sets von '
+        f'    <p>Trigger bringen Schultertasten ans Handy, auch in Spielen, die keinen '
+        f'Controller unterstützen: Sie tippen aufs Display, wo sonst dein Finger tippt. '
+        f'Wir führen {zw(n)} Sets von '
         f'{eur(gue["preis"])} bis {eur(teu["preis"])}'
         + (f', das günstigste davon ist {lage(weg[0])}' if weg else '')
         + '.</p>\n'
@@ -434,7 +433,8 @@ def trigger_text(rows, L):
            f'{vb(len(schw), "liegt", "liegen")} unter {komma(3.8, 1)} Sternen und '
            f'{vb(len(schw), "ist", "sind")} deshalb in der Tabelle grau '
            f'hinterlegt.</p>\n' if schw else '')
-        + '    <p>Welche Spiele Trigger erlauben und welche nicht, steht hier: '
+        + '    <p>Willst du damit in einem Turnier spielen, frag vorher die Turnierleitung. '
+          'Was die Regeln von PUBG Mobile und Call of Duty: Mobile sagen, steht hier: '
           '<a href="/blog/trigger-erlaubt-pubg/">Sind Trigger bei PUBG Mobile '
           'erlaubt?</a></p>\n'
     )
@@ -684,9 +684,9 @@ def faqs_trigger(rows, L):
     weg = nicht_kaufbar(rows)
     fragen = [
         ('Sind Trigger in PUBG Mobile erlaubt?',
-         'Ja. PUBG Mobile sperrt Controller im normalen Matchmaking, Trigger-Aufsätze '
-         'nicht: Sie drücken physisch auf das Display und sind für das Spiel ein '
-         'normaler Fingertipp. Ausführlich: '
+         'Im offiziellen Turnier nicht ohne Genehmigung, die braucht dort jedes Zusatzgerät. '
+         'Für normale Matches haben wir keine Regel gefunden, die Trigger-Aufsätze erlaubt '
+         'oder verbietet. Ausführlich, mit Quellen: '
          '<a href="/blog/trigger-erlaubt-pubg/">Sind Trigger bei PUBG Mobile '
          'erlaubt?</a>'),
         ('Brauchen Trigger Bluetooth oder einen Akku?',
@@ -739,8 +739,8 @@ def faqs_hub(alles, L):
          'Das hängt vom Problem ab. Schwitzige Finger lösen '
          '<a href="/zubehoer/finger-sleeves/">Finger Sleeves</a> für wenige Euro. '
          'Fehlende Schultertasten lösen '
-         '<a href="/zubehoer/trigger/">Trigger-Aufsätze</a>, die PUBG Mobile anders '
-         'als Controller im normalen Matchmaking nicht sperrt. '
+         '<a href="/zubehoer/trigger/">Trigger-Aufsätze</a>. Vor einem Turnier fragst du '
+         'die Turnierleitung, ob sie erlaubt sind. '
          '<a href="/zubehoer/handy-kuehler/">Kühler</a> lohnen sich nur, wenn dein '
          'Handy tatsächlich wegen Hitze drosselt.'),
         ('Was ist das meistbewertete Zubehör?',

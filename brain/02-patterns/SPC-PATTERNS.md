@@ -650,6 +650,9 @@ Im Zubehör-Paket sind es rund ein Dutzend, überwiegend Regeln fremder Spiele
 (PUBG-Controller-Sperre) und Technik-Allgemeinplätze (Peltier braucht Strom). Vier
 der sieben Blocker aus Prüfrunde 1 lagen in dieser Klasse und wurden durch Lesen
 gefunden, nicht durch eine Maschine.
+**Nachtrag 22.12.2026:** Die PUBG-Sperre in dieser Liste hatte keine Quelle. Sie war hier als ungeprüft
+benannt, und genau dabei blieb es. Wer eine Lücke aufschreibt, prüft die Sätze darin gleich mit. Für Regeln
+fremder Spiele gibt es jetzt ein Gate (`scripts/spielregeln.py`).
 
 ## P-20 · Ortsregel-Pattern [bewiesen 22.12.2026]
 **Wann:** Eine Regel soll für alle Überschriften, Absätze oder Links an einem Ort gelten.
@@ -665,4 +668,4 @@ Klasse gewinnt. Soll ein Baustein an einem Ort anders aussehen, nennt die Regel 
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.0 · 2026-12-22*
+*SPC Pattern-Katalog v6.1 · 2026-12-22*

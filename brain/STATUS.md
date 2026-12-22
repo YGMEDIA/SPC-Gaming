@@ -1,3 +1,21 @@
+## 22.12.2026 (Content): Was die Spielregeln wirklich sagen
+
+Protokoll: `05-protokoll/2026-12-22-content-pubg-regeln.md`. Beleg:
+`03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md`.
+
+Auf 15 Seiten standen Aussagen über Spielregeln ohne Quelle, meist: Trigger seien in PUBG Mobile erlaubt,
+Controller würden gesperrt. In offiziellen Turnieren brauchen Trigger und Controller eine Genehmigung, für normale Matches fanden wir
+keine Regel. CoD Mobile unterstützt Controller offiziell, wir schrieben auf drei Seiten das Gegenteil. Der
+Artikel `blog/trigger-erlaubt-pubg` ist neu, mit Quellen.
+
+**Gate:** `scripts/spielregeln.py`. Wer etwas über fremde Spielregeln schreibt, nennt die Quelle im selben Satz.
+
+**Offen auf Pinterest:** Der Pin „Sind Trigger bei PUBG Mobile erlaubt?" verspricht noch, dass kein Bann droht.
+Text in `gen_pins.py` ist berichtigt, der Austausch braucht Yasins Ja.
+
+**Nächster geplanter Schritt:** das Zubehör aus den Abzügen (Teil C), dann Duell-Links und zwei neue
+Artikel (CoD Mobile, Samsung).
+
 ## 22.12.2026 (Design): Links im Text erkennt man
 
 Protokoll: `05-protokoll/2026-12-22-design-links-im-text.md`.
@@ -5,9 +23,6 @@ Protokoll: `05-protokoll/2026-12-22-design-links-im-text.md`.
 217 Links auf 58 Seiten sahen aus wie der Text daneben, vor allem auf den Markenseiten und im
 Tablet-Hub. Jetzt ist jeder Link im Satz unterstrichen und blau, im roten Warnkasten nur unterstrichen.
 Ein Link ohne Strich in einem Satz macht `verify.py` rot (`scripts/stil_pruefung.py`, Frage 3).
-
-**Nächster geplanter Schritt:** die PUBG-Aussagen („erlaubt", „ohne Risiko"), dann das Zubehör aus den
-Abzügen (Teil C), Duell-Links und zwei neue Artikel (CoD Mobile, Samsung).
 
 ## 22.12.2026 (Content): Controller gegen ihr Listing · Finder empfahl iPhone-Nutzern einen Android-Controller
 

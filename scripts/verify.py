@@ -5525,6 +5525,50 @@ VERBOTEN = [
      "am kompaktesten ist der M4 Snap-On, und der spannt das Handy nicht ein"),
     ("Call of Duty: Warzone Mobile", "scripts/gen_hubs.py",
      "Activision hat die Server am 17.04.2026 abgeschaltet (support.activision.com)"),
+    ('Bluetooth-Controller werden erkannt und gesperrt', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('USB-C-Clip-Controller werden in manchen Modi', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('manche Server akzeptieren sie, andere nicht', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('Trigger sind die sicherste Hardware-Verbesserung', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('erkennt das Spiel externe Eingabegeräte an ihren Eingabeprofilen', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('von einem Fingertipp technisch nicht zu unterscheiden', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('erzeugen keine erkennbaren Eingabesignale', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('Sie gelten als Hardware-Hilfe wie ein Griff', 'blog/trigger-erlaubt-pubg/index.html',
+     'das Turnier-Regelwerk verlangt fuer Zusatzgeraete jeder Art eine Genehmigung (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('Erlaubt sind sie dort ebenfalls', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('kombinieren Wettkampf-Spieler Trigger fast immer', 'blog/trigger-erlaubt-pubg/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('welche Trigger du bedenkenlos nutzen kannst', 'index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('Warum wird mein Bluetooth-Controller in PUBG Mobile gesperrt?', 'scripts/gen_hubs.py',
+     'die Frage setzt eine Sperre voraus, fuer die es keinen Beleg gibt (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('die im Touch-Matchmaking bleiben', 'blog/mobile-gaming-setup/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('offiziell kein Controller-Support im normalen Matchmaking', 'blog/welche-spiele-controller/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('wie Touch-Eingaben zählen', 'blog/welche-spiele-controller/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('voll controller-kompatibel', 'blog/welche-spiele-controller/index.html',
+     'Activision nennt eine feste Liste, alles andere ist nicht offiziell unterstuetzt (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('Für diese Spiele sind Clip-Controller oder Trigger die bessere Wahl', 'controller/beste/index.html',
+     'Call of Duty: Mobile unterstuetzt Controller offiziell (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('von den Nutzungsbedingungen gedeckt', 'scripts/gen_content.py',
+     'die Nutzungsbedingungen von KRAFTON verbieten nicht autorisierte Geraete (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('unter professionellen Spielern Standard', 'blog/finger-sleeves-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('unter Wettkampf-Spielern ist das der Standard', 'blog/finger-sleeves-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('im kompetitiven Mobile-Gaming die mit Abstand verbreitetste Lösung', 'blog/finger-sleeves-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('Ja, uneingeschränkt. Sie verändern keine Eingaben', 'blog/finger-sleeves-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -7225,6 +7269,51 @@ else:
         if _t != f"{_spec(_p, 'Verb.')} · {_pfeld(_p, 'price').replace(' €', '')} €":
             err(f"§A5: {_GEW_SEITE}: Zeile {_pfeld(_p, 'slug')} nennt \"{_t}\", products.json fuehrt "
                 f"\"{_spec(_p, 'Verb.')}\" und \"{_pfeld(_p, 'price')}\"")
+
+# ---------- §A6 · Regeln fremder Spiele brauchen ihre Quelle (22.12.2026) ----------
+# Bis zum 22.12.2026 standen auf 15 Seiten Aussagen ueber die Regeln von PUBG Mobile und CoD Mobile ohne
+# Quelle: Trigger seien erlaubt, Controller wuerden gesperrt. Ein Satz, der fuer ein Spiel oder Turnier etwas
+# erlaubt, verbietet oder eine Sperre ankuendigt, nennt jetzt seine Quelle oder sagt, dass wir keine Regel
+# gefunden haben. Wortlisten, Falltabelle und Grenzen: scripts/spielregeln.py. Belege:
+# brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md.
+_SR_SEITE = 'blog/trigger-erlaubt-pubg/index.html'
+# Die Quellen, auf denen alle anderen Seiten aufbauen. Faellt hier ein Link weg, haengen sie in der Luft.
+_SR_QUELLEN = ('Competition_Rulebook_PUBGM_-_Version_1.7.0.pdf', 'PUBG_Mobile_EFC_Series_Season_1_Ruleset_(EN).pdf',
+               '2025_PMNC_Qatar_Rulebook.pdf', 'esports.pubgmobile.kr/en/policy/terms/', 'callofduty.com/mobile/esports/rules',
+               '86-what-kind-of-controllers-are-supported', '88-how-does-matchmaking-work',
+               'apps.apple.com/de/app/pubg-mobile/', 'apps.apple.com/de/app/call-of-duty-mobile/')
+
+
+def _spielregeln():
+    import spielregeln as sr
+    for fall in sr.falsche_faelle():
+        err(f'§A6: Falltabelle von scripts/spielregeln.py stimmt nicht: {fall}')
+    for datei in [*_zu_pruefen, 'assets/data/products.json']:
+        with open(datei, encoding='utf-8', errors='replace') as offen:
+            roh = offen.read()
+        gesehen = set()
+        for satz in _G8P_SATZ.split(_text_und_metas(roh) if datei.endswith('.html') else _quellsaetze(roh)):
+            satz = re.sub(r'\s+', ' ', satz).strip()
+            wort = sr.befund(satz)
+            if wort and satz not in gesehen:
+                gesehen.add(satz)
+                err(f'§A6: {datei} behauptet eine Spielregel ohne Quelle („{wort}"): „{satz[:150]}" — nenn das '
+                    f'Regelwerk oder den Herausgeber im selben Satz, oder schreib, dass wir keine Regel gefunden haben')
+    if not os.path.exists(_SR_SEITE):
+        err(f'§A6: {_SR_SEITE} fehlt. Dort stehen die Quellen zu allen Aussagen über PUBG und CoD Mobile')
+        return
+    with open(_SR_SEITE, encoding='utf-8', errors='replace') as offen:
+        ziele = html.unescape(' '.join(re.findall(r'<a\b[^>]*\bhref="([^"]*)"', offen.read())))
+    for quelle in _SR_QUELLEN:
+        if quelle not in ziele:
+            err(f'§A6: {_SR_SEITE} verlinkt die Quelle „{quelle}" nicht mehr, die Aussagen dort und auf den '
+                f'anderen Seiten stützen sich darauf')
+
+
+try:
+    _spielregeln()
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A6: scripts/spielregeln.py brach ab, Aussagen über Spielregeln sind UNGEPRUEFT: {type(_e).__name__}: {_e}')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem
