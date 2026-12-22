@@ -9,8 +9,10 @@
  * Lehre steht im Kopf von finder_probe.js: Ein Vertrag zwischen zwei Dateien laesst sich
  * nicht durch Suchen nach Schreibweisen pruefen. Also wird ausgefuehrt und verglichen.
  *
- * Eingabe (stdin, JSON): { seiten: [{ pfad, aktiv }] }
+ * Eingabe (stdin, JSON): { seiten: [{ pfad, aktiv, kopfDaten }] }
  *   aktiv: der Wert von data-active-page am <html> der Seite, sonst leer.
+ *   kopfDaten: die data-Merkmale am <header id="site-header"> der Seite, so wie der
+ *   Browser sie als dataset ausgibt (data-active="/blog/" wird zu { active: '/blog/' }).
  * Ausgabe (stdout, JSON): { laeufe: [{ pfad, kopf, fuss }] } oder { fehler }
  *   kopf, fuss: das HTML, das main.js in #site-header und #site-footer schreibt.
  *
@@ -74,7 +76,7 @@ const baueAttrappe = nein => {
 let verworfen = '';                          // ein Promise, dessen Fehler niemand faengt
 process.on('unhandledRejection', e => { verworfen = verworfen || String(e); });
 
-async function lauf(quelle, { pfad, aktiv }) {
+async function lauf(quelle, { pfad, aktiv, kopfDaten }) {
   const geschrieben = {};
   // Gemerkt UND geworfen: Ein try/catch in main.js wuerde den Fehler sonst verschlucken.
   let verstoss = '';
@@ -94,9 +96,10 @@ async function lauf(quelle, { pfad, aktiv }) {
   });
   // Kann nur innerHTML. Alles andere an diesen zwei Elementen ist ein Fehler: Was dort noch
   // geschieht, saehe der Vergleich nicht.
-  const element = id => new Proxy({}, {
+  const element = (id, daten) => new Proxy({}, {
     has: (ziel, name) => nein(`main.js fragt nach #${id}.${String(name)}`),
     get(ziel, name) {
+      if (name === 'dataset' && daten) return daten;
       return name === 'innerHTML' ? geschrieben[id] || '' : nein(`main.js liest #${id}.${String(name)}`);
     },
     set(ziel, name, wert) {
@@ -105,7 +108,8 @@ async function lauf(quelle, { pfad, aktiv }) {
       return true;
     },
   });
-  const elemente = { 'site-header': element('site-header'), 'site-footer': element('site-footer') };
+  const elemente = { 'site-header': element('site-header', Object.freeze({ ...kopfDaten })),
+                     'site-footer': element('site-footer') };
   const fertig = [], spaeter = [];
   const horcher = (name, fn) => { if (!BEDIENUNG.has(name)) fertig.push(() => fn({ type: name })); };
   // Beide geben wie im Browser eine Nummer zurueck.

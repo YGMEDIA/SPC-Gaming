@@ -260,7 +260,7 @@ def baue(lesezeit=4):
   <meta name="twitter:title" content="{esc(voll_titel)}">
   <meta name="twitter:description" content="{esc(beschreibung)}">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
-  <link rel="stylesheet" href="/assets/css/style.css?v=8be62edc">
+  <link rel="stylesheet" href="/assets/css/style.css?v=5a2074fb">
   <style>
 .pr-tabelle{{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}}
 .pr-tabelle th,.pr-tabelle td{{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
@@ -484,7 +484,7 @@ def baue(lesezeit=4):
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=fca29d3a"></script>
+<script src="/assets/js/main.js?v=5ef582a6"></script>
 </body>
 </html>
 '''

@@ -1,3 +1,36 @@
+## 22.12.2026 (Site): Mehr Leben auf der Seite, halb so hohe Kopfzeile auf dem Handy
+
+Zweiter Teil von „bring mehr Leben, Reichweite, Traffic, Design rein". Protokoll:
+`05-protokoll/2026-12-22-site-mehr-leben.md`.
+
+**Startseite:** Foto im ersten Bildschirm (Hände mit Controller im Wohnzimmer), davor die
+Testsieger-Liste, deren Zeilen jetzt zu den Tests führen. Drei weitere Fotos ersetzen die
+zwei dunklen PNG-Bilder und ein Produktbild. Diese vier Fotos sind KI-erzeugt und im Bild
+beschriftet; die 17 älteren erzeugten Bilder sind es nicht (Punkt 8 unten, deine
+Entscheidung). Eigene Bilder je Aufruf: 3.483 → 545 KB.
+
+**Kopfzeile, alle Seiten:** Auf dem Handy 246 → 131 px. Beim Scrollen läuft die blaue Leiste
+aus dem Bild. Die Seite springt beim Laden nicht mehr (Desktop 0 bis 0,091 → 0 bis 0,007).
+Der Navigationspunkt der Seite ist markiert und auf dem Handy ins Bild gerollt; bisher
+fehlte die Markierung auf 103 von 113 Seiten. Auf dem Handy gibt es jetzt eine Suche.
+
+**Aufgeräumt, mit Gate:** „500 Suchen/Monat" und „meistgesucht" standen an acht Stellen für
+Besucher da. Startseite und `/controller/` nannten den Kishi V3 als Platz 2,
+`/controller/beste/` begründet dort den X5 Lite; jetzt gilt überall dieselbe Reihenfolge.
+
+**Schmale Handys:** Jede Seite ließ sich bei 320 px seitlich schieben. Jetzt passen alle 113, gemessen
+bei 320 und 360 px. Bei zehn Seiten waren zusätzlich breite Tabellen schuld.
+
+**Nicht gebaut, obwohl es fertig war:** Einblenden beim Scrollen. §A7 schließt es seit dem
+08.07. bewusst aus. Gefunden beim Nachlesen im Gesetz, seitdem prüft es `verify.py`.
+
+**Nächster geplanter Schritt:** Teil zwei des Designs: Fotos in die Köpfe der
+Übersichtsseiten (iPhone, Android, Tablet, Zubehör …) und kleinere Vorschaubilder im Blog
+(18 Bilder, 2,8 MB). Danach Black-Friday-Seite (verspricht noch Live-Preise für den
+27.11.2026), danach die Korrekturen aus den Amazon-Abzügen: abxylute S8, GameSir G8 Plus,
+angeblich fehlendes Laden beim Spielen. Danach Duell-Links, danach zwei neue Artikel (CoD
+Mobile, Samsung).
+
 ## 21.12.2026 (Site): Die Fusszeile steht jetzt im HTML · GSC Lauf 9
 
 Auftrag: „geh die Seite noch mal durch, optimier, bring mehr Leben, Reichweite, Traffic,
@@ -474,7 +507,7 @@ Regel: Ein Todo steht an genau EINEM Ort; diese Tabelle verlinkt nur. Neue Todos
 5. **ERLEDIGT 20.12. (deine Entscheidung): Pins bleiben immer deutsch.** „Bitte weiterhin auf weitere Pins machen, immer auf Deutsch“. Kein englischer Strang. Deckt sich mit der Begründung: Links zeigen auf amazon.de, die Zielseiten sind deutsch.
 6. **ERLEDIGT 20.12. — Pinterest-Tag ist eingebaut, hinter der Einwilligung.** Anzeigenkonto 549771126677, **Tag-ID 2613130703481**. Das Pixel laedt nur nach aktiver Zustimmung, gemeinsam mit GTM ueber eine einzige Stelle (`loadTracking`). Pinterests mitgelieferter Baustein wurde um zwei Teile gekuerzt: `{em: '<user_email_address>'}` (Enhanced Match, uebertraegt E-Mail-Adressen) und den `<noscript>`-Zaehlpixel, der ohne JavaScript und damit ohne Einwilligung feuern wuerde. Banner-Text deckt jetzt Statistik UND Marketing ab, Datenschutzerklaerung Abschnitt 7 entsprechend ergaenzt. **Neu dabei und eigentlich ueberfaellig: ein echter Widerruf.** Fusszeilen-Link „Cookie-Einstellungen“ holt das Banner zurueck, loescht bei Ablehnung die gesetzten `_ga`- und `_pin`-Cookies und laedt neu, damit bereits geladene Dienste nicht weiterlaufen. **Zusaetzlich raeumt `initConsent()` bei JEDEM Seitenaufruf mit `declined` erneut** -- das ist die Massnahme, die den Widerruf robust macht: Ein Pruefer hat gemessen, dass GA4 seine Sitzungskennung beim Entladen schreibt, also nach dem Raeumen, und der Rueckstand 400 Tage liegen bleibt. Lokal nicht nachstellbar, deshalb nicht weggewogen, sondern gegenstandslos gemacht. Geraeumt wird ueber eine **Positivliste** (`CONSENT_KEEP_COOKIES`, heute leer): beim Widerruf faellt alles ausser dem, was dort ausdruecklich steht. Grund: Welche Cookies entstehen, entscheidet der GTM-Container, der in einer Weboberflaeche bearbeitet wird, ohne eine Zeile in diesem Repo. Eine Namensliste waere dort lautlos veraltet und haette die Zusage auf der Rechtsseite mit veralten lassen. Vorher versprachen Banner und Datenschutzseite „jederzeit widerrufen“, der einzige Weg dahin war aber, die Browserdaten zu loeschen (Art. 7 Abs. 3 DSGVO). **Offen und nur mit Yasins Blick zu klaeren:** Im Pinterest-Konto ist „Automatisches Enhanced Match“ standardmaessig AN (E-Mail, Telefon, externe ID, Name, Anschrift, Geschlecht, Geburtsdatum). Zweimal abgeschaltet, beide Male stand es beim naechsten Oeffnen wieder an: Der Einrichtungsdialog setzt auf Standard zurueck, solange Pinterest das Tag nicht als installiert fuehrt. Deshalb behauptet die Datenschutzseite dazu NICHTS mehr, sondern nur noch das Beweisbare (unser Code uebertraegt keine Nutzerfelder). **Stand 21.12.:** Das Tag ist live und hat auf der echten Domain gefeuert (`pintrk` 3.0, GTM geladen, Cookies gesetzt, nach Widerruf alles weg). Pinterest fuehrt es in der Oberflaeche aber weiterhin als nicht installiert, die Erkennung braucht offenbar laenger als einen Seitenaufruf. Solange das so ist, bleibt der Einrichtungsdialog der einzige Zugang zu Enhanced Match, und der setzt zurueck. **Zu tun, sobald Pinterest das Tag erkennt:** Einstellung oeffnen, abschalten, neu laden, nachsehen ob sie haelt. Erst dann darf die Datenschutzerklaerung dazu etwas behaupten. Praktisch ist heute nichts zu ernten: Die Seite hat kein einziges Formular, das einzige Eingabefeld ist die Suche.
 7. **ERLEDIGT 20.12. (deine Entscheidung): KI-Kennzeichnung ist gesetzt.** „Ja, sind KI-generiert, zieh die Kennzeichnung nach“. „Als KI-modifiziert markieren“ steht jetzt auf allen zwölf Pins, Label pro Pin nachgesehen. Die Unter-Checkbox „KI-generierte Person oder Stimme“ bleibt aus. Der Schalter sitzt auch im Bearbeiten-Dialog veröffentlichter Pins: Drei-Punkte-Menü, „Pin bearbeiten“; die URL /pin/<id>/edit/ funktioniert nicht.
-8. **NEU 20.12. — KI-Kennzeichnung auf der Website selbst:** Auf Pinterest tragen jetzt alle Pins „KI-modifiziert“. Auf der Website steht an den Keyvisuals nichts, und das gilt nicht nur für die drei neuen, sondern für alle. Ob das reicht, ist eine Rechtsfrage (§C) und deine Entscheidung, nicht meine. Ich habe von mir aus nichts ergänzt, weil eine Kennzeichnung an jedem Artikelbild auch ein sichtbarer Eingriff ins Seitenbild wäre. Sag mir, ob ein knapper Hinweis rein soll, zum Beispiel eine Zeile in der Bildunterschrift oder ein Satz im Impressum, dann baue ich es.
+8. **NEU 20.12. — KI-Kennzeichnung auf der Website selbst** (seit 22.12. nur noch für den älteren Bestand offen: 17 Motive auf 18 Seiten; neue Fotos sind im Bild beschriftet, §A7): Auf Pinterest tragen jetzt alle Pins „KI-modifiziert“. Auf der Website steht an den Keyvisuals nichts, und das gilt nicht nur für die drei neuen, sondern für alle. Ob das reicht, ist eine Rechtsfrage (§C) und deine Entscheidung, nicht meine. Ich habe von mir aus nichts ergänzt, weil eine Kennzeichnung an jedem Artikelbild auch ein sichtbarer Eingriff ins Seitenbild wäre. Sag mir, ob ein knapper Hinweis rein soll, zum Beispiel eine Zeile in der Bildunterschrift oder ein Satz im Impressum, dann baue ich es.
 9. **Dauerhinweis:** Chrome offen lassen genügt — Bild-/Video-/Daten-Beschaffung läuft autonom (P-9/P-10).
 (Erledigt & ausgetragen 27.07.: **6 Indexierungs-Anträge von Yasin gestellt 27.07.** (Kontrolle = gsc-loop Lauf 3 Punkt 3) · Autoren-Paket 19.07. (Foto-Tausch jederzeit möglich: autor.jpg in Downloads) · Rich-Results-Test 19.07. · alle Key-Visuals 19.07. — Prompt-Muster für künftige Artikel: Motiv + "auf dunkler navy-blauer Fläche, blaues Akzentlicht, Produktfotografie, 16:9", Download slug-benannt.)
 

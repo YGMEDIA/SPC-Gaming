@@ -313,7 +313,7 @@ def build(prod, c, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Kurzcheck & Preis">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=8be62edc">
+  <link rel="stylesheet" href="/assets/css/style.css?v=5a2074fb">
   <style>
 .review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
@@ -588,7 +588,7 @@ def build(prod, c, lesezeit):
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=fca29d3a"></script>
+<script src="/assets/js/main.js?v=5ef582a6"></script>
 </body></html>'''
 
 def build_fertig(prod, c):

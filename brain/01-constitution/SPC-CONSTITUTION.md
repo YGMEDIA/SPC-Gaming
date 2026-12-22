@@ -70,6 +70,9 @@ Jedes Review ≥2 echte Cons. Produkte unter ~3,8 Sternen bekommen explizite War
 
 ### §A7 · Design-Konstanz [bewiesen]
 Heller Shop-Look (weiß/navy/blau). Globale Styles in style.css, seitenlokale in <style>-Blöcken. Kein Dark-Theme, kein Scroll-Fade-in (bewusste Entscheidung 08.07.). Emotion über echte Testfotos.
+**Symbolbilder [22.12.2026, nach Yasins Auftrag „mehr Leben, Design"]:** Bis es eigene Fotos gibt, dürfen erzeugte Bilder Stimmung machen, unter drei Bedingungen: Sie sind im Bild als „Symbolbild (KI-generiert)" beschriftet, sie zeigen kein bestimmtes Produkt und keine Marke, und sie stehen nicht dort, wo ein Testfoto erwartet wird (Produkt- und Testseiten). Ein eigenes Foto geht immer vor. Das gilt für jedes Bild, das ab dem 22.12.2026 dazukommt. Beschriftung und Ort prüft `verify.py`. Als erzeugt gilt dort jede eigene Bilddatei, außer Zeichnungen (`.svg`), Logo, Produktbildern, Vorschaubild, Autorenbild und dem gemischten Ordner `ratgeber/`. Ein eigenes Foto braucht deshalb einen eigenen Ordner, der in diese Ausnahmen eingetragen wird. Was das Bild zeigt und ob die Beschriftung zu sehen ist, sieht nur ein Mensch.
+**Der ältere Bestand [Soll, verletzt]:** 17 erzeugte Motive auf 18 Seiten tragen keine Beschriftung, zwei davon zeigen Marken. Dazu kommt `ratgeber/trigger-pubg.jpg`: sieht erzeugt aus, die Herkunft steht nirgends. Ausgenommen sind genau diese Motive auf genau diesen Seiten: Ein neues Motiv auf einer alten Seite braucht die Beschriftung, ein altes Motiv auf einer neuen Seite auch. Das Gate erkennt ein Motiv am Dateinamen ohne Breite und Endung. Ein neues Bild unter einem alten Namen bemerkt es deshalb nicht. Ob nachgezogen wird, ist Yasins Entscheidung (STATUS, Punkt 8; Liste in LOOP-STATE).
+**Das Scroll-Verbot steht unter Gate [bewiesen 22.12.2026]:** Es wurde trotz dieses Gesetzes gebaut, weil niemand nachgelesen hatte. Ein Gesetz ohne Gate wird übersehen, auch von dem, der es aufgeschrieben hat. Das Gate kennt die üblichen Wege (`IntersectionObserver`, Scroll- und View-Timelines, Animations-Auslöser). Ein Einblenden von Hand am Scroll-Ereignis erkennt es nicht.
 
 ### §A8 · Tracking-Gesetz [bewiesen]
 Custom Events nur als `dataLayer.push({event: ...})` mit exakt den GTM-DLV-Namen. Event-Listener als document-Delegation (dynamische Karten!). NIE `gtag('event', ...)` — das erreicht GTM-Trigger nicht (Historie: affiliate_click kam monatelang nie an — behoben 11.07.). Consent Mode v2: GTM lädt erst nach Zustimmung.
@@ -105,7 +108,7 @@ Kein GTM/GA4-Load vor expliziter Zustimmung. Consent Mode v2 default denied. Abl
 Kennzeichnung sitewide (Footer + Affiliate-Hinweis-Seite + cta-note an Kaufboxen). Keine irreführenden Shop-Signale (Zahlungsarten-Icons wurden entfernt — wir sind kein Shop).
 
 ### §C3 · Bildrechte [bewiesen]
-Nur offizielle Amazon-CDN-URLs (SiteStripe/Rechtsklick) oder eigene Fotos. Keine Pressebilder, keine fremden Reviews-Fotos. PA-API nicht verfügbar (Konto ohne qualifizierte Verkäufe).
+Nur offizielle Amazon-CDN-URLs (SiteStripe/Rechtsklick), eigene Fotos oder, seit 22.12.2026, erzeugte Symbolbilder nach §A7. Keine Pressebilder, keine fremden Reviews-Fotos. PA-API nicht verfügbar (Konto ohne qualifizierte Verkäufe).
 
 ### §C4 · Anwaltliche Endabnahme [Soll, offen]
 Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung steht aus. Vor größeren Marketing-Pushes erledigen. (Kein Blocker für Content-Arbeit.)
@@ -139,6 +142,7 @@ Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung s
 ## Änderungslog
 | Datum | Änderung |
 |---|---|
+| 2026-12-22 | v1.9 — §A7: **Symbolbilder** unter drei Bedingungen erlaubt (beschriftet, kein bestimmtes Produkt, nicht auf Produkt- und Testseiten), der ältere Bestand als verletzt markiert, **Einblenden beim Scrollen unter Gate**. §C3 verweist darauf. Anlass: Design-Paket, in dem das ausgeschlossene Einblenden fertig gebaut stand. |
 | 2026-12-21 | v1.8 — §A2: **Statik gilt auch für Verweise** (Fusszeile komplett statisch, JS-Links zählen im Waisen-Zähler nicht mehr). §B5: Ziele in Kopf- und Fusszeile dürfen keine Weiterleitung und kein `noindex` sein, vier erlaubte Schreibweisen, und mit JavaScript steht dort dasselbe wie ohne (gemessen durch Ausführen). Anlass: GSC Lauf 9, 50 von 111 indexierbaren Seiten nicht im Index. |
 | 2026-12-21 | v1.7 — §A5: **Amazon ist für Claude in Chrome gesperrt** (Werkzeug-Sperre, nicht umgehen), damit gilt vorerst wieder nur Yasins Screenshot als Quelle. Dazu das **Gewichts-Gate**: Gramm-Angaben nur mit Beleg im Datenkern, zweistufig geprüft. Anlass: fünf unbelegte Gewichte auf vier Testseiten, eine davon mit Selbstwiderspruch. |
 | 2026-10-06 | v1.6 — §A5 um **drei Vorschriften für Gegenproben** ergänzt (Deckungsraum zählen statt schätzen · Rot-Proben zählen Befunde, nicht Exitcodes · Teilstring ist nie Deckung). Anlass: eine Messwert-Prüfung, die 96 bis 100 Prozent aller Zahlen von 1 bis 2000 erlaubte und deren eigene Rot/Grün-Probe sie trotzdem als wirksam auswies, weil sie den Exitcode las. |

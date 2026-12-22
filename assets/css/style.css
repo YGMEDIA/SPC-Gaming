@@ -50,6 +50,11 @@ ul, ol { list-style: none; }
   --radius:     10px;
   --radius-lg:  14px;
   --max-w:      1240px;
+  /* Feste Hoehen der Kopfzeile. Sie stehen hier, weil DREI Stellen sie brauchen: die
+     Leiste selbst, die Kopfzeile (sie laesst die Leiste beim Scrollen aus dem Bild
+     laufen) und der Abgleich zwischen statischer und von main.js gebauter Fassung. */
+  --strip-h:    34px;
+  --head-h:     72px;
 }
 
 /* ---------- Layout Helpers ---------- */
@@ -62,20 +67,26 @@ ul, ol { list-style: none; }
 .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 
 /* ---------- Trust Strip ---------- */
+/* Eine Zeile, feste Hoehe. Bis zum 21.12.2026 brach die Leiste um (flex-wrap) und war
+   auf dem Handy drei Zeilen und 132 px hoch; zusammen mit dem Rest klebten 246 px
+   Kopfzeile ueber jedem Bildschirm, 30 % eines 812 px hohen Displays. Die feste Hoehe
+   ist ausserdem die Voraussetzung dafuer, dass die statische Fassung der Kopfzeile und
+   die von main.js gebaute gleich hoch sind (siehe .header-main). */
 .trust-strip {
   background: var(--navy);
   color: #c3d2e3;
   font-size: 12.5px;
   font-weight: 500;
+  height: var(--strip-h);
+  overflow: hidden;
 }
 .trust-strip .container {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 28px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  flex-wrap: wrap;
+  height: 100%;
+  flex-wrap: nowrap;
 }
 .trust-strip .ts {
   display: inline-flex;
@@ -91,18 +102,27 @@ ul, ol { list-style: none; }
 }
 
 /* ---------- Header Main ---------- */
+/* top ist NEGATIV um die Hoehe der Vertrauensleiste: die Kopfzeile bleibt kleben, sobald
+   die Leiste aus dem Bild gelaufen ist. Oben auf der Seite steht alles da, beim Lesen
+   bleiben nur Logo und Navigation stehen. */
 .site-header {
   position: sticky;
-  top: 0;
+  top: calc(-1 * var(--strip-h));
   z-index: 100;
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
+/* Feste Hoehe statt Innenabstand. Die statische Fassung (scripts/sync_header.py) traegt
+   nur den Schriftzug, main.js setzt Bildmarke und Suchfeld dazu. Mit Innenabstand war die
+   Zeile statisch 55 px und nach dem Laden 86 px hoch (Handy: 55 und 65 px, dazu die
+   umbrechende Leiste): jede Seite sprang beim Laden um 30 px, auf dem Handy um 57 px.
+   Gemessen am 21.12.2026. */
 .header-main {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 14px 20px;
+  height: var(--head-h);
+  padding: 0 20px;
   max-width: var(--max-w);
   margin: 0 auto;
 }
@@ -183,6 +203,9 @@ ul, ol { list-style: none; }
 }
 .header-action-btn:hover { background: var(--surface-2); color: var(--ink); }
 .header-action-btn svg { width: 21px; height: 21px; }
+/* Die Lupe baut main.js, sie gibt es nur mit JavaScript (die Suche selbst auch). Auf
+   breiten Bildschirmen steht das Suchfeld offen in der Kopfzeile, dort bleibt sie aus. */
+.search-toggle { display: none; }
 
 /* ---------- Main Navigation ---------- */
 .main-nav {
@@ -198,7 +221,8 @@ ul, ol { list-style: none; }
 }
 .main-nav .container::-webkit-scrollbar { display: none; }
 .nav-link {
-  padding: 12px 15px;
+  padding: 0 15px;
+  height: 46px;
   font-size: 14px;
   font-weight: 600;
   color: var(--ink-soft);
@@ -744,12 +768,55 @@ ul, ol { list-style: none; }
   .trust-bar { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 768px) {
+  :root { --strip-h: 30px; --head-h: 56px; }
   .searchbar { display: none; }
+  .header-main { padding: 0 16px; }
+  .logo { font-size: 16px; }
+  .search-toggle { display: flex; }
+  .header-actions a.header-action-btn { display: none; } /* "Blog" steht in der Navigation */
+  .site-header.search-open .searchbar {
+    display: flex;
+    position: absolute;
+    left: 12px;
+    right: 62px;
+    top: calc(var(--strip-h) + (var(--head-h) - 44px) / 2);
+    max-width: none;
+    background: var(--surface);
+    z-index: 2;
+  }
+  .site-header.search-open .search-toggle { color: var(--blue); background: var(--blue-bg); }
+  .nav-link { padding: 0 13px; height: 44px; font-size: 13.5px; }
+  /* Drei Aussagen passen nicht nebeneinander auf 375 px. Statt umzubrechen zeigt die
+     Leiste sie nacheinander: jede vier Sekunden, reine CSS-Animation, ohne JavaScript.
+     Nach einer Runde kommt sie zur Ruhe und zeigt die erste Aussage: Eine Leiste, die sich
+     ueber dem Text endlos bewegt, lenkt beim Lesen ab und haelt den Akku beschaeftigt.
+     Die Zahl DREI steckt in den Verzoegerungen unten; verify.py vergleicht sie mit der
+     Zahl der Aussagen in main.js. */
+  .trust-strip { font-size: 12px; }
+  .trust-strip .container { display: block; position: relative; }
+  .trust-strip .ts {
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    opacity: 0;
+    animation: tsWechsel 12s;
+  }
+  .trust-strip .ts:nth-child(1) { opacity: 1; animation-delay: -.5s; }
+  .trust-strip .ts:nth-child(2) { animation-delay: 3.5s; }
+  .trust-strip .ts:nth-child(3) { animation-delay: 7.5s; }
+  .trust-strip:hover .ts, .trust-strip:active .ts { animation-play-state: paused; }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
   .finder-banner { flex-direction: column; text-align: center; gap: 24px; padding: 28px 24px; }
   .finder-banner .fb-stats { justify-content: center; }
   .foot-cols { grid-template-columns: 1fr 1fr; }
   .section { padding: 40px 0; }
+}
+@keyframes tsWechsel {
+  0%   { opacity: 0; transform: translateY(7px); }
+  4%   { opacity: 1; transform: none; }
+  30%  { opacity: 1; transform: none; }
+  34%  { opacity: 0; transform: translateY(-7px); }
+  100% { opacity: 0; transform: translateY(-7px); }
 }
 @media (max-width: 560px) {
   .foot-promo-bar .container { grid-template-columns: 1fr; }
@@ -1024,9 +1091,32 @@ ul, ol { list-style: none; }
 .emotion-points strong { font-weight: 700; }
 /* Bild-Collage: großes Bild + überlappendes kleines */
 .emotion-media { position: relative; }
-.emotion-photo { margin: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); }
-.emotion-photo img { display: block; width: 100%; height: auto; }
-.emotion-photo-main { border: 1px solid var(--line); }
+.emotion-photo { margin: 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); }
+/* Die Fotos sind Hochformate (2:3). Der Rahmen gibt das Format vor, das Bild fuellt ihn. */
+.emotion-photo picture { display: block; height: 100%; }
+.emotion-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.emotion-photo-main { border: 1px solid var(--line); aspect-ratio: 4 / 3; }
+.emotion-photo-main img { object-position: 50% 58%; }
+.emotion-photo-sub { aspect-ratio: 1 / 1; }
+.emotion-photo-sub img { object-position: 60% 50%; }
+
+/* Kennzeichnung erzeugter Bilder (21.12.2026): klein, im Bild, unten rechts. Der Rahmen
+   (figure) muss position: relative tragen. */
+.symbolbild {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(11, 37, 64, .76);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  pointer-events: none;
+}
+.symbolbild-links { right: auto; left: 10px; }
 .emotion-photo-sub {
   position: absolute;
   right: -18px;
@@ -1081,7 +1171,12 @@ ul, ol { list-style: none; }
   .emotion-photo-sub { width: 40%; right: 0; bottom: -20px; }
   .feature-grid { grid-template-columns: 1fr; margin-top: 48px; }
   .stat-sep { display: none; }
-  .stat-item { padding: 8px 16px; }
+  /* Drei Zahlen nebeneinander. Untereinander fuellten sie auf dem Handy ein Drittel des
+     Bildschirms. */
+  .stat-band { flex-wrap: nowrap; gap: 0; padding: 18px 8px; }
+  .stat-item { flex: 1; padding: 4px 6px; }
+  .stat-num { font-size: 24px; }
+  .stat-cap { font-size: 11px; line-height: 1.35; }
 }
 
 /* ============================================================
@@ -1328,3 +1423,36 @@ main .container[style*="760px"] a.btn, main .container[style*="760px"] a.btn-pri
 .cta-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 /* Zweite Knopfreihe der Vergleichsseiten (Test-Links) */
 .cta-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+
+/* ---------- Sehr schmale Handys (22.12.2026) ----------
+   Unter 360 px passten Schriftzug und Lupe nicht nebeneinander, jede Seite liess sich
+   seitlich schieben. */
+@media (max-width: 359px) {
+  .header-main { gap: 8px; padding: 0 12px; }
+  .logo { font-size: 15px; gap: 8px; }
+}
+
+/* ---------- Bewegung reduzieren (22.12.2026) ----------
+   Von selbst laufen der Wechsel der Vertrauensleiste auf dem Handy und auf der Startseite
+   einmal Foto und Rangliste an ihren Platz (dort im <style>). Einblenden beim Scrollen gibt
+   es bewusst nicht (§A7, Entscheidung vom 08.07.). */
+@media (prefers-reduced-motion: reduce) {
+  .trust-strip .ts { animation: none; }
+  .trust-strip .ts:nth-child(1) { opacity: 1; }
+  html { scroll-behavior: auto; }
+}
+
+/* Tabellen auf schmalen Handys (22.12.2026): Drei Spalten waren bei 320 px bis zu 370 px
+   breit, die ganze Seite liess sich seitlich schieben. Weniger Innenabstand, Silbentrennung,
+   und wo der Browser keine kennt, bricht ein langes Wort um. */
+@media (max-width: 480px) {
+  main table.vs-table th, main table.vs-table td,
+  main table.bf-table th, main table.bf-table td,
+  main table.pr-tabelle th, main table.pr-tabelle td,
+  main table.specs-table td {
+    padding: 9px 8px;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}

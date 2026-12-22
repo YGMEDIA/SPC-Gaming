@@ -76,6 +76,19 @@
 </svg>`;
 
   /* ---------- Header HTML ---------- */
+  // Kantenlaenge der Kartenbilder in Pixeln. 480 deckt 130 px Bildhoehe bis zur
+  // dreifachen Pixeldichte ab.
+  const CARD_IMAGE_EDGE = 480;
+
+  // Der Bildserver des Katalogs liefert jede Groesse ueber das Kuerzel im Dateinamen:
+  // `.../I/61WGrvXwEWL._SL1500_.jpg` wird zu `.../I/61WGrvXwEWL._SL480_.jpg`. Alles, was
+  // nicht genau diese Form hat, bleibt unveraendert.
+  function cardImage(src) {
+    const m = /^(https:\/\/m\.media-amazon\.com\/images\/I\/[A-Za-z0-9+%-]+)\._(AC_)?SL(\d+)_\.(jpg|png|webp)$/.exec(src || '');
+    if (!m || Number(m[3]) <= CARD_IMAGE_EDGE) return src;
+    return `${m[1]}._${m[2] || ''}SL${CARD_IMAGE_EDGE}_.${m[4]}`;
+  }
+
   function buildHeader(activePage) {
     const nav = [
       { href: '/produkte/', label: 'Alle Produkte', icon: '🛒' },
@@ -89,6 +102,13 @@
       { href: '/blog/', label: 'Blog' },
       { href: '/marken/gamesir/', label: 'GameSir ★', badge: 'Top-Marke' },
     ];
+
+    // Aktiver Punkt: der exakte Treffer, sonst der laengste Navigationspfad, unter dem
+    // die Seite liegt. Ein Test unter /controller/ios/... markiert so "iPhone".
+    const aktiv = (nav.find(n => n.href === activePage) ||
+      nav.filter(n => activePage.startsWith(n.href))
+         .sort((a, b) => b.href.length - a.href.length)[0] || {}).href;
+    const hier = window.location.pathname;
 
     return `
 <div class="trust-strip">
@@ -119,6 +139,9 @@
     <input type="text" placeholder="Controller, Marke, Modell …" aria-label="Suche" id="siteSearch">
   </div>
   <div class="header-actions">
+    <button type="button" class="header-action-btn search-toggle" id="searchToggle" aria-label="Suche öffnen" aria-expanded="false" aria-controls="siteSearch">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
     <a href="/blog/" class="header-action-btn">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="lbl">Blog</span>
@@ -128,8 +151,8 @@
 <nav class="main-nav" aria-label="Hauptnavigation">
   <div class="container">
     ${nav.map(n => `
-    <a href="${n.href}" class="nav-link${activePage === n.href ? ' active' : ''}"
-       ${activePage === n.href ? 'aria-current="page"' : ''}>
+    <a href="${n.href}" class="nav-link${aktiv === n.href ? ' active' : ''}"
+       ${hier === n.href ? 'aria-current="page"' : ''}>
       ${n.icon ? n.icon + ' ' : ''}${n.label}
       ${n.badge ? `<span class="nav-badge">${n.badge}</span>` : ''}
     </a>`).join('')}
@@ -269,11 +292,21 @@
         const name = card?.querySelector('.pcard-name')?.textContent?.trim() || 'Produkt';
         const img = document.createElement('img');
         img.className = 'pcard-photo';
-        img.src = src;
+        // Die Karte zeigt das Bild auf hoechstens 130 px Hoehe. products.json fuehrt die
+        // volle Aufloesung (1000 bis 1500 px); geladen wird die kleine Fassung desselben
+        // Bildes, die auch auf dichten Displays reicht.
+        const klein = cardImage(src);
+        img.src = klein;
         img.alt = name;
         img.loading = 'lazy';
-        // If the image fails to load, fall back to the icon.
+        img.decoding = 'async';
+        // Faellt die kleine Fassung aus, kommt das Original; faellt auch das aus, das Icon.
         img.addEventListener('error', () => {
+          if (klein !== src && !img.dataset.full) {
+            img.dataset.full = '1';
+            img.src = src;
+            return;
+          }
           img.remove();
           if (iconEl) iconEl.style.display = '';
         });
@@ -514,7 +547,11 @@
     const footerEl = document.getElementById('site-footer');
 
     // Determine active page from data attribute or current path
-    const activePage = document.documentElement.dataset.activePage ||
+    // Die Seiten tragen ihren Navigationspunkt als data-active am <header>. Bis zum
+    // 22.12.2026 las das niemand: Auf 103 von 113 Seiten (alle Produktseiten, Blog-Artikel,
+    // Vergleiche) war deshalb kein Punkt der Navigation markiert.
+    const activePage = (headerEl && headerEl.dataset.active) ||
+      document.documentElement.dataset.activePage ||
       window.location.pathname;
 
     if (headerEl) headerEl.innerHTML = buildHeader(activePage);
@@ -542,12 +579,52 @@
 
     // Simple search (redirects to /suche/ with query param)
     const searchInput = document.getElementById('siteSearch');
+    const sucheStarten = () => {
+      const begriff = searchInput.value.trim();
+      if (begriff) window.location.href = `/suche/?q=${encodeURIComponent(begriff)}`;
+      return Boolean(begriff);
+    };
     if (searchInput) {
       searchInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && this.value.trim()) {
-          window.location.href = `/suche/?q=${encodeURIComponent(this.value.trim())}`;
+        if (e.key === 'Enter') sucheStarten();
+      });
+    }
+
+    // Suche auf schmalen Bildschirmen: das Feld ist dort per CSS ausgeblendet, die Lupe
+    // klappt es ueber die Kopfzeile. Ohne diesen Schalter gab es auf dem Handy keine Suche.
+    const searchToggle = document.getElementById('searchToggle');
+    if (searchToggle && headerEl && searchInput) {
+      // Die Beschriftung sagt, was der naechste Tipp tut.
+      const beschrifte = (offen) => searchToggle.setAttribute('aria-label',
+        !offen ? 'Suche öffnen' : searchInput.value.trim() ? 'Suche starten' : 'Suche schließen');
+      const schalte = (offen) => {
+        headerEl.classList.toggle('search-open', offen);
+        searchToggle.setAttribute('aria-expanded', offen ? 'true' : 'false');
+        beschrifte(offen);
+      };
+      // Zweites Tippen auf die Lupe: Steht etwas im Feld, wird gesucht, sonst zugeklappt.
+      searchToggle.addEventListener('click', function () {
+        const offen = !headerEl.classList.contains('search-open');
+        if (!offen && sucheStarten()) return;
+        schalte(offen);
+        if (offen) searchInput.focus();
+      });
+      searchInput.addEventListener('input', () => beschrifte(true));
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && headerEl.classList.contains('search-open')) {
+          schalte(false);
+          searchToggle.focus();
         }
       });
+    }
+
+    // Auf schmalen Bildschirmen ist die Navigation breiter als das Display. Der markierte
+    // Punkt soll zu sehen sein, sonst weiss man auf einer Blog-Seite nicht, wo man ist.
+    const navPunkt = document.querySelector('.main-nav .nav-link.active');
+    const navLeiste = navPunkt && navPunkt.parentElement;
+    if (navLeiste && navLeiste.scrollWidth > navLeiste.clientWidth) {
+      navLeiste.scrollLeft = navPunkt.offsetLeft - navLeiste.offsetLeft -
+        (navLeiste.clientWidth - navPunkt.offsetWidth) / 2;
     }
 
     // Set current year in footer copyright if needed

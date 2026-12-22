@@ -167,8 +167,8 @@ def _text_und_metas(_roh):
     Abschnittszahlen-Gate stillgelegt hatte (Begruendung in `_jsonld_texte`).
     """
     _attr = ' \u00b6 '.join(
-        html.unescape(m.group(1))
-        for m in re.finditer(r'(?:content|alt|title|aria-label)="([^"]*)"', _roh))
+        html.unescape(m.group(1) or m.group(2) or '')
+        for m in re.finditer(r'(?:content|alt|title|aria-label|placeholder)=(?:"([^"]*)"|' + r"'([^']*)')", _roh))
     return (_klartext(_roh) + ' \u00b6 ' + _attr + ' \u00b6 ' + _jsonld_texte(_roh))
 
 
@@ -2822,6 +2822,32 @@ for _flag, _label in [('ios', 'iPhone Controller'), ('android', 'Android Control
         err(f"§A5: index.html Kachel \"{_label}\" nennt {_m.group(1)} Modelle, "
             f"worksOn ergibt {_soll}")
 
+# Finger Sleeves: "4 Sets" steht auf drei Seiten als Karte oder Dachzeile (22.12.2026).
+_n_sleeves = len([p for p in items if 'sleeves' in str(p.get('slug') or '')])
+for _f in ('index.html', 'zubehoer/index.html', 'zubehoer/finger-sleeves/index.html'):
+    if not os.path.isfile(_f):
+        err(f"§A5: {_f} fehlt — die Zahl der Finger-Sleeve-Sets ist dort ungeprueft")
+        continue
+    _treffer = re.findall(r'(\d+) Sets\b', _klartext(open(_f, encoding='utf-8').read()))
+    if not _treffer:
+        err(f"§A5: {_f} nennt die Zahl der Finger-Sleeve-Sets nicht mehr als \"N Sets\" — "
+            f"dann prueft sie hier auch niemand")
+    for _t in _treffer:
+        if int(_t) != _n_sleeves:
+            err(f"§A5: {_f} nennt {_t} Sets Finger Sleeves, products.json fuehrt {_n_sleeves}")
+
+# Suchvolumen gehoert nicht auf die Seite (22.12.2026). "500 Suchen/Monat" stand auf zwei
+# Karten und in den Dachzeilen zweier Hubs, "meistgesucht" an vier Stellen: Zahlen und
+# Aussagen aus der Keyword-Planung, ohne Quelle auf der Seite.
+# Gelesen werden auf den Seiten Text, Schema und die Attribute aus _text_und_metas, dazu
+# llms.txt. WAS ES NICHT KANN: eine Umschreibung ohne die Woerter in diesem Muster erkennen.
+_SUCHVOLUMEN = re.compile(r'(?i)suchanfrage|suchvolumen|meistgesucht|\bsuchen\s*(?:/|pro|im|je)\s*monat'
+                          r'|\d[\d.]*\s*\+?\s*(?:tsd\.?\s*)?suchen\b|\d[\d.]*\s*\+?\s*(?:/|pro|im|je)\s*monat\b')
+for _f in pages + [_x for _x in ('llms.txt',) if os.path.isfile(_x)]:
+    for _m in _SUCHVOLUMEN.finditer(_text_und_metas(open(_f, encoding='utf-8').read()).replace('­', '')):
+        err(f"§A6: {_f} zeigt ein Suchvolumen (\"{_m.group(0)}\") — das kommt aus der "
+            f"Keyword-Planung, ist keine Auskunft fuer Besucher und dort nicht belegt")
+
 # REPOWEIT: Jede Stelle, die "N Controller für <Plattform>" behauptet, muss den
 # gerechneten Bestand nennen. llms.txt stand als EINZIGE Stelle auf 28 iPhone-Controllern,
 # waehrend products.json, der Hub, sein ItemList-Zaehler, sein hubCount und die
@@ -4816,9 +4842,15 @@ def _chrome_lauf():
         if _stub_art(_h) == 'weiterleitung':
             continue
         _akt = re.search(r'<html\b[^>]*\bdata-active-page="([^"]*)"', _h)
+        # data-Merkmale am <header>: main.js liest dort den aktiven Navigationspunkt.
+        _kopf_tag = re.search(r'<header\b[^>]*\bid="site-header"[^>]*>', _h)
+        _kopf_daten = {re.sub(r'-([a-z])', lambda _m: _m.group(1).upper(), _n): _w
+                       for _n, _w in re.findall(r'\sdata-([a-z][a-z0-9-]*)="([^"]*)"',
+                                                _kopf_tag.group(0) if _kopf_tag else '')}
         _seiten.append({'pfad': '/' if _f == 'index.html' else '/' + (
                             _f if _f == '404.html' else os.path.dirname(_f) + '/'),
-                        'aktiv': _akt.group(1) if _akt else ''})
+                        'aktiv': _akt.group(1) if _akt else '',
+                        'kopfDaten': _kopf_daten})
     try:
         _pr = subprocess.run([_sh_chrome.which('node'), _PROBE_CHROME], text=True,
                              input=json.dumps({'seiten': _seiten}), capture_output=True,
@@ -4845,8 +4877,15 @@ def _chrome_lauf():
 # (querySelector('footer'), document.body), sehen es weder Regel noch Probe.
 _ANFASSER = ["const headerEl = document.getElementById('site-header');",
              "const footerEl = document.getElementById('site-footer');",
+             "const activePage = (headerEl && headerEl.dataset.active) ||",
              "if (headerEl) headerEl.innerHTML = buildHeader(activePage);",
-             "if (footerEl) footerEl.innerHTML = buildFooter();"]
+             "if (footerEl) footerEl.innerHTML = buildFooter();",
+             # Suchfeld auf dem Handy auf- und zuklappen (22.12.2026): nur nach Bedienung,
+             # aendert eine Klasse, keinen Inhalt.
+             "if (searchToggle && headerEl && searchInput) {",
+             "headerEl.classList.toggle('search-open', offen);",
+             "const offen = !headerEl.classList.contains('search-open');",
+             "if (e.key === 'Escape' && headerEl.classList.contains('search-open')) {"]
 try:
     _ist_anfasser = [_z.strip() for _z in open('assets/js/main.js', encoding='utf-8')
                      if re.search(r'(?<!href="#)site-(?:header|footer)|headerEl|footerEl', _z)]
@@ -5922,6 +5961,275 @@ for _f in pages + ['llms.txt']:
     for _g in sorted(set(_GRAMM.findall(_pruef)) - _gew_alle):
         err(f"§A5: {_f} nennt {_g} g, kein Produkt im Datenkern traegt dieses Gewicht. "
             f"Ein Gewicht kommt mit Beleg in products.json oder gar nicht auf die Seite")
+
+# ---------- §A2/§A7/§D · Kopfzeile, Leiste, Fotos, Rangliste (22.12.2026) ----------
+# Sechs Dinge aus dem Design-Paket, die still kaputtgehen, weil keine Seite dabei falsch
+# AUSSIEHT, solange man sie nicht auf einem Handy oder ohne JavaScript oeffnet. Einen Browser
+# hat dieses Gate nicht, es liest, was in den Dateien steht.
+#
+# 1 · FESTE HOEHEN DER KOPFZEILE. Die statische Fassung (sync_header.py) traegt nur den
+#     Schriftzug, main.js setzt Bildmarke und Suchfeld dazu. Solange die Hoehe aus dem
+#     Inhalt kam, sprang JEDE Seite beim Laden um 30 px, auf dem Handy um 57 px (gemessen am
+#     21.12.2026). Erlaubt ist fuer die drei Zeilen nur eine Hoehe in px oder eine Variable
+#     aus :root, die ueberall in px steht. Geprueft wird in style.css jede Regel mit genau
+#     diesem Selektor, auch in @media, dazu position und top der .site-header. WAS ES NICHT
+#     KANN: eine Regel mit anderem Selektor (.site-header .header-main) oder im <style> einer
+#     Seite, andere Eigenschaften (min-height, block-size, all), Inhalt, der hoeher ist.
+# 2 · WECHSEL DER VERTRAUENSLEISTE. Auf dem Handy zeigt die Leiste ihre Aussagen
+#     nacheinander. Jede braucht ihre eigene animation-delay, gleich weit versetzt. Eine
+#     vierte Aussage in main.js laege sonst genau ueber der ersten. WAS ES NICHT KANN: lesen,
+#     was IN @keyframes tsWechsel steht (wie lange eine Aussage zu sehen ist), und merken, dass
+#     eine spaetere Kurzform "animation:" die Verzoegerung wieder aufhebt.
+# 3 · BILDDATEIEN. Jede eigene Datei aus src und srcset (<img>, <source>) und aus url() im HTML
+#     einer Seite gibt es, in genau dieser Schreibweise (der Server unterscheidet Gross und
+#     Klein). Relative Adressen werden aufgeloest wie im Browser. WAS ES NICHT KANN: Adressen auf
+#     fremden Servern pruefen, Bilder aus style.css, und ob der Inhalt zur Endung passt.
+# 4 · DAS FOTO IM ERSTEN BILDSCHIRM der Startseite laedt mit Vorrang.
+# 5 · ERZEUGTE FOTOS (§A7) sind im Bild als KI-generiert beschriftet und stehen nicht auf
+#     Produkt- und Testseiten. Als erzeugt gilt jede eigene Bilddatei aus Punkt 3, ausser .svg
+#     und den Orten aus _KEIN_ERZEUGTES: Logo, Produktbilder, Vorschaubild, Autorenbild und der
+#     gemischte Ordner ratgeber/, der damit ungeprueft bleibt. Ein eigenes Foto braucht einen
+#     eigenen Ordner in dieser Liste. Der aeltere Bestand ist unbeschriftet; das zu aendern,
+#     entscheidet Yasin (STATUS, Punkt 8). Ausgenommen sind genau die Motive aus _ALT_MOTIVE,
+#     auch in den Breiten aus _BREITEN und mit anderer Endung, auf den Seiten aus
+#     _ALT_OHNE_HINWEIS. Beide Listen duerfen nur kuerzer werden. WAS ES NICHT KANN: merken,
+#     dass unter einem alten Namen ein neues Bild liegt, eine Marke im Foto erkennen, und ob
+#     die Beschriftung zu SEHEN ist (hidden, display: none).
+# 6 · KEIN EINBLENDEN BEIM SCROLLEN. §A7 schliesst es seit dem 08.07. bewusst aus. Im
+#     Design-Paket stand es trotzdem, fertig gebaut; gefunden hat es das Nachlesen im
+#     Gesetz, kein Gate. Gelesen werden die Seiten und alle .js und .css unter assets/. WAS ES
+#     NICHT KANN: ein Einblenden erkennen, das von Hand am scroll-Ereignis haengt, oder einen
+#     Weg, den das Muster nicht nennt.
+def _tag_attr(_tag, _name):
+    """Wert eines Attributs, mit doppelten, einfachen oder ohne Anfuehrungszeichen."""
+    _m = re.search(r'(?<![\w-])' + _name + r'\s*=\s*(?:"([^"]*)"|' + r"'([^']*)'" + r'|([^\s"' + r"'>]+))",
+                   _tag, re.I)
+    return html.unescape(next(x for x in _m.groups() if x is not None)) if _m else ''
+
+try:
+    from css_kaskade import regeln as _css_regeln
+    # Kommentare VOR dem Zerlegen entfernen: `regeln()` haengt einen Kommentar, der direkt
+    # vor einer Regel steht, an deren Selektor.
+    _stil_regeln = _css_regeln(re.sub(r'/\*.*?\*/', ' ', open('assets/css/style.css',
+                               encoding='utf-8').read(), flags=re.S), 'style.css')
+except Exception as _e:
+    _stil_regeln = None
+    err(f"§D: assets/css/style.css laesst sich nicht in Regeln zerlegen ({_e}) — die "
+        f"Pruefung der Kopfzeile faellt damit aus")
+
+def _css_werte(_selektor, _name):
+    """(Wert, unter @media?) aus jeder Regel, deren Selektorliste genau diesen Selektor fuehrt."""
+    return [(' '.join(_w.split()), bool(_bed)) for _s, _d, _q, _bed in _stil_regeln
+            if _selektor in [_x.strip() for _x in _s.split(',')]
+            for _w in re.findall(r'(?i)(?<![\w-])' + re.escape(_name) + r'\s*:\s*([^;]+)', _d)]
+
+def _feste_hoehe(_wert):
+    _v = re.fullmatch(r'var\((--[\w-]+)\)', _wert)
+    if not _v:
+        return bool(re.fullmatch(r'\d+(?:\.\d+)?px', _wert))
+    _def = _css_werte(':root', _v.group(1))
+    _anderswo = [_s for _s, _d, _q, _bed in _stil_regeln
+                 if _s.strip() != ':root' and re.search(r'(?<![\w-])' + re.escape(_v.group(1)) + r'\s*:', _d)]
+    return not _anderswo and any(not _b for _, _b in _def) and all(
+        re.fullmatch(r'\d+(?:\.\d+)?px', _w) for _w, _ in _def)
+
+if _stil_regeln is not None:
+    for _sel in ('.trust-strip', '.header-main', '.nav-link'):
+        _hoehen = _css_werte(_sel, 'height')
+        if not any(not _b for _, _b in _hoehen) or not all(_feste_hoehe(_w) for _w, _ in _hoehen):
+            err(f"§D: {_sel} traegt in style.css keine feste Hoehe (gelesen: "
+                f"{', '.join(_w for _w, _ in _hoehen) or 'keine'}) — die statische Kopfzeile und die "
+                f"von main.js gebaute werden wieder unterschiedlich hoch, jede Seite springt beim "
+                f"Laden (gemessen am 21.12.2026: 30 px am Desktop, 57 px auf dem Handy)")
+    if ([_w for _w, _ in _css_werte('.site-header', 'top')] != ['calc(-1 * var(--strip-h))']
+            or [_w for _w, _ in _css_werte('.site-header', 'position')] != ['sticky']):
+        err("§D: .site-header klebt nicht mehr mit position: sticky und top: calc(-1 * var(--strip-h)) — die "
+            "Vertrauensleiste bleibt dann beim Scrollen stehen und die Kopfzeile verdeckt auf dem "
+            "Handy wieder rund ein Drittel des Bildschirms")
+    try:
+        import sync_header as _sh2
+        _n_aussagen = len(_sh2.trust_aus_mainjs())
+    except (Exception, SystemExit) as _e:
+        _n_aussagen = None
+        err(f"§A2: Die Aussagen der Vertrauensleiste lassen sich nicht aus main.js lesen: {_e}")
+    _dauer = [float(_x) for _w, _ in _css_werte('.trust-strip .ts', 'animation')
+              for _x in re.findall(r'\btsWechsel ([\d.]+)s\b', _w)]
+    _warte = {int(_m.group(1)): [_w for _w, _ in _css_werte(_m.group(0), 'animation-delay')]
+              for _s, _d, _q, _bed in _stil_regeln for _x in _s.split(',')
+              if (_m := re.fullmatch(r'\.trust-strip \.ts:nth-child\((\d+)\)', _x.strip()))}
+    _warte_s = [float(_w[0][:-1]) for _n, _w in sorted(_warte.items())
+                if len(_w) == 1 and re.fullmatch(r'-?(?:\d+|\d*\.\d+)s', _w[0])]
+    if _n_aussagen and (not re.search(r'@keyframes\s+tsWechsel\s*\{', open('assets/css/style.css', encoding='utf-8').read())
+                        or len(_dauer) != 1 or len(_warte_s) != _n_aussagen or any(
+            abs(_b - _a - _dauer[0] / _n_aussagen) > 0.01 for _a, _b in zip(_warte_s, _warte_s[1:]))):
+        err(f"§D: main.js fuehrt {_n_aussagen} Aussage(n) in der Vertrauensleiste, style.css "
+            f"verzoegert den Wechsel um {[_w for _n, _w in sorted(_warte.items())]} bei "
+            f"{_dauer} s Dauer — auf dem Handy liegen Aussagen uebereinander oder eine erscheint "
+            f"nie. Jede .ts:nth-child(n) braucht genau eine animation-delay, jede um Dauer durch "
+            f"Zahl der Aussagen spaeter als die vorige")
+
+_SCROLL_EFFEKT = re.compile(r'(?i)\b(?:IntersectionObserver|(?:view|scroll|animation)-?timeline|'
+                            r'(?:timeline|animation)-?trigger)\b')
+_KEIN_ERZEUGTES = tuple('/assets/img/' + _x for _x in (
+    'brand/', 'products/', 'products-real/', 'ratgeber/', 'og-default.', 'autor-'))
+_BREITEN = '480|640|800|1200'               # nur diese Zahlen am Namensende gelten als Breite
+_ALT_OHNE_HINWEIS = {'blog/index.html', 'black-friday/index.html'} | {f'blog/{_a}/index.html' for _a in (
+    'cloud-gaming-smartphone controller-fuer-tablet controller-iphone-15-16-usb-c '
+    'controller-mit-handy-verbinden controller-verbindet-nicht finger-sleeves-sinnvoll '
+    'gamesir-oder-backbone geschenke-fuer-mobile-gamer guenstige-handy-controller '
+    'hall-effect-vs-tmr handy-kuehler-sinnvoll huellen-kompatibilitaet mobile-gaming-setup '
+    'was-ist-ein-smartphone-controller was-kostet-ein-handy-controller '
+    'welche-spiele-controller').split()}
+_ALT_MOTIVE = {f'/assets/img/{_a}' for _a in (
+    'black-friday hero/fortnite-controller hero/gaming-setup blog/controller-fuer-tablet '
+    'blog/controller-iphone-15-16-usb-c blog/controller-mit-handy-verbinden '
+    'blog/controller-verbindet-nicht blog/finger-sleeves-sinnvoll blog/gamesir-oder-backbone '
+    'blog/geschenke-fuer-mobile-gamer blog/guenstige-handy-controller blog/hall-effect-vs-tmr '
+    'blog/handy-kuehler-sinnvoll blog/huellen-kompatibilitaet blog/mobile-gaming-setup '
+    'blog/was-ist-ein-smartphone-controller blog/was-kostet-ein-handy-controller').split()}
+_BILD_TAG = re.compile(r'<(?:img|source)\b(?:"[^"]*"|' + r"'[^']*'" + r'|[^>"' + r"'])*>", re.I)
+
+def _erzeugt(_z):
+    """Gilt die eigene Bilddatei _z als erzeugtes Foto?"""
+    return not _z.lower().endswith('.svg') and not _z.startswith(_KEIN_ERZEUGTES)
+
+def _braucht_schild(_f, _z):
+    """Ist _z ein erzeugtes Foto, das auf Seite _f eine Beschriftung braucht?"""
+    return _erzeugt(_z) and not (_f in _ALT_OHNE_HINWEIS and re.sub(
+        r'(?:-(?:' + _BREITEN + r'))?\.\w+$', '', _z) in _ALT_MOTIVE)
+
+def _bild_ziele(_markup, _seite):
+    """Eigene Bildadressen aus src, srcset und url(), aufgeloest von _seite aus, in Reihenfolge."""
+    _gelesen, _aus = [], []
+    for _tag in _BILD_TAG.findall(_markup):
+        _gelesen += [_tag_attr(_tag, 'src')] + [_t.split()[0] for _t in _tag_attr(_tag, 'srcset').split(',') if _t.strip()]
+    _gelesen += re.findall(r'(?i)\burl\(\s*["' + r"']?([^\"')\s]+)", html.unescape(_markup))
+    for _z in _gelesen:
+        _z = re.sub(r'(?i)^(?:https?:)?//(?:www\.)?smartphone-controller\.com(?=/)', '', _z.strip())
+        _z = _z.split('?')[0].split('#')[0]
+        if not _z or re.match(r'(?i)//|[a-z][a-z0-9+.-]*:', _z):
+            continue                          # leer, nur #anker, fremder Server, data:
+        _aus.append(os.path.normpath(_z if _z.startswith('/') else
+                                     '/' + os.path.join(os.path.dirname(_seite), _z)))
+    return _aus
+
+for _f in sorted(set(glob.glob('assets/**/*.js', recursive=True))
+                 | set(glob.glob('assets/**/*.css', recursive=True))) + pages:
+    try:
+        _roh = open(_f, encoding='utf-8').read()
+    except OSError:
+        continue                              # dass die Datei fehlt, steht schon oben
+    _m = _SCROLL_EFFEKT.search(_roh)
+    if _m:
+        err(f"§A7: {_f} benutzt {_m.group(0)} — Einblenden beim Scrollen ist bewusst "
+            f"ausgeschlossen (Entscheidung vom 08.07.). Dient es etwas anderem, gehoert die "
+            f"Ausnahme mit Begruendung an diese Stelle")
+    if _f not in pages:
+        continue
+    _h = re.sub(r'<!--.*?-->', ' ', _roh, flags=re.S)
+    for _z in sorted(set(_bild_ziele(_h, _f))):
+        if not _datei_genau(_z.lstrip('/')):
+            err(f"§B5: {_f} bindet das Bild {_z} ein, die Datei gibt es nicht (auch Gross- und "
+                f"Kleinschreibung zaehlt)")
+    # Erzeugte Fotos: beschriftet, und nie wo ein Leser ein Testfoto erwartet
+    if (_f.startswith('produkte/') and _f != 'produkte/index.html') or '-review/' in _f:
+        for _z in sorted({_z for _z in _bild_ziele(_h, _f) if _erzeugt(_z)}):
+            err(f"§A7: {_f} zeigt das erzeugte Bild {_z} — auf Produkt- und Testseiten erwartet "
+                f"ein Leser ein echtes Foto")
+        continue
+    _offen, _vorige = _h, ''
+    for _fig in re.findall(r'<figure\b.*?</figure>', _h, re.S | re.I):
+        _offen = _offen.replace(_fig, ' ', 1)
+        _text = _klartext(_fig)
+        # Zwei Fotos nebeneinander duerfen sich eine Beschriftung in der Mehrzahl teilen.
+        _fehlt = [_z for _z in _bild_ziele(_fig, _f) if _braucht_schild(_f, _z)]
+        if _fehlt and not (
+                'Symbolbild (KI-generiert)' in _text or 'Symbolbilder (KI-generiert)' in _text + _vorige):
+            err(f"§A7: {_f}: Das erzeugte Foto {_fehlt[0]} ist nicht als "
+                f"\"Symbolbild (KI-generiert)\" beschriftet")
+        _vorige = _text
+    for _z in sorted({_z for _z in _bild_ziele(_offen, _f) if _braucht_schild(_f, _z)}):
+        err(f"§A7: {_f}: Das erzeugte Foto {_z} steht nicht in einem <figure> mit der Beschriftung "
+            f"\"Symbolbild (KI-generiert)\"")
+
+if os.path.exists('index.html'):
+    _start = re.sub(r'<!--.*?-->', ' ', open('index.html', encoding='utf-8').read(), flags=re.S)
+    _hf = next((_x for _x in re.findall(r'<figure\b.*?</figure>', _start, re.S)
+                if 'hero-photo' in _tag_attr(_x[:_x.index('>')], 'class').split()), '')
+    _hi = re.search(r'<img\b[^>]*>', _hf)
+    if not _hi:
+        err("§D: index.html hat kein <figure class=\"hero-photo\"> mit <img> mehr — ob das groesste "
+            "Bild im ersten Bildschirm mit Vorrang laedt, prueft hier dann niemand")
+    elif _tag_attr(_hi.group(0), 'loading').lower() == 'lazy' or \
+            _tag_attr(_hi.group(0), 'fetchpriority').lower() != 'high':
+        err("§D: Das Foto im ersten Bildschirm der Startseite (hero-photo) muss "
+            "fetchpriority=\"high\" tragen und darf nicht loading=\"lazy\" sein — es ist "
+            "das groesste Element beim Laden")
+
+# Startseite und Controller-Uebersicht nannten den Kishi V3 als Platz 2, /controller/beste/
+# begruendet dort den X5 Lite. Die Rangfolge steht an EINER Stelle, gen_bestenliste.LISTEN.
+# Verglichen werden die Folge der Karten, ihre Schilder mit #, data-rank (danach sortiert der
+# Knopf "Empfehlung"), Namen und Folge in der ItemList und die Liste im ersten Bildschirm.
+# WAS ES NICHT KANN: einen Platz im Fliesstext lesen, ein Schild ohne # oder merken, dass die
+# ItemList ganz fehlt.
+_rang = [_e[0] for _e in _B6_LISTEN[0]['ordnung']] if _B6_LISTEN else []
+_nach_slug = {p.get('slug'): p for p in items if isinstance(p.get('slug'), str)}
+
+def _name_passt(_gezeigt, p):
+    """Jedes gezeigte Wort beginnt ein Wort aus Marke und Name ("8BitDo Ult. 2C")."""
+    _w = re.findall(r'\w+', f"{p.get('brand')} {p.get('name')}".lower())
+    _g = re.findall(r'\w+', _gezeigt.lower())
+    return bool(_g) and all(any(_x.startswith(_y) for _x in _w) for _y in _g)
+
+if _rang:
+    for _f in ('index.html', 'controller/index.html'):
+        if not os.path.isfile(_f):
+            continue
+        _h = re.sub(r'<!--.*?-->', ' ', open(_f, encoding='utf-8').read(), flags=re.S)
+        _karten = [(_tag_attr(_k[:_k.index('>')], 'data-product'), re.search(r'pcard-badge[^>]*>\s*#(\d+)', _k))
+                   for _k in re.findall(r'<article\b[^>]*\bpcard\b.*?</article>', _h, re.S)]
+        _plaetze = [_rang.index(_s) + 1 for _s, _ in _karten if _s in _rang]
+        if len(_plaetze) < 3 or _plaetze != sorted(_plaetze):
+            err(f"§A1: {_f} zeigt die Controller in anderer Reihenfolge als /controller/beste/ "
+                f"(Plaetze dort: {_plaetze}) — die Rangfolge steht in gen_bestenliste.LISTEN")
+        for _s, _n in _karten:
+            if _n and _s in _rang and int(_n.group(1)) != _rang.index(_s) + 1:
+                err(f"§A1: {_f} nennt {_s} Platz {_n.group(1)}, /controller/beste/ Platz {_rang.index(_s) + 1}")
+        _sort = [_tag_attr(_k, 'data-rank') for _k in re.findall(r'<article\b[^>]*\bpcard\b[^>]*>', _h)]
+        if (any(_sort) or 'dataset.rank' in _h) and _sort != [str(_i) for _i in range(1, len(_sort) + 1)]:
+            err(f"§A1: {_f} sortiert nach data-rank {_sort}, die Karten stehen aber in der Folge 1 bis "
+                f"{len(_sort)} — der Knopf \"Empfehlung\" zeigt dann eine andere Reihenfolge")
+        for _b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', _h, re.S):
+            try:
+                _d = json.loads(_b)
+            except ValueError:
+                continue                      # kaputtes JSON-LD meldet das Schema-Gate
+            _graph = _d.get('@graph') if isinstance(_d, dict) else _d
+            for _d in _graph if isinstance(_graph, list) else [_d]:
+                if not isinstance(_d, dict) or _d.get('@type') != 'ItemList':
+                    continue
+                _ein = [(str(_i.get('name')), str(_i.get('url')).replace('https://smartphone-controller.com', ''))
+                        for _i in _d.get('itemListElement') or [] if isinstance(_i, dict)]
+                _soll_l = [_nach_slug.get(_s, {}) for _s in _rang[:len(_ein) or 5]]
+                if [_u for _, _u in _ein] != [p.get('detail') for p in _soll_l] or not all(
+                        _name_passt(_n, p) for (_n, _), p in zip(_ein, _soll_l)):
+                    err(f"§A4: Die ItemList auf {_f} fuehrt {[_n for _n, _ in _ein]}, /controller/beste/ beginnt "
+                        f"mit {[p.get('name') for p in _soll_l]} (Name, Ziel und Folge muessen passen)")
+    if os.path.exists('index.html'):
+        _liste = re.findall(r'<a class="hv-(?:winner|item)" href="([^"]*)">(.*?)</a>', _start, re.S)
+        _soll = [_nach_slug.get(_s, {}) for _s in _rang[:5]]
+        if [_z for _z, _ in _liste] != [p.get('detail') for p in _soll]:
+            err(f"§A1: Die Rangliste im ersten Bildschirm der Startseite fuehrt {[_z for _z, _ in _liste]}, "
+                f"/controller/beste/ beginnt mit {[p.get('detail') for p in _soll]}")
+        for _i, ((_z, _t), p) in enumerate(zip(_liste, _soll), 1):
+            _name = re.search(r'class="name">([^<]*)', _t)
+            _platz = re.search(r'class="(?:rank|badge-winner)">\s*#?(\d+)', _t)
+            if not _name or not _platz or int(_platz.group(1)) != _i or not _name_passt(html.unescape(_name.group(1)), p):
+                err(f"§A1: Die Rangliste der Startseite zeigt auf Platz {_i} "
+                    f"\"{_name.group(1) if _name else '?'}\" mit der Ziffer {_platz.group(1) if _platz else '?'}, "
+                    f"der Verweis fuehrt aber zu {p.get('name')}")
+            if str(p.get('price')) not in re.findall(r'\d+(?:,\d\d)? €', _klartext(_t)):
+                err(f"§A1: Die Rangliste der Startseite nennt fuer {_z} nicht {p.get('price')} aus products.json")
 
 # ---------- Ergebnis ----------
 print(f"Geprüft: {len(pages)} Seiten · {schema_count} JSON-LD-Blöcke · {len(items)} Produkte")
