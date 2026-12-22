@@ -144,7 +144,7 @@ LISTEN = [
             ('gamesir-g8-galileo', 'Android-Testsieger', 'badge-top', ' featured'),
             ('gamesir-x5-lite', 'Budget-King', 'badge-budget', ''),
             ('8bitdo-ultimate-2c', 'Android + Windows', 'badge-top', ''),
-            ('gamesir-g8-plus', 'Bluetooth-Allrounder', 'badge-new', ''),
+            ('gamesir-g8-plus', 'Tablet-tauglich', 'badge-new', ''),
             ('asus-rog-tessen', 'Shooter-Spezialist', 'badge-top', ''),
         ],
     },
@@ -366,8 +366,12 @@ def ehrlichtext(liste_def, menge, erster):
     if ist_kabelgebunden(best):
         nachteile.append('er ist kabelgebunden, hat also keine Funkverbindung')
     fokus = liste_def['fokus']
+    # Nur iPhone und Android: Nur fuer diese beiden sagt die Kompatibilitaetsliste
+    # (kompat.py) "Passt nicht an". Ein fehlendes 'tablet' oder 'mini' ist eine Luecke
+    # im Datenkern und kein Beleg fuer Abwesenheit (§A5).
     fehlt = [etikett for schluessel, etikett in PLATTFORM_TEXT
-             if (not fokus or schluessel in fokus)
+             if schluessel in ('ios', 'android')
+             and (not fokus or schluessel in fokus)
              and schluessel in pliste(erster, 'worksOn')
              and schluessel not in pliste(best, 'worksOn')]
     if fehlt:

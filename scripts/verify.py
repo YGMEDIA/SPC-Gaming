@@ -5403,9 +5403,9 @@ VERBOTEN = [
      "Tablets bis 8,8 Zoll"),
     ("führen das iPad mini offiziell in ihren Kompatibilitätslisten",
      "blog/controller-fuer-tablet",
-     "galt fuer den Kishi V3 nie: Der Amazon-Beleg vom 30.09. (ASIN B0F2JFWSJ5) "
-     "nennt kein iPad mini, und derselbe Artikel sagt drei Absaetze spaeter, der V3 "
-     "sei nur fuer Smartphones ausgelegt"),
+     "galt fuer den Kishi V3 nie: Seine Kompatibilitaetstabelle (ASIN B0F2JFWSJ5, Abzug "
+     "vom 08.07.2026) nennt Telefone, dazu Windows 11 und das iPad per USB-C-Kabel. Das "
+     "iPad mini steht nur in einer Ueberschrift, das Listing widerspricht sich also"),
     ("Von Razer ist hier nur ein Modell die belegte Wahl", "blog/controller-fuer-tablet",
      "der Kishi Ultra nennt Tablets bis 8 Zoll ebenfalls (claim), es sind zwei"),
 ]
@@ -5492,11 +5492,24 @@ _behauptung(_nicht_leer(_ctrl, "_ctrl") and min(_ctrl, key=lambda p: _bew(p)[0])
             '"am schwaechsten bewerteter Controller" gilt nicht mehr fuer den Turtle Beach Atom')
 _behauptung(_nicht_leer(_kuehler, "_kuehler") and min(_kuehler, key=lambda p: _bew(p)[0])['slug'] == 'razer-phone-cooler',
             '"schwaechste Bewertung im Kuehler-Segment" gilt nicht mehr fuer den Razer Phone Cooler')
-_dual = [p for p in _gs if 'BT' in _spec(p, 'Verb.') and 'USB' in _spec(p, 'Verb.')]
-_behauptung(len(_dual) == 1 and _dual[0]['slug'] == 'gamesir-g8-plus',
-            '"der einzige GameSir mit BT und USB-C" gilt nicht mehr fuer den G8 Plus')
+# Bis zum 21.12.2026 stand hier die Pruefung '"der einzige GameSir mit BT und USB-C" gilt
+# fuer den G8 Plus'. Sie hat eine FALSCHE Aussage bewacht: Unsere ASIN B0FYQ1SHHS ist die
+# MFi-Variante und haengt nur per USB-C am Geraet (Amazon-Abzug vom 08.07.2026, A+-Tabelle).
+# Ein Gate, das Text gegen den Datenkern haelt, bestaetigt auch einen falschen Datenkern;
+# es ersetzt keinen Beleg. Dieselbe Stelle bewacht jetzt die Verbindungs-Gruppen, die der
+# GameSir-Text auf /marken/gamesir/ nennt ("Nur USB-C", "Nur Bluetooth").
+_gs_ctrl = [p for p in _gs if p.get('type') == 'controller']
+_gs_funk = re.compile(r'(?i)(?<![\w-])(?:BT|bluetooth)(?![\w])')
+_gs_usb = {p['slug'] for p in _gs_ctrl
+           if 'USB' in _spec(p, 'Verb.') and not _gs_funk.search(_spec(p, 'Verb.'))}
+_gs_bt = {p['slug'] for p in _gs_ctrl
+          if _gs_funk.search(_spec(p, 'Verb.')) and 'USB' not in _spec(p, 'Verb.')}
+_behauptung(_gs_usb == {'gamesir-x5-lite', 'gamesir-g8-galileo', 'gamesir-g8-plus', 'gamesir-x3-pro'}
+            and _gs_bt == {'gamesir-x2s'} and len(_gs_ctrl) == 5,
+            'die Verbindungs-Gruppen im GameSir-Text ("Nur USB-C": X5 Lite, G8 Galileo, G8 Plus, '
+            'dazu der X3 Pro; "Nur Bluetooth": X2s) passen nicht mehr zum Datenkern')
 _tab = {p['slug'] for p in items if 'tablet' in _pliste(p, 'worksOn')}
-_behauptung('gamesir-g8-plus' in _tab and 'razer-kishi-v3' not in _tab,
+_behauptung({'gamesir-x5-lite', 'gamesir-g8-plus'} <= _tab and 'razer-kishi-v3' not in _tab,
             'die Tablet-Zuordnung im Razer- oder GameSir-Text passt nicht mehr zu worksOn')
 # Titel und Description von blog/guenstige-handy-controller nennen den Einstiegspreis
 # fuer Hall-Effect-Sticks. Er stand dort bei 20 EUR, als der Ultimate 2C noch so viel
@@ -5688,11 +5701,12 @@ for _f in pages:
         'twitter:title': _euros(' '.join(re.findall(
             r'name="twitter:title"\s+content="([^"]*)"', _h))),
     }
-    _nicht_leer = {_k: _v for _k, _v in _q.items() if _v}
-    if len({tuple(_v) for _v in _nicht_leer.values()}) > 1:
+    # (hiess bis 21.12.2026 _nicht_leer und ueberschrieb damit die Hilfsfunktion oben)
+    _mit_betrag = {_k: _v for _k, _v in _q.items() if _v}
+    if len({tuple(_v) for _v in _mit_betrag.values()}) > 1:
         err(f"§A1: {_f} nennt in den Fassungen desselben Titels verschiedene "
             f"Euro-Betraege: "
-            + ' · '.join(f'{_k} {_v}' for _k, _v in _nicht_leer.items())
+            + ' · '.join(f'{_k} {_v}' for _k, _v in _mit_betrag.items())
             + " — eine davon ist beim letzten Preis-Nachzug liegen geblieben")
 
 # Ein Verfuegbarkeits-Badge DARF NUR an einer Karte stehen, die products.json kennt.
@@ -6406,6 +6420,308 @@ if os.path.exists(_ratgeber):
         if _zahlwort.get(_w) != _soll_n:
             err(f"§A1: {_ratgeber} schreibt \"{_w} Modelle\" mit driftfreien Sticks und "
                 f"Tablet-Freigabe, products.json ergibt {_soll_n}")
+
+# "In unserer Tablet-Uebersicht ist der abxylute S8 bei Amazon am besten bewertet"
+# und "Am guenstigsten ist der GameSir X5 Lite" (FAQ im Tablet-Ratgeber, seit 22.12.2026).
+# Bis dahin stand dort der G8 Plus als bester Tablet-Controller, begruendet mit einem
+# Bluetooth, das er nicht hat. Die Aussagen werden gerechnet statt geglaubt, beide ohne
+# Gleichstand, unter den Controllern mit 'tablet' in worksOn. Gerechnet wird der Datenkern:
+# Einen dritten Satz, der jemand anderen den guenstigsten nennt, sieht diese Pruefung nicht.
+# "In unserer Uebersicht" ist Absicht: Auch die Listings von HELLCOOL und Kishi V3 (4,4
+# Sterne) werben mit "iPad mini", widersprechen sich aber in ihren eigenen Angaben.
+if os.path.exists(_ratgeber):
+    _tab_ctrl = [p for p in items
+                 if p.get('type') == 'controller' and 'tablet' in (p.get('worksOn') or [])]
+    if not (re.search(r'abxylute S8 bei Amazon am besten bewertet', _rt)
+            and re.search(r'Am günstigsten ist der GameSir X5 Lite', _rt)):
+        err(f"§A1: {_ratgeber} nennt den bestbewerteten oder den guenstigsten Tablet-Controller "
+            f"nicht mehr in der bekannten Form — das Gate dazu liefe sonst leer. Satz "
+            f"wiederherstellen oder das Gate anpassen")
+    elif _nicht_leer(_tab_ctrl, "_tab_ctrl"):
+        _nach_bew = sorted(_tab_ctrl, key=lambda p: -_bew(p)[0])
+        _nach_preis = sorted(_tab_ctrl, key=_preis)
+        _behauptung(
+            _nach_bew[0]['slug'] == 'abxylute-s8' and len(_tab_ctrl) > 1
+            and _bew(_nach_bew[0])[0] > _bew(_nach_bew[1])[0],
+            '"in unserer Tablet-Uebersicht am besten bewertet" gilt nicht mehr fuer den '
+            'abxylute S8 (blog/controller-fuer-tablet/, FAQ, Kurz gesagt und Weg 1)')
+        _behauptung(
+            _nach_preis[0]['slug'] == 'gamesir-x5-lite' and len(_tab_ctrl) > 1
+            and _preis(_nach_preis[0]) < _preis(_nach_preis[1]),
+            '"in unserer Tablet-Uebersicht am guenstigsten" gilt nicht mehr fuer den GameSir X5 Lite '
+            '(blog/controller-fuer-tablet/, FAQ, Kurz gesagt und Weg 1; Karte "Preistipp" auf '
+            '/controller/tablet/)')
+
+# ---------- §A5 · Verbindung des GameSir G8 Plus (21.12.2026) ----------
+# Der Datenkern fuehrte den G8 Plus mit "BT+USB-C" und dem claim "der kabelgebunden und
+# kabellos kann". 17 Seiten haben das weitergetragen: Der Tablet-Ratgeber empfahl ihn
+# als Bluetooth-Gamepad fuer grosse iPads, drei Duelle entschieden mit "kabellos kann nur
+# er", die Markenseite schrieb "Wer Bluetooth braucht, nimmt den G8 Plus". Yasins
+# Amazon-Abzug vom 08.07.2026 zu B0FYQ1SHHS zeigt die MFi-Variante: "CONNECTIVITY Type-C
+# wired" in GameSirs eigener Vergleichstabelle, die Bluetooth-Variante ist ein anderes
+# Listing mit eigener ASIN (brain/03-research/raw/amazon/2026-12-21-juli-abzuege.md, 5).
+# Niemand hat es gemerkt, weil jedes Gate den Text gegen den Datenkern hielt und der
+# Datenkern falsch war. Der Kaeufer, der Bluetooth wollte, haette ein Kabelgeraet bekommen.
+#
+# Das Gate ist an das LISTING gebunden, nicht an den Namen: Traegt der Eintrag eine andere
+# ASIN als B0FYQ1SHHS, wird es laut, statt still weiter "kein Funk" zu verlangen. Wer die
+# Bluetooth-Variante aufnehmen will, braucht deren ASIN und einen Beleg und passt das Gate
+# dann bewusst an.
+#
+# Vier Pruefungen:
+#   1 Datenkern: Das Verbindungsfeld nennt keinen Funk.
+#   2 Eigene Seiten: Auf der Testseite und in jedem Duell, das "g8-plus" im Pfad traegt,
+#     steht ein Funk-Wort nur in einem Satz, der es verneint ("kein Bluetooth"). Dort
+#     braucht der Satz den Namen nicht: "<h2>G8 Plus</h2><p>... kabellos spielen kann von
+#     den beiden nur er" nannte ihn im Absatz nie. Karten anderer Produkte sind ausgenommen.
+#   3 Ueberall sonst: Ein Satz, der "G8 Plus" UND ein Funk-Wort nennt, muss es verneinen.
+#     Geprueft werden sichtbarer Text, Attribute und JSON-LD-Werte aller Seiten.
+#   4 Karten: Jede Produktkarte, die den Kauf-Button dieser ASIN traegt, auf jeder Seite.
+#     Abzeichen, claim und Merkmal-Felder stehen dort ohne den Namen im Satz; das
+#     Abzeichen "Bluetooth-Allrounder" hing so auf dem Tablet-Hub und in der Bestenliste.
+# WAS DIESES GATE NICHT KANN:
+#   - Die anderen elf Kabel-Controller pruefen. Dieselbe Satzregel traefe dort zu Recht
+#     gebaute Gegenueberstellungen ("Der Backbone Pro laesst sich auch kabellos koppeln,
+#     der Kishi V3 Pro verbindet sich ausschliesslich ueber USB-C"). Gemessen am
+#     21.12.2026: Treffer bei zehn von zwoelf Kabel-Controllern, keiner davon falsch.
+#   - Eine Funk-Aussage erkennen, die den Namen im Satz nicht nennt und auf einer
+#     FREMDEN Seite im Fliesstext steht ("Er koppelt per Bluetooth" im Satz nach dem
+#     Namen).
+#   - Karten lesen, die erst JavaScript baut. Sie kommen aus demselben Datenkern wie
+#     die statischen (Pruefung 1), ein eigenes Abzeichen im Skript saehe aber niemand.
+#   - Ein Duell gegen ein Funk-Modell fuehren. Alle drei heutigen Gegner sind
+#     Kabel-Controller; kaeme ein Funk-Modell dazu, meldete Pruefung 2 zu Recht gebaute
+#     Saetze ueber den Gegner und muesste bewusst angepasst werden.
+#   - Verneinung verstehen. Die Regel sucht ein Verneinungswort im selben Satz; "kann
+#     Bluetooth und nicht nur Kabel" liefe durch.
+#   - Funk ohne ein Funk-Wort erkennen: "spielt auch ohne Kabel" bleibt gruen.
+#   - Pruefen, ob der Datenkern stimmt. Das kann nur ein Beleg.
+# Zusammensetzungen gehoeren dazu: "bluetoothfaehig", "Funkverbindung", "2,4-GHz-Dongle"
+# liefen durch die erste Fassung (Prueflauf vom 22.12.2026). "Funktion" ist kein Funk.
+_G8P_FUNK = re.compile(r'(?i)(?<![\w-])(?:bluetooth\w*|kabellos\w*|drahtlos\w*|wireless|'
+                       r'dual[- ]mode|funk(?!tion)\w*|2,4[- ]?GHz|BT)(?![\w])|(?i:dongles?)(?![\w])')
+_G8P_NEIN = re.compile(r'(?i)(?<![\w])(?:kein|keine|keinen|keinem|keiner|ohne|nicht|statt|weder)(?![\w])')
+_G8P_NAME = re.compile(r'(?<![\w-])G8(?:[ -]?Plus|\+)(?![\w-])')
+# Satzgrenze: Punkt, Ausrufe- oder Fragezeichen, dann Leerraum, dann ein Grossbuchstabe,
+# ein Anfuehrungszeichen, eine Klammer oder ein Listenzeichen. Nicht nach einer Zahl
+# ("2. Gen", "ab dem 15. …") und nicht nach "ca.", "bzw.", "inkl.", "max.", "Nr.": Die
+# erste Fassung trennte "G8 Plus (ca." von "72 €, Bluetooth und USB-C" und liess damit
+# zwei der alten Saetze durch. Eine Ziffer am Ende eines Modellnamens ("MGP-BT2.",
+# "abxylute S8.") ist dagegen ein Satzende: Die zweite Fassung hielt sie fuer eine Zahl
+# und klebte zwei Saetze ueber verschiedene Geraete zusammen.
+_G8P_SATZ = re.compile(r'(?<=[.!?])(?<![^A-Za-z]\d\.)(?<!\bca\.)(?<!\bbzw\.)(?<!\binkl\.)(?<!\bmax\.)'
+                       r'(?<!\bNr\.)\s+(?=[A-ZÄÖÜ„"(✓✗])|\u00b6')
+def _quellsaetze(_roh):
+    """Quelltext (Generatoren, main.js, llms.txt) fuer die Satzregel: Tags raus, denn vor
+    "<strong>Klassische" steht sonst kein Grossbuchstabe, und jede Zeile ist eine Grenze."""
+    return re.sub(r'</?[a-zA-Z][^<>\n]*>', '', _roh).replace('\n', ' \u00b6 ')
+_g8p = next((p for p in items if isinstance(p, dict) and p.get('slug') == 'gamesir-g8-plus'), None)
+if _g8p is None:
+    err("§A1: products.json kennt 'gamesir-g8-plus' nicht mehr — das Gate zur Verbindung "
+        "des G8 Plus liefe leer (umbenannt oder entfernt?)")
+else:
+    if _pfeld(_g8p, 'asin') != 'B0FYQ1SHHS':
+        err(f"§A5: gamesir-g8-plus traegt die ASIN \"{_pfeld(_g8p, 'asin')}\" statt "
+            f"B0FYQ1SHHS. Das Gate zur Verbindung des G8 Plus ist an dieses Listing gebunden "
+            f"(MFi-Variante, nur USB-C). Fuer ein anderes Listing: Beleg ablegen und das Gate "
+            f"bewusst anpassen")
+    if _G8P_FUNK.search(_spec(_g8p, 'Verb.')):
+        err(f"§A5: gamesir-g8-plus fuehrt \"{_spec(_g8p, 'Verb.')}\" im Verbindungsfeld. Die "
+            f"ASIN B0FYQ1SHHS ist die MFi-Variante und haengt nur per USB-C am Geraet "
+            f"(Amazon-Abzug vom 08.07.2026). Die Bluetooth-Variante ist ein anderes Listing")
+    _g8p_seite = _pfeld(_g8p, 'detail').strip('/') + '/index.html'
+    for _f in _zu_pruefen:
+        if not os.path.exists(_f):
+            continue
+        _roh = open(_f, encoding='utf-8').read()
+        _eigen = (_f == _g8p_seite) or (_f.startswith('vergleich/') and 'g8-plus' in _f)
+        if _f.endswith('.html'):
+            _txt = _text_und_metas(_KARTE_BLOCK.sub(' \u00b6 ', _roh) if _eigen else _roh)
+        else:
+            _txt = _quellsaetze(_roh)
+        for _satz in _G8P_SATZ.split(_txt):
+            if not _G8P_FUNK.search(_satz) or _G8P_NEIN.search(_satz):
+                continue
+            if _eigen or _G8P_NAME.search(_satz):
+                err(f"§A5: {_f} schreibt dem G8 Plus Funk zu: \"{_satz.strip()[:140]}\" — "
+                    f"unsere ASIN B0FYQ1SHHS haengt nur per USB-C am Geraet (Amazon-Abzug "
+                    f"vom 08.07.2026). Aussage streichen oder verneinen")
+        if not _f.endswith('.html'):
+            continue
+        for _karte in _KARTE_BLOCK.findall(_roh):
+            if 'data-asin="B0FYQ1SHHS"' not in _karte:
+                continue
+            for _satz in _G8P_SATZ.split(_text_und_metas(_karte)):
+                if _G8P_FUNK.search(_satz) and not _G8P_NEIN.search(_satz):
+                    err(f"§A5: {_f} schreibt dem G8 Plus auf seiner Karte Funk zu: "
+                        f"\"{_satz.strip()[:140]}\" — unsere ASIN B0FYQ1SHHS haengt nur per "
+                        f"USB-C am Geraet (Amazon-Abzug vom 08.07.2026)")
+
+# ---------- §A5/§A6 · Halterung, Kabel und Switch 2 der Mars-Gaming-Gamepads (21.12.2026) ----------
+# Drei Produktseiten beschrieben ihr Geraet anders als das Listing, auf das ihr Kauf-Button
+# fuehrt (Yasins Amazon-Abzuege vom 08.07.2026, Belegdatei
+# brain/03-research/raw/amazon/2026-12-21-juli-abzuege.md, Abschnitte 6 bis 8):
+#   MGPX und MGPXPRO nehmen das Handy quer zwischen ihre beiden Haelften (Hauptbild). Unsere
+#     Seiten nannten einen abnehmbaren Halter ueber dem Gamepad, beim MGPXPRO als Schwaeche
+#     ("Kein Teleskop-Rahmen"). Eine erfundene Schwaeche ist derselbe Verstoss gegen §A6
+#     wie eine verschwiegene.
+#   MGP-BT2 ist ein klassisches Gamepad MIT abnehmbarer Halterung bis 7 Zoll. Unsere Seite
+#     schrieb, fuers Smartphone brauche man einen Staender oder eine Aufsteck-Halterung. Sie
+#     bejahte ausserdem die Switch 2 ohne das Firmware-Update, das das Listing verlangt,
+#     und nannte einen Moduswechsel per Tastenkombination, den das Listing nicht nennt.
+#   Der Datenkern fuehrte den MGPXPRO mit "BT 5.0 / USB-C". Titel, alle fuenf
+#     Aufzaehlungspunkte und die Produktbeschreibung nennen nur Bluetooth 5.0.
+# Wie beim G8 Plus ist das Gate an das LISTING gebunden: Traegt ein Eintrag eine andere
+# ASIN, wird es laut, statt die Aussagen eines fremden Listings weiter zu verlangen.
+#
+# Je Produkt drei Listen:
+#   pflicht  Muster, die im Text der eigenen Seite stehen MUESSEN: die belegte Bauform
+#            samt Zoll-Grenze, beim MGPX und MGP-BT2 das Firmware-Update, beim MGP-BT2 die
+#            Kabel-Einschraenkung. Ohne sie koennte die Seite alles Belegte weglassen und
+#            bliebe gruen.
+#   falsch   Woerter der ANDEREN Bauform. Ein Satz, der eines nennt und kein
+#            Verneinungswort traegt, ist rot ("Einen ausziehbaren Rahmen ... hat der
+#            MGP-BT2 nicht" bleibt erlaubt).
+#   nie      Wendungen, die selbst eine Verneinung sind ("ohne integrierte Klemme", "Kein
+#            Teleskop-Rahmen") und an der Satzregel deshalb vorbeiliefen. Jeder Treffer rot.
+# Geprueft wird (1) die eigene Seite ohne die Karten anderer Produkte, mit Attributen und
+# JSON-LD-Werten, also auch die FAQ im Schema, und (2) ueberall sonst jeder Satz, der das
+# Modell beim Namen nennt. Dazu (3) eine Regel fuer die Marke: Wer "klassische Gamepads"
+# und "Mars Gaming" in einem Satz nennt, muss den MGP-BT2 nennen, denn nur er ist eines.
+# WAS DIESES GATE NICHT KANN:
+#   - Einen Satz zuordnen, der zwei Mars-Modelle nennt ("Der MGP-BT2 ist ein klassisches
+#     Gamepad, der MGPX nimmt das Handy zwischen die Haelften" waere richtig). Solche Saetze
+#     ueberspringt Pruefung 2 ausserhalb der eigenen Seiten.
+#   - Eine falsche Aussage erkennen, die das Modell im Satz nicht nennt und auf einer
+#     FREMDEN Seite steht.
+#   - Verneinung verstehen: Die Regel sucht ein Verneinungswort im selben Satz.
+#   - Eine falsche Aussage NEBEN der richtigen bemerken, solange sie keines der Woerter aus
+#     "falsch" oder "nie" traegt: "Am iPhone spielst du auch per Kabel" oder "Fuers Handy
+#     brauchst du einen Staender" blieben gruen (Prueflauf vom 22.12.2026).
+#   - Karten lesen, die erst JavaScript baut, und Bilder (ein Foto mit falscher Halterung).
+#   - Pruefen, ob der Abzug noch stimmt: Er ist vom 08.07.2026.
+#   - Die uebrigen Controller pruefen. Jede Zeile hier braucht einen eigenen Beleg.
+_MARS_FORM = {
+    'marsgaming-mgpx': dict(
+        asin='B0D9HGJ1ZB', name=r'(?<![\w-])MGPX(?![\w-])',
+        beleg='das Handy sitzt quer zwischen den beiden Haelften (Hauptbild), Halterung bis '
+              '6.8 Zoll (Titel), Switch 2 erst nach Firmware-Update',
+        pflicht=(r'zwischen (?:die|den|seine|seinen) beiden Hälften', r'bis 6,8 Zoll',
+                 r'Firmware-Update'),
+        falsch=r'(?i)abnehmbar\w*|aufgesteckt\w*|aufsteck\w*|klassische[nrs]? Gamepads?|'
+               r'über dem Gamepad|Konsolen-Klemme|kopflastig',
+        nie=()),
+    'marsgaming-mgpxpro': dict(
+        asin='B0G8JXCNB3', name=r'(?<![\w-])MGPX ?PRO(?![\w-])',
+        beleg='das Handy sitzt quer zwischen den beiden Haelften (Hauptbild), integrierte '
+              'Universalhalterung bis 7 Zoll',
+        pflicht=(r'zwischen (?:die|den|seine|seinen) beiden Hälften', r'bis 7 Zoll'),
+        falsch=r'(?i)abnehmbar\w*|aufgesteckt\w*|aufsteck\w*|klassische[nrs]? Gamepads?|'
+               r'über dem Gamepad',
+        nie=(r'(?i)kein\w* Teleskop',)),
+    'marsgaming-mgp-bt2': dict(
+        asin='B0F3P8L1B8', name=r'(?<![\w-])MGP-BT2(?![\w-])',
+        beleg='klassisches Gamepad mit abnehmbarer Universalhalterung bis 7 Zoll, per '
+              'USB-Kabel nicht mit Android/iOS kompatibel, Switch 2 erst nach Firmware-Update',
+        pflicht=(r'[Aa]bnehmbare (?:Universal)?[Hh]alterung', r'bis 7 Zoll', r'Firmware-Update',
+                 r'per USB-Kabel[^.\u00b6]*nicht[^.\u00b6]*kompatibel'),
+        falsch=r'(?i)teleskop\w*|ausziehbar\w*|zwischen (?:die|den) (?:beiden )?'
+               r'(?:Hälften|Griffe\w*)',
+        nie=(r'(?i)(?<![\w-])(?:ohne|kein\w*) (?:\w+ )?(?:Handy-|Smartphone-)?'
+             r'(?:Halter\w*|Klemme)(?![\w-])',
+             r'(?i)Tastenkombination')),
+}
+_MARS_MODELL = re.compile(r'(?<![\w-])(?:MGPX ?PRO|MGPX|MGP-BT2)(?![\w-])')
+for _slug, _m in _MARS_FORM.items():
+    _p = next((p for p in items if isinstance(p, dict) and p.get('slug') == _slug), None)
+    if _p is None:
+        err(f"§A1: products.json kennt '{_slug}' nicht mehr — das Gate zur Halterung der "
+            f"Mars-Gaming-Gamepads liefe fuer dieses Modell leer (umbenannt oder entfernt?)")
+        continue
+    if _pfeld(_p, 'asin') != _m['asin']:
+        err(f"§A5: {_slug} traegt die ASIN \"{_pfeld(_p, 'asin')}\" statt {_m['asin']}. Das "
+            f"Gate zur Halterung ist an dieses Listing gebunden ({_m['beleg']}). Fuer ein "
+            f"anderes Listing: Beleg ablegen und das Gate bewusst anpassen")
+        continue
+    _seite = _pfeld(_p, 'detail').strip('/') + '/index.html'
+    _name = re.compile(_m['name'])
+    _falsch = re.compile(_m['falsch'])
+    _nie = [re.compile(x) for x in _m['nie']]
+    if not os.path.exists(_seite):
+        err(f"§A1: {_seite} fehlt — das Gate zur Halterung von {_slug} liefe leer")
+        continue
+    _eigen_txt = _text_und_metas(_KARTE_BLOCK.sub(' \u00b6 ', open(_seite, encoding='utf-8').read()))
+    for _muster in _m['pflicht']:
+        if not re.search(_muster, _eigen_txt):
+            err(f"§A5: {_seite} nennt nicht mehr, was das Listing {_m['asin']} belegt "
+                f"({_m['beleg']}): Muster \"{_muster}\" ohne Treffer. Ursache in "
+                f"scripts/gen_content.py beheben, dann 'python3 scripts/gen_pages.py --regen'")
+    for _f in _zu_pruefen:
+        if not os.path.exists(_f):
+            continue
+        _eigen = (_f == _seite)
+        if _eigen:
+            _txt = _eigen_txt
+        elif _f.endswith('.html'):
+            _txt = _text_und_metas(open(_f, encoding='utf-8').read())
+        else:
+            _txt = _quellsaetze(open(_f, encoding='utf-8').read())
+        for _satz in _G8P_SATZ.split(_txt):
+            if not _eigen:
+                _modelle = set(x.replace(' ', '') for x in _MARS_MODELL.findall(_satz))
+                if not _name.search(_satz) or len(_modelle) != 1:
+                    continue
+            _t = _falsch.search(_satz)
+            if _t and not _G8P_NEIN.search(_satz):
+                err(f"§A6: {_f} beschreibt {_slug} mit \"{_t.group(0)}\": "
+                    f"\"{_satz.strip()[:140]}\" — das Listing {_m['asin']} zeigt etwas "
+                    f"anderes ({_m['beleg']}; Amazon-Abzug vom 08.07.2026)")
+            for _n in _nie:
+                _t = _n.search(_satz)
+                if _t:
+                    err(f"§A6: {_f} schreibt ueber {_slug} \"{_t.group(0)}\": "
+                        f"\"{_satz.strip()[:140]}\" — das Listing {_m['asin']} belegt das "
+                        f"nicht ({_m['beleg']}; Amazon-Abzug vom 08.07.2026)")
+# (3) Die Marke: "klassische Gamepads (8BitDo, Mars Gaming) mit Handy-Halterung" stand auf
+# dem Android-Hub. Klassisch gebaut ist von den drei Mars-Modellen nur der MGP-BT2.
+_MARS_KLASSISCH = re.compile(r'(?i)klassische[nrs]? Gamepads?')
+for _f in _zu_pruefen:
+    if not os.path.exists(_f):
+        continue
+    _roh = open(_f, encoding='utf-8').read()
+    _txt = _text_und_metas(_roh) if _f.endswith('.html') else _quellsaetze(_roh)
+    for _satz in _G8P_SATZ.split(_txt):
+        if (_MARS_KLASSISCH.search(_satz) and 'Mars Gaming' in _satz
+                and 'MGP-BT2' not in _satz and not _G8P_NEIN.search(_satz)):
+            err(f"§A6: {_f} nennt Mars Gaming unter den klassischen Gamepads, ohne das "
+                f"Modell zu nennen: \"{_satz.strip()[:140]}\" — klassisch gebaut ist nur "
+                f"der MGP-BT2, MGPX und MGPXPRO nehmen das Handy zwischen ihre Haelften "
+                f"(Amazon-Abzuege vom 08.07.2026)")
+# Datenkern: Das Verbindungsfeld des MGPXPRO nennt kein Kabel, solange kein Beleg eines
+# nennt. Positiv geprueft wird "Bluetooth" im Feld, damit ein leeres Feld nicht durchlaeuft.
+_mgpxpro = next((p for p in items if isinstance(p, dict) and p.get('slug') == 'marsgaming-mgpxpro'), None)
+if _mgpxpro is not None and _pfeld(_mgpxpro, 'asin') == 'B0G8JXCNB3':
+    _v = _spec(_mgpxpro, 'Verb.')
+    if re.search(r'(?i)usb|kabel|lightning', _v) or not re.search(r'(?i)bluetooth|(?<![\w-])BT(?![\w])', _v):
+        err(f"§A5: marsgaming-mgpxpro fuehrt \"{_v}\" im Verbindungsfeld. Das Listing "
+            f"B0G8JXCNB3 nennt in Titel, Aufzaehlungspunkten und Produktbeschreibung nur "
+            f"Bluetooth 5.0 (Amazon-Abzug vom 08.07.2026). Ein Kabelmodus braucht einen Beleg")
+
+# ---------- §A1 · "guenstigster USB-C-Controller mit Hall-Effect-Sticks" (22.12.2026) ----------
+# Drei Seiten nannten den X5 Lite den guenstigsten Hall-Controller im Teleskop-Format. Seit
+# der MGPXPRO als das gefuehrt wird, was er ist (Handy zwischen den Haelften, Hall-Sticks,
+# rund 36 Euro), traegt das nur noch mit dem Zusatz USB-C. Gerechnet ueber alle Controller
+# mit USB-C-Stecker und Hall-Sticks, ohne Gleichstand. Der Datenkern hat kein Feld fuer die
+# Bauform: Kaeme ein guenstigeres klassisches Gamepad mit USB-C und Hall-Sticks dazu, wird
+# die Pruefung zu Unrecht rot, nie zu Unrecht gruen.
+_uc_hall = sorted((p for p in items if p.get('type') == 'controller'
+                   and 'USB-C' in _spec(p, 'Verb.') and 'Hall' in _spec(p, 'Sticks')), key=_preis)
+if _nicht_leer(_uc_hall, '_uc_hall'):
+    _behauptung(_uc_hall[0]['slug'] == 'gamesir-x5-lite' and len(_uc_hall) > 1
+                and _preis(_uc_hall[0]) < _preis(_uc_hall[1]),
+                '"guenstigster USB-C-Controller mit Hall-Effect-Sticks im Teleskop-Format" gilt nicht '
+                'mehr fuer den GameSir X5 Lite (Testseite, blog/guenstige-handy-controller/, '
+                'blog/gamesir-oder-backbone/)')
 
 # ---------- Ergebnis ----------
 print(f"Geprüft: {len(pages)} Seiten · {schema_count} JSON-LD-Blöcke · {len(items)} Produkte")

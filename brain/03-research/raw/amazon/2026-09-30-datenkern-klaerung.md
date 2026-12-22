@@ -65,6 +65,12 @@ Android Geräte** überstützt". Kein iPad, kein Tablet im eigenen Produkttext.
 behauptet "iPad Mini" in der Kompatibilitätsliste. **Das ist falsch und muss dort weg.**
 Der Tablet-Blog erbt den Fehler.
 
+> **Nachtrag 22.12.2026: „Ausschließlich aus Fremdempfehlungen" stimmt nicht.** Im Abzug vom
+> 08.07.2026 derselben ASIN trägt der Herstellerblock (Seite 3) die Überschrift
+> „Fullsize-Format für Smartphones und iPad mini". Die Tabelle auf Seite 4 nennt nur Telefone,
+> dazu „Windows 11 und iPad per USB-C-Kabel". Das Listing widerspricht sich, deshalb bleibt der
+> Kishi V3 in `products.json` ohne `tablet`.
+
 ### 4. Razer Kishi V3 Pro — ASIN B0F2JGV9NK · products.json war FALSCH
 
 | Feld | products.json | Amazon 30.09.2026 |
@@ -102,6 +108,11 @@ Maschinelle Prüfung von Titel plus Feature-Bullets: `ipad_im_eigenen_text: fals
 
 → Unsere Review-Seite nennt "iPad Mini 6/7". Das gehört **nicht zu dieser ASIN** und
 muss dort korrigiert werden.
+
+> **Nachtrag 22.12.2026: Dieser Schluss war falsch.** Geprüft wurden am 30.09. nur Titel und
+> Aufzählungspunkte als Text. Im Abzug vom 08.07.2026 derselben ASIN nennt eine Grafik auf
+> Seite 3 („Compatible with Android and iOS Devices with Type-C Port") „Android Tablet" und
+> „iPad Mini 6/7". `products.json` führt den X5 Lite seitdem mit `tablet`.
 
 ---
 

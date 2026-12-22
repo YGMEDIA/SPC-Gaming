@@ -20,6 +20,14 @@ Hub-Zugehörigkeiten bereinigt, fünf Review-Seiten und der Tablet-Blog nachgezo
 | Razer Kishi V3 Pro | **beide daneben** | Amazon: "und **Tablets 8\"**", "Für **iPads** & Android-Tablets bis zu 8 Zoll". `worksOn` hat `tablet` bekommen |
 | GameSir X5 Lite | **products.json** | Maschinell geprüft: iPad/Tablet kommt im eigenen Titel und in den Features nicht vor. Review-Seite nannte "iPad Mini 6/7" |
 
+*Nachtrag 22.12.2026 zur letzten Zeile: Die Review-Seite hatte recht. Das Tablet steht in einer
+Grafik des Listings, die der Textabgleich nicht las (`2026-12-22-content-g8-plus-mars-gaming.md`).*
+
+*Nachtrag 22.12.2026 zum Kishi V3: „Kein iPad" stimmt so nicht. Der Herstellerblock seines
+Listings trägt die Überschrift „Fullsize-Format für Smartphones und iPad mini", die Tabelle
+nennt nur Telefone und das iPad per USB-C-Kabel. Das Listing widerspricht sich, der Kishi V3
+bleibt ohne `tablet`.*
+
 Die Lehre daraus ist unbequemer als ein einfaches "die eine Quelle war schuld": Zweimal
 lag products.json falsch, zweimal die Review-Seite, einmal beide. Es gibt keine Quelle im
 Repo, der man ohne Abgleich trauen kann.

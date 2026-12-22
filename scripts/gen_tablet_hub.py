@@ -39,8 +39,9 @@ Eigenschaften (wie P-18/P-19):
 Was KEIN Gate dieser Datei pruefen kann (P-19 GRENZE, beim Bau aufgelistet, damit
 ein Pruefer sie in einem Durchgang findet). Sechs Saetze ohne Zahl und ohne
 Produktverhaeltnis; Drift-, Mass- und Aussagen-Gate greifen an ihnen nicht:
-  1. "Am Tablet liegt dieses Kabel im Weg, wo es am Handy kaum auffaellt."
-     — eine Aussage ueber Handhabung, nicht ueber ein Datenfeld.
+  1. (entfallen am 21.12.2026, siehe zweiter Nachtrag) "Am Tablet liegt dieses
+     Kabel im Weg, wo es am Handy kaum auffaellt." — eine Aussage ueber
+     Handhabung, nicht ueber ein Datenfeld. Sie war falsch.
   2. "Beides zusammen heisst: ein iPad mini oder ein kleines Android-Tablet ja,
      ein grosses Tablet nein." — folgt aus 8 Zoll und 215 mm, aber die Schwelle
      "gross" steht nirgends.
@@ -73,6 +74,27 @@ Ein Folgefehler dabei mitgenommen: "in verschiedenen Massen" hing an der Zahl de
 Gruppen statt an der Zahl der Einheiten.
 Ein siebter Satz ohne Maschinen-Deckung (siehe Liste oben): "reicht deshalb
 keinen Strom durch" folgt aus dem Verbindungsfeld, steht aber in keinem Listing.
+
+Zweiter Nachtrag 21.12.2026 (GameSir G8 Plus ist ein Kabel-Controller). Derselbe
+Abzug zeigt fuer unsere ASIN B0FYQ1SHHS die MFi-Variante: "CONNECTIVITY Type-C
+wired". Das Verbindungsfeld im Datenkern heisst jetzt "USB-C", und damit koppelt
+sich nur noch EINS der vier Modelle kabellos. Der Text zieht von selbst nach
+(Zahlwort, Verb und Rest kommen aus derselben Zahl).
+Dabei gestrichen: Satz 1 der Liste oben. "Am Tablet liegt dieses Kabel im Weg"
+stand hinter "haengen per USB-C am Geraet" und meinte Controller mit festem
+Stecker; ein Kabel hat keiner von ihnen. An seiner Stelle steht, was aus dem
+Verbindungsfeld folgt: Wer am Anschluss haengt, belegt ihn. Die Ueberschrift des
+Absatzes hiess "Am Tablet entscheidet das Kabel mit" und heisst jetzt "Funk oder
+Stecker?". Der neue Halbsatz ist wie Satz 7 eine Folgerung aus dem Feld, kein
+Zitat aus einem Listing.
+
+Dritter Nachtrag 22.12.2026 (fuenftes Modell, GameSir X5 Lite). Seine A+-Grafik nennt
+"Android Tablet" und "iPad Mini 6/7", das erste Bullet Geraete bis 213 mm (ASIN
+B0DXPMVCWC, Abzug vom 08.07.2026). Titel und Bullets nennen kein Tablet; der
+Textabgleich vom 30.09. hatte es deshalb verneint. Damit ist der bestbewertete weder
+der guenstigste noch der teuerste, und der Absatz zur Bewertung waere still entfallen.
+Er hat jetzt eine dritte Fassung. Dazu sagt die Massangabe, WELCHE Seite gemeint ist:
+die lange, denn das Geraet sitzt quer zwischen den Griffen.
 
 Aufruf:  python3 scripts/gen_tablet_hub.py [--check]
          --check schreibt nichts und endet mit 1, wenn die Seite abweicht.
@@ -143,6 +165,9 @@ NUR_FUNK = 'nur-funk'
 LADEN = {
     'abxylute-s8': (
         NUR_FUNK, 'assets/data/products.json', '["Verb.", "Bluetooth"]'),
+    'gamesir-x5-lite': (
+        True, 'controller/universal/gamesir-x5-lite-review/index.html',
+        '✓ Pass-Through-Charging'),
     'razer-kishi-ultra': (
         True, 'assets/data/products.json', 'Laden beim Spielen'),
     'gamesir-g8-plus': (
@@ -154,6 +179,11 @@ LADEN = {
 }
 
 GROESSE = {
+    # Amazon-Abzug vom 08.07.2026 (ASIN B0DXPMVCWC): erstes Bullet "Abmessungen zwischen
+    # 105 mm und 213 mm", A+-Grafik "Android Tablet" und "iPad Mini 6/7".
+    'gamesir-x5-lite': (
+        '213 mm', 'controller/universal/gamesir-x5-lite-review/index.html',
+        '105 bis 213 mm'),
     # Amazon-Abzug vom 08.07.2026 (ASIN B0FJ1GGMMZ), drittes Bullet: "Ausgezogene
     # Griffe passen für Tablets bis zu 216 mm/8,8 Zoll". Beide Zahlen stehen nur auf
     # der Produktseite, der claim im Datenkern traegt allein die 8,8 Zoll.
@@ -370,7 +400,7 @@ def check_belege(rows):
 # Eine Ellipse ist auch eine Beugung von Hand (P-19).
 MASS_ERKLAERT = {
     'Zoll': 'Zoll misst die Bildschirmdiagonale',
-    'mm': 'Millimeter misst die Gerätebreite',
+    'mm': 'Millimeter misst die lange Seite des Geräts, denn es sitzt quer zwischen den Griffen',
 }
 BEIDES = 'beides'
 
@@ -503,14 +533,20 @@ def haupttext(rows, n_ctrl):
             f'{pd.sterne_text(guenstig["rating"])} Sterne, das teuerste Modell, der '
             f'{link(teuer)}, bei {eur(teuer["preis"])} auf '
             f'{pd.sterne_text(teuer["rating"])}. Mehr Geld kauft hier also nicht '
-            f'automatisch die bessere Bewertung.' if beste is guenstig else '')
-        + f'    <p><strong>Am Tablet entscheidet das Kabel mit.</strong> '
+            f'automatisch die bessere Bewertung.' if beste is guenstig else
+            f'<strong>Mehr Geld kauft hier nicht automatisch die bessere Bewertung.</strong> '
+            f'Am besten bewertet ist der {link(beste)} mit '
+            f'{pd.sterne_text(beste["rating"])} Sternen für {eur(beste["preis"])}. Das '
+            f'günstigste Modell, der {link(guenstig)}, steht bei {eur(guenstig["preis"])} auf '
+            f'{pd.sterne_text(guenstig["rating"])}, das teuerste, der {link(teuer)}, bei '
+            f'{eur(teuer["preis"])} auf {pd.sterne_text(teuer["rating"])}.')
+        + f'    <p><strong>Funk oder Stecker?</strong> '
           f'{gross(anteil(len(funk), n, "Modelle"))} '
           f'{vb(len(funk), "koppelt", "koppeln")} sich kabellos: '
           f'{und_liste(mit_verb(r, link) for r in funk)}.'
         + (f' {gross(rest_phrase(n - len(funk), "Modell", "Modelle"))} '
-           f'{vb(n - len(funk), "hängt", "hängen")} per USB-C am Gerät. Am Tablet '
-           f'liegt dieses Kabel im Weg, wo es am Handy kaum auffällt.'
+           f'{vb(n - len(funk), "hängt", "hängen")} per USB-C am Gerät und '
+           f'{vb(n - len(funk), "belegt", "belegen")} damit dessen Anschluss.'
            if n - len(funk) else '')
         + '</p>\n'
         + absatz(
@@ -639,7 +675,7 @@ def check_claims(rows, alle):
     funk = kabellos(rows)
     if not funk:
         f.append('kein tablet-taugliches Modell koppelt mehr kabellos, der Absatz '
-                 'über das Kabel trägt dann nicht')
+                 '"Funk oder Stecker?" trägt dann nicht')
     # (Bis 21.12.2026 stand hier ein Gate gegen verschiedene Verbindungsarten unter
     # den Funk-Modellen: Der Text zeigte nur die des ersten. Jetzt traegt jedes
     # Modell sein eigenes Feld in Klammern, das Gate hat nichts mehr zu bewachen.)

@@ -34,6 +34,9 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+from gen_tablet_hub import GROESSE                              # noqa: E402
+
 PRODUCTS = os.path.join(ROOT, 'assets', 'data', 'products.json')
 
 START = '<!-- BRAND-EXT:START (generiert von scripts/gen_brand_sections.py — nicht von Hand editieren) -->'
@@ -355,7 +358,8 @@ def plattform_text(s, L):
             '<a href="/produkte/razer-kishi-ultra/">Kishi Ultra</a> und der '
             '<a href="/controller/universal/razer-kishi-v3-pro-review/">Kishi V3 Pro</a>, '
             'beide bis 8 Zoll. Razer nennt für sie iPads und Android-Tablets ausdrücklich. '
-            'Der Kishi V3 ist dagegen nur für Smartphones ausgelegt. Welche Controller sonst '
+            'Beim Kishi V3 widerspricht sich das Listing zum iPad mini, deshalb führen wir '
+            'ihn nicht als Tablet-Controller. Welche Controller sonst '
             'an ein Tablet passen, steht in '
             '<a href="/blog/controller-fuer-tablet/">Controller für Tablets</a>.</li>\n'
             '</ul>\n'
@@ -366,17 +370,14 @@ def plattform_text(s, L):
     if b == 'GameSir':
         return (
             '<p>Bei GameSir entscheidet die Verbindungsart darüber, ob ein Modell zu deinem Handy '
-            'passt, und die Marke deckt die ganze Bandbreite ab: vom reinen USB-C-Stecker bis '
-            'zum Dual-Mode-Gerät.</p>\n'
+            'passt, und die Marke deckt beide Wege ab: den USB-C-Stecker und das reine '
+            'Bluetooth-Modell.</p>\n'
             '<ul class="check-list">\n'
             '  <li><strong>Nur USB-C:</strong> '
-            '<a href="/controller/universal/gamesir-x5-lite-review/">X5 Lite</a> und '
-            '<a href="/controller/universal/gamesir-g8-galileo-review/">G8 Galileo</a>. Am iPhone '
+            '<a href="/controller/universal/gamesir-x5-lite-review/">X5 Lite</a>, '
+            '<a href="/controller/universal/gamesir-g8-galileo-review/">G8 Galileo</a> und '
+            '<a href="/controller/universal/gamesir-g8-plus-review/">G8 Plus</a>. Am iPhone '
             'braucht es dafür ein iPhone 15 oder neuer.</li>\n'
-            '  <li><strong>USB-C und Bluetooth:</strong> der '
-            '<a href="/controller/universal/gamesir-g8-plus-review/">G8 Plus</a> ist das einzige Modell, '
-            'das beides beherrscht. Die Bluetooth-Verbindung '
-            'kostet messbar Latenz, am Handy steckst du ihn besser an.</li>\n'
             '  <li><strong>Nur Bluetooth:</strong> der '
             '<a href="/controller/universal/gamesir-x2s-review/">X2s</a>. Funktioniert unabhängig '
             f'vom Anschluss, also auch an älteren iPhones, ist aber mit '
@@ -387,8 +388,9 @@ def plattform_text(s, L):
             'und hat kein '
             'Bluetooth. Er ist auf Android zugeschnitten; wer ihn am iPhone nutzen will, prüft '
             'vorher die Angaben auf seiner Produktseite.</li>\n'
-            '  <li><strong>Tablet:</strong> nur der G8 Plus reicht bis zum iPad mini. Die übrigen '
-            'Modelle sind auf Handy-Breite ausgelegt.</li>\n'
+            f'  <li><strong>Tablet:</strong> Beim X5 Lite (bis {GROESSE["gamesir-x5-lite"][0]}) '
+            f'und beim G8 Plus (bis {GROESSE["gamesir-g8-plus"][0]}) nennt das Listing das iPad '
+            'mini. Die übrigen Modelle sind auf Handy-Breite ausgelegt.</li>\n'
             '</ul>\n'
             '<p>Die GameSir-App gibt es für Android und iOS, sie ist kostenlos und ohne Abo nutzbar. '
             'Unter Android lassen sich damit Tastenbelegungen und Stick-Kurven anpassen, unter iOS '
@@ -594,6 +596,8 @@ def check_numbers(text, s, allst, products):
     plain = re.sub(r'\b(iPhone|iPad|iOS|Android|Generation|Gen\.?)\s+\d+', ' ', plain)
 
     erlaubt = set(FREIE_ZAHLEN)
+    # Spannweiten der Tablet-Modelle: Quelle ist die Tabelle des Tablet-Hubs, dort mit Beleg.
+    erlaubt |= set(re.findall(r'\d+', ' '.join(g[0] for g in GROESSE.values())))
     # Alle Produkte, nicht nur die vier Hub-Marken: der Text nennt auch Geraete
     # anderer Marken (z. B. den Black Shark FunCooler als Alternative).
     for _p in products:
@@ -707,10 +711,11 @@ def check_claims(allst, L, products):
         fehler.append('Kishi V3 liegt nicht mehr mindestens gleichauf mit dem V3 Pro')
     # Plattform-Aussagen gegen worksOn: der Text nennt genau diese Tablet-Modelle
     tablet_soll = {p['slug'] for p in products if 'tablet' in p.get('worksOn', [])}
-    if 'gamesir-g8-plus' not in tablet_soll:
-        fehler.append('G8 Plus hat kein tablet mehr in worksOn, der GameSir-Text nennt ihn aber')
-    if tablet_soll & {'gamesir-x5-lite', 'gamesir-g8-galileo', 'gamesir-x2s', 'gamesir-x3-pro'}:
-        fehler.append('ein weiterer GameSir hat tablet bekommen, die Tablet-Zeile nennt nur den G8 Plus')
+    # X5 Lite seit 22.12.2026: Eine Grafik seines Listings nennt das iPad mini 6/7.
+    if not {'gamesir-x5-lite', 'gamesir-g8-plus'} <= tablet_soll:
+        fehler.append('X5 Lite oder G8 Plus hat kein tablet mehr in worksOn, der GameSir-Text nennt beide')
+    if tablet_soll & {'gamesir-g8-galileo', 'gamesir-x2s', 'gamesir-x3-pro'}:
+        fehler.append('ein weiterer GameSir hat tablet bekommen, die Tablet-Zeile nennt nur X5 Lite und G8 Plus')
     if not {'razer-kishi-ultra', 'razer-kishi-v3-pro'} <= tablet_soll:
         fehler.append('Kishi Ultra oder V3 Pro hat kein tablet mehr, der Razer-Text nennt beide')
     if 'razer-kishi-v3' in tablet_soll:

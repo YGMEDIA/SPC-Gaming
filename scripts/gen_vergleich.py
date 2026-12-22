@@ -184,18 +184,22 @@ VERGLEICHE = [
         # Nicht "mehr Einsatzfaelle": Die Plattformen-Zeile ist auf beiden Seiten
         # identisch, und der Kishi V3 Pro laeuft zusaetzlich an Windows 11. TMR nennt
         # dieselbe Seite "die feineren" Sticks. Was wirklich fuer den G8 Plus spricht,
-        # steht in der Tabelle: 52 Euro weniger und die zweite Verbindungsart.
-        'urteil': '52 Euro weniger, und kabellos spielen kann von den beiden nur er. '
-                  'Wer haptisches Feedback und die feineren TMR-Sticks will, zahlt '
-                  'beim Kishi V3 Pro dafür.',
+        # steht in der Tabelle: 52 Euro weniger.
+        # 21.12.2026: "die zweite Verbindungsart" war falsch. Unsere ASIN B0FYQ1SHHS ist
+        # die MFi-Variante und haengt nur per USB-C am Geraet (Amazon-Abzug vom
+        # 08.07.2026, A+-Tabelle). Dieselbe Tabelle belegt Vibration in den Griffen, der
+        # Titel zwei Rueckseitentasten; beide Zeilen standen vorher auf "keine Angabe".
+        'urteil': '52 Euro weniger bei gleicher Abdeckung: iPhone, Android und kleines '
+                  'Tablet. Wer die HD-Haptik, vier Zusatztasten und die feineren '
+                  'TMR-Sticks will, zahlt beim Kishi V3 Pro dafür.',
         'merkmale': [
-            ('Haptik', 'keine Angabe', '✓ Sensa HD'),
-            ('Zusatztasten', 'keine Angabe', '✓ 4 frei belegbare'),
+            ('Haptik', '✓ Vibration in den Griffen', '✓ Sensa HD'),
+            ('Zusatztasten', '✓ Zwei Rückseitentasten', '✓ 4 frei belegbare'),
             ('Windows-Betrieb', 'keine Angabe', '✓ Windows 11'),
         ],
         'belege': {
-            'Haptik': {'b': ('assets/data/products.json', 'Sensa-HD-Haptik')},
-            'Zusatztasten': {'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', '4 frei belegbare Zusatztasten')},
+            'Haptik': {'a': ('controller/universal/gamesir-g8-plus-review/index.html', 'Vibration in den Griffen'), 'b': ('assets/data/products.json', 'Sensa-HD-Haptik')},
+            'Zusatztasten': {'a': ('controller/universal/gamesir-g8-plus-review/index.html', 'zwei Rückseitentasten'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', '4 frei belegbare Zusatztasten')},
             'Windows-Betrieb': {'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', 'Windows 11')},
         },
     },
@@ -203,17 +207,20 @@ VERGLEICHE = [
         'datei': 'vergleich/kishi-ultra-vs-g8-plus/index.html',
         'a': 'razer-kishi-ultra', 'b': 'gamesir-g8-plus',
         'sieger': 'gamesir-g8-plus',
-        'urteil': 'Driftfreie Hall-Sticks und Bluetooth als zweite Verbindungsart. Wer '
-                  'die Razer-Extras wirklich braucht, bekommt beim Kishi Ultra ein '
-                  'durchdachtes Gerät.',
+        # 21.12.2026: "Bluetooth als zweite Verbindungsart" war falsch (MFi-Variante,
+        # nur USB-C). Die Klinke des G8 Plus ist seit dem Abzug vom 08.07.2026 belegt
+        # (A+-Tabelle: "AUDIO 3.5mm audio"), sie ist also kein Razer-Vorteil mehr.
+        'urteil': 'Driftfreie Hall-Sticks statt Hall nur an den Triggern, und die '
+                  'Klinkenbuchse fürs Headset hat er ebenfalls. Wer die Razer-Extras '
+                  'wirklich braucht, bekommt beim Kishi Ultra ein durchdachtes Gerät.',
         'merkmale': [
             ('Hall bei den Sticks', '✗ Nur bei den Triggern', '✓ Sticks und Trigger'),
-            ('3,5-mm-Klinke', '✓ Ja', 'keine Angabe'),
+            ('3,5-mm-Klinke', '✓ Ja', '✓ Ja'),
             # Die drei Razer-Extras, die der Kaufgrund-Absatz nennt, standen in keiner
             # Zeile. Alle drei stehen woertlich in der Staerken-Liste der eigenen
             # Produktseite, gehoeren also in die Tabelle und nicht nur in die Prosa.
             ('Steuerkreuz', '✓ Mecha-taktil', 'keine Angabe'),
-            ('App', '✓ Nexus ohne Abo', 'keine Angabe'),
+            ('App', '✓ Nexus ohne Abo', '✓ GameSir-App'),
             ('PC Remote Play', '✓ Ja', 'keine Angabe'),
         ],
         # Die redaktionelle Zeile sagt mehr als die gerechnete: Der Datenkern fuehrt
@@ -222,9 +229,9 @@ VERGLEICHE = [
         'ersetzt': {'Hall bei den Sticks': ['Sticks']},
         'belege': {
             'Hall bei den Sticks': {'a': ('produkte/razer-kishi-ultra/index.html', 'Nur die Trigger arbeiten mit Hall'), 'b': ('controller/universal/gamesir-g8-plus-review/index.html', 'Hall-Effect-Sticks und -Trigger')},
-            '3,5-mm-Klinke': {'a': ('produkte/razer-kishi-ultra/index.html', 'Klinkenbuchse')},
+            '3,5-mm-Klinke': {'a': ('produkte/razer-kishi-ultra/index.html', 'Klinkenbuchse'), 'b': ('controller/universal/gamesir-g8-plus-review/index.html', '3,5-mm-Klinke')},
             'Steuerkreuz': {'a': ('produkte/razer-kishi-ultra/index.html', 'Mecha-taktiles Steuerkreuz')},
-            'App': {'a': ('produkte/razer-kishi-ultra/index.html', 'Razer Nexus App ohne Abo')},
+            'App': {'a': ('produkte/razer-kishi-ultra/index.html', 'Razer Nexus App ohne Abo'), 'b': ('controller/universal/gamesir-g8-plus-review/index.html', 'GameSir-App')},
             'PC Remote Play': {'a': ('produkte/razer-kishi-ultra/index.html', 'PC Remote Play')},
         },
     },
@@ -285,25 +292,29 @@ VERGLEICHE = [
         # Pass-Through kein Unterscheidungsmerkmal mehr und darf keines der Urteile
         # tragen -- der erste Fix hatte nur den Absatz geaendert, nicht diese zwei Felder.
         # Weder der Preis (der Lead sagt "Die Entscheidung faellt woanders") noch die
-        # Klinke (der Absatz sagt "wir behaupten es in keine Richtung") duerfen hier
-        # stehen. Was bleibt, ist die Bewertung -- und die steht in der Tabelle.
+        # Klinke duerfen hier stehen: Seit dem Abzug vom 08.07.2026 ist sie fuer BEIDE
+        # belegt. Was bleibt, ist die Bewertung -- und die steht in der Tabelle.
+        # 21.12.2026: Das Kurzurteil nannte hier einen Kaufgrund, den es nicht gibt. Der
+        # G8 Plus hat kein Bluetooth: Unsere ASIN B0FYQ1SHHS ist die MFi-Variante, sie
+        # haengt wie der Galileo nur per USB-C am Geraet. Was die beiden trennt, ist die
+        # Spannweite der Bruecke.
         'kurzurteil': 'Wer am Handy spielt, nimmt den G8 Galileo: Er ist besser '
-                      'bewertet, und das auf mehr Stimmen. Wer Bluetooth oder ein '
-                      'Tablet braucht, nimmt den G8 Plus. Beide haben driftfreie '
+                      'bewertet, und das auf mehr Stimmen. Wer auch ein kleines '
+                      'Tablet einspannen will, nimmt den G8 Plus. Beide haben driftfreie '
                       'Hall-Sticks, und beide laden das Handy während des Spielens.',
         'merkmale': [
             ('Pass-Through-Charging', '✓ Ja', '✓ Ja'),
-            ('3,5-mm-Klinke', '✓ Ja', 'keine Angabe'),
+            ('3,5-mm-Klinke', '✓ Ja', '✓ Ja'),
         ],
         'belege': {
             'Pass-Through-Charging': {'a': ('assets/data/products.json', 'Laden während des Spielens'), 'b': ('controller/universal/gamesir-g8-plus-review/index.html', 'Pass-Through-Charging')},
-            '3,5-mm-Klinke': {'a': ('assets/data/products.json', 'eine Klinkenbuchse fürs Headset')},
+            '3,5-mm-Klinke': {'a': ('assets/data/products.json', 'eine Klinkenbuchse fürs Headset'), 'b': ('controller/universal/gamesir-g8-plus-review/index.html', '3,5-mm-Klinke')},
         },
         'abschnitte': """      <h2>Der Unterschied, der das Duell entscheidet</h2>
-      <p>Nicht der Preis: vier Euro sind bei einem Gerät für Jahre keine Entscheidung. Beide führen <a href="/blog/hall-effect-erklaert/">Hall-Effect-Sticks</a>, beide laden das Handy während des Spielens, beide stammen aus derselben Serie. Getrennt werden sie durch die Verbindung. Der G8 Galileo ist ein reines USB-C-Gerät fürs Handy und hat eine Klinkenbuchse fürs Headset. Der G8 Plus ist der einzige GameSir im Sortiment, der kabelgebunden und kabellos kann, und seine Brücke spannt bis zum Tablet. Ob er eine Klinkenbuchse hat, gibt GameSir auf der Produktseite nicht an; wir behaupten es deshalb in keine Richtung.</p>
+      <p>Nicht der Preis: vier Euro sind bei einem Gerät für Jahre keine Entscheidung. Beide führen <a href="/blog/hall-effect-erklaert/">Hall-Effect-Sticks</a>, beide laden das Handy während des Spielens, beide hängen per USB-C am Gerät und haben eine Klinkenbuchse fürs Headset, beide stammen aus derselben Serie. Getrennt werden sie durch die Spannweite. Der G8 Galileo ist fürs Handy gebaut. Die Brücke des G8 Plus geht bis 215 mm auf, laut GameSir reicht das für ein iPad mini.</p>
 
       <h2>Wer sollte den G8 Plus wählen?</h2>
-      <p>Wer mehr als ein Gerät bedienen will. Bluetooth heißt: derselbe Controller am Handy und am Tablet, ohne Kabel. Das kann der G8 Galileo nicht, er deckt das Tablet nicht ab, der G8 Plus schon. Ehrlich dazu: Der G8 Plus steht mit 4,1 Sternen aus 564 Bewertungen minimal unter dem Galileo mit 4,2 aus 705, er kostet vier Euro mehr, und Bluetooth kostet Latenz. Für kompetitive Shooter bleibt die Kabelverbindung die bessere.</p>
+      <p>Wer außer dem Handy ein kleines Tablet einspannen will. Das kann der G8 Galileo nicht, er deckt das Tablet nicht ab, der G8 Plus schon. GameSir führt ihn außerdem als Apple-zertifiziertes Zubehör (MFi) für iPhone und iPad. Ehrlich dazu: Der G8 Plus steht mit 4,1 Sternen aus 564 Bewertungen minimal unter dem Galileo mit 4,2 aus 705, er kostet vier Euro mehr, und mit 304 g laut Hersteller ist er kein Leichtgewicht. Wer nur am Handy spielt, braucht die längere Brücke nicht. Und wem es allein ums kleine Tablet geht, der kommt mit dem <a href="/controller/universal/gamesir-x5-lite-review/">X5 Lite</a> günstiger weg: Auch dessen Listing nennt das iPad mini.</p>
       <div class="cta-row" style="margin-top:20px">
         <a class="btn btn-secondary" href="/controller/universal/gamesir-g8-galileo-review/">G8 Galileo im Test →</a>
         <a class="btn btn-secondary" href="/controller/universal/gamesir-g8-plus-review/">G8 Plus im Test →</a>
@@ -313,8 +324,8 @@ VERGLEICHE = [
         # hat die 705 dem G8 Plus zugeordnet und den Satz zu Recht rot gemacht.
         'urteil': 'Der G8 Galileo steht bei 4,2 Sternen aus 705 Bewertungen, der '
                   'G8 Plus bei 4,1 aus 564. Die bessere Bewertung auf der größeren '
-                  'Datenbasis entscheidet; wer Bluetooth oder ein Tablet braucht, '
-                  'nimmt den G8 Plus.',
+                  'Datenbasis entscheidet; wer auch ein kleines Tablet einspannen '
+                  'will, nimmt den G8 Plus.',
     },
 ]
 
@@ -432,8 +443,15 @@ def gegenrede(a, b, sieger):
     if fehlt:
         # "er lässt Tablet aus" holperte im Browser-Check. Mit Artikel und Verb liest es
         # sich wie ein Satz und nicht wie eine Feldliste.
-        was = ' und '.join(('das Tablet' if t == 'Tablet' else 'das ' + t) for t in fehlt)
-        punkte.append(f'er deckt {was} nicht ab, der {esc(pfeld(v, "name"))} schon')
+        # Beim Tablet sagt der Satz nur, was `worksOn` hergibt: dass WIR das Modell nicht
+        # als Tablet-Controller fuehren. Ein fehlender Eintrag ist eine Luecke und kein
+        # Beleg fuer Abwesenheit (§A5): Beim Kishi V3 widerspricht sich das Listing.
+        was = ' und '.join('das ' + t for t in fehlt if t != 'Tablet')
+        if was:
+            punkte.append(f'er deckt {was} nicht ab, der {esc(pfeld(v, "name"))} schon')
+        if 'Tablet' in fehlt:
+            punkte.append(f'wir führen ihn nicht als Tablet-Controller, den '
+                          f'{esc(pfeld(v, "name"))} schon')
 
     drift = lambda p: 'Hall' in spec_wie(p, 'Sticks') or 'TMR' in spec_wie(p, 'Sticks')
     if drift(v) and not drift(s):

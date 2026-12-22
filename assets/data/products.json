@@ -280,6 +280,7 @@
     "worksOn": [
       "android",
       "ios",
+      "tablet",
       "universal"
     ],
     "gallery": [
@@ -497,7 +498,7 @@
     "asin": "B0FYQ1SHHS",
     "brand": "GameSir",
     "name": "G8 Plus",
-    "claim": "Der einzige GameSir im Sortiment, der kabelgebunden und kabellos kann.",
+    "claim": "Hall-Sensorik an Sticks und Triggern, angeschlossen per USB-C. Die Brücke geht bis 215 mm auf und fasst damit auch ein iPad mini.",
     "price": "72 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/61WGrvXwEWL._SL1500_.jpg",
@@ -509,7 +510,7 @@
     "specs": [
       [
         "Verb.",
-        "BT+USB-C"
+        "USB-C"
       ],
       [
         "Sticks",
@@ -518,6 +519,10 @@
       [
         "Bew.",
         "4,1 (564)"
+      ],
+      [
+        "Gew.",
+        "304 g"
       ]
     ],
     "worksOn": [
@@ -912,7 +917,7 @@
     "specs": [
       [
         "Verb.",
-        "BT 5.0 / USB-C"
+        "Bluetooth 5.0"
       ],
       [
         "Sticks",

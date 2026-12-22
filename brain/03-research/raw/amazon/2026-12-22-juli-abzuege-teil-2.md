@@ -83,7 +83,7 @@ Befunde:
 | 2 | iPhone-Spanne weiter als im Listing | „iPhone ab 15 (USB-C)“, „Erst ab iPhone 15 kompatibel.“ | Aufzählungspunkt 1: „iphone 15/16 Serien“; A+ Seite 3: „iPhone 15/16 Series“. Neuere Modelle sind nicht genannt. Unsere Tabelle („iPhone 15/16, Android“) ist korrekt. | mittel |
 
 Kein Widerspruch bei: Variante (USB-C), Teleskop, Hall-Effect-Sticks („kein Drift“), Gewicht 135 g (Listing „135,4 g“), Pass-Through Charging, Plug-and-Play, kein Bluetooth (nur USB-C genannt).
-Am Rand: Das Listing nennt auch Android-Tablets und „iPad Mini 6/7“ sowie Gerätelänge 105 mm bis 213 mm. Unsere Seite erwähnt Tablets nicht.
+Am Rand: Das Listing nennt auch Android-Tablets und „iPad Mini 6/7“ sowie Gerätelänge 105 mm bis 213 mm. Unsere Seite erwähnt Tablets nicht. (Eingetragen am 22.12.2026 mit dem G8-Plus-Paket.)
 Nicht prüfbar (Listing sagt dazu nichts):
 - Stärke „Turbo-Funktion eingebaut“ (auch im PUBG-Absatz): in den gelesenen und texterkannten Seiten kein „Turbo“ beim X5 Lite.
 - „Kein 3,5-mm-Anschluss“, „Verarbeitung spürbar günstiger“, „günstigster Hall-Effect-Controller im Teleskop-Format“.
@@ -120,7 +120,7 @@ Nicht prüfbar (in den gelesenen und texterkannten Seiten nichts dazu):
 - „Keine App-Pflicht, kein Abo“, „Testsieger“, Videolänge 0:54.
 
 ## razer-kishi-v3 · B0F2JFWSJ5
-Listing-Titel: „Razer Kishi V3 - Fullsize Mobil-Controller für iPhone und Android Smartphones - USB-C Plug-and-Play - Anti-Drift Analogsticks - 12 Tasten - Sensa HD Haptics - Nexus Game Launcher, Schwarz“. Gewählter Stil: „Kishi V3“, Modellname „Kishi V3“.
+Listing-Titel: „Razer Kishi V3 - Fullsize Mobil-Controller für iPhone und Android Smartphones - USB-C Plug-and-Play - Anti-Drift Analogsticks - 12 Tasten - Sensa HD Haptics - Nexus Game Launcher, Schwarz“. Gewählter Stil: „Kishi V3“, Modellname „Kishi V3“. Zum Tablet widerspricht sich das Listing: Überschrift im Herstellerblock „Fullsize-Format für Smartphones und iPad mini“, in der Tabelle nur Telefone und „Kompatibel zu Windows 11 und iPad per USB-C-Kabel“. Deshalb kein `tablet` (Entscheidung vom 22.12.2026).
 Bauform laut Hauptbild: Teleskop, Handy zwischen zwei Griffhälften mit Brücke.
 
 Befunde:
@@ -222,7 +222,7 @@ Befunde:
 | 1 | Varianten | „Technisch sind die Layout-Varianten identisch." (FAQ „Warum schwankt der Preis so stark?") | Herstellertabelle: MC50 (PS5-Layout) „PS Remote Play: Supported", MC500 (Xbox-Layout) und MC5000 (Switch-Layout) „Not Supported". Unsere ASIN zeigt das Xbox-Layout | sicher |
 
 Deckt sich: Bluetooth bzw. „Wireless"/„drahtlose Verbindung", Hall-Sticks, RGB, Turbo, Makro („Custom Macro"), 6 Stunden Akku, Cloud-Dienste, drei Layouts, iPhone und Android.
-Hinweise (Lücken): Handylänge „10 cm bis 17.5 cm" fehlt. Switch und iPad mini nennt die Grafik, bei uns nicht. Akku im Listing widersprüchlich (800 mAh in, 1000mAh in), wir nennen keine Kapazität.
+Hinweise (Lücken): Handylänge „10 cm bis 17.5 cm" fehlt. Switch und iPad mini nennt die Grafik, bei uns nicht. (Entscheidung vom 22.12.2026: kein `tablet`. Die Längenangabe und die Grafik widersprechen sich.) Akku im Listing widersprüchlich (800 mAh in, 1000mAh in), wir nennen keine Kapazität.
 Nicht prüfbar: „Wiederholte Stick-Drift-Klagen in Rezensionen" (Einzelstimmen nicht geprüft; Amazons Zusammenfassung erwähnt keinen Drift und nennt Kunden mit der Qualität zufrieden; die Texterkennung des ganzen Abzugs hat keinen Treffer für „Drift", das ist kein Beweis), „Langzeitqualität unklar - junge Marke".
 
 ## razer-kishi-v3-pro · B0F2JGV9NK

@@ -79,8 +79,12 @@ def kompat(p):
     else:
         nein.append('iPhone')
 
+    # Alle Controller mit 'tablet' sind heute Klammern bis zur iPad-mini-Klasse (22.12.2026:
+    # fuenf Modelle, hoechstens 216 mm oder 8,8 Zoll). "Tablets" ohne Zusatz haette ein
+    # 10-Zoll-Geraet mit versprochen. Kommt ein eigenstaendiges Gamepad mit Tablet-Angabe
+    # dazu, braucht diese Zeile einen zweiten Fall.
     if 'tablet' in w:
-        ja.append('Tablets')
+        ja.append('kleine Tablets (iPad-mini-Klasse)')
 
     if not nein and hat_bt:
         hinweis = ('Der Controller koppelt per Bluetooth und ist damit an keine '

@@ -206,7 +206,7 @@ geht ins nächste Paket: Änderungsdatum des Tablet-Ratgebers und `lastmod` in d
 
 ## Offen
 
-**GameSir X5 Lite: vermutlich ein fünftes Modell fürs Tablet.** Eine Grafik im Listing nennt „Android
+**GameSir X5 Lite: ein fünftes Modell fürs Tablet (erledigt, siehe `2026-12-22-content-g8-plus-mars-gaming.md`).** Eine Grafik im Listing nennt „Android
 Tablet" und „iPad Mini 6/7", die Klemme reicht laut Aufzählung bis 213 mm. Gefunden hat es der
 Prüfer des nächsten Pakets (G8 Plus), dort wird es eingetragen. Bis dahin beziehen sich „vier
 Modelle" und „am günstigsten" auf unsere Tablet-Übersicht, und so steht es auch in den Artikeln.
