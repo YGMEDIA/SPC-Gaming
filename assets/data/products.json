@@ -165,7 +165,7 @@
     "asin": "B0FJ1GGMMZ",
     "brand": "abxylute",
     "name": "S8 Bluetooth Controller",
-    "claim": "Läuft an iPhone, iPad, Android und Switch, wiegt dabei 256 Gramm. Die Hall-Sticks driften nicht.",
+    "claim": "Nimmt Handys und Tablets bis 8,8 Zoll zwischen die Griffe, läuft an iPhone, iPad, Android und Switch. Hall-Sticks, 256 Gramm.",
     "price": "46 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/71yA+vwPpaL._SL1500_.jpg",
@@ -191,6 +191,7 @@
     "worksOn": [
       "android",
       "ios",
+      "tablet",
       "universal"
     ],
     "gallery": [
@@ -1003,6 +1004,10 @@
       [
         "Verb.",
         "Bluetooth"
+      ],
+      [
+        "Gew.",
+        "181 g"
       ],
       [
         "Bew.",

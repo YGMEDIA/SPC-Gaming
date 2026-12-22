@@ -30,7 +30,8 @@ Eigenschaften (dieselben sechs Pflicht-Mechanismen wie P-18):
                   ihre Zahlen. Genau diese Klasse kippte am 30.09. zweimal.
 
 Aufruf:  python3 scripts/gen_zubehoer_sections.py [--check]
-         --check schreibt nichts, meldet nur, ob die Dateien aktuell waeren.
+         --check schreibt nichts und endet mit 1, wenn eine Datei abweicht.
+         verify.py ruft genau das auf (seit 21.12.2026).
 """
 
 import json
@@ -1116,7 +1117,8 @@ def main():
     else:
         print(f'\n{len(geaendert)} Zubehör-Seite(n) geschrieben: '
               f'{", ".join(geaendert) or "keine"}')
-    return 0
+    # Bis zum 21.12.2026 stand hier `return 0`, auch wenn --check Abweichungen fand.
+    return 1 if (check and geaendert) else 0
 
 
 if __name__ == '__main__':

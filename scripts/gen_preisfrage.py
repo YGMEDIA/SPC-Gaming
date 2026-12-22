@@ -161,9 +161,9 @@ def baue(lesezeit=4):
             f'Frage des Budgets.</li>')
     if tablet:
         merkmale.append(
-            f'<li><strong>Breite für Tablets</strong> fängt bei {tablet[0]} € an '
-            f'({tablet[2]} Modelle). Wer ein iPad mini einspannen will, kommt unter diesem '
-            f'Preis nicht weit.</li>')
+            f'<li><strong>Breite für Tablets:</strong> In unserer '
+            f'<a href="/controller/tablet/">Tablet-Übersicht</a> stehen {tablet[2]} Modelle, '
+            f'das günstigste kostet {tablet[0]} €.</li>')
 
     zub_zeilen = []
     for typ, label in (('finger-sleeves', 'Finger Sleeves'), ('trigger', 'Trigger-Aufsätze'),
@@ -187,8 +187,8 @@ def baue(lesezeit=4):
          f'kommt auf {de(teuer_stern)} Sterne aus {de(teuer_anz)} Bewertungen.'),
         ('Warum sind manche Controller dreimal so teuer?',
          'Nicht wegen der Sticks: Driftfreie Hall-Effect-Technik gibt es schon im Einstieg. '
-         'Oben dazu kommen Baubreite für Tablets, eine Klinkenbuchse und Verarbeitung. Ob '
-         'das den Aufpreis wert ist, hängt davon ab, ob du eines dieser Dinge brauchst.'),
+         'Oben dazu kommen vor allem eine Klinkenbuchse und Verarbeitung. Ob das den Aufpreis '
+         'wert ist, hängt davon ab, ob du es brauchst.'),
         ('Was kostet das Zubehör?',
          f'Finger Sleeves, Trigger und Kühler liegen zusammen zwischen '
          f'{min(preis(p) for p in zub)} und {max(preis(p) for p in zub)} €. Sleeves sind '
@@ -332,7 +332,7 @@ def baue(lesezeit=4):
     <ul>
       {''.join(merkmale)}
     </ul>
-    <p>Was oben dazukommt, ist vor allem Baubreite, eine Klinkenbuchse für das Headset und Verarbeitung. Wie die Technik hinter den Sticks überhaupt funktioniert, steht in unserem Ratgeber zu <a href="/blog/hall-effect-erklaert/">Hall-Effect-Sticks</a>.</p>
+    <p>Was oben dazukommt, ist vor allem eine Klinkenbuchse für das Headset und Verarbeitung. Wie die Technik hinter den Sticks überhaupt funktioniert, steht in unserem Ratgeber zu <a href="/blog/hall-effect-erklaert/">Hall-Effect-Sticks</a>.</p>
 
     <h2>Wo mehr Geld nichts bringt</h2>
     <p>Der am besten bewertete Controller in unserem Sortiment ist der {link(best)} für {preis(best)} €: {de(best_stern)} Sterne aus {de(best_anz)} Bewertungen. Das teuerste Modell, der {link(teuerster)}, kostet {preis(teuerster)} € und kommt auf {de(teuer_stern)} Sterne aus {de(teuer_anz)} Bewertungen.</p>

@@ -612,6 +612,36 @@ if os.path.exists('scripts/gen_preisfrage.py'):
 else:
     err('scripts/gen_preisfrage.py fehlt — die Preisfrage-Seite ist dann ungegatet')
 
+# Dieselbe Luecke, zwei Monate spaeter noch einmal (21.12.2026): gen_tablet_hub.py und
+# gen_zubehoer_sections.py tragen je einen Beleg-Zwang, ein Aussagen-Gate und ein
+# Drift-Gate, und kein Gate rief sie auf. Gefunden hat es eine Gegenprobe, die gruen
+# blieb: der G8 Plus (BT+USB-C) als "nur Funk" eingetragen, ein Groessen-Beleg auf einen
+# Text gesetzt, den es nicht gibt. Beide Pruefungen stehen im Generator und liefen nur,
+# wenn ihn jemand von Hand startete. Der --check-Modus gab zudem auch bei Abweichung 0
+# zurueck. gen_pins.py war der dritte Fall (Prueflauf 22.12.2026): Er prueft die Zahlen auf
+# den Pinterest-Pins, und mit dem vierten Tablet-Modell stimmte eine nicht mehr. Die Lehre
+# vom 04.10. galt fuer EINEN Generator, gebraucht haette sie jeder mit --check: Die Schleife
+# unten ist deshalb eine Liste und keine dritte Kopie.
+_FIX_PINS = ('BELEGE und Pin-Text in scripts/gen_pins.py anpassen. Der Pin auf Pinterest ist '
+             'damit noch nicht ersetzt, das gehoert in den LOOP-STATE')
+for _skript, _seiten, _fix in [
+        ('gen_tablet_hub.py', 'Tablet-Hub', "'python3 scripts/gen_tablet_hub.py'"),
+        ('gen_zubehoer_sections.py', 'Zubehoer-Seiten', "'python3 scripts/gen_zubehoer_sections.py'"),
+        ('gen_pins.py', 'Pinterest-Pins', _FIX_PINS)]:
+    if not os.path.exists('scripts/' + _skript):
+        err(f"§A1: scripts/{_skript} fehlt — damit ungegatet: {_seiten}")
+        continue
+    _rt = _gate(_skript, '--check')
+    if _rt.returncode != 0:
+        _fehlerzeilen = _rt.stderr.strip().splitlines()
+        _abweichung = [z.strip() for z in _rt.stdout.splitlines()
+                       if re.search('geändert|ABWEICHUNG|UNGEDECKT', z)]
+        _kern = (_fehlerzeilen[-1] if _fehlerzeilen
+                 else '; '.join(_abweichung) if _abweichung else 'ohne Ausgabe')
+        err(f"§A1/§A5: scripts/{_skript} --check schlaegt fehl ({_seiten}): {_kern[:300]} "
+            f"— entweder steht dort etwas anderes, als aus products.json folgt, oder "
+            f"ein Beleg traegt nicht mehr. Fix: {_fix}")
+
 # B6: Die vier Bestenlisten waren die SIEBTE Renderstelle fuer Produktdaten und die
 # einzige ungegatete -- sechs andere sind am 30.09. geschlossen worden. Gemessen am
 # 04.10.: 14 Spec-Chips mit Werten, die products.json nicht fuehrt, null sichtbare
@@ -5352,10 +5382,32 @@ VERBOTEN = [
     ("Bluetooth-Standalone-Controller wie der abxylute S8", "controller/tablet",
      "der Satz bot zwei Modelle als Alternative zu Clip-Controllern an, davon ist "
      "der G8 Plus selbst ein Teleskop-Clip UND die erste Karte derselben Seite -- "
-     "die Seite widersprach sich also. Beim abxylute S8 widerspricht sich der "
-     "Datenkern (claim nennt iPad, worksOn fuehrt kein 'tablet'); solange das offen "
-     "ist, wird er hier nicht als Tablet-Empfehlung genannt. Hinweis: Das fehlende "
-     "worksOn-Tag allein waere KEIN Beleg fuer Untauglichkeit (§A5 (4))"),
+     "die Seite widersprach sich also. Der abxylute S8 ist seit dem 21.12.2026 "
+     "ebenfalls eine Karte dieser Seite UND kein Standalone-Gamepad: Yasins "
+     "Amazon-Abzug vom 08.07.2026 zeigt ausziehbare Griffe fuer Tablets bis 216 mm "
+     "(brain/03-research/raw/amazon/2026-12-21-juli-abzuege.md)"),
+    # --- 21.12.2026: Bauform des abxylute S8 und die Folgen fuer den Tablet-Ratgeber.
+    ("(abxylute S8, Mars Gaming) brauchen einen Handy-Ständer", "controller/universal",
+     "widerlegt am 21.12.: Der S8 hat ausziehbare Griffe (Amazon-Abzug vom 08.07., "
+     "ASIN B0FJ1GGMMZ, drittes Bullet), und der MGP-BT2 traegt 'mit Halterung bis 7 "
+     "Zoll' im eigenen claim"),
+    ("Als klassisches Multi-Plattform-Gamepad: der abxylute S8", "controller/universal",
+     "dieselbe widerlegte Einordnung in der FAQ und im FAQPage-Schema"),
+    ("darunter gibt kein Hersteller in unserem Sortiment Tablet-Eignung",
+     "blog/controller-fuer-tablet",
+     "dritte Schreibweise der am 01.11. widerlegten Aussage, damals uebersehen: "
+     "Kishi Ultra (63 Euro) und abxylute S8 (46 Euro) liegen unter dem G8 Plus und "
+     "fuehren beide 'tablet'"),
+    ("Tablet-Angabe ist nur der Razer Kishi Ultra", "blog/controller-fuer-tablet",
+     "widerlegt am 21.12.: der abxylute S8 ist mit 46 Euro guenstiger und nennt "
+     "Tablets bis 8,8 Zoll"),
+    ("führen das iPad mini offiziell in ihren Kompatibilitätslisten",
+     "blog/controller-fuer-tablet",
+     "galt fuer den Kishi V3 nie: Der Amazon-Beleg vom 30.09. (ASIN B0F2JFWSJ5) "
+     "nennt kein iPad mini, und derselbe Artikel sagt drei Absaetze spaeter, der V3 "
+     "sei nur fuer Smartphones ausgelegt"),
+    ("Von Razer ist hier nur ein Modell die belegte Wahl", "blog/controller-fuer-tablet",
+     "der Kishi Ultra nennt Tablets bis 8 Zoll ebenfalls (claim), es sind zwei"),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -6285,6 +6337,75 @@ for _f in pages:
         if re.search(r'\.faq-item(?![\w-])', re.sub(r'/\*.*?\*/', ' ', _st, flags=re.S)):
             err(f"§D: {_f} gestaltet .faq-item im eigenen <style> — die Karte gehoert allein "
                 f"assets/css/style.css, sonst gelten zwei Fassungen zugleich")
+
+# ---------- §A5/§A6 · Bauform des abxylute S8, Tablet-Zahl im Ratgeber (21.12.2026) ----------
+# Die S8-Produktseite nannte ihn ein Gamepad "ohne Klemme" und fuehrte den fehlenden
+# Handy-Halter als Schwaeche, im Fliesstext, in der FAQ und im FAQPage-Schema. Yasins
+# Amazon-Abzug vom 08.07.2026 zeigt ausziehbare Griffe mit einem Geraet dazwischen und
+# nennt Tablets bis 216 mm/8,8 Zoll. Eine erfundene Schwaeche ist genauso ein Verstoss
+# gegen §A6 wie eine verschwiegene. Die Woerter sind an DIESE Seite gebunden und nicht
+# repoweit verboten: Fuer ein echtes Gamepad ohne Halterung waeren sie richtig. Auf den
+# uebrigen Seiten gelten zwei Regeln je Satz mit dem S8: kein "klassisches Gamepad" darin, und
+# wenn eine Zollzahl darin steht, muss 8,8 dabei sein.
+# WAS DIESES GATE NICHT KANN: eine falsche Bauform in anderen Worten erkennen ("das Handy
+# steht daneben"), die Bauform der uebrigen Controller pruefen und eine zweite, falsche
+# Zollzahl neben der richtigen sehen ("bis 9 Zoll, nicht nur 8,8 Zoll" bleibt gruen). Es meldet
+# auch wahre Saetze: auf der S8-Seite jedes andere Mass in Zoll, mm oder cm (ausgeschriebene Zentimeter und das Zeichen "
+# liest es nicht), auf den uebrigen Seiten einen Vergleich, der nur die Zollzahl des anderen
+# Geraets nennt.
+_s8_seite = 'produkte/abxylute-s8/index.html'
+_s8 = next((p for p in items if p.get('slug') == 'abxylute-s8'), None)
+if _s8 and os.path.exists(_s8_seite):
+    # Nur <main>: Kopf- und Fusszeile nennen auf jeder Seite "Mini-Gamepads".
+    _s8_text = open(_s8_seite, encoding='utf-8').read()
+    _s8_text = _text_und_metas(_s8_text[_s8_text.find('<main'):_s8_text.find('</main>')])
+    for _wort in sorted(set(re.findall(r'(?i)\w*(?:klemme|halter|ständer|gamepad)\w*', _s8_text))):
+        err(f"§A6: {_s8_seite} schreibt \"{_wort}\" — der S8 hat ausziehbare Griffe "
+            f"und haelt das Geraet selbst (Amazon-Abzug vom 08.07.2026, ASIN "
+            f"B0FJ1GGMMZ). Ursache in scripts/gen_content.py beheben, dann "
+            f"'python3 scripts/gen_pages.py --regen abxylute-s8'")
+    _masse = set(re.findall(r'(\d+(?:,\d+)?)[ \u00a0-]?(Zoll|mm|cm)\b', _s8_text))
+    if _masse != {('216', 'mm'), ('8,8', 'Zoll')}:
+        err(f"§A5: {_s8_seite} nennt die Masse {sorted(_masse)}, das Listing nennt fuer "
+            f"Tablets 216 mm und 8,8 Zoll (Amazon-Abzug vom 08.07.2026)")
+    if 'tablet' not in (_s8.get('worksOn') or []):
+        err("§A1: abxylute-s8 fuehrt kein 'tablet' in worksOn, sein Listing nennt aber "
+            "Tablets bis 216 mm/8,8 Zoll (Amazon-Abzug vom 08.07.2026). Ohne das Tag "
+            "fehlt er auf /controller/tablet/")
+
+for _f in pages:
+    for _satz in re.split(r'(?<=[.!?])\s', _text_und_metas(open(_f, encoding='utf-8').read())):
+        if (re.search(r'\bS8\b', _satz)
+                and re.search(r'(?i)\bklassisch\w*\s+[\w-]*Gamepad', _satz)):
+            err(f"§A5: {_f} nennt den abxylute S8 im selben Satz wie \"klassisches Gamepad\": "
+                f"\"{_satz.strip()[:140]}\" — er ist kein klassisches Gamepad, er nimmt das "
+                f"Geraet zwischen zwei Griffe. Saetze trennen oder berichtigen")
+        _zoll = set(re.findall(r'(\d+(?:,\d+)?)[ \u00a0-]Zoll', _satz)) if re.search(r'\bS8\b', _satz) else set()
+        if _zoll and '8,8' not in _zoll:
+            err(f"§A5: {_f} nennt neben dem abxylute S8 nur {sorted(_zoll)} Zoll, das Listing "
+                f"nennt 8,8 (Amazon-Abzug vom 08.07.2026): \"{_satz.strip()[:140]}\"")
+
+# "Driftfreie Sticks und Tablet-Freigabe verbinden bei uns … Modelle" stand am 01.11.
+# auf "genau ein Modell" (falsch, es waren zwei) und waere mit dem S8 erneut falsch
+# geworden (es sind drei). Die Zahl wird deshalb gerechnet statt als Wortlaut verboten:
+# Controller mit 'tablet' in worksOn, deren Stick-Feld Hall oder TMR nennt.
+_ratgeber = 'blog/controller-fuer-tablet/index.html'
+if os.path.exists(_ratgeber):
+    _zahlwort = {'zwei': 2, 'drei': 3, 'vier': 4, 'fünf': 5, 'sechs': 6}
+    _soll_n = sum(1 for p in items
+                  if p.get('type') == 'controller' and 'tablet' in (p.get('worksOn') or [])
+                  and any(k.lower().startswith('stick') and re.search(r'(?i)hall|tmr', v)
+                          for k, v in (p.get('specs') or [])))
+    _rt = _klartext(open(_ratgeber, encoding='utf-8').read())
+    _treffer = re.findall(r'Tablet-Freigabe verbinde[nt] bei uns (?:genau )?(\w+) Modelle?', _rt)
+    if not _treffer:
+        err(f"§A1: {_ratgeber} nennt die Zahl der Modelle mit driftfreien Sticks und "
+            f"Tablet-Freigabe nicht mehr in der bekannten Form — das Gate dazu liefe "
+            f"sonst leer. Satz wiederherstellen oder das Gate anpassen")
+    for _w in _treffer:
+        if _zahlwort.get(_w) != _soll_n:
+            err(f"§A1: {_ratgeber} schreibt \"{_w} Modelle\" mit driftfreien Sticks und "
+                f"Tablet-Freigabe, products.json ergibt {_soll_n}")
 
 # ---------- Ergebnis ----------
 print(f"Geprüft: {len(pages)} Seiten · {schema_count} JSON-LD-Blöcke · {len(items)} Produkte")

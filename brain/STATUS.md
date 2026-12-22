@@ -1,3 +1,35 @@
+## 22.12.2026 (Content): abxylute S8 hatte die falsche Bauform · viertes Tablet-Modell
+
+Protokoll: `05-protokoll/2026-12-22-content-s8-bauform-tablet.md`.
+
+**Gefunden in Yasins Juli-Abzügen** (`SPC-Gaming-Visuals/PDF/`, Beleg
+`03-research/raw/amazon/2026-12-21-juli-abzuege.md`): Unsere S8-Seite nannte ihn ein
+„Gamepad ohne Klemme" und führte den fehlenden Handy-Halter als Schwäche. Der Abzug zeigt
+zwei ausziehbare Griffe und nennt Tablets bis 216 mm beziehungsweise 8,8 Zoll.
+
+**Korrigiert:** Produktseite (Text, Schwächen, FAQ, Schema), Universal-Hub, `claim`,
+`worksOn` mit `tablet`. `/controller/tablet/` führt jetzt vier Modelle, der günstigste ist
+dort zugleich der bestbewertete. Der Tablet-Ratgeber ist an elf Textstellen nachgezogen,
+drei Aussagen darin waren schon vorher falsch. Der Turtle Beach Atom hat sein Gewicht mit
+Beleg zurück (`Gew.: 181 g`). Preise und Bewertungen sind unverändert die vom 06.10.
+
+**Folgen an anderen Stellen.** Vom Prüfer gefunden: Preisartikel, zwei Ratgeber, Universal- und
+Android-Hub, die Vorlage eines Pinterest-Pins. Selbst gefunden: iPhone-Hub und zwei
+Archivseiten. **Der veröffentlichte Pin
+(„Nur 3 von 28 Controllern passen ans Tablet") und die Pinnwand-Beschreibung sind damit überholt**,
+siehe LOOP-STATE.
+
+**Lücke geschlossen:** `gen_tablet_hub.py`, `gen_zubehoer_sections.py` und `gen_pins.py` tragen
+eigene Prüfungen, aber kein Gate rief sie auf. `verify.py` ruft jetzt alle drei.
+
+**Alle 44 Abzüge sind gelesen.** Was unseren Seiten widerspricht, steht je Produkt in
+`03-research/raw/amazon/2026-12-22-juli-abzuege-teil-2.md`. Das Wichtigste: Vier Controllern
+werfen wir vor, das Handy beim Spielen nicht zu laden, obwohl ihr Listing es nennt.
+
+**Nächster geplanter Schritt:** GameSir G8 Plus und die drei Mars-Gaming-Gamepads (falsche
+Variante beziehungsweise falsche Bauform), dann die Korrekturen aus Teil 2 der Abzüge, dann
+Duell-Links, dann zwei neue Artikel (CoD Mobile, Samsung).
+
 ## 22.12.2026 (Site): Black-Friday-Seite gilt jetzt ohne Termin
 
 Protokoll: `05-protokoll/2026-12-22-site-black-friday-ohne-termin.md`. Die Seite versprach
@@ -6,10 +38,7 @@ jeden Sale, die Ankündigung ist raus, das FAQ sagt ehrlich, dass wir die Preise
 erfasst haben. `verify.py` rechnet den nächsten Termin nach (26.11.2027) und warnt, wenn er
 vorbei ist.
 
-**Nächster geplanter Schritt:** Korrekturen aus den Amazon-Abzügen vom Juli, in dieser
-Reihenfolge: abxylute S8 (Widerspruch bei der Bauform), GameSir G8 Plus (nur USB-C, kein
-Bluetooth), angeblich fehlendes Laden beim Spielen (Kishi V3, V3 Pro, Tessen, Backbone One
-2). Danach Duell-Links, danach zwei neue Artikel (CoD Mobile, Samsung).
+**Nächster Schritt:** läuft, siehe S8-Eintrag darüber.
 
 ## 22.12.2026 (Site): Fotos auf 13 Übersichtsseiten, Blog-Bilder ein Siebtel so schwer
 

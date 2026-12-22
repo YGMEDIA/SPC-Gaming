@@ -53,7 +53,30 @@ Produktverhaeltnis; Drift-, Mass- und Aussagen-Gate greifen an ihnen nicht:
 Diese sechs sind durch Lesen geprueft, nicht durch eine Maschine. Wer sie aendert,
 prueft sie wieder durch Lesen.
 
+Nachtrag 21.12.2026 (viertes Modell, abxylute S8). Yasins Amazon-Abzug vom
+08.07.2026 loest die offene Datenfrage aus Punkt 1: Der S8 hat ausziehbare Griffe
+und nennt Tablets bis 216 mm/8,8 Zoll (brain/03-research/raw/amazon/
+2026-12-21-juli-abzuege.md). Mit ihm feuerten die drei Pruefungen, die am 01.11.
+dafuer gebaut wurden. Entschieden ist:
+  · Laden: dritter Zustand NUR_FUNK. Der S8 haengt per Bluetooth am Geraet, nicht
+    am Anschluss. "Laedt durch" und "nennt das Fehlen" passen beide nicht.
+  · Kabellos: Jedes Funk-Modell traegt sein EIGENES Verbindungsfeld in Klammern.
+    Vorher stand dort das des ersten fuer alle.
+  · Bestbewertet: Der Satz "zugleich der teuerste" war fest verdrahtet. Jetzt
+    stehen drei Lagen zur Wahl (teuerster, guenstigster, keiner von beiden), und
+    ein Gleichstand an der Spitze ist ein Abbruch statt einer stillen Wahl.
+  · Groesse: Das Listing schreibt "216 mm/8,8 Zoll" und sagt nicht, was die zwei
+    Zahlen messen (216 mm sind 8,5 Zoll). Die Seite nennt beide und legt keine aus;
+    die erste Fassung schrieb nur "8,8 Zoll" und erklaerte sie als Bildschirm-
+    diagonale (Prueflauf vom 22.12.).
+Ein Folgefehler dabei mitgenommen: "in verschiedenen Massen" hing an der Zahl der
+Gruppen statt an der Zahl der Einheiten.
+Ein siebter Satz ohne Maschinen-Deckung (siehe Liste oben): "reicht deshalb
+keinen Strom durch" folgt aus dem Verbindungsfeld, steht aber in keinem Listing.
+
 Aufruf:  python3 scripts/gen_tablet_hub.py [--check]
+         --check schreibt nichts und endet mit 1, wenn die Seite abweicht.
+         verify.py ruft genau das auf (seit 21.12.2026).
 """
 
 import json
@@ -111,7 +134,15 @@ FREIE_ZAHLEN = {'5'}        # "von 5 Sternen"
 # eine Abwesenheit behauptet, die die Nachbarseite als ausdrueckliche Angabe fuehrt.
 # "Wer nur die Stelle korrigiert, die der Pruefer genannt hat, hat den Pruefer
 # bedient und nicht den Fehler" (P-18 Mechanismus 3).
+# Dritter Zustand neben True und False (21.12.2026): Das Modell haengt gar nicht am
+# Anschluss des Geraets. Wer nur per Funk koppelt, hat keine Leitung, ueber die Strom
+# fliessen koennte. Der Beleg ist das Verbindungsfeld DIESES Produkts in
+# products.json, und check_belege() prueft zusaetzlich, dass dort wirklich nur eine
+# Funkstrecke steht: Ein "BT+USB-C" als NUR_FUNK einzutragen bricht ab.
+NUR_FUNK = 'nur-funk'
 LADEN = {
+    'abxylute-s8': (
+        NUR_FUNK, 'assets/data/products.json', '["Verb.", "Bluetooth"]'),
     'razer-kishi-ultra': (
         True, 'assets/data/products.json', 'Laden beim Spielen'),
     'gamesir-g8-plus': (
@@ -123,6 +154,12 @@ LADEN = {
 }
 
 GROESSE = {
+    # Amazon-Abzug vom 08.07.2026 (ASIN B0FJ1GGMMZ), drittes Bullet: "Ausgezogene
+    # Griffe passen für Tablets bis zu 216 mm/8,8 Zoll". Beide Zahlen stehen nur auf
+    # der Produktseite, der claim im Datenkern traegt allein die 8,8 Zoll.
+    'abxylute-s8': (
+        '216 mm beziehungsweise 8,8 Zoll', 'produkte/abxylute-s8/index.html',
+        'Tablets bis 216 mm beziehungsweise 8,8 Zoll'),
     'razer-kishi-ultra': (
         '8 Zoll', 'assets/data/products.json', 'iPad mini bis 8 Zoll'),
     # Quelle der Angabe ist der Amazon-Beleg vom 30.09. (ASIN B0F2JGV9NK, Titel
@@ -155,10 +192,19 @@ def load_products():
     return data['products'] if isinstance(data, dict) and 'products' in data else data
 
 
+# Im Fliesstext heisst ein Modell so, wie die Site es ueberall nennt. Der
+# Datenkern-Name des S8 lautet "S8 Bluetooth Controller"; daraus wurde "abxylute S8
+# Bluetooth Controller (Bluetooth)" und "koppelt sich nur per Bluetooth" im selben
+# Satz. Karten und ItemList behalten den vollen Namen, sie kommen nicht aus zeile().
+KURZNAME = {'abxylute-s8': 'abxylute S8'}
+
+
 def zeile(p):
     r, c = pd.bewertung(p)
-    return {'p': p, 'slug': pd.text(p, 'slug'), 'name': f'{pd.text(p, "brand")} '
-            f'{pd.text(p, "name")}'.strip(), 'detail': pd.text(p, 'detail'),
+    return {'p': p, 'slug': pd.text(p, 'slug'),
+            'name': KURZNAME.get(pd.text(p, 'slug'), f'{pd.text(p, "brand")} '
+                                 f'{pd.text(p, "name")}'.strip()),
+            'detail': pd.text(p, 'detail'),
             'preis': pd.preis_zahl(p), 'rating': r, 'count': c,
             'stock': pd.stock(p), 'claim': pd.text(p, 'claim'),
             'specs': pd.spec_paare(p)}
@@ -204,6 +250,35 @@ def laedt_mit(rows):
 def laedt_nicht(rows):
     """Modelle, fuer die sein Fehlen belegt ist."""
     return [r for r in rows if LADEN.get(r['slug'], (None,))[0] is False]
+
+
+def nur_funk(rows):
+    """Modelle, die ausschliesslich per Funk am Geraet haengen."""
+    return [r for r in rows if LADEN.get(r['slug'], (None,))[0] == NUR_FUNK]
+
+
+def mit_verb(r, nenne):
+    """Ein Modell mit SEINEM Verbindungsfeld in Klammern."""
+    return f'{nenne(r)} ({spec_of(r, "Verb")})'
+
+
+def nur_funk_satz(rows, nenne):
+    """Der Zusatz zum Durchladen fuer reine Funk-Modelle. Leer, wenn es keins gibt."""
+    nur = nur_funk(rows)
+    if not nur:
+        return ''
+    k = len(nur)
+    arten = sorted({spec_of(r, 'Verb') for r in nur})
+    funk = arten[0] if len(arten) == 1 else 'Funk'
+    wer = f'Der {nenne(nur[0])}' if k == 1 else und_liste(nenne(r) for r in nur)
+    return (f' {wer} {vb(k, "hängt", "hängen")} gar nicht am Anschluss des Tablets: '
+            f'{vb(k, "Er koppelt", "Sie koppeln")} sich nur per {funk} und '
+            f'{vb(k, "reicht", "reichen")} deshalb keinen Strom durch.')
+
+
+def beste_von(rows):
+    """Das bestbewertete Modell. Bei Gleichstand bricht check_claims() vorher ab."""
+    return max(rows, key=lambda r: r['rating'])
 
 
 def beleg_raum(datei, row):
@@ -260,7 +335,24 @@ def check_belege(rows):
                 f'Schweigen durchlaufen lassen (§A5).')
     for r in rows:
         wert, datei, text = LADEN[r['slug']]
-        pruefe_beleg(r, wert is True, datei, text, 'Laden')
+        if wert == NUR_FUNK:
+            if text not in beleg_raum(datei, r):
+                raise SystemExit(
+                    f'FEHLER: der Beleg "{text}" steht nicht in {datei} '
+                    f'(Laden/nur Funk, {r["slug"]}).')
+            verb = spec_of(r, 'Verb')
+            if (not re.search(r'(?i)\bBT\b|bluetooth|kabellos', verb)
+                    or re.search(r'(?i)usb|kabel(?!los)', verb)):
+                raise SystemExit(
+                    f'FEHLER: {r["slug"]} steht in LADEN als NUR_FUNK, sein '
+                    f'Verbindungsfeld nennt aber "{verb}". NUR_FUNK heisst: eine '
+                    f'Funkstrecke und sonst nichts.')
+        elif wert in (True, False):
+            pruefe_beleg(r, wert is True, datei, text, 'Laden')
+        else:
+            raise SystemExit(
+                f'FEHLER: unbekannter Lade-Zustand {wert!r} bei {r["slug"]}. '
+                f'Erlaubt sind True, False und NUR_FUNK.')
         wert, datei, text = GROESSE[r['slug']]
         pruefe_beleg(r, True, datei, text, 'Groesse')
 
@@ -280,9 +372,23 @@ MASS_ERKLAERT = {
     'Zoll': 'Zoll misst die Bildschirmdiagonale',
     'mm': 'Millimeter misst die Gerätebreite',
 }
+BEIDES = 'beides'
+
+
+def mass_satz(gruppen, einheiten):
+    """Was die Masse messen, und bei welchem Modell die Quelle das offen laesst."""
+    satz = ', '.join(MASS_ERKLAERT[e] for e in einheiten if e != BEIDES)
+    satz = satz + '. ' if satz else ''
+    offen = [r for m, rs in gruppen.items() if mass_einheit(m) == BEIDES for r in rs]
+    if offen:
+        satz += (f'Was die zwei Zahlen beim {und_liste(r["name"] for r in offen)} messen, '
+                 f'sagt die Amazon-Produktseite nicht. ')
+    return satz
 
 
 def mass_einheit(wert):
+    if ' beziehungsweise ' in wert:       # zwei Zahlen, und das Listing erklaert sie nicht
+        return BEIDES
     einheit = wert.split()[-1]
     if einheit not in MASS_ERKLAERT:
         raise SystemExit(
@@ -376,6 +482,8 @@ def haupttext(rows, n_ctrl):
     mit, ohne = laedt_mit(rows), laedt_nicht(rows)
     steigend = ([r['rating'] for r in rows]
                 == sorted(r['rating'] for r in rows))
+    beste = beste_von(rows)
+    einheiten = list(dict.fromkeys(mass_einheit(m) for m in gruppen))
     return (
         f'    <p>Die Auswahl ist klein, und das ist die erste ehrliche Auskunft dieser '
         f'Seite: <strong>Unser Datenkern führt {anteil(n, n_ctrl, "Controller")} '
@@ -389,11 +497,17 @@ def haupttext(rows, n_ctrl):
             f'{pd.sterne_text(teuer["rating"])} beim {link(teuer)}. Das ist bei '
             f'{zw(n)} Modellen kein Gesetz. Bei unseren Kühlern und Triggern ist es '
             f'jeweils umgekehrt: Dort ist das teuerste Produkt das am schlechtesten '
-            f'bewertete.' if steigend else '')
+            f'bewertete.' if steigend else
+            f'<strong>Der günstigste ist hier zugleich der am besten bewertete.</strong> '
+            f'Der {link(guenstig)} kommt bei {eur(guenstig["preis"])} auf '
+            f'{pd.sterne_text(guenstig["rating"])} Sterne, das teuerste Modell, der '
+            f'{link(teuer)}, bei {eur(teuer["preis"])} auf '
+            f'{pd.sterne_text(teuer["rating"])}. Mehr Geld kauft hier also nicht '
+            f'automatisch die bessere Bewertung.' if beste is guenstig else '')
         + f'    <p><strong>Am Tablet entscheidet das Kabel mit.</strong> '
           f'{gross(anteil(len(funk), n, "Modelle"))} '
-          f'{vb(len(funk), "koppelt", "koppeln")} sich auch kabellos: '
-          f'{und_liste(link(r) for r in funk)} ({spec_of(funk[0], "Verb")}).'
+          f'{vb(len(funk), "koppelt", "koppeln")} sich kabellos: '
+          f'{und_liste(mit_verb(r, link) for r in funk)}.'
         + (f' {gross(rest_phrase(n - len(funk), "Modell", "Modelle"))} '
            f'{vb(n - len(funk), "hängt", "hängen")} per USB-C am Gerät. Am Tablet '
            f'liegt dieses Kabel im Weg, wo es am Handy kaum auffällt.'
@@ -405,18 +519,18 @@ def haupttext(rows, n_ctrl):
             f'der Unterschied zwischen Weiterspielen und Pause. Belegt ist das '
             f'Durchladen für {und_liste(link(r) for r in mit)}; '
             f'bei {und_liste(link(r) for r in ohne)} nennt unser Test ausdrücklich '
-            f'dessen Fehlen.'
+            f'dessen Fehlen.' + nur_funk_satz(rows, link)
             if mit and ohne else '')
         + absatz(
             f'<strong>Die Größe ist die eigentliche Hürde.</strong> '
             f'{gross(anteil(n, n, "Modelle"))} nennen eine Grenze'
-            + (', aber in verschiedenen Maßen' if len(gruppen) > 1 else '')
+            + (', aber in verschiedenen Maßen' if len(einheiten) > 1 else '')
             + ': '
             + ', '.join(f'{mass} {"beim" if len(rs) == 1 else "bei"} '
                         f'{und_liste(link(r) for r in rs)}'
                         for mass, rs in gruppen.items())
             + '. '
-            + ', '.join(MASS_ERKLAERT[mass_einheit(m)] for m in gruppen) + '. '
+            + mass_satz(gruppen, einheiten)
             + (herkunft + ' ' if herkunft else '')
             + 'Für ein iPad mini oder ein kleines Android-Tablet reicht das, für '
               'ein großes Tablet nicht. Miss dein Gerät nach, bevor du bestellst, '
@@ -430,7 +544,16 @@ def faqs(rows, n_ctrl):
     funk = kabellos(rows)
     gruppen = groessen_gruppen(rows)
     mit, ohne = laedt_mit(rows), laedt_nicht(rows)
-    beste = max(rows, key=lambda r: r['rating'])
+    beste = beste_von(rows)
+    if beste is teuer:
+        lage = (f'Er ist zugleich der teuerste der {zw(n)}, hier gehen Preis und '
+                f'Bewertung also zusammen.')
+    elif beste is guenstig:
+        lage = (f'Er ist zugleich der günstigste der {zw(n)}, die beste Bewertung '
+                f'kostet hier also am wenigsten.')
+    else:
+        lage = (f'Er ist weder der günstigste noch der teuerste der {zw(n)}, Preis '
+                f'und Bewertung laufen hier also nicht gleich.')
     fragen = [
         ('Welche Controller passen an ein Tablet?',
          f'{gross(anteil(n, n_ctrl, "Controller"))} unseres Sortiments führen wir '
@@ -441,8 +564,7 @@ def faqs(rows, n_ctrl):
          f'Nach der Bewertungslage der {zw(n)} führt der {beste["name"]} mit '
          f'{pd.sterne_text(beste["rating"])} Sternen aus '
          f'{pd.anzahl_text(beste["count"])} Bewertungen bei {eur(beste["preis"])}. '
-         f'Er ist zugleich der teuerste der {zw(n)}, hier gehen Preis und Bewertung '
-         f'also zusammen.'),
+         + lage),
     ]
     fragen.append(
         ('Passt ein Clip-Controller an ein iPad?',
@@ -458,8 +580,7 @@ def faqs(rows, n_ctrl):
             ('Geht das auch kabellos?',
              f'{gross(anteil(len(funk), n, "Modelle"))} '
              f'{vb(len(funk), "koppelt", "koppeln")} sich kabellos: '
-             f'{und_liste(r["name"] for r in funk)} '
-             f'({spec_of(funk[0], "Verb")}).'
+             f'{und_liste(mit_verb(r, lambda x: x["name"]) for r in funk)}.'
              + (f' {gross(rest_phrase(n - len(funk), "Modell", "Modelle"))} '
                 f'{vb(n - len(funk), "wird", "werden")} per USB-C angeschlossen.'
                 if n - len(funk) else '')))
@@ -468,7 +589,7 @@ def faqs(rows, n_ctrl):
             ('Lädt das Tablet beim Spielen weiter?',
              f'Für {und_liste(r["name"] for r in mit)} ist das Durchladen belegt, '
              f'bei {und_liste(r["name"] for r in ohne)} nennt unser Test ausdrücklich '
-             f'dessen Fehlen. '
+             f'dessen Fehlen.' + nur_funk_satz(rows, lambda x: x["name"]) + ' '
              f'Bei langen Sitzungen am Tablet ist das der Unterschied zwischen '
              f'Weiterspielen und Pause.'))
     return fragen
@@ -519,9 +640,9 @@ def check_claims(rows, alle):
     if not funk:
         f.append('kein tablet-taugliches Modell koppelt mehr kabellos, der Absatz '
                  'über das Kabel trägt dann nicht')
-    if len(set(spec_of(r, 'Verb') for r in funk)) > 1:
-        f.append('die kabellosen Modelle nennen verschiedene Verbindungsarten, der '
-                 'Text zeigt aber nur die des ersten')
+    # (Bis 21.12.2026 stand hier ein Gate gegen verschiedene Verbindungsarten unter
+    # den Funk-Modellen: Der Text zeigte nur die des ersten. Jetzt traegt jedes
+    # Modell sein eigenes Feld in Klammern, das Gate hat nichts mehr zu bewachen.)
     mit, ohne = laedt_mit(rows), laedt_nicht(rows)
     # Kein Gate auf die Mengenstaerken: Der Absatz zaehlt beide Seiten auf und
     # entfaellt, wenn eine davon leer ist. Ein Gate haette hier nur den naechsten
@@ -530,10 +651,16 @@ def check_claims(rows, alle):
     # zaehlt beide Gruppen auf. Genau dieses Gate hat in Runde 1 verhindert, dass die
     # belegten Grenzen des V3 Pro und des G8 Plus ueberhaupt eingetragen werden
     # konnten -- ein Gate, das die Korrektur blockiert, hat die falsche Regel.
-    beste = max(rows, key=lambda r: r['rating'])
-    if beste is not rows[-1]:
-        f.append('der bestbewertete ist nicht mehr der teuerste, die FAQ-Antwort '
-                 '"hier gehen Preis und Bewertung zusammen" trägt nicht')
+    # Die FAQ nennt EINEN besten und sagt, wo er im Preis steht (teuerster,
+    # guenstigster, keiner von beiden). Das traegt nur, solange die Spitze eindeutig
+    # ist: max() wuerde bei Gleichstand still den guenstigeren waehlen.
+    spitze = max(r['rating'] for r in rows)
+    if sum(1 for r in rows if r['rating'] == spitze) > 1:
+        f.append('mehrere Modelle teilen sich die beste Bewertung, die FAQ-Antwort '
+                 'nennt aber genau einen besten')
+    if nur_funk(rows) and not (mit and ohne):
+        f.append('der Absatz über das Durchladen entfällt (eine Seite ist leer), der '
+                 'Hinweis auf die reinen Funk-Modelle ginge mit verloren')
     # Der Querverweis auf die Zubehoer-Seiten: dort ist das teuerste das schlechteste.
     for platform in ('kuehler', 'trigger'):
         gruppe = [zeile(p) for p in alle
@@ -621,7 +748,9 @@ def main():
           f'{"geändert" if geaendert else "unverändert"}')
     print(f'\n[{"--check" if check else "geschrieben"}] '
           f'{1 if geaendert else 0} Datei(en)')
-    return 0
+    # Bis zum 21.12.2026 stand hier `return 0`: Der Pruefmodus meldete eine Abweichung
+    # und endete trotzdem erfolgreich, ein Gate konnte daran nichts ablesen.
+    return 1 if (check and geaendert) else 0
 
 
 if __name__ == '__main__':

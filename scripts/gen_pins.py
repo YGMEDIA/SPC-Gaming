@@ -291,7 +291,7 @@ BELEGE = {
     'sleeves_anzahl': 3167, 'p_sleeves': 14,
     'p_kuehler_teuer': 70, 'kuehler_teuer_sterne': 3.3, 'p_kuehler_gut': 30,
     'p_guenstig': 28, 'guenstig_sterne': 4.6,
-    'n_tablet': 3, 'n_ctrl': 28,
+    'n_tablet': 4, 'n_ctrl': 28,
     'n_hall': 11, 'p_hall_billig': 28,
     'p_ctrl_min': 23, 'p_ctrl_max': 190, 'p_min_alles': 7,
     'n_alles': 42, 'n_zubehoer': 14, 'p_testsieger': 68,
@@ -457,8 +457,8 @@ def pins(w):
          f"kostet {w['p_kuehler_gut']}. Alle Zahlen offen.", "Vergleich ansehen", 82),
         ("de-tablet", "blog/controller-fuer-tablet.jpg", "Nachgezählt",
          f"Nur {w['n_tablet']} von {w['n_ctrl']} Controllern passen ans Tablet",
-         "Alle drei nennen eine Grenze, aber in verschiedenen Maßen: 8 Zoll bei "
-         "zweien, 215 mm beim dritten.",
+         "Alle vier nennen eine Grenze, aber in verschiedenen Maßen: 8 bis 8,8 Zoll "
+         "bei dreien, 215 mm beim vierten.",
          "Welche das sind", 84),
     ]
 
