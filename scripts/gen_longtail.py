@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from lesezeit import minuten as lesezeit_minuten  # noqa: E402
 from datenstand import MONAT as DATENSTAND_MONAT   # §A5, eine Quelle fuers ganze Repo
 from produktdaten import stock, stock_label          # §A5: Verfuegbarkeit nur aus dem Datenkern
+import aehnliche                                     # Karte mit Foto, eine Bauart fuer alle
 DOMAIN = 'https://smartphone-controller.com'
 
 longtail = json.load(open(f'{ROOT}/assets/data/longtail.json'))
@@ -83,12 +84,9 @@ def build(item, lesezeit):
     # ein Generator, der an einem Datenfehler abbricht, nimmt jede Pruefung mit,
     # die hinter ihm steht.
     alts = [by_slug[s] for s in item['alternatives'] if s in by_slug]
-    alt_cards = ''.join(
-        f'<a href="{detail_url(a)}" class="related-card"><span class="rc-icon">🎮</span>'
-        f'<div><div class="rc-name">{esc(voller_name(a))}</div>'
-        f'<div class="rc-price">{esc(a["price"] or "Preis auf Amazon")}'
-        f'{"" if stock(a) == "ja" else " · " + esc(stock_label(a).lower())}</div></div>'
-        f'<span class="rc-arrow">›</span></a>' for a in alts)
+    # Dieselbe Karte wie unter "Aehnliche Modelle"; die Auswahl steht hier in
+    # longtail.json, weil es um den Nachfolger eines bestimmten Altmodells geht.
+    alt_cards = aehnliche.karten_liste(alts)
     # Ohne verbleibende Alternative gibt es keine Top-Empfehlung. Das war bis zur
     # 19. Pruefrunde ein IndexError an genau der Stelle, an der der KeyError eine
     # Runde vorher behoben wurde — die Reparatur hatte den Fehler nur zwei Zeilen
@@ -126,7 +124,7 @@ def build(item, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Datenblatt & Alternativen">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{og_img}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=0dfde88e">
+  <link rel="stylesheet" href="/assets/css/style.css?v=ee6c9483">
   <style>
 .review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
@@ -148,10 +146,6 @@ def build(item, lesezeit):
 .cta-box .btn{{width:100%;justify-content:center;margin-bottom:10px}}
 .cta-box .cta-note{{font-size:11px;color:var(--ink-dim);text-align:center;line-height:1.5}}
 .divider{{border:none;border-top:1px solid var(--line);margin:32px 0}}
-.related-card{{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px 16px;background:var(--surface);transition:box-shadow .15s,border-color .15s}}
-.related-card:hover{{box-shadow:var(--shadow-md);border-color:var(--blue-dim)}}
-.rc-icon{{font-size:24px}}.rc-name{{font-weight:700;font-size:14px}}.rc-price{{font-size:12px;color:var(--ink-dim)}}
-.rc-arrow{{margin-left:auto;color:var(--ink-dim);font-size:20px}}
 @media(max-width:920px){{.review-grid{{grid-template-columns:1fr}}.sticky-cta{{position:static}}}}
   </style>
 {schemas}
@@ -213,9 +207,7 @@ def build(item, lesezeit):
 
           <h2>Alternativen im Sortiment</h2>
           <p>Diese Controller aus unserem Sortiment kannst du dir stattdessen ansehen:</p>
-          <div class="grid-auto" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
-            {alt_cards}
-          </div>
+          {alt_cards}
 
           <hr class="divider">
           <h2>Häufige Fragen</h2>

@@ -233,6 +233,24 @@ def anzahl_text(wert):
     return f'{wert:,}'.replace(',', '.')
 
 
+# Die kleine Fassung eines Produktfotos, dieselbe Regel wie cardImage() in main.js: Der
+# Bildserver liefert jede Groesse ueber das Kuerzel im Dateinamen, aus `._SL1500_.jpg` wird
+# `._SL480_.jpg`. Was nicht genau diese Form hat, bleibt unveraendert. Zwei Fassungen, weil
+# main.js nicht importieren kann; verify.py haelt Muster und Kante beider zusammen.
+KARTENBILD_KANTE = 480
+KARTENBILD_FORM = (r'^(https://m\.media-amazon\.com/images/I/[A-Za-z0-9+%-]+)\._(AC_)?SL(\d+)_'
+                   r'\.(jpg|png|webp)$')
+
+
+def kartenbild(p):
+    """Adresse des Produktfotos in Kartengroesse, oder '' ohne Foto."""
+    bild = text(p, 'img')
+    m = re.match(KARTENBILD_FORM, bild)
+    if not m or int(m.group(3)) <= KARTENBILD_KANTE:
+        return bild
+    return f'{m.group(1)}._{m.group(2) or ""}SL{KARTENBILD_KANTE}_.{m.group(4)}'
+
+
 # Felder, die ueberall als String gelesen werden. Der achtzehnte Pruefbericht hat fuenf
 # weitere Abbruchstellen gezeigt, alle derselben Klasse wie die Spec-Werte: `name` als
 # Zahl liess `sorted()` mit TypeError abbrechen, `name` als Liste mit "cannot use 'tuple'

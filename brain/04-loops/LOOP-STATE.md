@@ -19,7 +19,6 @@
 | content-loop | **Razer Kishi Ultra ohne Abzug:** Dass Hall-Sensoren nur in den Triggern sitzen, steht auf `marken/gamesir`, `marken/razer`, `produkte/razer-kishi-ultra` und `vergleich/kishi-ultra-vs-g8-plus`, belegt ist es nicht. | offen, braucht einen Abzug |
 | site | **Reste aus der Design-Prüfung (22.12.):** Schmucksterne und „›" sind blass (2,1:1 und 1,1:1, tragen keinen Text), im Kasten „Passend dazu" 22 px Luft über der Überschrift, „Wie Cloud Gaming funktioniert" sitzt am Handy dicht unter dem Knopf, „ca. 1.199 €" für das ROG Phone 9 Pro auf `/gaming-phones/` hat keine Quelle. | offen, klein |
 | site | **`gen_vergleich.neue_seite()` schreibt Asset-Pfade ohne `?v=`** (Prüflauf 21.12.): Eine neu angelegte Duell-Seite ist erst nach `bump_asset_version.py` baumgleich. Die Version gleich beim Anlegen setzen. | offen, nicht blockierend |
-| site | **Duelle von Produkt- und Testseiten aus verlinken** (gemessen 21.12.: Duelle haben 1 bis 5 eingehende Links, fünf der sieben stehen nicht im Index). Bauart wie `hublinks.py`: aus dem Linkgraphen abgeleitet, Beschriftung aus dem `<h1>` des Duells. | offen |
 | site | **Gedankenstrich in 73 Seitentiteln** (Prüflauf 21.12.): §D verbietet ihn in Copy, die `<title>` tragen ihn noch. Eigener Durchgang mit Gate, weil sich jeder Titel in der Google-Anzeige ändert. | offen |
 | site | **Ältere Gates erkennen Weiterleitungen am Wort `http-equiv="refresh"`** statt am Tag (neun Stellen in `verify.py`, Altbestand). `hublinks.stub_art()` liest das Tag; nacheinander umstellen, jede mit Probe. Heute trägt keine echte Seite das Wort im Text. | offen, nicht blockierend |
 | site | **Kommentar in `deploy.yml` stimmt nicht mehr:** Er nennt `finder.js` als einzige node-Probe, seit 22.12. gibt es eine zweite (`kopf_fuss_probe.js`). Der Abbruch bei fehlendem node greift für beide. Nur der Kommentar ist falsch; die Datei ist ein Stopp-Punkt. | braucht Yasins Ja |
@@ -47,6 +46,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-22 | site | **Duelle und ähnliche Modelle mit Foto.** Jede Produktseite und jeder Marken-Hub verlinkt seine Duelle (vorher 8 von 14 und 5 von 12), `/vergleich/` mit Fotos, Sieger und Urteil, eine Regel für „Ähnliche Modelle". Protokoll `2026-12-22-design-duelle-mit-foto.md`. |
 | 2026-12-22 | content-loop | **Handy-Kühler mit Messwerten.** Ratgeber neu mit sechs fremden Tests, Kacheln auf der Übersicht, X3 Pro und X3 berichtigt, Gate `scripts/messwerte.py`. Protokoll `2026-12-22-content-kuehler-messwerte.md`. |
 | 2026-12-22 | content-loop | **Zubehör gegen sein Listing.** 14 Produkte berichtigt, zwei vertauschte Fotos, drei Grafiken, Gate `scripts/zubehoer_pruefung.py`. Damit auch erledigt: „6-Finger" beim Ozkak-Paar (vier Auslöser plus zwei Daumen, so steht es im Listing des Tablet-Griffs). Protokoll `2026-12-22-content-zubehoer-gegen-listing.md`. |
 | 2026-12-22 | content-loop | **PUBG- und CoD-Aussagen mit Quelle.** 17 Seiten berichtigt, Artikel neu, Gate `scripts/spielregeln.py`. Protokoll `2026-12-22-content-pubg-regeln.md`. |

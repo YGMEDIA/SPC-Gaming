@@ -61,12 +61,6 @@ def price_num(p):
     m = re.search(r'(\d+)', (p or '').replace('.', ''))
     return m.group(1) if m else None
 
-def related(prod):
-    """3 verwandte Produkte: gleiche Plattform bevorzugt, dann gleicher Typ."""
-    pool = [x for x in items if x['slug'] != prod['slug'] and x['platform'] == prod['platform']]
-    pool += [x for x in items if x['slug'] != prod['slug'] and x['type'] == prod['type'] and x not in pool]
-    return pool[:3]
-
 def detail_url(p):
     return p['detail'] if p['detail'] else f"/produkte/{p['slug']}/"
 
@@ -84,6 +78,10 @@ from kompat import kompat_html   # Massnahme B1, eine Quelle fuer Generator und 
 # Massnahme B7: derselbe Aufbau. Die Zuordnung Produkt -> Uebersicht wird aus dem
 # Linkgraph GELESEN, nicht gepflegt; `taxonomie_karte()` laeuft einmal pro Lauf.
 from hublinks import taxonomie_karte, hublinks_html, block as hub_block
+# Duell-Karten und "Aehnliche Modelle": je eine Regel, zwei Wege. Die Testseiten
+# bekommen dieselben Bloecke von sync_duelle.py und sync_aehnliche.py.
+import aehnliche
+import duelle
 # Massnahme B10: dieselbe Aufteilung wie bei B1 -- eine Regel, zwei Wege. Der Block steht
 # VOR dem Kurz-Urteil, an derselben Stelle wie der Kompatibilitaets-Block, weil wer erst
 # danach erfaehrt, dass es ein besseres Angebot gibt, die Entscheidung schon getroffen hat.
@@ -95,7 +93,7 @@ from guenstiger import html as guenstiger_html, block as guenstiger_block
 # nachzieht und verify.py prueft. Zweistufig gebaut (siehe `build_fertig`), weil
 # der Text erst steht, wenn die Seite gebaut ist.
 from lesezeit import minuten as lesezeit_minuten
-from produktdaten import STOCK_SCHEMA, STOCK_CTA, stock, symbol   # §A5, eine Quelle fuer Karte, Schema und Kaufleiste
+from produktdaten import STOCK_SCHEMA, STOCK_CTA, stock   # §A5, eine Quelle fuer Karte, Schema und Kaufleiste
 from datenstand import MONAT as DATENSTAND_MONAT   # §A5, eine Quelle fuers ganze Repo
 
 
@@ -171,6 +169,23 @@ def _karte():
     return _TAXONOMIE_KARTE                       # sync_hublinks.py
 
 
+_DUELL_DATEN = None
+
+
+def _duell_block(prod):
+    """Der Duell-Block samt Abstand zum naechsten Baustein, oder ''.
+
+    `duelle.lade()` liest VERGLEICHE, die Duell-Seiten und products.json; gecacht wie die
+    Taxonomie-Karte, weil dieser Generator keine dieser Quellen schreibt. Ohne Duell bleibt
+    das Feld leer, damit die Seiten ohne Duell keine Leerzeile tragen.
+    """
+    global _DUELL_DATEN
+    if _DUELL_DATEN is None:
+        _DUELL_DATEN = duelle.lade()
+    innen = duelle.block(duelle.html_produkt(prod, _DUELL_DATEN['duelle'], _DUELL_DATEN['by']))
+    return innen + '\n\n          ' if innen else ''
+
+
 def build(prod, c, lesezeit):
     # Kein Default: Ein Aufrufer, der die Lesezeit vergisst, soll einen TypeError
     # bekommen und keine Seite mit "None Min. Lesezeit" schreiben.
@@ -243,6 +258,7 @@ def build(prod, c, lesezeit):
         f'<div class="faq-item"><h3 class="faq-q">{esc(q)}</h3><p class="faq-a">{esc(a)}</p></div>'
         for q, a in c.get('faqs', []))
     hub_links = hub_block(hublinks_html(prod.get('detail'), _karte(), esc))
+    duell_links = _duell_block(prod)
     faq_section = f'<hr class="divider">\n<h2>Häufige Fragen</h2>\n<div class="faq-list">{faq_html}</div>' if faq_html else ''
 
     gallery_section = ''
@@ -264,12 +280,7 @@ def build(prod, c, lesezeit):
             f'<figcaption class="video-note">Video von der Amazon-Produktseite · Länge {esc(video["duration"])} Min.</figcaption></figure>'
         )
 
-    rel_cards = ''
-    for r in related(prod):
-        rel_cards += (f'<a href="{detail_url(r)}" class="related-card"><span class="rc-icon">{symbol(r)}</span>'
-                      f'<div><div class="rc-name">{esc(voller_name(r))}</div>'
-                      f'<div class="rc-price">{esc(r["price"] or "Preis auf Amazon")}</div></div>'
-                      f'<span class="rc-arrow">›</span></a>')
+    aehnlich = aehnliche.block(aehnliche.html_block(prod, items))
 
     # cta_link=(url, label) im CONTENT-Dict: zusätzlicher Button in der Kaufleiste,
     # z. B. zur passenden Vergleichsseite. Ohne das Feld bleibt die Leiste unverändert.
@@ -325,7 +336,7 @@ def build(prod, c, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Kurzcheck & Preis">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=0dfde88e">
+  <link rel="stylesheet" href="/assets/css/style.css?v=ee6c9483">
   <style>
 .review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
@@ -368,10 +379,6 @@ def build(prod, c, lesezeit):
 .video-wrap video{{width:100%;max-height:480px;display:block;border-radius:var(--radius);background:#000}}
 .video-note{{font-size:12px;color:var(--ink-dim);margin-top:8px;text-align:center}}
 .divider{{border:none;border-top:1px solid var(--line);margin:32px 0}}
-.related-card{{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px 16px;background:var(--surface);transition:box-shadow .15s,border-color .15s}}
-.related-card:hover{{box-shadow:var(--shadow-md);border-color:var(--blue-dim)}}
-.rc-icon{{font-size:24px}}.rc-name{{font-weight:700;font-size:14px}}.rc-price{{font-size:12px;color:var(--ink-dim)}}
-.rc-arrow{{margin-left:auto;color:var(--ink-dim);font-size:20px}}
 @media(max-width:920px){{.review-grid{{grid-template-columns:1fr}}.sticky-cta{{position:static}}.pros-cons-grid{{grid-template-columns:1fr}}}}
   </style>
 {schemas}
@@ -446,13 +453,10 @@ def build(prod, c, lesezeit):
 
           {faq_section}
 
-          {hub_links}
+          {duell_links}{hub_links}
 
           <hr class="divider">
-          <h2>Das könnte dich auch interessieren</h2>
-          <div class="grid-auto" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
-            {rel_cards}
-          </div>
+          {aehnlich}
         </div>
 
         <aside class="sticky-cta" aria-label="Preis und Kauf">

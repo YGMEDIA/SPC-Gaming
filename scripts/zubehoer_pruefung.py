@@ -529,7 +529,11 @@ def bedingung_fehler(datei, seite, nach_seite):
     for a in seite.alle('a'):
         t = nach_seite.get(a.attr.get('href') or '')
         wort = BEDINGUNG.get(t.slug) if t else None
-        if not wort or 'related-card' in a.klassen():
+        if not wort:
+            continue
+        if 'related-card' in a.klassen():        # Auch die kleine Karte ist ein Vorschlag (§A6).
+            if wort not in a.text():
+                aus.append(f'{datei}: Die Karte zu {t.slug} nennt die Bedingung nicht (Wort „{wort}" fehlt)')
             continue
         ort = a.eltern
         while ort and ort.tag not in _LAUF and not (
@@ -587,6 +591,8 @@ FAELLE_BEDINGUNG = (
     ('<p>Unser Tipp: <a href="/produkte/black-shark-funcooler/">FunCooler 6</a>.</p>', 1),
     ('<p>Per Magnet hält der <a href="/produkte/black-shark-funcooler/">FunCooler 6</a>.</p>', 0),
     ('<article class="pcard"><a href="/produkte/ozkak-mini-portable/">Mini</a></article><p>Ohne Hülle</p>', 1),
+    ('<a class="related-card" href="/produkte/black-shark-funcooler/">FunCooler 6</a>', 1),
+    ('<a class="related-card" href="/produkte/ozkak-mini-portable/">Mini, passt nicht mit Hülle</a>', 0),
     ('<p><a href="/produkte/razer-phone-cooler/">Razer</a></p>', 0))
 
 

@@ -502,6 +502,271 @@ ul, ol { list-style: none; }
   color: var(--ink-soft);
 }
 .hublinks a { color: var(--blue); }
+/* ---------- Karten mit Produktfoto (fotokarte.py, 22.12.2026) ----------
+   Das Foto steht fest im HTML. Das Zeichen dahinter zeigt sich nur, wenn es kein Foto gibt
+   oder es nicht laedt (`onerror` nimmt das <img> dann heraus). */
+.karten-foto {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform .25s ease;
+}
+.karten-foto + .karten-zeichen { display: none; }
+.karten-zeichen { font-size: 28px; line-height: 1; }
+
+/* Duelle (duelle.py): zwei Fotos mit "vs." dazwischen, darunter der Titel. */
+.duelle { margin: 34px 0 10px; }
+.duelle > h2 { margin-bottom: 16px; }
+.duelle-hub .container { max-width: 820px; }
+.duelle-hub .duelle { margin: 0; }
+.duell-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 14px;
+}
+.duell-karte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.duell-karte:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--blue-dim);
+  text-decoration: none;
+}
+.duell-bilder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, #f7fafe, #eef3f9);
+}
+.duell-seite, .ring-ecke { --bild: 72px; }
+.duell-seite {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  gap: 1px;
+  min-width: 0;
+  text-align: center;
+}
+.duell-seite > b { font-size: 15px; font-weight: 800; }
+.duell-seite > small { font-size: 12px; color: var(--ink-soft); }
+.duell-bild {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--bild);
+  margin-bottom: 6px;
+}
+.duell-karte:hover .duell-seite:first-child .karten-foto { transform: translateX(-3px) scale(1.05); }
+.duell-karte:hover .duell-seite:last-child .karten-foto { transform: translateX(3px) scale(1.05); }
+.duell-vs {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.duell-name { font-size: 15px; font-weight: 700; line-height: 1.35; }
+.duell-urteil { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.duell-mehr { margin-top: auto; font-size: 13px; font-weight: 600; color: var(--blue); }
+.duell-krone {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--good-bg);
+  color: var(--good);
+}
+/* Grau statt rot wie bei .out-stock: keine Warnung, nur gerade nicht zu haben. */
+.duell-weg { font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--ink-dim); }
+.duell-text { max-width: 720px; margin: 0 0 22px; color: var(--ink-soft); line-height: 1.65; }
+
+/* Uebersicht /vergleich/: jedes Duell mit Sieger und Urteil, eines davon gross. */
+.duell-uebersicht .duell-bilder { padding-top: 32px; }
+.duell-uebersicht .duell-seite { --bild: 92px; }
+.duell-ecke { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.podest-liste + .duell-text { margin: 24px 0 0; }
+@media (min-width: 640px) {
+  .duell-uebersicht { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .duell-vorn {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 28px;
+    padding: 18px;
+  }
+  .duell-vorn .duell-bilder { grid-row: 1 / -1; }
+  .duell-vorn .duell-name { grid-column: 2; grid-row: 2; font-size: 22px; font-weight: 800; line-height: 1.25; }
+  .duell-vorn .duell-urteil { grid-column: 2; grid-row: 3; font-size: 15px; }
+  .duell-vorn .duell-mehr { grid-column: 2; grid-row: 4; margin: 0; align-self: start; font-size: 15px; }
+  .duell-vorn .duell-seite { --bild: 150px; }
+  .duell-vorn .duell-ecke { font-size: 15px; }
+  .duell-vorn .duell-seite > b { font-size: 20px; }
+}
+@media (min-width: 1000px) {
+  .duell-uebersicht { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Bestenlisten auf derselben Uebersicht: die ersten drei Plaetze auf dem Podest. */
+@media (min-width: 640px) { .podest-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .podest-liste { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.podest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  height: 142px;
+  padding: 12px 12px 0;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, #f7fafe, #eef3f9);
+  overflow: hidden;
+}
+.podest-platz { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.podest-platz { --bild: 62px; }
+.podest-platz > b {
+  width: 100%;
+  padding-top: 3px;
+  border-radius: 8px 8px 0 0;
+  background: var(--navy);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+}
+.platz-1 { order: 2; }
+.platz-2 { order: 1; }
+.platz-3 { order: 3; }
+.platz-1 > b { height: 52px; background: var(--blue); }
+.platz-2 > b { height: 38px; }
+.platz-3 > b { height: 26px; }
+.duell-karte:hover .platz-1 .karten-foto { transform: translateY(-3px) scale(1.06); }
+
+/* Seitenkopf der Duell-Seiten (gen_vergleich.kopf). */
+.ring {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 34px 14px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.ring-ecke { position: relative; display: flex; flex-direction: column; align-items: center; align-self: stretch; gap: 3px; min-width: 0; text-align: center; }
+.ring-geraet { display: block; width: 100%; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.ring-ecke { --bild: 110px; }
+.ring-geraet .duell-bild { margin-bottom: 8px; }
+.ring-geraet:hover .karten-foto { transform: scale(1.05); }
+.ring-name { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+.ring-wertung { font-size: 12.5px; color: var(--ink-soft); }
+.ring-preis { margin-top: auto; font-size: 21px; font-weight: 800; }
+.ring-kauf { width: 100%; margin-top: 6px; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+@media (max-width: 359px) { .ring-kauf { font-size: 13px; } }
+.ring-notiz { grid-column: 1 / -1; margin: 4px 0 0; font-size: 11.5px; color: var(--ink-dim); text-align: center; }
+@media (min-width: 900px) {
+  .page-hero.mit-ring .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 38vw, 470px);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    justify-items: start;
+    column-gap: 48px;
+  }
+  .page-hero.mit-ring .container > * { grid-column: 1; }
+  .page-hero.mit-ring .breadcrumb { align-self: end; }
+  .page-hero.mit-ring .ring { grid-column: 2; grid-row: 1 / -1; align-self: center; justify-self: stretch; margin: 0; }
+  .ring-ecke { --bild: 140px; }
+}
+
+/* Foto, Name, Bewertung, Preis und Lieferstatus der beiden Geraete auf je einer Linie, auch
+   wenn ein Name umbricht oder nur einem der Status fehlt. "vs." steht dann zwischen den Fotos.
+   Ohne subgrid bleibt es beim Stapel oben. */
+@supports (grid-template-rows: subgrid) {
+  .duell-seite, .ring-ecke { display: grid; align-items: start; justify-items: center; grid-template-rows: subgrid; }
+  .duell-seite { grid-row: 1 / span 4; }
+  .duell-uebersicht .duell-seite, .ring-ecke { grid-row: 1 / span 5; }
+  .ring-kauf { grid-row: 5; }
+  .duell-bilder, .ring { row-gap: 2px; }
+  .duell-bilder > .duell-vs, .ring > .duell-vs { grid-row: 1; }
+  .ring-notiz { grid-row: 6; }
+}
+
+/* Aehnliche Modelle (aehnliche.py): schmal nebeneinander, breit untereinander. */
+.aehnlich-regel { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-soft); }
+.aehnlich-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.related-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.related-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--blue-dim); }
+.rc-icon {
+  flex: 0 0 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 78px;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, #f7fafe, #eef3f9);
+}
+.related-card:hover .karten-foto { transform: scale(1.06); }
+.rc-name { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+.rc-price { margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.rc-stern { font-size: 12.5px; color: var(--ink-soft); }
+.rc-arrow { margin-left: auto; font-size: 20px; color: var(--ink-dim); }
+@media (min-width: 640px) {
+  .related-card { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 12px 14px; }
+  .rc-icon { flex: none; height: 118px; }
+  .rc-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duell-karte, .related-card, .karten-foto { transition: none; }
+  .duell-karte:hover, .related-card:hover, .duell-karte:hover .karten-foto,
+  .related-card:hover .karten-foto, .ring-geraet:hover .karten-foto { transform: none; }
+}
+
 /* B10: Der Hinweis auf ein guenstigeres, besser bewertetes Geschwister derselben Marke.
    Blau statt rot: Das Produkt ist nicht schlecht, es gibt nur ein besseres Angebot. */
 .note-info {

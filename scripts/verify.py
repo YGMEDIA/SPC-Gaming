@@ -6951,6 +6951,8 @@ _MARS_FORM = {
              r'(?:Halter\w*|Klemme)(?![\w-])',
              r'(?i)Tastenkombination')),
 }
+# Kleine Karten anderer Produkte (aehnliche.py) tragen deren Namen, nicht unsere Aussage.
+_KARTE_KLEIN = re.compile(r'<a href="[^"]*" class="related-card">.*?</a>', re.S)
 _MARS_MODELL = re.compile(r'(?<![\w-])(?:MGPX ?PRO|MGPX|MGP-BT2)(?![\w-])')
 for _slug, _m in _MARS_FORM.items():
     _p = next((p for p in items if isinstance(p, dict) and p.get('slug') == _slug), None)
@@ -6970,7 +6972,8 @@ for _slug, _m in _MARS_FORM.items():
     if not os.path.exists(_seite):
         err(f"§A1: {_seite} fehlt — das Gate zur Halterung von {_slug} liefe leer")
         continue
-    _eigen_txt = _text_und_metas(_KARTE_BLOCK.sub(' \u00b6 ', open(_seite, encoding='utf-8').read()))
+    _eigen_txt = _text_und_metas(_KARTE_KLEIN.sub(' \u00b6 ', _KARTE_BLOCK.sub(
+        ' \u00b6 ', open(_seite, encoding='utf-8').read())))
     for _muster in _m['pflicht']:
         if not re.search(_muster, _eigen_txt):
             err(f"§A5: {_seite} nennt nicht mehr, was das Listing {_m['asin']} belegt "
@@ -7163,7 +7166,8 @@ for _slug, _m in _K1_FAKTEN.items():
         err(f"§A1: {_seite} fehlt — das Gate zu Laden, Huelle und Tasten von {_slug} liefe leer")
         continue
     _k1_seiten[_seite] = _slug
-    _eigen_txt = _text_und_metas(_KARTE_BLOCK.sub(' \u00b6 ', open(_seite, encoding='utf-8').read()))
+    _eigen_txt = _text_und_metas(_KARTE_KLEIN.sub(' \u00b6 ', _KARTE_BLOCK.sub(
+        ' \u00b6 ', open(_seite, encoding='utf-8').read())))
     for _muster in _m['pflicht']:
         if not re.search(_muster, _eigen_txt):
             err(f"§A5: {_seite} nennt nicht mehr, was das Listing {_m['asin']} belegt ({_m['beleg']}): "
@@ -7545,6 +7549,271 @@ for _p in [*_zu_pruefen, *(p for p in ('404.html', 'assets/data/products.json') 
     with open(_p, encoding='utf-8', errors='replace') as _datei:
         if re.search(r'(?<![\w+/])UVP(?![\w+/])', _datei.read()):
             err(f'§A5: "UVP" steht in {_p} — unsere Preise sind Amazon-Preise, keine Preisempfehlung des Herstellers')
+
+# ---------- §B7 + §A6 · Karten mit Produktfoto (22.12.2026) ----------
+# Drei Bausteine zeigen Produkte als kleine Karte mit Foto, Preis und Bewertung: die Duelle
+# (duelle.py), der Kopf der Duell-Seiten (gen_vergleich.kopf) und "Aehnliche Modelle"
+# (aehnliche.py). Gemessen vor dem Umbau: 8 von 14 Produktseiten- und 5 von 12 Hub-Links auf
+# Duelle vorhanden; unter 87 Karten auf /produkte/ 7 Modelle unter der Empfehlungsschwelle und
+# 12 nicht lieferbare, ohne Hinweis; auf keiner der sieben Duell-Seiten ein Foto.
+#
+# Geprueft wird zweierlei. Erstens der Stand gegen seinen Generator (`--check`). Zweitens die
+# EIGENSCHAFT am ausgelieferten HTML, unabhaengig vom Generator: Zeigt er selbst das Falsche,
+# faende `--check` nichts.
+# WAS DIESES GATE NICHT KANN: Es sieht nicht, ob der Bildserver das Foto ausliefert, und nicht,
+# ob eine Karte gut aussieht. Es kennt nur Duelle aus gen_vergleich.VERGLEICHE.
+def _foto_karten():
+    import aehnliche as _ae
+    import duelle as _du
+    from kompat import kompat as _passt_an
+    import produktdaten as _pd
+    from gen_vergleich import VERGLEICHE as _alle_duelle
+    from hublinks import _rumpf as _du_rumpf, ist_stub as _ist_stub
+
+    # Die kleine Fassung der Fotos: main.js kann nicht importieren und fuehrt die Regel selbst.
+    _js = open('assets/js/main.js', encoding='utf-8').read()
+    _kante = re.search(r'const CARD_IMAGE_EDGE = (\d+);', _js)
+    _form = re.search(r'const m = /(.+?)/\.exec\(src', _js)
+    if not _kante or int(_kante.group(1)) != _pd.KARTENBILD_KANTE:
+        err(f"§A1: main.js und produktdaten.py nennen verschiedene Kantenlaengen fuer "
+            f"Kartenfotos ({_kante.group(1) if _kante else 'nicht gefunden'} gegen "
+            f"{_pd.KARTENBILD_KANTE})")
+    if not _form or _form.group(1).replace('\\/', '/') != _pd.KARTENBILD_FORM:
+        err("§A1: Das Muster fuer Kartenfotos in main.js (cardImage) und produktdaten.py "
+            "(KARTENBILD_FORM) ist nicht mehr dasselbe")
+
+    _d = _du.lade()
+    for _b in _d['befunde']:
+        err(f'§B7: {_b}')
+    for _skript in ('sync_duelle.py', 'sync_aehnliche.py'):
+        if not os.path.exists(f'scripts/{_skript}'):
+            err(f'scripts/{_skript} fehlt — seine Karten sind dann ungegatet')
+            continue
+        _r = _gate(_skript, '--check')
+        if _r.returncode != 0:
+            # Die letzte Zeile des Skripts ist seine eigene Fix-Anweisung; gemeldet wird
+            # die Zeile davor, die sagt, WAS abweicht.
+            _z = [_x for _x in (_r.stdout + _r.stderr).strip().splitlines()
+                  if _x.strip() and not _x.strip().startswith('Fix:')]
+            err(f"§B7: scripts/{_skript} --check schlaegt fehl. Fix: "
+                f"'python3 scripts/{_skript}'. {_z[-1][:160] if _z else ''}")
+
+    # Jede verlangte Verlinkung steht im Inhaltsbereich der Seite.
+    _gelesen = {}
+    for _datei, _url, _art in _du.soll_links(_d['duelle'], _d['produkte'], _d['karte']):
+        if not os.path.exists(_datei):
+            continue
+        if _datei not in _gelesen:
+            _gelesen[_datei] = {
+                _m.group(1).split('?')[0].split('#')[0].rstrip('/')
+                for _m in re.finditer(r'href="(/[^"]*)"',
+                                      _du_rumpf(open(_datei, encoding='utf-8').read()))}
+        if _url.rstrip('/') not in _gelesen[_datei]:
+            err(f"§B7: {_datei} ({_art}) verlinkt das Duell {_url} nicht — "
+                f"'python3 scripts/sync_duelle.py' bzw. 'gen_pages.py --regen'")
+
+    _nach_seite = {str(_p.get('detail') or f"/produkte/{_p.get('slug')}/"): _p for _p in items}
+    _nach_url = {_x['url']: _x for _x in _d['duelle']}
+    # Ob duelle.py alle Duelle kennt, sagt nicht duelle.py, sondern die Liste selbst.
+    for _v in _alle_duelle:
+        _u = '/' + _v['datei'].rsplit('/', 1)[0] + '/'
+        if (_u not in _nach_url and os.path.exists(_v['datei'])
+                and not _ist_stub(open(_v['datei'], encoding='utf-8').read())):
+            err(f"§B7: duelle.py uebersieht {_u}, obwohl es in gen_vergleich.VERGLEICHE steht — "
+                f"keine Karte fuehrt dann dorthin")
+    # Bewertung, Name und Lieferstatus direkt aus dem Datenkern, nicht ueber fotokarte.py: Irrt
+    # sich dieses Modul, irren sich sonst Seite und `--check` gemeinsam.
+    _zahlen = lambda _t: re.findall(r'\d[\d.,]*', html.unescape(_t))
+    _bew = lambda _p: _zahlen(str(_pd.spec(_p, 'Bew.') or ''))
+    _voll = lambda _p: (str(_p.get('name')) if str(_p.get('brand')).lower() in str(_p.get('name')).lower()
+                        else f"{_p.get('brand')} {_p.get('name')}")
+    _foto = lambda _teil: [html.unescape(_x) for _x in
+                           re.findall(r'<img class="karten-foto" src="([^"]*)"', _teil)]
+    _soll_foto = lambda _slugs: [_pd.kartenbild(_d['by'][_s]) for _s in _slugs if _s in _d['by']]
+    for _f in pages:
+        _h = open(_f, encoding='utf-8').read()
+
+        # Duell-Karten: Fotos und Preise gehoeren den zwei Kontrahenten, in dieser Reihenfolge.
+        for _m in re.finditer(r'<a class="duell-karte(?: duell-vorn)?" href="([^"]*)">(.*?)</a>', _h, re.S):
+            _x = _nach_url.get(html.unescape(_m.group(1)))
+            if _x is None:
+                err(f"§B7: {_f} fuehrt eine Duell-Karte nach {_m.group(1)}, das ist kein "
+                    f"Duell aus gen_vergleich.VERGLEICHE")
+                continue
+            _paar = (_x['a'], _x['b'])
+            if _foto(_m.group(2)) != _soll_foto(_paar):
+                err(f"§A1: {_f} zeigt in der Duell-Karte nach {_x['url']} nicht die Fotos der "
+                    f"beiden Kontrahenten ({_paar[0]}, {_paar[1]})")
+            _krone = [_i for _i, _t in enumerate(_m.group(2).split('<span class="duell-seite">')[1:])
+                      if 'duell-krone' in _t]
+            if _krone != [_paar.index(_x['sieger'])] and (_krone or _f == _du.UEBERSICHT):
+                err(f"§A6: {_f} zeigt in der Duell-Karte nach {_x['url']} den Sieger nicht dort, "
+                    f"wo er steht: Gewonnen hat {_x['sieger']}")
+            _preise = [html.unescape(_y) for _y in re.findall(r'<b>([^<]*)</b>', _m.group(2))]
+            if _preise != [str(_d['by'][_s].get('price') or '') for _s in _paar if _s in _d['by']]:
+                err(f"§A1: {_f} nennt in der Duell-Karte nach {_x['url']} die Preise {_preise}, "
+                    f"in products.json stehen andere")
+            _seiten = _m.group(2).split('<span class="duell-seite">')[1:]
+            if ([_zahlen(_y) for _y in re.findall(r'<small>([^<]*)</small>', _m.group(2))]
+                    != [_bew(_d['by'][_s]) for _s in _paar if _s in _d['by']]):
+                err(f"§A1: {_f} nennt in der Duell-Karte nach {_x['url']} andere Bewertungen als "
+                    f"products.json")
+            if (['duell-weg' in _t for _t in _seiten]
+                    != [_stock(_d['by'][_s]) != 'ja' for _s in _paar if _s in _d['by']]):
+                err(f"§A5: {_f} zeigt in der Duell-Karte nach {_x['url']} den Lieferstatus nicht so, "
+                    f"wie er im Datenkern steht")
+
+        # Podest: Die ersten drei Plaetze stehen in der ItemList der verlinkten Bestenliste.
+        for _m in re.finditer(r'<a class="duell-karte podest-karte" href="/([^"]*)">(.*?)</a>', _h, re.S):
+            _z = os.path.join(_m.group(1), 'index.html')
+            _ab = (open(_z, encoding='utf-8').read() if os.path.isfile(_z) else '').partition('"ItemList"')[2]
+            _plaetze = [_nach_seite.get(_u) for _u in re.findall(
+                r'"url":\s*"https://smartphone-controller\.com(/[^"]*)"', _ab)[:3]]
+            if (not _plaetze or None in _plaetze
+                    or _foto(_m.group(2)) != [_pd.kartenbild(_p) for _p in _plaetze]
+                    or f'Platz 1: {_voll(_plaetze[0])},' not in html.unescape(_m.group(2))):
+                err(f"§A6: {_f} zeigt auf dem Podest nach /{_m.group(1)} nicht die ersten drei "
+                    f"Plaetze dieser Bestenliste in ihrer Reihenfolge")
+
+        # Duell-Seite: Der Kopf zeigt beide Geraete, und ein Kaufknopf haengt nur an einem, das
+        # es zu kaufen gibt.
+        _duell = _nach_url.get('/' + _f.rsplit('/', 1)[0] + '/') if '/' in _f else None
+        if _duell:
+            _ring = re.search(r'<!-- VS-KOPF:START -->(.*?)<!-- VS-KOPF:END -->', _h, re.S)
+            if not _ring or _foto(_ring.group(1)) != _soll_foto((_duell['a'], _duell['b'])):
+                err(f"§A1: {_f} zeigt im Seitenkopf nicht die Fotos beider Geraete — "
+                    f"'python3 scripts/gen_vergleich.py'")
+            _krone = [_i for _i, _t in enumerate((_ring.group(1) if _ring else '').split(
+                '<div class="ring-ecke">')[1:]) if 'duell-krone' in _t]
+            if _krone != [(_duell['a'], _duell['b']).index(_duell['sieger'])]:
+                err(f"§A6: {_f} zeigt im Seitenkopf den Sieger nicht dort, wo er steht: Gewonnen "
+                    f"hat {_duell['sieger']}")
+            for _s, _t in zip((_duell['a'], _duell['b']), (_ring.group(1) if _ring else '').split(
+                    '<div class="ring-ecke">')[1:]):
+                _p, _w = _d['by'].get(_s), re.search(r'class="ring-wertung">([^<]*)<', _t)
+                if _p and (not _w or _zahlen(_w.group(1)) != _bew(_p)
+                           or ('duell-weg' in _t) != (_stock(_p) != 'ja')):
+                    err(f"§A1/§A5: {_f} nennt im Seitenkopf zu {_s} eine andere Bewertung oder einen "
+                        f"anderen Lieferstatus als products.json")
+            for _k in re.finditer(r'<a class="btn[^"]*"[^>]*data-product="([^"]+)"[^>]*>([^<]*)</a>', _h):
+                _p = _d['by'].get(_k.group(1))
+                if _p and _stock(_p) != 'ja' and 'kaufen' in _k.group(2).lower():
+                    err(f"§A5: {_f} fordert mit „{_k.group(2)}\" zum Kauf auf, {_p['slug']} ist laut "
+                        f"Datenkern aber {_STOCK_LABEL.get(_stock(_p), 'nicht belegt').lower()}")
+
+        # Aehnliche Modelle: Foto, Name und Bewertung gehoeren zum verlinkten Produkt. Den Preis
+        # vergleicht sync_product_values.py --audit.
+        _block = _ae.BLOCK.search(_h)
+        for _m in re.finditer(r'<a href="([^"]*)" class="related-card">(.*?)</a>', _h, re.S):
+            _p = _nach_seite.get(html.unescape(_m.group(1)))
+            if _p is None:
+                err(f"§B7: {_f} fuehrt eine Produktkarte nach {_m.group(1)}, dort steht kein "
+                    f"Produkt aus products.json")
+                continue
+            if _foto(_m.group(2)) != _soll_foto((_p['slug'],)):
+                err(f"§A1: {_f} zeigt auf der Karte von {_p['slug']} nicht dessen Produktfoto")
+            _name = re.search(r'<div class="rc-name">(.*?)</div>', _m.group(2), re.S)
+            if not _name or html.unescape(_name.group(1)) != _voll(_p):
+                err(f"§A1: {_f} beschriftet die Karte nach {_m.group(1)} nicht mit dem Namen des "
+                    f"Produkts ({_voll(_p)})")
+            _wert = re.search(r'<div class="rc-stern">([^<]*)</div>', _m.group(2))
+            if (_zahlen(_wert.group(1)) if _wert else []) != _bew(_p):
+                err(f"§A1: {_f} nennt auf der Karte von {_p['slug']} eine andere Bewertung als "
+                    f"products.json")
+
+        # §A6: Eine Karte unter "Aehnliche Modelle" ist ein Vorschlag. Also lieferbar, nicht
+        # unter der Schwelle, und passend zu den Handys, um die es auf der Seite geht.
+        _prod = _nach_seite.get('/' + _f.rsplit('/', 1)[0] + '/') if '/' in _f else None
+        if _prod is None:
+            continue
+        if not _block:
+            err(f"§B7: {_f} hat keinen Block „Ähnliche Modelle\" — 'python3 "
+                f"scripts/sync_aehnliche.py' bzw. 'gen_pages.py --regen'")
+            continue
+        _ziele = [html.unescape(_x) for _x in
+                  re.findall(r'<a href="([^"]*)" class="related-card">', _block.group(0))]
+        if not _ziele or len(_ziele) != len(set(_ziele)):
+            err(f"§B7: {_f} zeigt unter „Ähnliche Modelle\" {len(_ziele)} Karten, "
+                f"{len(set(_ziele))} verschiedene")
+        for _z in _ziele:
+            _p = _nach_seite.get(_z)
+            if _p is None:
+                continue
+            _wert = _pd.bewertung(_p)[0]
+            if _p is _prod:
+                err(f"§B7: {_f} schlaegt sich selbst als aehnliches Modell vor")
+            if _stock(_p) != 'ja':
+                err(f"§A6: {_f} schlaegt {_p['slug']} vor, laut Datenkern "
+                    f"{_STOCK_LABEL.get(_stock(_p), 'ohne belegte Verfuegbarkeit').lower()}")
+            if _wert is None or _wert < _pd.A6_SCHWELLE:
+                err(f"§A6: {_f} schlaegt {_p['slug']} vor, Bewertung {_wert}, die "
+                    f"Empfehlungsschwelle liegt bei {_pd.A6_SCHWELLE}")
+            if _prod.get('type') == 'controller':
+                _fehlt = [_g for _g in ('ios', 'android')
+                          if _g in _pd.liste(_prod, 'worksOn') and _g not in _pd.liste(_p, 'worksOn')]
+                if _fehlt or _p.get('type') != 'controller':
+                    err(f"§A6: {_f} schlaegt {_p['slug']} vor, das passt nicht zu den Geraeten "
+                        f"des Produkts dieser Seite ({', '.join(_fehlt) or 'kein Controller'})")
+                # `ios` sagt nicht, welches iPhone: Lightning passt bis zum 14, USB-C ab dem 15.
+                _hier, _dort = (' '.join((_passt_an(_q) or ([], [], None))[0]) for _q in (_prod, _p))
+                for _gen, _nur in (('iPhone 14 und aelter', 'iPhone ab 15'),
+                                   ('iPhone 15 und neuer', 'iPhone bis 14')):
+                    if 'iPhone' in _hier and _nur not in _hier and _nur in _dort:
+                        err(f"§A6: {_f} schlaegt {_p['slug']} vor, das passt nicht ans {_gen}, das "
+                            f"Geraet der Seite schon")
+            elif _pd.liste(_prod, 'worksOn') == ['tablet'] and 'tablet' not in _pd.liste(_p, 'worksOn'):
+                err(f"§A6: {_f} gehoert zu einem Tablet-Zubehoer und schlaegt {_p['slug']} vor, "
+                    f"das ans Handy gehoert")
+
+
+# Die Kopftexte der Bestenlisten (Titel, Suchtext, Einleitung) pflegt eine Person, die Liste
+# darunter ein Generator. Beides lief auseinander: Die Android-Liste versprach "Bluetooth-Gamepads
+# von GameSir, Razer & 8BitDo", darin stand kein Razer und kein Geraet mit Bluetooth. Die
+# Budget-Liste versprach ShanWan, das in keiner Position vorkam.
+# WAS DIESES GATE NICHT KANN: Es kennt nur Marken aus products.json und die beiden Aussagen zum
+# Anschluss. Ob "guenstig und trotzdem gut" stimmt, liest es nicht.
+def _listen_texte():
+    import gen_bestenliste as _bl
+    _by = {_p.get('slug'): _p for _p in items if isinstance(_p, dict)}
+    _marken = sorted({str(_p.get('brand') or '') for _p in _by.values()} - {''})
+    for _l in _bl.LISTEN:
+        _f = _l['datei']
+        if not os.path.exists(_f):
+            err(f"§B7: {_f} fehlt — das Gate zu den Kopftexten der Bestenlisten liefe leer")
+            continue
+        _h = open(_f, encoding='utf-8').read()
+        _kopf = [_x for _t in re.findall(
+            r'<title>([^<]*)</title>|<meta (?:name|property)="(?:og:|twitter:)?(?:title|description)" '
+            r'content="([^"]*)"|<p class="lead">(.*?)</p>', _h, re.S) for _x in _t if _x]
+        if len(_kopf) != 7:
+            err(f"§B7: {_f} hat {len(_kopf)} Kopftexte (Titel, Suchtext, Einleitung), erwartet 7 — "
+                f"das Gate liest sie sonst nicht alle")
+        _kopf = ' ¶ '.join(html.unescape(re.sub(r'<[^>]+>', '', _x)) for _x in _kopf)
+        _geraete = [_by[_e[0]] for _e in _l['ordnung'] if _e[0] in _by]
+        _drin = {str(_p.get('brand') or '').lower() for _p in _geraete}
+        for _m in _marken:
+            if (_m.lower() not in _drin
+                    and re.search(r'(?<!\w)' + re.escape(_m) + r'(?!\w)', _kopf, re.I)):
+                err(f"§A6: {_f} verspricht in Titel, Suchtext oder Einleitung {_m}, in der Liste "
+                    f"steht kein Geraet dieser Marke")
+        _verb = [str(dict(_s for _s in _p.get('specs', []) if len(_s) == 2).get('Verb.', ''))
+                 for _p in _geraete]
+        if re.search(r'(?i)bluetooth|kabellos|wireless', _kopf) and not any(
+                re.search(r'Bluetooth|BT', _v) for _v in _verb):
+            err(f"§A6: {_f} verspricht Bluetooth, in der Liste steht kein Geraet damit")
+        _alle = re.search(r'(?i)\balle (?:\w+ )?(?:per|mit) USB(-C)?', _kopf)
+        if _alle and not all((_alle.group(1) and 'USB-C' in _v) or (not _alle.group(1) and 'USB' in _v)
+                             for _v in _verb):
+            err(f"§A6: {_f} sagt „{_alle.group(0)}\", das gilt nicht fuer jedes Geraet der Liste "
+                f"({', '.join(_verb)})")
+
+
+for _name, _pruefe in (('Karten mit Produktfoto', _foto_karten), ('Kopftexte der Bestenlisten', _listen_texte)):
+    try:
+        _pruefe()
+    except Exception as _e:                                   # pragma: no cover
+        err(f'§B7: {_name} sind UNGEPRUEFT, das Gate ist abgebrochen '
+            f'({type(_e).__name__}: {str(_e)[:120]})')
 
 # ---------- Ergebnis ----------
 print(f"Geprüft: {len(pages)} Seiten · {schema_count} JSON-LD-Blöcke · {len(items)} Produkte")

@@ -1,3 +1,20 @@
+## 22.12.2026 (Design): Duelle und ähnliche Modelle mit Foto
+
+Protokoll: `05-protokoll/2026-12-22-design-duelle-mit-foto.md`.
+
+`/vergleich/` zeigt jedes Duell mit zwei Fotos, Preis, Bewertung, Sieger und Urteil, darunter die Bestenlisten als
+Podest. Die sieben Duell-Seiten zeigen beide Geräte im Kopf. „Ähnliche Modelle" folgt auf allen 42 Produktseiten einer
+Regel: gleiche Handys, lieferbar, ab 3,8 Sternen, im Preis am nächsten. Vorher schlugen auf den 29 Seiten unter
+`/produkte/` 7 von 87 Karten ein Modell unter unserer Schwelle vor und 12 eines, das nicht regulär lieferbar war.
+„Gleiche Handys" heißt auch: dieselben iPhones. `ios` in `worksOn` sagt nicht, welche, `kompat.py` schon.
+
+**Gate:** in `verify.py` (Karten mit Produktfoto, Kopftexte der Bestenlisten). Wer eine Liste in `gen_bestenliste.py`
+ändert, prüft Titel, Suchtext und Einleitung der Seite mit.
+
+**Nächster geplanter Schritt:** die großen Produktkarten auf Hubs und `/produkte/` (Foto ohne JavaScript, Bewertung
+und Warnung unter 3,8, Knopf bei vergriffenen Modellen). Danach zwei neue Artikel: Controller für Call of Duty:
+Mobile, Controller am Samsung Galaxy.
+
 ## 22.12.2026 (Content): Handy-Kühler mit Messwerten statt Behauptungen
 
 Protokoll: `05-protokoll/2026-12-22-content-kuehler-messwerte.md`. Beleg:
@@ -10,9 +27,6 @@ X3 Pro und X3 sagen jetzt, was belegt ist, samt Mängeln aus dem Abzug.
 **Gate:** `scripts/messwerte.py`. Jede Zahl in Ziffern zur Kühlwirkung braucht im selben Absatz einen Namen und gehört zu
 einem dort genannten Test. Was es nicht sieht, steht oben im Skript. Wer einen Wert ändert, trägt zuerst die Fundstelle in
 die Belegdatei ein.
-
-**Nächster geplanter Schritt:** Duell-Links, dann zwei neue Artikel (Controller für Call of Duty: Mobile, Controller am
-Samsung Galaxy).
 
 ## 22.12.2026 (Content): Zubehör gegen sein Listing · zwei Produktfotos waren vertauscht
 

@@ -686,8 +686,20 @@ allein, daneben steht das Wort.
 **Vorlage:** `scripts/messwerte.py`, Seiten `blog/handy-kuehler-sinnvoll` und `/zubehoer/handy-kuehler/`.
 **Gesetze:** §A2, §A5, §A6.
 
+## P-23 · Foto-Karten-Pattern [bewiesen 22.12.2026]
+**Wann:** Eine Seite verweist auf ein Produkt oder stellt zwei gegenüber.
+**Form:** `fotokarte.py` liefert Foto, Name, Preis, Bewertung mit Anzahl und Lieferstatus. Das Foto steht im HTML in
+480 Pixeln. Dahinter liegt ein Zeichen, das nur erscheint, wenn das Foto fehlt.
+**Zwei Geräte nebeneinander:** Name, Bewertung und Preis stehen auf je einer Linie (`subgrid`), „vs." zwischen den
+Fotos.
+**Auswahl:** eine Regel mit benannten Bedingungen, nie eine Liste von Hand. Ausnahme: Altmodelle in `longtail.json`,
+dort gehört die Begründung zur Seite.
+**Prüfung:** am fertigen HTML, nicht nur gegen den Generator.
+**Vorlagen:** `scripts/aehnliche.py`, `scripts/duelle.py`, `gen_vergleich.kopf()`.
+**Gesetze:** §A1, §A2, §A6, §B7.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.3 · 2026-12-22*
+*SPC Pattern-Katalog v6.4 · 2026-12-22*

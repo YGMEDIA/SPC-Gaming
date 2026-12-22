@@ -57,9 +57,11 @@ from seitenbau import beleg_umgebung  # noqa: E402
 from gen_hubs import esc                      # dieselbe Escaping-Regel wie die Karten
 from produktdaten import (bewertung, preis_zahl, spec_wie, sterne_text, anzahl_text,
                           stock, STOCK_LABEL, text as pfeld, liste as pliste)
+from fotokarte import foto, krone, lieferstatus, sterne, voller_name, ziel
 
 CHECK = '--check' in sys.argv
 START, END = '<!-- VS:START -->', '<!-- VS:END -->'
+KOPF_START, KOPF_END = '<!-- VS-KOPF:START -->', '<!-- VS-KOPF:END -->'
 _STYLE_CSS = ''
 
 # Zahl plus Einheit. Bewusst NICHT jede Ziffer: "G8" und "V3" sind Modellnamen, und die
@@ -532,6 +534,36 @@ def _label(zeile):
     return m.group(1) if m else ''
 
 
+def kopf(v, by):
+    """Die zwei Kontrahenten im Seitenkopf: Foto, Bewertung, Preis, Kaufknopf.
+
+    Bis zum 22.12.2026 zeigte keine der sieben Duell-Seiten ein Foto der Geraete, die sie
+    vergleicht; rechts neben der Ueberschrift war der Kopf leer, und der erste Kaufknopf
+    stand unter der Tabelle.
+
+    Der Sieger steht hier schon: Fuenf der sieben Seiten nennen ihn ohnehin vor der Tabelle
+    ("Kurz-Urteil vorab"), die anderen zwei im Siegerkasten darunter. Ist ein Geraet nicht
+    lieferbar, sagt es die Karte, und der Knopf heisst dann nicht "Kaufen".
+    """
+    def ecke(p):
+        da, sieger = stock(p) == 'ja', pfeld(p, 'slug') == v['sieger']
+        return ('<div class="ring-ecke">'
+                f'<a class="ring-geraet" href="{esc(ziel(p))}">'
+                f'<span class="duell-bild" aria-hidden="true">{foto(p, sofort=True)}</span>'
+                f'<span class="ring-name">{esc(voller_name(p))}</span></a>'
+                + krone(sieger)
+                + f'<span class="ring-wertung">{esc(sterne(p, kurz=True))}</span>'
+                f'<b class="ring-preis">{esc(pfeld(p, "price"))}</b>{lieferstatus(p)}'
+                f'<a class="btn {"btn-primary" if sieger and da else "btn-secondary"} ring-kauf" '
+                f'data-asin="{esc(pfeld(p, "asin"))}" data-product="{esc(pfeld(p, "slug"))}" '
+                f'href="#">{"Kaufen →" if da else "Zu Amazon →"}</a></div>')
+
+    return (f'{KOPF_START}\n<div class="ring">{ecke(by[v["a"]])}\n'
+            f'<span class="duell-vs" aria-hidden="true">vs.</span>\n{ecke(by[v["b"]])}\n'
+            f'<p class="ring-notiz">Affiliate-Links · keine Zusatzkosten für dich</p></div>\n'
+            f'{KOPF_END}')
+
+
 def block(v, by):
     """Der generierte Abschnitt einer Vergleichsseite."""
     a, b = by[v['a']], by[v['b']]
@@ -571,7 +603,10 @@ def block(v, by):
         f'data-product="{esc(pfeld(p, "slug"))}" href="#">'
         # Produktnamen koennen selbst eine Klammer tragen ("Backbone One (2. Gen)") --
         # dann stand "Backbone One (2. Gen) (63 €) kaufen" auf dem Knopf.
-        f'{esc(pfeld(p, "name"))} für {esc(pfeld(p, "price"))} kaufen</a>'
+        # "Backbone Pro für 190 € kaufen" stand hier, während die Tabelle darüber
+        # "Nicht verfügbar" sagte.
+        + (f'{esc(pfeld(p, "name"))} für {esc(pfeld(p, "price"))} kaufen</a>'
+           if stock(p) == 'ja' else f'{esc(pfeld(p, "name"))} bei Amazon ansehen</a>')
         for p, kl in ((s, 'btn-primary'), (zweiter, 'btn-secondary')))
 
     # Die Ueberschrift gehoert IN den Block. Von Hand geschrieben fehlte sie auf zwei
@@ -667,12 +702,13 @@ def neue_seite(v, by):
 <body>
 <header class="site-header" id="site-header" data-active="/vergleich/">{kopf}</header>
 <main>
-  <section class="page-hero">
+  <section class="page-hero mit-ring">
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep" aria-hidden="true">›</span><a href="/vergleich/">Vergleiche</a><span class="sep" aria-hidden="true">›</span><span class="cur">{esc(kurz)}</span></nav>
       <span class="eyebrow">⚔️ Direktvergleich</span>
       <h1>{esc(v['titel'])} <span class="hl">2026</span></h1>
       <p class="lead">{v['lead']}</p>
+      {KOPF_START}{KOPF_END}
     </div>
   </section>
   <section class="section">
@@ -1071,6 +1107,16 @@ def main():
                                f"auflösen, der Generator rät hier nicht")
                 continue
             aus = h[:m.start()] + neu + h[m.end():]
+
+        # Der Seitenkopf hat ein eigenes Markerpaar: Er steht in der <section> darueber.
+        # Wohin er gehoert, entscheidet die Seite; fehlt das Paar, wird nicht geraten.
+        ka, kz = aus.count(KOPF_START), aus.count(KOPF_END)
+        if ka != 1 or kz != 1 or aus.find(KOPF_START) > aus.find(KOPF_END):
+            befunde.append(f"{v['datei']}: {ka}x VS-KOPF:START und {kz}x VS-KOPF:END, "
+                           f"erwartet genau ein Paar im Seitenkopf")
+            continue
+        aus = (aus[:aus.find(KOPF_START)] + kopf(v, by)
+               + aus[aus.find(KOPF_END) + len(KOPF_END):])
 
         # Diese drei Pruefungen lesen die ENDFASSUNG, nicht die Datei auf der
         # Platte: Bei einer frisch angelegten Seite ist der Markerblock noch leer,
