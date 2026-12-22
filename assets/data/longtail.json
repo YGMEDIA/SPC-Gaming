@@ -58,7 +58,7 @@
     "verdict": "Der GameSir X2 war einer der Controller, die die Teleskop-Bauform populär gemacht haben: Handy einspannen, loszocken. Technisch ist er von seinen Nachfolgern aber klar überholt, die Membran-Tasten und Standard-Sticks kommen nicht an die aktuelle X2s- und G8-Generation heran.",
     "desc": [
       "Den X2 gab es in drei Varianten: als Bluetooth-Version mit eigenem Akku, als USB-C-Version für Android und später als Lightning-Version fürs iPhone. Das Handy wird zwischen die Griffhälften gespannt, die USB-C-Variante spielt praktisch latenzfrei. Die Verarbeitung war für die damalige Preisklasse ordentlich, aber die Sticks nutzen klassische Potentiometer, die mit der Zeit driften können, und die Tasten sind Membran statt Mikroschalter.",
-      "Heute ist der X2 vor allem als Suchbegriff relevant, nicht mehr als Kauf: GameSir hat die Linie mit dem X2s direkt fortgeführt, mit besseren Sticks und aktuellem App-Support. Unser ausführlicher Test des GameSir X2s zeigt, was sich getan hat. Wer mehr Budget hat, springt gleich zum G8 Galileo mit Hall-Effect-Sticks."
+      "Heute ist der X2 vor allem als Suchbegriff relevant, nicht mehr als Kauf: GameSir hat die Linie mit dem X2s direkt fortgeführt, jetzt mit Hall-Effect-Sticks. Unser ausführlicher Test des GameSir X2s zeigt, was sich getan hat. Wer mehr Budget hat, springt gleich zum G8 Galileo mit Hall-Effect-Sticks."
     ],
     "specs": [
       ["Verbindung", "Je nach Variante: Bluetooth, USB-C oder Lightning"],
@@ -70,7 +70,7 @@
     "availability": "Der X2 wird von GameSir nicht mehr aktiv vermarktet und ist bei Amazon.de allenfalls als Restbestand oder gebraucht zu finden. Wir führen ihn ohne Kauflink.",
     "alternatives": ["gamesir-x2s", "gamesir-x5-lite", "gamesir-g8-galileo"],
     "faqs": [
-      ["Was ist der Unterschied zwischen GameSir X2 und X2s?", "Der X2s ist die überarbeitete Generation derselben Idee: gleiche Teleskop-Bauform, aber modernisierte Technik und aktueller App-Support. Details und Wertung findest du in unserem X2s-Test."],
+      ["Was ist der Unterschied zwischen GameSir X2 und X2s?", "Der X2s ist die überarbeitete Generation derselben Idee: gleiche Teleskop-Bauform, aber Hall-Effect-Sticks statt klassischer Potentiometer. Details und Wertung findest du in unserem X2s-Test."],
       ["Passt der GameSir X2 ans iPhone 15 oder 16?", "Nur bedingt: Die Lightning-Variante passt physisch nicht (iPhone 15 und neuer haben USB-C), und die alte USB-C-Variante war für Android ausgelegt. Fürs aktuelle iPhone ist ein USB-C-Modell wie der G8 Galileo die saubere Lösung."]
     ]
   },

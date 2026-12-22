@@ -111,14 +111,15 @@ VERGLEICHE = [
             # Das Label "Abo noetig?" plus ✗ behauptete eine Pflicht. Der Controller laeuft
             # ohne Backbone+, das Abo schaltet nur Zusatzfunktionen der App frei.
             ('Abo', 'Läuft ohne, Backbone+ ist freiwillig', '✓ Kein Abo'),
-            # Die Site dokumentiert "Keine Hall-Effect-Sticks" fuer den Backbone One
-            # an vier Stellen; die gerechnete Sticks-Zeile zeigte "keine Angabe" und
-            # damit weniger -- auf der Zeile, die die Seite zur Entscheidungszeile
-            # erklaert. Gleiche Loesung wie beim Backbone Pro ein Duell weiter.
-            ('Stick-Technik', '✗ Keine Hall-Effect-Sticks', '✓ Hall-Effect'),
+            # 22.12.2026: Hier stand "✗ Keine Hall-Effect-Sticks", belegt mit dem Nachteil auf
+            # unserer eigenen Testseite. Der war selbst unbelegt: Das Listing von B0CTJ45GLG
+            # sagt zur Stick-Technik nichts. Beim Backbone Pro ein Duell weiter steht es,
+            # weil dort eine Rezension das Fehlen meldet (07.05.2026)
+            # und das Listing ALPS-Sticks nennt.
+            ('Stick-Technik', 'keine Angabe', '✓ Hall-Effect'),
             # 230 g fuer den G8 Galileo ist seit dem 06.10.2026 als unbelegt
             # protokolliert: Die Amazon-Seite nennt kein Produktgewicht.
-            ('Gewicht', '138 g laut Datenblatt', 'keine Angabe'),
+            ('Gewicht', '138 g', 'keine Angabe'),
             ('Design', 'Premium-Look', 'Funktional'),
         ],
         'ersetzt': {'Stick-Technik': ['Sticks']},
@@ -126,7 +127,7 @@ VERGLEICHE = [
             'Pass-Through': {'a': ('controller/ios/backbone-one-2-review/index.html', 'Pass-Through-Charging: Das Handy lädt beim Spielen'), 'b': ('assets/data/products.json', 'Laden während des Spielens')},
             'Rücktasten': {'b': ('controller/universal/gamesir-g8-galileo-review/index.html', '✓ Belegbare Rücktasten')},
             'Abo': {'a': ('controller/ios/backbone-one-2-review/index.html', 'der Controller läuft ohne Abo'), 'b': ('controller/universal/gamesir-g8-galileo-review/index.html', 'Keine App-Pflicht, kein Abo')},
-            'Stick-Technik': {'a': ('controller/ios/backbone-one-2-review/index.html', 'Keine Hall-Effect-Sticks'), 'b': ('assets/data/products.json', 'Hall-Effect')},
+            'Stick-Technik': {'b': ('assets/data/products.json', 'Hall-Effect')},
             'Gewicht': {'a': ('assets/data/products.json', '138 g')},
             'Design': 'EINSCHAETZUNG',
         },
@@ -204,8 +205,8 @@ VERGLEICHE = [
         # 08.07.2026, A+-Tabelle). Dieselbe Tabelle belegt Vibration in den Griffen, der
         # Titel zwei Rueckseitentasten; beide Zeilen standen vorher auf "keine Angabe".
         'urteil': '52 Euro weniger bei gleicher Abdeckung: iPhone, Android und kleines '
-                  'Tablet. Wer die HD-Haptik, vier Zusatztasten und die feineren '
-                  'TMR-Sticks will, zahlt beim Kishi V3 Pro dafür.',
+                  'Tablet. Wer die HD-Haptik, vier Zusatztasten und TMR-Sticks will, '
+                  'zahlt beim Kishi V3 Pro dafür.',
         'merkmale': [
             ('Haptik', '✓ Vibration in den Griffen', '✓ Sensa HD, nicht am iPhone'),
             ('Zusatztasten', '✓ Zwei Rückseitentasten', '✓ 4 frei belegbare'),

@@ -17,7 +17,8 @@
 > **Stand der Einarbeitung (22.12.2026):** Laden beim Spielen, Klinke, Hülle, Rücktasten und Abo
 > sind eingearbeitet bei Kishi V3, V3 Pro, Backbone One (2. Gen), Backbone Pro, ROG Tessen, G8 Galileo
 > und X5 Lite (Beleg `2026-12-22-laden-huelle-ruecktasten.md`), der G8 Plus und die Mars-Geräte schon
-> davor. Offen sind die Angaben zu Plattform und iPhone-Generation und alles zu den übrigen Produkten.
+> davor. Plattform, iPhone-Generation, Handylänge und alle übrigen Controller stehen in
+> `2026-12-22-controller-gegen-listing.md`. Offen ist nur noch das Zubehör (Teil C).
 
 # Teil A · Controller
 

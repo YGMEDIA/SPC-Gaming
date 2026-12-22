@@ -1,3 +1,25 @@
+## 22.12.2026 (Content): Controller gegen ihr Listing · Finder empfahl iPhone-Nutzern einen Android-Controller
+
+Protokoll: `05-protokoll/2026-12-22-content-controller-gegen-listing.md`. Beleg:
+`03-research/raw/amazon/2026-12-22-controller-gegen-listing.md`.
+
+**Der Datenkern war falsch, deshalb war jedes Gate grün.** Fünf reine Android-Controller standen
+unter „Universal", der 8BitDo Ultimate Mobile und der ROG Tessen auch unter „iPhone". Der Finder
+empfahl den Ultimate Mobile in 6 von 12 iPhone-Kombinationen. Jetzt zeigen iPhone-Hub 22 und
+Universal-Hub 21 Controller.
+
+**Neu auf der Site:** Handylänge in Millimetern bei zwölf Controllern, eine Gewichtstabelle auf dem
+Mini-Gamepad-Hub (`scripts/gen_mini_hub.py`), Finder mit echtem Gewicht. Als Mini-Gamepad führen
+wir nur noch den M4 Snap-On.
+
+**Gate `_LISTING`** in `verify.py`: 19 Controller mit ASIN, Plattform, Handylänge und Gewicht.
+Hier stehen die Werte, gegen die der Datenkern geprüft wird. Wer einen Wert nachträgt, legt erst
+den Beleg ab.
+
+**Nächster geplanter Schritt:** Links im Fließtext sind auf 35 Seiten nicht zu erkennen (LOOP-STATE),
+danach die PUBG-Aussagen („erlaubt", „ohne Risiko"), dann das Zubehör aus den Abzügen (Teil C),
+Duell-Links und zwei neue Artikel (CoD Mobile, Samsung).
+
 ## 22.12.2026 (Design): Knöpfe lesbar, große Überschriften zurück, Karten enger
 
 Protokoll: `05-protokoll/2026-12-22-design-bausteine-gewinnen.md`.
@@ -12,8 +34,6 @@ ab 4,5:1). „UVP" neben 39 Preisen ist gestrichen: 38 sind Amazon-Preise, der 3
 
 **Gate:** `scripts/stil_pruefung.py`, von `verify.py` aufgerufen. Es rechnet den Kontrast der Texte im HTML
 und meldet, wenn eine Klasse am Element gegen eine reine Ortsregel verliert. Grenzen im Kopf der Datei.
-
-**Nächster Schritt:** siehe Eintrag „Acht Controller" darunter.
 
 ## 22.12.2026 (Content): Acht Controller, denen wir falsche Schwächen angehängt haben
 
@@ -35,11 +55,6 @@ Rezension. „Backbone braucht das nackte Handy" war beim Backbone Pro falsch, i
 
 **Gate** in `verify.py`, gebunden an die ASIN der acht Controller. Auf dem Stand davor meldet das neue
 `verify.py` 121 Fehler. Die Sitemap trägt jetzt das Datum der Seiten, die sich am 22.12. geändert haben.
-
-**Nächster geplanter Schritt:** Teil 2 der Abzüge, zweiter Schritt: Plattform-Angaben (ROG Tessen
-am iPhone, iPhone-Generationen beim G8 Galileo und EasySMX M15), der 8BitDo Ultimate Mobile als
-Teleskop-Controller, dann das Zubehör. Danach die PUBG-Aussagen („erlaubt", „ohne Risiko"), Duell-Links
-und zwei neue Artikel (CoD Mobile, Samsung).
 
 ## 22.12.2026 (Content): G8 Plus ist ein Kabel-Controller · Mars Gaming berichtigt
 

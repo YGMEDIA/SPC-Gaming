@@ -131,7 +131,7 @@ LISTEN = [
             ('gamesir-g8-plus', '', '', ''),
             ('razer-kishi-v3-pro', '', '', ''),
             ('gamesir-x2s', '', '', ''),
-            ('asus-rog-tessen', 'Shooter', '', ''),
+            ('asus-rog-tessen', 'Mechanische Tasten', '', ''),
             ('backbone-pro', 'Wireless', '', ''),
         ],
     },
@@ -149,7 +149,7 @@ LISTEN = [
             ('gamesir-x5-lite', 'Budget-King', 'badge-budget', ''),
             ('8bitdo-ultimate-2c', 'Android + Windows', 'badge-top', ''),
             ('gamesir-g8-plus', 'Tablet-tauglich', 'badge-new', ''),
-            ('asus-rog-tessen', 'Shooter-Spezialist', 'badge-top', ''),
+            ('asus-rog-tessen', 'Mechanische Tasten', 'badge-top', ''),
         ],
     },
     {
@@ -164,7 +164,7 @@ LISTEN = [
         'ordnung': [
             ('gamesir-x5-lite', 'Budget-Testsieger', 'badge-top', ' featured'),
             ('8bitdo-ultimate-2c', 'Android + Windows', 'badge-top', ''),
-            ('8bitdo-ultimate-mobile', 'Solider Allrounder', 'badge-new', ''),
+            ('8bitdo-ultimate-mobile', 'Android mit Klemme', 'badge-new', ''),
         ],
     },
     {

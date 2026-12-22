@@ -181,6 +181,10 @@ class Lookup:
     def count(self, slug):
         return de(rating_of(self(slug))[1])
 
+    def spec(self, slug, feld):
+        """Ein Spec-Wert aus products.json, '' wenn das Produkt ihn nicht fuehrt."""
+        return next((str(v) for k, v in self(slug).get('specs') or [] if k == feld), '')
+
     def link(self, slug):
         p = self(slug)
         return f'<a href="{p["detail"]}">{p["name"]}</a>'
@@ -288,11 +292,11 @@ def erfahrung_text(s, allst, L):
             f'{L.link("gamesir-x3-pro")} kostet '
             f'{L.abstand("gamesir-x3-pro", "gamesir-x5-lite")}, steht aber '
             f'nur bei {L.rating("gamesir-x3-pro")}.</p>\n'
-            f'<p><strong>Woran es bei den schwächeren Modellen liegt:</strong> Beim '
-            f'{L.link("gamesir-x2s")} nennen wir in unserem Test die Verarbeitung als Schwachpunkt, '
-            f'sie bleibt unter G8-Niveau, dazu kommt der kleinere Griff. Beim '
-            f'{L.link("gamesir-x3-pro")} ist es der Zuschnitt: aktive Kühlung, dafür kein '
-            f'Bluetooth. Wer die Marke von ihrer besten Seite will, '
+            f'<p><strong>Was du bei den schwächer bewerteten Modellen wissen solltest:</strong> In den '
+            f'{L.link("gamesir-x2s")} passen laut Listing nur Hüllen bis einen Millimeter Dicke, und die Tasten '
+            f'belegst du per App nur am Android-Handy. Der '
+            f'{L.link("gamesir-x3-pro")} kühlt das Handy aktiv, hat aber kein Bluetooth und ist nur '
+            f'für Android gebaut. Wer die Marke von ihrer besten Seite will, '
             f'greift zur G8-Reihe oder zum X5 Lite.</p>\n'
         )
 
@@ -308,12 +312,11 @@ def erfahrung_text(s, allst, L):
             f'{de(gs["reviews"])} Bewertungen über {zw(gs["n_ctrl"])} Geräte. Ein Markenschnitt aus zwei '
             f'Produkten sagt vor allem etwas über diese zwei Produkte aus.</p>\n'
             f'<p><strong>Der eigentliche Unterschied</strong> liegt nicht in der Bewertung, sondern in '
-            f'der Bauform. Beide 8BitDo-Modelle sind klassische Gamepads und spannen das Handy nicht '
-            f'ein: Du brauchst einen Ständer oder eine Halterung dazu. Wer einen Controller sucht, der '
-            f'das Handy hält, ist bei den Teleskop-Modellen von GameSir, Razer oder Backbone richtig. '
-            f'Wer ohnehin am Tisch oder auf dem Sofa spielt, bekommt bei 8BitDo für '
-            f'{s["cheapest"]["price"]} bis {s["dearest"]["price"]} Euro Technik, für die Teleskop-'
-            f'Modelle deutlich mehr verlangen.</p>\n'
+            f'der Bauform. Der {L.link("8bitdo-ultimate-2c")} ist ein klassisches Gamepad mit Kabel '
+            f'und hält das Handy nicht: Du brauchst einen Ständer oder eine Halterung dazu. Der '
+            f'{L.link("8bitdo-ultimate-mobile")} nimmt ein Android-Handy zwischen zwei ausziehbare '
+            f'Griffe und koppelt per Bluetooth. Fürs iPhone ist keiner der beiden vorgesehen, dort '
+            f'bist du bei GameSir, Razer oder Backbone richtig.</p>\n'
         )
 
     # Backbone
@@ -386,39 +389,36 @@ def plattform_text(s, L):
             '<a href="/controller/android/gamesir-x3-pro-review/">X3 Pro</a> ist der einzige '
             'GameSir mit eingebauter Peltier-Kühlung, verbindet sich ausschließlich per USB-C '
             'und hat kein '
-            'Bluetooth. Er ist auf Android zugeschnitten; wer ihn am iPhone nutzen will, prüft '
-            'vorher die Angaben auf seiner Produktseite.</li>\n'
+            'Bluetooth. Gebaut ist er nur für Android.</li>\n'
             f'  <li><strong>Tablet:</strong> Beim X5 Lite (bis {GROESSE["gamesir-x5-lite"][0]}) '
             f'und beim G8 Plus (bis {GROESSE["gamesir-g8-plus"][0]}) nennt das Listing das iPad '
             'mini. Die übrigen Modelle sind auf Handy-Breite ausgelegt.</li>\n'
             '</ul>\n'
-            '<p>Die GameSir-App gibt es für Android und iOS, sie ist kostenlos und ohne Abo nutzbar. '
-            'Unter Android lassen sich damit Tastenbelegungen und Stick-Kurven anpassen, unter iOS '
-            'ist der Funktionsumfang systembedingt kleiner.</p>\n'
+            '<p>Die GameSir-App ist kostenlos und ohne Abo nutzbar. Was du damit einstellen kannst, '
+            'hängt vom Handy ab: Beim <a href="/controller/universal/gamesir-x2s-review/">X2s</a> '
+            'nennt das Amazon-Listing die Anpassung per Software nur für Android-Handys.</p>\n'
         )
 
     if b == '8BitDo':
         return (
-            '<p>8BitDo baut klassische Gamepads, keine Teleskop-Controller. Das Handy wird nicht '
-            'eingespannt, sondern steht daneben. Für die Plattformfrage heißt das: Es geht nicht um '
-            'den Stecker deines Handys, sondern darum, welches System der Controller unterstützt.</p>\n'
+            '<p>Die beiden Modelle sind grundverschieden gebaut. Der eine ist ein Gamepad mit Kabel, '
+            'das Handy steht daneben. Der andere hält das Handy zwischen den Griffen und koppelt per '
+            'Bluetooth.</p>\n'
             '<ul class="check-list">\n'
-            '  <li><strong>Android:</strong> beide Modelle. Das ist die Plattform, für die 8BitDo '
-            'diese Controller ausgelegt hat.</li>\n'
-            '  <li><strong>iPhone:</strong> hier lohnt der Blick auf die jeweilige Produktseite, '
-            'bevor du bestellst. Der '
-            '<a href="/produkte/8bitdo-ultimate-mobile/">Ultimate Mobile</a> ist auf Android '
-            'ausgerichtet, für iPhone-Nutzer sind der '
-            '<a href="/controller/ios/backbone-one-2-review/">Backbone One</a> oder die '
-            'Teleskop-Modelle von <a href="/marken/gamesir/">GameSir</a> die sicherere Wahl.</li>\n'
+            '  <li><strong>Android:</strong> beide Modelle. Der '
+            '<a href="/produkte/8bitdo-ultimate-mobile/">Ultimate Mobile</a> nimmt laut '
+            f'Amazon-Listing Handys von {L.spec("8bitdo-ultimate-mobile", "Handylänge")} Länge.</li>\n'
             '  <li><strong>Am PC:</strong> für den '
             '<a href="/controller/universal/8bitdo-ultimate-2c-review/">Ultimate 2C</a> gibt '
-            '8BitDo Windows ausdrücklich an. Welche weiteren Systeme ein Modell unterstützt, '
-            'steht jeweils auf seiner Produktseite.</li>\n'
+            '8BitDo Windows ausdrücklich an, beim Ultimate Mobile steht nur Android.</li>\n'
             '</ul>\n'
-            '<p>Der Preis für die günstige Technik ist die fehlende Halterung: Bei beiden Modellen '
-            'brauchst du einen Ständer, einen Tisch oder eine separate Klemme. Wer das Handy in der '
-            'Hand halten will, findet Teleskop-Alternativen im '
+            '<p><strong>Ans iPhone passt keiner der beiden.</strong> Die Listings nennen nur Android, '
+            'beim Ultimate 2C dazu Windows. Für iPhone-Nutzer sind der '
+            '<a href="/controller/ios/backbone-one-2-review/">Backbone One</a> oder die '
+            'Teleskop-Modelle von <a href="/marken/gamesir/">GameSir</a> die sichere Wahl.</p>\n'
+            '<p>Für den Ultimate 2C brauchst du am Handy einen Ständer, einen Tisch oder eine '
+            'separate Klemme. Wer das Handy in der Hand halten will, nimmt den Ultimate Mobile oder '
+            'eines der anderen ausziehbaren Modelle im '
             '<a href="/controller/android/">Android-Hub</a>.</p>\n'
         )
 
@@ -487,15 +487,16 @@ def extra_faqs(s, allst, L):
         return [
             ('Sind 8BitDo-Controller gut für Handyspiele?',
              f'Von der Bewertung her ja: {de(s["avg"])} von 5 Sternen aus {de(s["reviews"])} '
-             f'Bewertungen sind der beste Markenschnitt in unserem Sortiment. Der Haken ist die '
-             f'Bauform. Beide Modelle sind klassische Gamepads und halten das Handy nicht, du '
-             f'brauchst also einen Ständer dazu. Für unterwegs sind Teleskop-Controller praktischer, '
-             f'für zuhause ist 8BitDo das günstigere und besser bewertete Angebot.'),
-            ('Warum sind 8BitDo-Controller so viel günstiger?',
-             f'Weil die ausziehbare USB-C-Mechanik fehlt, die ein Teleskop-Modell teuer macht. '
-             f'Sie ist der aufwendigste Teil eines solchen Controllers. An der Sensorik wird trotzdem nicht gespart: Der Ultimate 2C '
-             f'hat für {L.price("8bitdo-ultimate-2c")} Euro driftfreie Hall-Effect-Sticks, die bei '
-             f'Teleskop-Modellen erst ab {L.price("gamesir-x5-lite")} Euro anfangen.'),
+             f'Bewertungen sind der beste Markenschnitt in unserem Sortiment. Für unterwegs nimmst '
+             f'du den Ultimate Mobile, er hält das Android-Handy zwischen den Griffen. Der Ultimate '
+             f'2C hält es nicht und spielt seine Stärken am Tisch und am PC aus. Fürs iPhone ist '
+             f'keiner der beiden vorgesehen.'),
+            ('Warum ist der 8BitDo Ultimate 2C so günstig?',
+             f'Weil er weglässt, was ein Handy-Controller zusätzlich braucht: Einen Auszug fürs '
+             f'Handy, Funk und Akku hat er nicht, nur ein Kabel. An der Sensorik wird trotzdem '
+             f'nicht gespart: Für {L.price("8bitdo-ultimate-2c")} Euro stecken Hall-Effect-Sensoren '
+             f'in Sticks und Triggern. Bei Teleskop-Modellen fangen Hall-Sticks erst ab '
+             f'{L.price("gamesir-x5-lite")} Euro an.'),
         ]
 
     # Backbone
@@ -598,6 +599,9 @@ def check_numbers(text, s, allst, products):
     erlaubt = set(FREIE_ZAHLEN)
     # Spannweiten der Tablet-Modelle: Quelle ist die Tabelle des Tablet-Hubs, dort mit Beleg.
     erlaubt |= set(re.findall(r'\d+', ' '.join(g[0] for g in GROESSE.values())))
+    # Klemmweiten aus dem Datenkern (Spec "Handylänge", 22.12.2026).
+    erlaubt |= set(re.findall(r'\d+', ' '.join(str(v) for p in products
+                                                   for k, v in p.get('specs') or [] if k == 'Handylänge')))
     # Alle Produkte, nicht nur die vier Hub-Marken: der Text nennt auch Geraete
     # anderer Marken (z. B. den Black Shark FunCooler als Alternative).
     for _p in products:
@@ -718,6 +722,14 @@ def check_claims(allst, L, products):
         fehler.append('ein weiterer GameSir hat tablet bekommen, die Tablet-Zeile nennt nur X5 Lite und G8 Plus')
     if not {'razer-kishi-ultra', 'razer-kishi-v3-pro'} <= tablet_soll:
         fehler.append('Kishi Ultra oder V3 Pro hat kein tablet mehr, der Razer-Text nennt beide')
+    # 8BitDo-Text seit 22.12.2026: "Fürs iPhone ist keiner der beiden vorgesehen", und nur der
+    # Ultimate Mobile haelt das Handy (er hat eine Handylaenge, der 2C keine).
+    for r in eb['ctrl']:
+        if 'ios' in r['works']:
+            fehler.append(f'{r["p"]["slug"]} hat ios in worksOn, der 8BitDo-Text schliesst iPhones aus')
+    if [r['p']['slug'] for r in eb['ctrl'] if L.spec(r['p']['slug'], 'Handylänge')] != ['8bitdo-ultimate-mobile']:
+        fehler.append('nicht mehr genau der Ultimate Mobile traegt eine Handylaenge, der '
+                      '8BitDo-Text unterscheidet die beiden Modelle aber daran')
     if 'razer-kishi-v3' in tablet_soll:
         fehler.append('Kishi V3 hat tablet bekommen, der Razer-Text schliesst ihn aber aus')
     # Streuungsaussage: der Razer-Text behauptet WEITE Streuung

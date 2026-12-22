@@ -488,14 +488,14 @@ FAELLE = [
                          'Drei davon stehen hier mit Preis und Einordnung. Nachtrag: '
                          'Stand geprueft.', 1), 'GRUEN'),
     ('Zahl im Mini-Gamepad-Einstieg verfaelscht', 'controller/mini-gamepad/index.html',
-     lambda h: h.replace('Zwei Mini-Gamepads führen wir', 'Drei Mini-Gamepads führen wir',
+     lambda h: h.replace('Ein Mini-Gamepad führen wir', 'Drei Mini-Gamepads führen wir',
                          1), 'ROT'),
     ('unbekanntes Zahlwort im Mini-Gamepad-Einstieg',
      'controller/mini-gamepad/index.html',
-     lambda h: h.replace('Zwei Mini-Gamepads führen wir',
+     lambda h: h.replace('Ein Mini-Gamepad führen wir',
                          'Etliche Mini-Gamepads führen wir', 1), 'ROT'),
     ('Preis im Mini-Gamepad-Einstieg verfaelscht', 'controller/mini-gamepad/index.html',
-     lambda h: h.replace('Ultimate Mobile für 45 Euro', 'Ultimate Mobile für 48 Euro', 1),
+     lambda h: h.replace('M4 Snap-On für 50 Euro', 'M4 Snap-On für 48 Euro', 1),
      'ROT'),
 
     # --- §A5: der Plattform-Chip einer Karte gegen worksOn ----------------------------

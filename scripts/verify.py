@@ -525,8 +525,11 @@ if os.path.exists('robots.txt'):
 # Karten am 21.12.2026: ios 24, android 26, universal 26, produkte 42, finder 16).
 # Es ist dieselbe Falle, vor der der Kommentar in gen_hubs.py seit Monaten warnt; sie
 # stand nur hier, wo niemand sie gesucht hat.
-for f, minimum in [('controller/ios/index.html', 20), ('controller/android/index.html', 20),
-                   ('controller/universal/index.html', 20), ('produkte/index.html', 38),
+# Seit dem 22.12.2026 stehen auf dem iPhone-Hub 22 und auf dem Universal-Hub 21 Karten: Fuenf
+# Controller, die ihr Listing nur fuer Android fuehrt, sind dort heraus. Die genaue Deckung mit
+# products.json prueft weiter unten das Gate zum Zaehler, hier geht es um Anwesenheit.
+for f, minimum in [('controller/ios/index.html', 15), ('controller/android/index.html', 20),
+                   ('controller/universal/index.html', 15), ('produkte/index.html', 38),
                    # Der Finder lieferte sein Ergebnis bis 21.12.2026 NUR per JavaScript:
                    # `<div id="finderMatches">` ging leer raus, und diese Seite war damit
                    # die einzige Produktseite des Hauses ohne eine einzige statische
@@ -539,8 +542,8 @@ for f, minimum in [('controller/ios/index.html', 20), ('controller/android/index
                    # §A6-Schwelle von 3,8 -- gewoehnliche Datenpflege --, bleiben 15
                    # Karten, die Seite ist korrekt, --check sagt "aktuell", und dieses
                    # Gate meldete trotzdem einen §A2-Defekt. Gemessen, nicht vermutet.
-                   # Die vier Seiten darueber haben aus demselben Grund Luft (24/20,
-                   # 26/20, 26/20, 42/38).
+                   # Die vier Seiten darueber haben aus demselben Grund Luft (22/15,
+                   # 26/20, 21/15, 42/38).
                    ('controller-finder/index.html', 10)]:
     if os.path.exists(f):
         n = len(re.findall(r'<article class="pcard', open(f, encoding='utf-8').read()))
@@ -626,6 +629,7 @@ _FIX_PINS = ('BELEGE und Pin-Text in scripts/gen_pins.py anpassen. Der Pin auf P
              'damit noch nicht ersetzt, das gehoert in den LOOP-STATE')
 for _skript, _seiten, _fix in [
         ('gen_tablet_hub.py', 'Tablet-Hub', "'python3 scripts/gen_tablet_hub.py'"),
+        ('gen_mini_hub.py', 'Mini-Gamepad-Hub', "'python3 scripts/gen_mini_hub.py'"),
         ('gen_zubehoer_sections.py', 'Zubehoer-Seiten', "'python3 scripts/gen_zubehoer_sections.py'"),
         ('gen_pins.py', 'Pinterest-Pins', _FIX_PINS)]:
     if not os.path.exists('scripts/' + _skript):
@@ -2852,6 +2856,21 @@ for _flag, _label in [('ios', 'iPhone Controller'), ('android', 'Android Control
         err(f"§A5: index.html Kachel \"{_label}\" nennt {_m.group(1)} Modelle, "
             f"worksOn ergibt {_soll}")
 
+# Der Zaehler ueber der Kartenliste ("24 Modelle") war statisch und niemand prueft ihn: Nach
+# dem 22.12.2026 standen auf zwei Hubs 24 und 26, wo 22 und 21 Karten lagen. JavaScript zaehlt
+# neu, wer die Seite ohne JavaScript liest (GEO, §A2), bekam die alte Zahl.
+for _f, _flag in [('controller/ios/index.html', 'ios'), ('controller/android/index.html', 'android'),
+                  ('controller/universal/index.html', 'universal')]:
+    if not os.path.exists(_f):
+        continue
+    _hh = open(_f, encoding='utf-8').read()
+    _soll = len([p for p in items if _flag in _pliste(p, 'worksOn') and p.get('type') == 'controller'])
+    _mz = re.search(r'id="hubCount">\s*(\d+) Modelle\s*<', _hh)
+    _karten = len(re.findall(r'<article class="pcard', _hh))
+    if not _mz or int(_mz.group(1)) != _soll or _karten != _soll:
+        err(f"§A1: {_f} zaehlt {_mz.group(1) if _mz else 'nichts'} Modelle, zeigt {_karten} Karten, "
+            f"worksOn ergibt {_soll}. Fix: 'python3 scripts/gen_hubs.py'")
+
 # Finger Sleeves: "4 Sets" steht auf drei Seiten als Karte oder Dachzeile (22.12.2026).
 _n_sleeves = len([p for p in items if 'sleeves' in str(p.get('slug') or '')])
 for _f in ('index.html', 'zubehoer/index.html', 'zubehoer/finger-sleeves/index.html'):
@@ -2888,7 +2907,7 @@ for _f in pages + [_x for _x in ('llms.txt',) if os.path.isfile(_x)]:
 # genau in dem Lauf, der den Fehler melden soll.
 _ZW_S1 = {'ein': 1, 'eine': 1, 'zwei': 2, 'drei': 3, 'vier': 4, 'fünf': 5, 'fuenf': 5,
           'sechs': 6, 'sieben': 7, 'acht': 8, 'neun': 9, 'zehn': 10, 'elf': 11,
-          'zwölf': 12}
+          'zwölf': 12, 'dreizehn': 13, 'vierzehn': 14, 'fünfzehn': 15, 'sechzehn': 16}
 
 # 'mini' kam am 05.10. dazu (S1-Zitier-Pass Lauf 3): Der Mini-Gamepad-Hub nennt die
 # Zahl jetzt im Einstiegssatz, und sie ist dieselbe Ableitung wie bei den anderen
@@ -2899,10 +2918,11 @@ _PLATTFORM_WORT = {'ios': r'(?:iPhone|iOS)', 'android': r'Android',
                    'universal': r'Universal'}
 # Eigene Form, weil der Satz "Zwei Mini-Gamepads fuehren wir im Sortiment" das Wort
 # Controller gar nicht enthaelt. Zahlwort wie bei der Hall-Pruefung, damit "Zwei"
-# geprueft wird und nicht nur "2".
+# geprueft wird und nicht nur "2". Seit dem 22.12.2026 fuehren wir EIN Mini-Gamepad, das
+# Muster kennt deshalb auch die Einzahl.
 _MINI_SOLL = len([p for p in items if 'mini' in _pliste(p, 'worksOn')
                   and p.get('type') == 'controller'])
-_MINI_RE = re.compile(r'(\d+|[A-Za-zÄÖÜäöü]+)\s+Mini-Gamepads\s+f(?:ü|ue)hren wir')
+_MINI_RE = re.compile(r'(\d+|[A-Za-zÄÖÜäöü]+)\s+Mini-Gamepads?\s+f(?:ü|ue)hren wir')
 for _flag, _wort in _PLATTFORM_WORT.items():
     _soll = len([p for p in items if _flag in _pliste(p, 'worksOn') and p.get('type') == 'controller'])
     for _f in _zu_pruefen:
@@ -3831,7 +3851,7 @@ if _kompat_html:
         elif _soll and _soll not in _h:
             err(f"§A1: {_f} hat einen Kompatibilitaets-Block, der von products.json "
                 f"abweicht — 'python3 scripts/sync_kompat.py' laufen lassen; die Ursache "
-                f"gehoert in products.json (worksOn, Verb.), nicht in die HTML-Datei")
+                f"gehoert in products.json (worksOn, Verb., iPhone, Handylänge), nicht in die HTML-Datei")
         elif not _soll and _hat:
             err(f"§A1: {_f} fuehrt einen Kompatibilitaets-Block, obwohl products.json "
                 f"fuer {_p['slug']} nichts belegbares hergibt")
@@ -5436,6 +5456,75 @@ VERBOTEN = [
      "der ShanWan spannt das Handy zwischen seine Griffe, eine Halterung hat er nicht"),
     ("Sehr dicke Hüllen solltest du vor dem Einspannen abnehmen", "scripts/gen_content.py",
      "laut einer Rezension passt in den Trust GXT 735G ein Galaxy S25 Ultra samt Rugged Case"),
+    # Paket "Controller gegen ihr Listing", 22.12.2026. Belege je Produkt in
+    # brain/03-research/raw/amazon/2026-12-22-controller-gegen-listing.md
+    ("Faltbar, 56 Gramm, hält per Magnet am iPhone", "products.json (claim des M4 Snap-On)",
+     "das Listing nennt kein Falten, nur einen aufklappbaren Magnetring, und es nennt auch Android"),
+    ("lässt sich zusammenfalten und dockt magnetisch", "controller/mini-gamepad/index.html",
+     "der M4 Snap-On laesst sich nicht falten"),
+    ("56 Gramm, faltbar", "controller/mini-gamepad/index.html",
+     "der M4 Snap-On laesst sich nicht falten"),
+    ("das meistbewertete Mini-Gamepad in unserem Sortiment", "controller/mini-gamepad/index.html",
+     "der Ultimate Mobile nimmt das Handy zwischen die Griffe und ist kein Mini-Gamepad"),
+    ("Per Key-Mapping lassen sich auch Spiele ohne Controller-Support belegen",
+     "products.json (claim des ShanWan Metallic)",
+     "kein ShanWan-Abzug nennt Key-Mapping fuer Touch-Spiele; M1 bis M4 legen vorhandene Tasten neu"),
+    ("Key-Mapping-Funktion lassen sich auch Spiele ohne native Controller-Unterstützung",
+     "scripts/gen_content.py", "kein ShanWan-Abzug nennt Key-Mapping fuer Touch-Spiele"),
+    ("Nicht jedes iOS-Spiel unterstützt Key-Mapping", "scripts/gen_content.py",
+     "kein ShanWan-Abzug nennt Key-Mapping fuer Touch-Spiele"),
+    ("Hall-Effect-Trigger und hochwertigere Haptik", "scripts/gen_content.py",
+     "Hall-Trigger haben Ultimate 2C und Ultimate Mobile, von Haptik steht im Listing nichts"),
+    ("wiederholt Stick-Drift-Klagen", "scripts/gen_content.py",
+     "im Abzug des HELLCOOL haengen bei einem Kaeufer beide Sticks, Drift nennt keiner"),
+    ("Wiederholte Stick-Drift-Klagen", "scripts/gen_content.py",
+     "im Abzug des HELLCOOL haengen bei einem Kaeufer beide Sticks, Drift nennt keiner"),
+    ("Nein, er nutzt klassische Potentiometer-Sticks", "scripts/gen_content.py",
+     "das Listing des Trust GXT nennt die Stick-Technik nicht"),
+    ("Beide Modelle sind klassische Gamepads", "scripts/gen_brand_sections.py",
+     "der Ultimate Mobile nimmt das Handy zwischen zwei ausziehbare Griffe"),
+    ("Es sind Standalone-Gamepads ohne Handy-Halterung", "marken/8bitdo/index.html",
+     "der Ultimate Mobile nimmt das Handy zwischen zwei ausziehbare Griffe"),
+    ("bringt Hall nur bei den Sticks", "marken/8bitdo/index.html",
+     "der Ultimate 2C hat laut Listing Hall-Sticks und Hall-Trigger"),
+    ("trotz Hall-Effect ausdrücklich warnen", "blog/guenstige-handy-controller/index.html",
+     "das Listing des Turtle Beach Atom nennt kein Hall"),
+    ("verbaut die Marke auch 2026 noch klassische Potentiometer-Sticks", "blog/gamesir-oder-backbone/index.html",
+     "keine Quelle nennt Potentiometer; beim Backbone Pro stehen ALPS-Sticks im Listing, beim One nichts"),
+    ("wie sie etwa Backbone weiterhin verbaut", "blog/hall-effect-vs-tmr/index.html",
+     "keine Quelle nennt Potentiometer fuer Backbone"),
+    ("unter anderem die Backbone-Modelle. Sie sind top verarbeitet", "blog/hall-effect-vs-tmr/index.html",
+     "keine Quelle nennt Potentiometer fuer Backbone"),
+    ("mit allen iPhones ab Modell 15 kompatibel", "controller/universal/gamesir-g8-galileo-review/index.html",
+     "das Listing nennt die iPhone-15-Serie, spaetere Reihen nicht"),
+    ("das koppelt sich mit allem", "blog/geschenke-fuer-mobile-gamer/index.html",
+     "Ultimate Mobile und Turtle Beach Atom koppeln per Bluetooth nur mit Android"),
+    ("aus der 20-bis-50-Euro-Klasse, das läuft überall", "geschenke/index.html",
+     "der Ultimate 2C ist fuer Windows und Android gebaut, der Ultimate Mobile nur fuer Android"),
+    ("koppeln mit praktisch jedem aktuellen Smartphone", "blog/was-ist-ein-smartphone-controller/index.html",
+     "Ultimate Mobile und Turtle Beach Atom koppeln per Bluetooth nur mit Android"),
+    ("passen dagegen an nahezu jedes Handy", "controller-finder/index.html",
+     "Ultimate Mobile und Turtle Beach Atom koppeln per Bluetooth nur mit Android"),
+    ("Bluetooth kennt diese Grenzen nicht", "blog/usb-c-vs-bluetooth/index.html",
+     "Ultimate Mobile und Turtle Beach Atom koppeln per Bluetooth nur mit Android"),
+    ("für Shooter optimierten Layout", "products.json (claim des ROG Tessen)",
+     "das Listing nennt kein Shooter-Layout"),
+    ("18 mm Konsolen-Joysticks", "controller/android/asus-rog-tessen-review/index.html",
+     "18 mm ist laut Asus die Hoehe des rechten Sticks"),
+    ("zeigen aber: Die Verarbeitung schwankt", "controller/universal/gamesir-x2s-review/index.html",
+     "keine Rezension im Abzug nennt das"),
+    ("Der Griff fällt kleiner aus als beim G8", "products.json (claim des X2s)",
+     "kein Abzug vergleicht die Griffe von X2s und G8"),
+    ("Kleinerer Griff als G8", "controller/universal/gamesir-x2s-review/index.html",
+     "kein Abzug vergleicht die Griffe von X2s und G8"),
+    ("nennen wir in unserem Test die Verarbeitung als Schwachpunkt", "marken/gamesir/index.html",
+     "der X2s-Test nennt die Verarbeitung nicht mehr, im Abzug steht dazu nichts"),
+    ("wer ihn am iPhone nutzen will, prüft", "scripts/gen_brand_sections.py",
+     "der X3 Pro ist laut Titel und Plattformfeld seines Listings nur fuer Android"),
+    ("spannen das Handy direkt ein und sind die kompakteste Lösung", "scripts/gen_hubs.py",
+     "am kompaktesten ist der M4 Snap-On, und der spannt das Handy nicht ein"),
+    ("Call of Duty: Warzone Mobile", "scripts/gen_hubs.py",
+     "Activision hat die Server am 17.04.2026 abgeschaltet (support.activision.com)"),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -5664,6 +5753,13 @@ for _f in pages:
     _marken = [(_m.start(), _m) for _m in _BAND.finditer(_h)]
     for _i, (_pos, _m) in enumerate(_marken):
         _ende = _marken[_i + 1][0] if _i + 1 < len(_marken) else len(_h)
+        # Ein Band endet auch an der naechsten Ueberschrift ohne Preis (22.12.2026): Der Abschnitt
+        # "So schenkst du richtig" stand sonst im Band "Ab 100 Euro", und ein Link darin auf ein
+        # Produkt fuer 46 Euro galt als Karte im falschen Band. Kartennamen sind auch <h2>, tragen
+        # aber eine Klasse und beenden nichts.
+        _naechste = re.search(r'<h2(?![^>]*\bpcard-name\b)[^>]*>', _h[_m.end():_ende])
+        if _naechste:
+            _ende = _m.end() + _naechste.start()
         _wort = (_m.group(1) or '').lower()
         _a, _b = int(_m.group(2)), (int(_m.group(3)) if _m.group(3) else None)
         # Karten UND Prosa-Links: Auf `blog/geschenke-fuer-mobile-gamer/` sind die
@@ -6795,16 +6891,24 @@ _K1_VERNEINT = (
                r'|(?:pass-?through|durchlad)[^.\u00b6]{0,120}(?:fehl\w*|gibt es nicht|hat er nicht)'
                r'|(?:lädt|laden)(?: [^.\u00b6]{0,40})? (?:beim|während des) Spielens?[^.\u00b6]{0,15}\bnicht\b'
                r'|(?:lädt|laden) [^.\u00b6]{0,40}\bnicht (?:durch|weiter)\b'),
-    re.compile(r'(?i)(?:kein\w*|ohne) (?:[\w-]+ ){0,1}(?:3,5|Klinke|Kopfhörer-?(?:anschluss|buchse|ausgang))'),
+    re.compile(r'(?i)(?:kein\w*|ohne) (?:[\w-]+ ){0,1}(?:3,5|Klinke|Kopfhörer-?(?:anschluss|buchse|ausgang))'
+               r'|\bfehl\w* (?:ihm |dort |hier |auch )?(?:die|der|eine|ein) (?:3,5-mm-)?'
+               r'(?:Klinke|Klinkenbuchse|Kopfhörer-?(?:anschluss|buchse|ausgang))'),
 )
-_K1_ABO = r'(?i)(?<!kein )(?<!ohne )Abo (?:für Cloud|nötig|Pflicht)|nackte\w* Handy'
+_K1_ABO = r'(?i)(?<!kein )(?<!ohne )Abo (?:für Cloud|nötig|Pflicht)|(?<!kein )nackte\w* Handy'
+_K1_OHNE_NICHT = re.compile(r'(?i)ohne (?:[\w-]+ ){0,2}Backbone\+[^.!?\u00b6]{0,80}\b(?:nicht|kein\w*)\b'
+                            r'|\b(?:nicht|kein\w*)\b[^.!?\u00b6]{0,80}\bohne (?:[\w-]+ ){0,2}Backbone\+')
+# Mehrere Modelle in einem Satz, nur ueber die Marke genannt (Prueferbefund vom 22.12.2026):
+# "Beide Kishi haben kein Pass-Through" lief gruen durch, weil kein Modellname vorkam.
+_K1_GRUPPE = {re.compile(r'(?i)\b(?:beide|alle)\w* (?:Razer )?Kishi\b'): ('razer-kishi-v3', 'razer-kishi-v3-pro'),
+              re.compile(r'(?i)\b(?:beide|alle)\w* Backbone\b'): ('backbone-one-2', 'backbone-pro')}
 _K1_FAKTEN = {
     'razer-kishi-v3': dict(
         asin='B0F2JFWSJ5', name=r'(?<![\w-])Kishi V3(?![\w-])(?! Pro)',
         beleg='zwei programmierbare Ruecktasten (M1/M2), zweite USB-C-Buchse nur zum Laden',
         pflicht=(r'2 programmierbare Rücktasten', r'Pass-Through-Charging: Das Handy lädt beim Spielen',
                  r'zweite USB-C-Buchse'),
-        nie=(r'(?i)(?<!\w)(?:4|vier) (?:[\w-]+ ){0,3}(?:Rück|Rückseiten|Zusatz)tasten',)),
+        nie=(r'(?i)(?<!keine )(?<!\w)(?:4|vier) (?:(?:[\w-]+ ){0,3}(?:Rück|Rückseiten|Zusatz)tasten|zusätzliche\w* Tasten)',)),
     'razer-kishi-v3-pro': dict(
         asin='B0F2JGV9NK', name=r'(?<![\w-])(?:Kishi )?V3 Pro(?![\w-])',
         beleg='zweite USB-C-Buchse nur zum Laden, Handy samt Huelle und Kamera bis 13,5 mm, '
@@ -6816,7 +6920,7 @@ _K1_FAKTEN = {
         asin='B0CTJ45GLG', name=r'(?<![\w-])Backbone One(?! ?[–-]? ?(?:PlayStation|PS))(?![\w-])',
         beleg='Pass-Through-Laden in der Produktbeschreibung',
         pflicht=(r'Pass-Through-Charging: Das Handy lädt beim Spielen', r'ohne Backbone\+'),
-        nie=(_K1_ABO,)),
+        nie=(_K1_ABO, r'(?i)ALPS|Potentiometer|(?:kein\w*|ohne) Hall(?!-Angabe)')),
     'backbone-pro': dict(
         asin='B0DQM23MLZ', name=r'(?<![\w-])Backbone Pro(?![\w-])',
         beleg='3,5-mm-Klinke, belegbare Ruecktasten, magnetische Adapter fuer Handys mit Huelle, '
@@ -6832,7 +6936,7 @@ _K1_FAKTEN = {
         asin='B0BRYX6RQR', name=r'(?<![\w-])(?:ROG )?Tessen(?![\w-])',
         beleg='18-Watt-Pass-Through, zwei programmierbare Rueckhebel, Huelle kann dranbleiben',
         pflicht=(r'Pass-Through mit 18 Watt', r'Zwei programmierbare Rückhebel', r'Handyhülle kann laut Asus dranbleiben'),
-        nie=(r'(?i)kein\w* (?:Rück|Zusatz)(?:tast|hebel)|nackte\w* Handy',)),
+        nie=(r'(?i)kein\w* (?:Rück|Zusatz)(?:tast|hebel)|(?<!kein )nackte\w* Handy',)),
     'gamesir-g8-galileo': dict(
         asin='B0CXHVCTW9', name=r'(?<![\w-])G8 Galileo(?![\w-])',
         beleg='belegbare Ruecktasten; laut einer Rezension passt er mit 2 bis 3 mm dicker Huelle nicht; '
@@ -6886,6 +6990,9 @@ for _f in _zu_pruefen:
     _basis = _KARTE_BLOCK.sub(' \u00b6 ', _roh) if _html else _roh
     for _satz in _G8P_SATZ.split(_text_und_metas(_basis) if _html else _quellsaetze(_roh)):
         _genannt = [k for k in _k1_asin_ok if _k1_namen[k].search(_satz)]
+        for _gruppe, _modelle in _K1_GRUPPE.items():
+            if not _genannt and _gruppe.search(_satz):
+                _genannt = [k for k in _modelle if k in _k1_asin_ok]
         for _n in _K1_VERNEINT:
             _t = _n.search(_satz)
             if _t and (_genannt or _eigen):
@@ -6900,7 +7007,11 @@ for _f in _zu_pruefen:
                 _t = re.search(_n, _satz)
                 if _t:
                     _k1_melde(_f, _slug, _t.group(0), _satz)
-        if (re.search(r'(?i)cloud', _satz) and 'Backbone+' in _satz and not _G8P_NEIN.search(_satz)):
+        # "Ohne Backbone+ funktioniert Cloud-Gaming nicht" verneint zweimal und behauptet damit
+        # den Zusammenhang. "nichts zu tun" und "unabhaengig" verneinen ihn (Pruefer, 22.12.2026).
+        if (re.search(r'(?i)cloud', _satz) and 'Backbone+' in _satz
+                and (_K1_OHNE_NICHT.search(_satz)
+                     or not (_G8P_NEIN.search(_satz) or re.search(r'(?i)\bnichts\b|\bunabhängig', _satz)))):
             err(f"§A5: {_f} verbindet Cloud-Gaming mit Backbone+: \"{_satz.strip()[:140]}\" — das Abo schaltet "
                 f"nur Zusatzfunktionen der App frei, Cloud-Gaming laeuft ohne (xbox.com/play im Browser)")
     if not _html:
@@ -6963,6 +7074,157 @@ else:
         err(f"§A5: {_HUELLE_SEITE}: Zeilen und Belege decken sich nicht. Fehlend: "
             f"{sorted(set(_HUELLE) - set(_gesehen)) or 'keine'}, doppelt: "
             f"{sorted({x for x in _gesehen if _gesehen.count(x) > 1}) or 'keine'}")
+
+# ---------- Datenkern gegen das Listing: Plattform, Handylaenge, Gewicht (§A5, seit 22.12.2026) ----------
+# Fuenf reine Android-Controller standen im Datenkern unter "universal", zwei davon auch fuers
+# iPhone. Der Finder empfahl den 8BitDo Ultimate Mobile iPhone-Nutzern, und jedes Gate war gruen:
+# Sie alle halten die Seiten gegen products.json, keines hielt products.json gegen die Quelle.
+# Belege mit Seite und Fundstelle: brain/03-research/raw/amazon/2026-12-22-controller-gegen-listing.md
+#
+# Je Produkt: ASIN des Abzugs, "android" wenn das Listing nur Android nennt, die Handylaenge und
+# das Gewicht, wie sie im Datenkern stehen muessen. None heisst: Der Abzug nennt keinen Wert,
+# den wir uebernehmen (nichts, einen Platzhalter, nur die Verpackung, nur eine Obergrenze), und der
+# Datenkern darf dann auch nichts sagen.
+# WAS DIESES GATE NICHT KANN: pruefen, ob das Listing noch so lautet (Stand der Abzuege: Juli
+# 2026), und Produkte pruefen, die hier fehlen. Wer Laenge oder Gewicht nachtraegt, traegt den
+# Beleg ein, sonst wird es rot.
+_LISTING = {
+    # Slug                    ASIN          nur Android  Handylaenge         Gewicht
+    '8bitdo-ultimate-mobile': ('B0DK36N98Q', True, '100 bis 170 mm', None),
+    'asus-rog-tessen':        ('B0BRYX6RQR', True, None, None),
+    'viture-8bitdo':          ('B0F5WRZ3LJ', True, '100 bis 170 mm', None),
+    'gamesir-x3-pro':         ('B0DCVZWNMY', True, None, None),
+    'turtle-beach-atom':      ('B0BDXSWZMF', True, None, '181 g'),
+    'shanwan-bt-white':       ('B0BR7LGZ8W', False, '130 bis 170 mm', None),
+    'shanwan-teleskop-black': ('B0C9J45XCV', False, '130 bis 180 mm', None),
+    'shanwan-metallic':       ('B0D1KFNLLM', False, '130 bis 180 mm', None),
+    'hellcool-controller':    ('B0F4JPSWDT', False, '100 bis 175 mm', None),
+    'easysmx-m15':            ('B0D97VQGFT', False, '102 bis 176 mm', None),
+    'gamesir-x2s':            ('B0D5GTM2PL', False, '110 bis 168 mm', None),
+    'gamesir-g8-galileo':     ('B0CXHVCTW9', False, '110 bis 185 mm', None),
+    'gamesir-g8-plus':        ('B0FYQ1SHHS', False, '125 bis 215 mm', '304 g'),
+    'gamesir-x5-lite':        ('B0DXPMVCWC', False, '105 bis 213 mm', '135 g'),
+    'abxylute-s8':            ('B0FJ1GGMMZ', False, 'bis 216 mm', '256 g'),
+    'abxylute-m4-snapon':     ('B0FWBYDF8Y', False, None, '56 g'),
+    'backbone-one-2':         ('B0CTJ45GLG', False, None, '138 g'),
+    'razer-kishi-v3':         ('B0F2JFWSJ5', False, None, '175 g'),
+    'razer-kishi-v3-pro':     ('B0F2JGV9NK', False, None, '266 g'),
+}
+_LISTING_BELEG = 'brain/03-research/raw/amazon/2026-12-22-controller-gegen-listing.md'
+for _slug, (_asin, _nur_android, _laenge, _gewicht) in _LISTING.items():
+    _p = next((p for p in items if isinstance(p, dict) and p.get('slug') == _slug), None)
+    if _p is None:
+        err(f"§A1: products.json kennt '{_slug}' nicht mehr — das Gate zum Listing liefe fuer dieses "
+            f"Modell leer (umbenannt oder entfernt?)")
+        continue
+    if _pfeld(_p, 'asin') != _asin:
+        err(f"§A5: {_slug} traegt die ASIN \"{_pfeld(_p, 'asin')}\" statt {_asin}. Plattform, Handylaenge und "
+            f"Gewicht sind an dieses Listing gebunden. Fuer ein anderes Listing: Beleg ablegen und "
+            f"_LISTING bewusst anpassen")
+        continue
+    _plattform = set(_pliste(_p, 'worksOn'))
+    if _nur_android and _plattform != {'android'}:
+        err(f"§A5: {_slug} steht in products.json fuer {', '.join(sorted(_plattform)) or 'nichts'}, das Listing "
+            f"{_asin} nennt nur Android ({_LISTING_BELEG})")
+    for _feld, _soll in (('Handylänge', _laenge), ('Gew.', _gewicht)):
+        if _spec(_p, _feld) != (_soll or ''):
+            err(f"§A5: {_slug} fuehrt {_feld} \"{_spec(_p, _feld)}\", belegt ist "
+                f"{_soll or 'nichts'} fuer {_asin} ({_LISTING_BELEG})")
+for _p in items:
+    if not isinstance(_p, dict) or _p.get('type') != 'controller':
+        continue
+    _slug, _plattform = _pfeld(_p, 'slug'), set(_pliste(_p, 'worksOn'))
+    for _feld in ('Handylänge', 'Gew.'):
+        if _spec(_p, _feld) and _slug not in _LISTING:
+            err(f"§A5: {_slug} fuehrt {_feld} \"{_spec(_p, _feld)}\", _LISTING kennt dazu keinen Beleg. "
+                f"Beleg ablegen und das Modell dort eintragen")
+    # "universal" heisst: mindestens zwei Plattformen. Android und iPhone, oder der Datenkern
+    # nennt die zweite im Feld Multi (der 8BitDo Ultimate 2C: "PC + Android").
+    if 'universal' in _plattform and not {'android', 'ios'} <= _plattform and not _spec(_p, 'Multi'):
+        err(f"§A5: {_slug} steht unter \"universal\", products.json fuehrt aber nur "
+            f"{', '.join(sorted(_plattform - {'universal'})) or 'keine Plattform'}")
+
+# Und die Prosa: Ein Satz, der eines der fuenf Android-Modelle und das iPhone nennt, muss den
+# Zusammenhang verneinen oder eine Frage sein. WAS DAS NICHT KANN: Verneinung verstehen. "Der
+# Tessen ist nichts fuer dich, der X5 Lite passt ans iPhone" ist richtig und hat ein "nichts",
+# "Fuer Android der Tessen, fuers iPhone der X5 Lite" ist richtig und wird rot: zwei Saetze daraus
+# machen. Und ein Satz ohne Modellnamen ("Er passt auch ans iPhone") faellt nur auf der eigenen
+# Produktseite auf.
+_ANDROID_NAME = {
+    '8bitdo-ultimate-mobile': re.compile(r'(?<![\w-])Ultimate Mobile(?![\w-])'),
+    'asus-rog-tessen': re.compile(r'(?<![\w-])Tessen(?![\w-])'),
+    # "VITURE-Edition" zaehlt mit, die Brille der Marke nicht.
+    'viture-8bitdo': re.compile(r'(?<![\w-])VITURE(?!\w|-(?:XR-)?Brille)'),
+    'gamesir-x3-pro': re.compile(r'(?<![\w-])X3 Pro(?![\w-])'),
+    'turtle-beach-atom': re.compile(r'(?<![\w-])Turtle Beach Atom(?![\w-])'),
+}
+_IPHONE = re.compile(r'(?<![\w-])(?:iPhones?|iOS|iPads?)(?![\w])')
+_IPHONE_NEIN = re.compile(r'(?i)\b(?:kein\w*|nicht|ohne|weder|nichts|statt|nur (?:für |mit |an )?Android|'
+                          r'ausschließlich|nur mit Android)\b')
+_android_seiten = {}
+for _slug in _ANDROID_NAME:
+    _p = next((p for p in items if isinstance(p, dict) and p.get('slug') == _slug), None)
+    if _p is not None and _LISTING[_slug][0] == _pfeld(_p, 'asin'):
+        _android_seiten[_pfeld(_p, 'detail').strip('/') + '/index.html'] = _slug
+for _f in _zu_pruefen:
+    if not os.path.exists(_f):
+        continue
+    _roh = open(_f, encoding='utf-8').read()
+    _html = _f.endswith('.html')
+    # Karten zaehlen einzeln: Ihre Texte stehen nebeneinander, gehoeren aber nicht zusammen.
+    _teile = [(_KARTE_BLOCK.sub(' \u00b6 ', _roh) if _html else _roh, _android_seiten.get(_f))]
+    if _html:
+        _teile += [(_k, None) for _k in _KARTE_BLOCK.findall(_roh)]
+    for _teil, _eigen in _teile:
+        for _satz in _G8P_SATZ.split(_text_und_metas(_teil) if _html else _quellsaetze(_teil)):
+            for _stueck in _satz.split('\u00b6'):
+                if not _IPHONE.search(_stueck) or _IPHONE_NEIN.search(_stueck) or _stueck.strip().endswith('?'):
+                    continue
+                _wer = next((k for k, m in _ANDROID_NAME.items() if m.search(_stueck)), None)
+                if _wer is None and _eigen and re.search(r'(?i)(?<!\w)(?:er|der controller|das gamepad) ', _stueck):
+                    _wer = _eigen
+                if _wer:
+                    err(f"§A5: {_f} bringt {_wer} mit dem iPhone zusammen: \"{_stueck.strip()[:140]}\" — das "
+                        f"Listing {_LISTING[_wer][0]} nennt nur Android ({_LISTING_BELEG})")
+
+# Die Gewichtstabelle auf dem Mini-Hub, ein zweites Mal gerechnet. gen_mini_hub.py --check beweist
+# nur, dass die Seite zum Generator passt, nicht dass der Generator richtig rechnet. Hier zaehlt,
+# was dasteht: Zeilen, Reihenfolge, Zahl, Balken, Verbindung, Preis und wer fehlt.
+_GEW_SEITE = 'controller/mini-gamepad/index.html'
+_gew_html = open(_GEW_SEITE, encoding='utf-8').read() if os.path.exists(_GEW_SEITE) else ''
+_gew_block = re.search(r'<table class="gew-table">(.*?)</table>', _gew_html, re.S)
+if not _gew_block:
+    err(f"§A1: {_GEW_SEITE} zeigt keine Gewichtstabelle — 'python3 scripts/gen_mini_hub.py' laufen lassen")
+else:
+    _gew_zeilen = re.findall(r'<tr><td class="gew-name"><a href="([^"]+)">[^<]*</a><small>([^<]*)</small></td>'
+                             r'<td><div class="gew-zelle"><span class="gew-balken" style="--g:(\d(?:\.\d+)?)"[^>]*></span>'
+                             r'<span class="gew-zahl">(\d+) g</span></div></td></tr>', _gew_block.group(1))
+    _gew_ist = [(_pf, int(_g)) for _pf, _t, _b, _g in _gew_zeilen]
+    _gew_soll = []
+    for _p in items:
+        if not isinstance(_p, dict) or _p.get('type') != 'controller' or not _spec(_p, 'Gew.'):
+            continue
+        if (_bew(_p)[0] or 0) >= 3.8 and _stock(_p) == 'ja':
+            _gz = re.fullmatch(r'(\d+) g', _spec(_p, 'Gew.'))
+            if not _gz:
+                err(f"§A5: {_pfeld(_p, 'slug')} fuehrt \"{_spec(_p, 'Gew.')}\" als Gewicht, erwartet wird \"123 g\"")
+                continue
+            _gew_soll.append((_pfeld(_p, 'detail'), int(_gz.group(1))))
+    _gew_soll.sort(key=lambda _z: _z[1])
+    if _gew_ist != _gew_soll:
+        err(f"§A5: Gewichtstabelle auf {_GEW_SEITE} zeigt {_gew_ist}, products.json ergibt {_gew_soll}")
+    _gew_max = max((_g for _pf, _g in _gew_soll), default=0)
+    for _pf, _t, _b, _g in _gew_zeilen:
+        _p = next((p for p in items if isinstance(p, dict) and _pfeld(p, 'detail') == _pf), None)
+        if _p is None:
+            continue
+        if _gew_max and abs(float(_b) - int(_g) / _gew_max) > 0.002:
+            err(f"§A5: {_GEW_SEITE}: Balken von {_pfeld(_p, 'slug')} ist {_b}, {_g} von {_gew_max} Gramm sind "
+                f"{int(_g) / _gew_max:.3f}")
+        _t = html.unescape(_t).replace(chr(160), ' ')   # "50 €" steht mit geschuetztem Leerzeichen da
+        if _t != f"{_spec(_p, 'Verb.')} · {_pfeld(_p, 'price').replace(' €', '')} €":
+            err(f"§A5: {_GEW_SEITE}: Zeile {_pfeld(_p, 'slug')} nennt \"{_t}\", products.json fuehrt "
+                f"\"{_spec(_p, 'Verb.')}\" und \"{_pfeld(_p, 'price')}\"")
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

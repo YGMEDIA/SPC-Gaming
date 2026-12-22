@@ -72,7 +72,7 @@ Sticks" hat der Pro nicht, das stand bei uns.
 
 Zu Hüllen, Klinke und Abo sagt der Abzug nichts. „Kein Hüllen-Spielraum" ist deshalb
 gestrichen. Auch zur Stick-Technik schweigt er, er nennt nur „Analogsticks". Der Nachteil „Keine
-Hall-Effect-Sticks" steht seit Juli auf der Seite und ist damit unbelegt. Backbone+ belegen die
+Hall-Effect-Sticks" war damit unbelegt und ist seit dem Paket „Controller gegen ihr Listing" gestrichen. Backbone+ belegen die
 Abzüge des Backbone Pro (B0DQM23MLZ, S. 1) und der PlayStation Edition der 2. Generation
 (B0CT17GPNT, S. 1): Eine Testphase liegt bei, spielen kann man ohne. Das Datenfeld nennt 300 g, wir führen 138 g; das Feld kann das Versandgewicht
 meinen, der Wert bleibt.
@@ -132,8 +132,7 @@ das Versandgewicht. „Etwas schwer" auf der Übersichtskarte ist gestrichen.
 | Rezension vom 20.03.2026: kleine Griffe, wirkt etwas billig | S. 5 |
 
 Eine Turbo-Funktion und eine Klinke nennt der Abzug nicht. „Turbo-Funktion eingebaut" und „Kein
-3,5-mm-Anschluss" sind gestrichen. Zur Klinke widersprechen sich auch Quellen außerhalb von
-Amazon, deshalb steht dazu gar nichts mehr auf der Seite.
+3,5-mm-Anschluss" sind gestrichen. Zur Klinke steht deshalb nichts mehr auf der Seite.
 
 ## Nur für die Hüllen-Tabelle (`blog/huellen-kompatibilitaet/`)
 
@@ -151,7 +150,12 @@ Amazon, deshalb steht dazu gar nichts mehr auf der Seite.
 | EasySMX M15 | B0D97VQGFT | Empfehlung, ohne Hülle zu spielen; Schaubild „Entfernen Sie die Handyhülle" | S. 1 und 3 |
 
 Zu Hüllen schweigen die Abzüge von Backbone One und X5 Lite. Beide fehlen in der Tabelle, und
-der Artikel sagt das. X3 Pro und HELLCOOL sind bei Amazon nicht verfügbar und fehlen deshalb.
+der Artikel sagt das. X3 Pro und HELLCOOL fehlen ebenfalls. Als Grund stand hier, sie seien nicht
+verfügbar; das gilt aber auch für den Backbone Pro, der in der Tabelle steht. Zum HELLCOOL nennt der
+Abzug zwei Rezensionen mit dicker Hülle (S. 5 und 6), er kann nachgetragen werden.
+
+**Nachtrag vom selben Tag:** Drei Zeilen sind um Rezensionen ergänzt (Kishi V3 Pro, ShanWan, X2s), die
+Fundstellen stehen in `2026-12-22-controller-gegen-listing.md`.
 
 ## Backbone+ und Cloud-Gaming
 

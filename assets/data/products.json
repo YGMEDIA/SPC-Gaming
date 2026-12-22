@@ -20,6 +20,10 @@
       [
         "Bew.",
         "4,1 (998)"
+      ],
+      [
+        "Handylänge",
+        "130 bis 170 mm"
       ]
     ],
     "worksOn": [
@@ -106,6 +110,10 @@
       [
         "Bew.",
         "4,2 (830)"
+      ],
+      [
+        "Handylänge",
+        "130 bis 180 mm"
       ]
     ],
     "worksOn": [
@@ -144,6 +152,14 @@
       [
         "Bew.",
         "4,1 (772)"
+      ],
+      [
+        "iPhone",
+        "15+"
+      ],
+      [
+        "Handylänge",
+        "102 bis 176 mm"
       ]
     ],
     "worksOn": [
@@ -186,6 +202,14 @@
       [
         "Bew.",
         "4,3 (273)"
+      ],
+      [
+        "Gew.",
+        "256 g"
+      ],
+      [
+        "Handylänge",
+        "bis 216 mm"
       ]
     ],
     "worksOn": [
@@ -275,6 +299,10 @@
       [
         "Bew.",
         "4,2 (1.977)"
+      ],
+      [
+        "Handylänge",
+        "105 bis 213 mm"
       ]
     ],
     "worksOn": [
@@ -355,6 +383,10 @@
       [
         "Bew.",
         "4,2 (705)"
+      ],
+      [
+        "Handylänge",
+        "110 bis 185 mm"
       ]
     ],
     "worksOn": [
@@ -428,7 +460,7 @@
     "asin": "B0FWBYDF8Y",
     "brand": "abxylute",
     "name": "M4 Snap-On",
-    "claim": "Faltbar, 56 Gramm, hält per Magnet am iPhone. Für Retro-Emulatoren unterwegs gebaut.",
+    "claim": "56 Gramm und gut 7 cm breit: Hält per Magnet an der Rückseite des Handys. Gebaut für Retro-Spiele unterwegs.",
     "price": "50 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/71COJG6hnVL._SL1500_.jpg",
@@ -441,6 +473,10 @@
       [
         "Verb.",
         "Bluetooth 5.3"
+      ],
+      [
+        "Gew.",
+        "56 g"
       ],
       [
         "Bew.",
@@ -463,15 +499,15 @@
     "asin": "B0DK36N98Q",
     "brand": "8BitDo",
     "name": "Ultimate Mobile",
-    "claim": "Driftfreie Hall-Sticks und Makro-Tasten per Bluetooth. Auf Android ausgerichtet.",
+    "claim": "Nimmt Android-Handys zwischen die Griffe und koppelt per Bluetooth. Mit Hall-Sticks, Hall-Triggern und zwei Rücktasten.",
     "price": "45 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/61apnh41faL._SL1500_.jpg",
     "detail": "/produkte/8bitdo-ultimate-mobile/",
     "slug": "8bitdo-ultimate-mobile",
     "type": "controller",
-    "platform": "mini",
-    "platformLabel": "Mini-Gamepad",
+    "platform": "android",
+    "platformLabel": "Android",
     "specs": [
       [
         "Verb.",
@@ -484,13 +520,14 @@
       [
         "Bew.",
         "4,3 (571)"
+      ],
+      [
+        "Handylänge",
+        "100 bis 170 mm"
       ]
     ],
     "worksOn": [
-      "android",
-      "ios",
-      "mini",
-      "universal"
+      "android"
     ],
     "gallery": [
       "https://m.media-amazon.com/images/I/61fl0fqxpQL._SL1500_.jpg",
@@ -527,6 +564,10 @@
       [
         "Gew.",
         "304 g"
+      ],
+      [
+        "Handylänge",
+        "125 bis 215 mm"
       ]
     ],
     "worksOn": [
@@ -545,7 +586,7 @@
     "asin": "B0F5WRZ3LJ",
     "brand": "VITURE",
     "name": "Ultimate Mobile (USB-C, VITURE Ed.)",
-    "claim": "Für Android und XR-Brillen gebaut, lädt beim Spielen weiter. Kein iOS, kein Bluetooth.",
+    "claim": "Für Android-Handys und die XR-Brillen von VITURE gebaut, lädt beim Spielen weiter. Kein iOS, kein Bluetooth.",
     "price": "64 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/61h4aDqnURL._AC_SL1500_.jpg",
@@ -560,13 +601,20 @@
         "USB-C"
       ],
       [
+        "Sticks",
+        "Hall-Effect"
+      ],
+      [
         "Bew.",
         "3,9 (253)"
+      ],
+      [
+        "Handylänge",
+        "100 bis 170 mm"
       ]
     ],
     "worksOn": [
-      "android",
-      "universal"
+      "android"
     ],
     "gallery": [
       "https://m.media-amazon.com/images/I/61q8WipizbL._AC_SL1500_.jpg",
@@ -583,7 +631,7 @@
     "asin": "B0BRYX6RQR",
     "brand": "ASUS",
     "name": "ROG Tessen",
-    "claim": "Sehr schnelle, taktile Buttons in einem für Shooter optimierten Layout. Ohne Hall-Sticks.",
+    "claim": "Mechanische Tasten, zwei Rückhebel aus Aluminium und ein Rahmen zum Zusammenklappen. Nur für Android.",
     "price": "83 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/71Pdt30bo3L._AC_SL1500_.jpg",
@@ -603,9 +651,7 @@
       ]
     ],
     "worksOn": [
-      "android",
-      "ios",
-      "universal"
+      "android"
     ],
     "gallery": [
       "https://m.media-amazon.com/images/I/814Tf99HPRL._AC_SL1500_.jpg",
@@ -683,7 +729,7 @@
     "asin": "B0D1KFNLLM",
     "brand": "ShanWan",
     "name": "Controller (metallisch-braun)",
-    "claim": "Teleskop-Controller im Metallic-Finish. Per Key-Mapping lassen sich auch Spiele ohne Controller-Support belegen.",
+    "claim": "Teleskop-Controller im Metallic-Finish. Nimmt Handys von 13 bis 18 cm Länge und koppelt per Bluetooth.",
     "price": "ca. 45 €",
     "stock": "drittanbieter",
     "img": "https://m.media-amazon.com/images/I/51VzphsdqGL._SL1001_.jpg",
@@ -700,6 +746,10 @@
       [
         "Bew.",
         "4,2 (830)"
+      ],
+      [
+        "Handylänge",
+        "130 bis 180 mm"
       ]
     ],
     "worksOn": [
@@ -722,7 +772,7 @@
     "asin": "B0D5GTM2PL",
     "brand": "GameSir",
     "name": "X2s Bluetooth",
-    "claim": "Driftfreie Hall-Sticks per Bluetooth, also auch an älteren iPhones. Der Griff fällt kleiner aus als beim G8.",
+    "claim": "Driftfreie Hall-Sticks per Bluetooth, also auch an älteren iPhones. Hüllen laut Listing nur bis 1 mm Dicke.",
     "price": "53 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/51iuRzRtbBL._SL1000_.jpg",
@@ -743,6 +793,10 @@
       [
         "Bew.",
         "3,9 (103)"
+      ],
+      [
+        "Handylänge",
+        "110 bis 168 mm"
       ]
     ],
     "worksOn": [
@@ -775,13 +829,16 @@
         "USB-C"
       ],
       [
+        "Sticks",
+        "Hall-Effect"
+      ],
+      [
         "Bew.",
         "4,0 (308)"
       ]
     ],
     "worksOn": [
-      "android",
-      "universal"
+      "android"
     ],
     "gallery": [
       "https://m.media-amazon.com/images/I/61XuXHdQxkL._SL1000_.jpg",
@@ -814,6 +871,10 @@
       [
         "Bew.",
         "4,0 (64)"
+      ],
+      [
+        "Handylänge",
+        "100 bis 175 mm"
       ]
     ],
     "worksOn": [
@@ -1028,8 +1089,7 @@
       ]
     ],
     "worksOn": [
-      "android",
-      "universal"
+      "android"
     ],
     "gallery": [
       "https://m.media-amazon.com/images/I/718I1a2uCSL._SL1500_.jpg",

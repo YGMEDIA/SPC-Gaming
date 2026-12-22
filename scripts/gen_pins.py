@@ -292,7 +292,7 @@ BELEGE = {
     'p_kuehler_teuer': 70, 'kuehler_teuer_sterne': 3.3, 'p_kuehler_gut': 30,
     'p_guenstig': 28, 'guenstig_sterne': 4.6,
     'n_tablet': 5, 'n_ctrl': 28,
-    'n_hall': 11, 'p_hall_billig': 28,
+    'n_hall': 13, 'p_hall_billig': 28,
     'p_ctrl_min': 23, 'p_ctrl_max': 190, 'p_min_alles': 7,
     'n_alles': 42, 'n_zubehoer': 14, 'p_testsieger': 68,
 }
@@ -354,7 +354,7 @@ def steht_drin(seite, form):
         return re.search(r'(?<![\d.,])' + re.escape(form) + r'(?![\d]|[.,]\d)',
                          seite) is not None
     # Zahlwoerter ohne Ruecksicht auf Gross-/Kleinschreibung: /blog/hall-effect-erklaert/
-    # beginnt den Satz mit "Elf der 28 Controller". Die strengere Wortgrenze hat
+    # beginnt den Satz mit "Dreizehn der 28 Controller". Die strengere Wortgrenze hat
     # diesen Fall beim ersten Lauf gemeldet, und zwar zu Recht: Der Pin stimmt,
     # der Vergleich war zu eng.
     return re.search(r'\b' + re.escape(form) + r'\b', seite, re.IGNORECASE) is not None
@@ -580,8 +580,8 @@ def pins4(w):
 
         ("de4-mini", "pins/mini-gamepad-hand.jpg", "Unterwegs",
          "Wenn der Controller in die Tasche passen muss",
-         "Kompakte Bluetooth-Gamepads für unterwegs. Zwei Modelle, beide mit Preis "
-         "und Amazon-Bewertung.",
+         "Ein 56-Gramm-Controller, der per Magnet am Handy haftet, und Modelle zum "
+         "Ausziehen, nach Gewicht sortiert.",
          "Modelle ansehen", 64, ""),
 
         ("de4-universal", "pins/handy-einsetzen.jpg", "Multi-Plattform",

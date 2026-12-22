@@ -58,11 +58,26 @@
     return 0;
   }
 
+  // Gewicht in Gramm aus der Spec "Gew." ("135 g"); 0, wenn keins belegt ist.
+  function gewichtOf(p) {
+    for (const x of p.specs || []) {
+      if (x[0] === 'Gew.') {
+        const m = String(x[1]).match(/^(\d+)\s*g$/);
+        if (m) return parseInt(m[1], 10);
+      }
+    }
+    return 0;
+  }
+
   function score(p) {
     let s = 0;
     // Plattform
     const compat = p.worksOn && p.worksOn.length ? p.worksOn : [p.platform];
-    if (answers.platform === 'any') s += 2;
+    // "Egal / beides" heisst: Der Controller muss an iPhone UND Android laufen.
+    if (answers.platform === 'any') {
+      if (!compat.includes('ios') || !compat.includes('android')) return -1;
+      s += 2;
+    }
     else if (compat.includes(answers.platform)) s += 5;
     else return -1; // passt gar nicht
 
@@ -85,8 +100,11 @@
       else if (rating >= 3.8) s += 2;
       s += Math.max(0, 2 - price / 60);
     } else if (answers.prio === 'portable') {
-      if (/mini|snap|138|leicht|kompakt/.test((p.name + specsText).toLowerCase())) s += 3;
-      if (p.platform === 'mini') s += 2;
+      // Kompakt heisst leicht: das Gewicht aus dem Datenkern (Spec "Gew."), nicht Woerter im
+      // Namen. Bis 22.12.2026 suchte hier ein Muster nach "mini", "snap" oder "138" und
+      // uebersah den GameSir X5 Lite mit 135 g. Ohne belegtes Gewicht gibt es keinen Zuschlag.
+      const gramm = gewichtOf(p);
+      if (gramm) s += Math.max(0, (300 - gramm) / 50);
       s += rating >= 4 ? 1 : 0;
     }
     return s;
