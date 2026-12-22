@@ -271,7 +271,8 @@ def erfahrung_text(s, allst, L):
             f'andere Razer-Gerät in unserer Liste. Wer kühlen will, ist mit dem Black Shark '
             f'{L.link("black-shark-funcooler")} besser bedient: '
             f'{L.price("black-shark-funcooler")} Euro bei '
-            f'{L.rating("black-shark-funcooler")} Sternen.</p>\n'
+            f'{L.rating("black-shark-funcooler")} Sternen. Er hält allerdings nur per Magnet, also an '
+            f'Handys mit Magnetring oder Magnetaufkleber.</p>\n'
         )
 
     if b == 'GameSir':

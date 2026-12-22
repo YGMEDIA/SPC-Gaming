@@ -95,7 +95,7 @@ from guenstiger import html as guenstiger_html, block as guenstiger_block
 # nachzieht und verify.py prueft. Zweistufig gebaut (siehe `build_fertig`), weil
 # der Text erst steht, wenn die Seite gebaut ist.
 from lesezeit import minuten as lesezeit_minuten
-from produktdaten import STOCK_SCHEMA, STOCK_CTA, stock   # §A5, eine Quelle fuer Karte, Schema und Kaufleiste
+from produktdaten import STOCK_SCHEMA, STOCK_CTA, stock, symbol   # §A5, eine Quelle fuer Karte, Schema und Kaufleiste
 from datenstand import MONAT as DATENSTAND_MONAT   # §A5, eine Quelle fuers ganze Repo
 
 
@@ -107,14 +107,23 @@ def a6_warnbox(prod):
     Handgepflegte Warnkästen sind genau daran gescheitert (MGPXPRO trug 'keine
     Kaufempfehlung' weiter, als er längst bei 4,3 stand).
 
-    Die Alternative kommt aus derselben Unterkategorie (platform), bestbewertet zuerst,
-    und muss selbst mindestens 4,0 tragen. Findet sich keine, nennt der Kasten keine.
+    Die Alternative kommt aus derselben Unterkategorie (platform), passt ans selbe Geraet, ist
+    kaufbar, bestbewertet zuerst, und muss selbst mindestens 4,0 tragen. Findet sich keine,
+    nennt der Kasten keine.
     """
     r, c = rating_of(prod)
     if r is None or r >= A6_SCHWELLE:
         return ''
+    # Der Ersatz muss ans selbe Geraet passen und kaufbar sein. Bis zum 22.12.2026 stand auf der Seite des
+    # Tablet-Griffs ein Griff fuers Handy, und beim Kuehler fehlte, dass der bessere einen Magnetring braucht.
+    eigen = set(prod.get('worksOn') or [])
+
+    def passt(x):
+        andere = set(x.get('worksOn') or [])
+        return bool(eigen & andere) or ('universal' in andere and bool(eigen & {'android', 'ios'}))
+
     pool = [(rating_of(x), x) for x in items
-            if x['slug'] != prod['slug'] and x['platform'] == prod['platform']]
+            if x['slug'] != prod['slug'] and x['platform'] == prod['platform'] and passt(x) and stock(x) == 'ja']
     besser = sorted(((rc[0], rc[1], x) for rc, x in pool if rc[0] and rc[0] >= 4.0),
                     key=lambda t: (-t[0], -t[1]))
     alt = ''
@@ -125,6 +134,9 @@ def a6_warnbox(prod):
         # tragen selbst Klammern, "Der X (4,2 Sterne)" wird damit falsch und doppelt geklammert.
         alt = (f' Besser bewertet in derselben Kategorie: <a href="{detail_url(bx)}">{esc(bname)}</a> '
                f'mit {str(br).replace(".", ",")} Sternen.')
+        grenze = next((v for k, v in bx['specs'] if k == 'Nicht für'), '')
+        if grenze:
+            alt += f' Dieser Ersatz passt nicht an {esc(grenze)}.'
     return (f'<div class="note note-warn"><strong>Eingeschränkte Empfehlung:</strong> Mit '
             f'<strong>{str(r).replace(".", ",")} von 5 Sternen aus {c} Bewertungen</strong> liegt '
             f'dieses Produkt unter unserer Empfehlungsschwelle von '
@@ -254,7 +266,7 @@ def build(prod, c, lesezeit):
 
     rel_cards = ''
     for r in related(prod):
-        rel_cards += (f'<a href="{detail_url(r)}" class="related-card"><span class="rc-icon">🎮</span>'
+        rel_cards += (f'<a href="{detail_url(r)}" class="related-card"><span class="rc-icon">{symbol(r)}</span>'
                       f'<div><div class="rc-name">{esc(voller_name(r))}</div>'
                       f'<div class="rc-price">{esc(r["price"] or "Preis auf Amazon")}</div></div>'
                       f'<span class="rc-arrow">›</span></a>')

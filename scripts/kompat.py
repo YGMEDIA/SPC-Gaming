@@ -10,7 +10,7 @@ Fliesstext oder gar nicht.
 
 Warum abgeleitet statt getextet: 42 handgepflegte Kompatibilitaetsbloecke wuerden genauso
 altern wie alles andere, was diese Session an veralteten Handtexten gefunden hat. Der
-Block entsteht deshalb ausschliesslich aus vier Feldern von products.json:
+Block entsteht deshalb ausschliesslich aus Feldern von products.json. Bei Controllern sind es vier:
 
   worksOn      welche Plattformen das Produkt bedient
   Verb.        die Anschlussart (Spec-Feld)
@@ -19,6 +19,14 @@ Block entsteht deshalb ausschliesslich aus vier Feldern von products.json:
   Handylänge   die Klemmweite aus dem Listing in Millimetern (Spec-Feld, 22.12.2026). Fehlt sie,
                fehlt die Zeile: Aus einer Bildschirmdiagonale in
                Zoll rechnen wir sie nicht, und wir schaetzen nicht.
+
+Bei Zubehoer (seit 22.12.2026):
+
+  Für          Handydicke, Handybreite oder Halterung, so wie der Haendler sie nennt
+  Breite, Displaygröße   zweites Mass, wenn es eins gibt
+  Hülle        "zählt zur Dicke mit" oder "muss ab, ...". Fehlt das Feld bei einem Trigger, sagt
+               der Haendler nichts dazu, und genau das steht dann da.
+  Nicht für    was der Haendler ausschliesst
 
 Nichts davon ist erfunden (§A5). Die sechs Controller, denen `Verb.` fehlte, haben den
 Wert am 01.10. aus ihrer EIGENEN Review-Seite bekommen, wo er laengst stand.
@@ -30,6 +38,7 @@ nicht an iPhone 15 und neuer. Dieselbe Herleitung steht seit Juli in den FAQ meh
 Review-Seiten.
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,11 +48,54 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from produktdaten import spec as _spec, liste as _liste   # noqa: E402
 
 
+_DICKE = re.compile(r'^(Smartphone|Tablet/iPad)\s*(?:(\d+)\s*[–-]\s*(\d+)|(bis|unter|<)\s*(\d+))\s*mm$')
+
+
+def _mass_lesbar(fuer):
+    """"Smartphone 5–13mm" -> "Handys von 5 bis 13 mm Dicke". Was anders aussieht, bleibt stehen."""
+    m = _DICKE.match(fuer)
+    if not m:
+        return fuer
+    geraet = 'Tablets' if m.group(1).startswith('Tablet') else 'Handys'
+    if m.group(2):
+        return f'{geraet} von {m.group(2)} bis {m.group(3)} mm Dicke'
+    return f'{geraet} {"unter" if m.group(4) in ("unter", "<") else "bis"} {m.group(5)} mm Dicke'
+
+
+def _zubehoer(p):
+    """Dieselben drei Teile wie kompat(), fuer Trigger und Kuehler. Finger Sleeves nennen kein Mass."""
+    fuer = str(_spec(p, 'Für') or _spec(p, 'Kompatibel') or '').strip()
+    if not fuer:
+        return None
+    ja, nein, hinweis = [_mass_lesbar(fuer)], [], None
+    breite = str(_spec(p, 'Breite') or '').strip()
+    if breite:
+        ja.append(f'{breite} breit')
+    zoll = str(_spec(p, 'Displaygröße') or '').strip()
+    if zoll:
+        ja.append(zoll)
+    raus = str(_spec(p, 'Nicht für') or '').strip()
+    if raus:
+        nein.append(raus)
+    huelle = str(_spec(p, 'Hülle') or '').strip()
+    if huelle.startswith('muss ab'):
+        nein.append('Handys mit Hülle')
+        hinweis = f'Die Hülle {huelle}.'
+    elif huelle:
+        hinweis = (f'Die Hülle {huelle}. Miss dein Handy also mit Hülle, wenn sie beim Spielen '
+                   f'dranbleiben soll.')
+    elif p.get('platform') == 'trigger':
+        geraet = 'Tablet' if ja[0].startswith('Tablets') else 'Handy'
+        hinweis = (f'Ob die Hülle mitzählt, sagt der Händler nicht. Miss dein {geraet} so, wie du '
+                   f'damit spielen willst.')
+    return ja, nein, hinweis
+
+
 def kompat(p):
     """(passt_an, passt_nicht_an, hinweis) oder None, wenn die Daten nichts hergeben.
 
-    None ist ausdruecklich ein gueltiges Ergebnis: Neun Zubehoerteile fuehren keine
-    Massangabe, und "passt an alle Smartphones" waere eine Behauptung, die wir nicht
+    None ist ausdruecklich ein gueltiges Ergebnis: Die Finger Sleeves fuehren keine
+    Massangabe, und "passt an alle Finger" waere eine Behauptung, die wir nicht
     belegen koennen. Lieber kein Block als ein beliebiger.
     """
     verb = _spec(p, 'Verb.') or ''
@@ -59,11 +111,7 @@ def kompat(p):
     stecker_fest = hat_bt and str(_spec(p, 'iPhone') or '').strip() == '15+'
 
     if p.get('type') == 'zubehoer':
-        mass = _spec(p, 'Für') or _spec(p, 'Kompatibel')
-        if not mass:
-            return None
-        return ([mass], [],
-                'Die Angabe ist die Gehäusedicke, gemessen mit aufgesetzter Hülle.')
+        return _zubehoer(p)
 
     # _liste(): worksOn als Zahl oder bool liess den `in`-Test hier mit TypeError
     # abbrechen, und weil verify.py dieses Modul AUFRUFT, starb der ganze Lauf.

@@ -29,11 +29,16 @@ Eigenschaften (dieselben sechs Pflicht-Mechanismen wie P-18):
                   bewertete") werden gegen die Daten nachgerechnet, nicht nur
                   ihre Zahlen. Genau diese Klasse kippte am 30.09. zweimal.
 
+Seit 22.12.2026 zeigt jede Kategorie eine Grafik aus dem Datenkern: Handydicke je Trigger-Set,
+Halterung je Kuehler, Preis je Huelse. Statisches HTML mit CSS, der Wert steht immer als Text
+daneben. verify.py rechnet Dicken-Balken und Huelsenpreise ein zweites Mal.
+
 Aufruf:  python3 scripts/gen_zubehoer_sections.py [--check]
          --check schreibt nichts und endet mit 1, wenn eine Datei abweicht.
          verify.py ruft genau das auf (seit 21.12.2026).
 """
 
+import html
 import json
 import os
 import re
@@ -45,8 +50,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import produktdaten as pd                                    # noqa: E402
 from seitenbau import (absatz, anteil, check_units, die_mz, eur,  # noqa: E402
                        faq_block, faqpage_schema, gross, itemlist_schema, komma,
-                       mz, mz_dativ, spanne, strip_tags, vb, zw, zwn)
+                       mz, mz_dativ, spanne, strip_tags, und_liste, vb, zw, zwn)
 from gen_bestenliste import vollname                         # noqa: E402
+from gen_hubs import _div_ende, card_html                    # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODUCTS = os.path.join(ROOT, 'assets', 'data', 'products.json')
@@ -62,6 +68,9 @@ CSS_END = '<!-- ZUB-CSS:END -->'
 
 # Seiten-CSS nach dem Muster der Marken-Hubs. Nur bestehende Design-Tokens aus
 # style.css; .faq-item/.faq-a/.faq-list sind dort bereits global definiert.
+# Trigger-Grafik: rechtes Ende der Achse in Millimetern, eine Stufe ueber der groessten Angabe.
+ACHSE_MM = 14
+
 CSS = (
     CSS_START + '\n<style>\n'
     '.zub-ext p{color:var(--ink-soft);line-height:1.7;margin-bottom:14px}\n'
@@ -73,6 +82,55 @@ CSS = (
     '.zub-table tr.is-weak td{background:var(--surface-2);color:var(--ink-dim)}\n'
     '.zub-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}\n'
     '.zub-note{color:var(--ink-soft);font-size:.9rem;margin-top:10px}\n'
+    '.zub-keine{background:var(--amber-bg);color:var(--amber)}\n'
+    # Trigger: Balken "Wie dick darf dein Handy sein?" (22.12.2026)
+    '.zub-dick{display:grid;gap:14px;margin:18px 0 12px;padding:18px 18px 16px;background:var(--surface);'
+    'border:1px solid var(--line);border-radius:var(--radius-lg)}\n'
+    '.zub-dick-zeile{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 118px;gap:4px 16px;'
+    'align-items:center}\n'
+    '.zub-dick-name{font-size:14px;line-height:1.35}\n'
+    '.zub-dick-name a,.zub-passt-kopf a{color:var(--blue);text-decoration:underline;'
+    'text-decoration-thickness:1px;text-underline-offset:3px}\n'
+    '.zub-dick-name small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:3px}\n'
+    '.zub-dick-spur{position:relative;height:12px;border-radius:4px;background:var(--bg);overflow:hidden}\n'
+    # Haarlinien bei 5 und 10 mm, aus derselben Konstante wie die Balken und die Achse.
+    + ''.join(f'.zub-dick-spur::{seite}{{content:"";position:absolute;z-index:1;top:0;bottom:0;width:2px;'
+              f'margin-left:-1px;left:{mm / ACHSE_MM * 100:.1f}%;background:var(--surface)}}\n'
+              for seite, mm in (('before', 5), ('after', 10))) +
+    '.zub-dick-balken{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:4px}\n'
+    '.zub-dick-balken.is-offen{border-radius:0 4px 4px 0;'
+    'background:linear-gradient(90deg,transparent,var(--blue) 38%)}\n'
+    '.zub-dick-wert{font-weight:700;color:var(--ink);font-size:14px;white-space:nowrap}\n'
+    '.zub-dick-achse{position:relative;height:18px;font-size:12px;color:var(--ink-soft)}\n'
+    '.zub-dick-achse span{position:absolute;transform:translateX(-50%)}\n'
+    '.zub-dick-achse span:first-child{transform:none}\n'
+    '@media(max-width:640px){.zub-dick-zeile{grid-template-columns:minmax(0,1fr) auto}'
+    '.zub-dick-spur,.zub-dick-achse{grid-column:1/-1;grid-row:2}}\n'
+    # Kuehler: Karten "Welcher Kuehler haelt an deinem Handy?"
+    '.zub-passt{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 12px}\n'
+    '.zub-passt-karte{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);'
+    'padding:16px 16px 14px}\n'
+    '.zub-passt-kopf{display:flex;justify-content:space-between;gap:10px;align-items:baseline;'
+    'padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}\n'
+    '.zub-passt-kopf b{white-space:nowrap;color:var(--ink)}\n'
+    '.zub-passt-liste{list-style:none;margin:0;padding:0;display:grid;gap:9px}\n'
+    '.zub-passt-liste li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:14px;'
+    'line-height:1.45;color:var(--ink)}\n'
+    '.zub-passt-liste small{display:block;color:var(--ink-soft);font-size:12.5px}\n'
+    '.zub-ico{width:22px;height:22px;color:var(--blue)}\n'
+    '.zub-ico.is-ja{color:var(--good)}\n'
+    '.zub-ico.is-nein{color:var(--red)}\n'
+    # Finger Sleeves: Balken "Was kostet eine Huelse?"
+    '.zub-stueck{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:14px}\n'
+    ':where(.zub-stueck) th{text-align:left;padding:9px 0;border-bottom:2px solid var(--line);'
+    'color:var(--ink-soft);font-weight:700;font-size:13px}\n'
+    ':where(.zub-stueck) td{padding:12px 0;border-bottom:1px solid var(--line);vertical-align:middle}\n'
+    '.zub-stueck-name{width:46%;padding-right:14px}\n'
+    '.zub-stueck-name small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:2px}\n'
+    '.zub-stueck-zelle{display:flex;align-items:center;gap:9px}\n'
+    '.zub-stueck-balken{flex:0 0 auto;width:calc((100% - 62px) * var(--g));height:12px;'
+    'background:var(--blue);border-radius:0 4px 4px 0}\n'
+    '.zub-stueck-zahl{white-space:nowrap;font-weight:700;color:var(--ink);font-size:15px}\n'
     '</style>\n' + CSS_END
 )
 
@@ -264,6 +322,63 @@ def tabelle(rows, spalte3, wert3):
     )
 
 
+# Inline-SVG statt Emoji: gleiche Strichstaerke, Farbe aus dem Token, kein Nachladen (§A2).
+ICONS = {
+    'halt': '<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M4 12h4M16 12h4"/>',
+    'kabel': '<path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/>',
+    'strom': '<path d="M13 3 5 13h6l-1 8 9-11h-6z"/>',
+    'ja': '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    'nein': '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+}
+
+
+def icon(art):
+    klasse = 'zub-ico' + (f' is-{art}' if art in ('ja', 'nein') else '')
+    return (f'<svg class="{klasse}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            f'{ICONS[art]}</svg>')
+
+
+def fest(text):
+    """Zahl und Einheit brechen nicht auseinander: "20&nbsp;W", "z.&nbsp;B.", "4,2&nbsp;Sterne"."""
+    text = re.sub(r'(\d) (?=(?:mm|cm|m|W|€|Zoll|Sterne|Stück)\b|€)', r'\1&nbsp;', text)
+    return text.replace('z. B.', 'z.&nbsp;B.')
+
+
+def passt_karten(rows):
+    """Drei Karten: Wie haelt der Kuehler, was liegt bei, an welches Handy passt er. Jede Zeile ist
+    ein Spec-Feld. Fehlt eins der Pflichtfelder, bricht der Lauf ab statt eine halbe Karte zu zeigen."""
+    karten = []
+    for r in rows:
+        zeilen = []
+        for art, titel, feld in (('halt', 'Hält per', 'Montage'), ('kabel', 'Kabel', 'Kabel'),
+                                 ('strom', 'Strom', 'Anschluss'), ('ja', 'Passt an', 'Für'),
+                                 ('nein', 'Passt nicht an', 'Nicht für')):
+            wert = pd.spec(r['p'], feld)
+            if not wert:
+                if feld == 'Nicht für':
+                    continue
+                raise SystemExit(f'FEHLER: {r["slug"]} fuehrt kein Feld "{feld}", die Karte '
+                                 f'"Welcher Kühler hält an deinem Handy?" braucht es')
+            zeilen.append(f'        <li>{icon(art)}<span><small>{titel}</small>{fest(html.escape(wert))}</span></li>')
+        karten.append(
+            '      <div class="zub-passt-karte">\n'
+            f'        <div class="zub-passt-kopf">{link(r)}<b>{eur(r["preis"])}</b></div>\n'
+            '        <ul class="zub-passt-liste">\n' + '\n'.join(zeilen) + '\n        </ul>\n      </div>')
+    return ('    <h3>Welcher Kühler hält an deinem Handy?</h3>\n'
+            '    <p>Das ist die erste Frage vor dem Kauf. Ein Magnet hält nur, wo ein Magnetring oder ein '
+            'Magnetaufkleber sitzt. Eine Klammer hält auch ohne, dafür muss die Breite stimmen.</p>\n'
+            '    <div class="zub-passt">\n' + '\n'.join(karten) + '\n    </div>\n'
+            '    <p class="zub-note">Angaben der Händler auf Amazon.</p>\n')
+
+
+def nur_magnet(row):
+    """Haelt der Kuehler nur per Magnet, gehoert das zu jeder Empfehlung: Ohne Ring haelt er nicht."""
+    if not spec_of(row, 'Montage').startswith('Magnet'):
+        return ''
+    return 'Er hält aber nur per Magnet: Dein Handy braucht einen Magnetring oder einen Magnetaufkleber. '
+
+
 def kuehler_text(rows, L):
     n = len(rows)
     bst, sch = best(rows), schlechtest(rows)
@@ -286,7 +401,7 @@ def kuehler_text(rows, L):
           f'Bewertungen.</p>\n'
         f'    <p>Am besten kommt der {link(bst)} weg: '
         f'{pd.sterne_text(bst["rating"])} aus {pd.anzahl_text(bst["count"])} Bewertungen '
-        f'bei {eur(bst["preis"])}. Er liegt preislich in der Mitte, nicht oben. Wer also '
+        f'bei {eur(bst["preis"])}. {nur_magnet(bst)}Er liegt preislich in der Mitte, nicht oben. Wer also '
         f'nach der Regel "teurer gleich besser" kauft, landet in dieser Kategorie beim '
         f'falschen Gerät.</p>\n'
         f'    <p><strong>Zwei Dinge gelten {"für beide" if n == 2 else "für alle " + zw(n)}:'
@@ -301,11 +416,101 @@ def kuehler_text(rows, L):
         f'beim <a href="{akku["detail"]}">{vollname(akku)}</a>, einem Trigger-Griff für '
         f'{eur(pd.preis_zahl(akku))} aus der '
         f'<a href="/zubehoer/trigger/">Trigger-Kategorie</a>.</p>\n'
+        + passt_karten(rows) +
         f'    <p>Ob sich das überhaupt lohnt, hängt stärker vom Spiel ab als vom Gerät. '
         f'Wir haben das in einem eigenen Artikel auseinandergenommen: '
         f'<a href="/blog/handy-kuehler-sinnvoll/">Handy-Kühler: sinnvoll oder '
         f'Hype?</a></p>\n'
     )
+
+
+def je_stueck(row):
+    """Preis pro Huelse."""
+    return row['preis'] / stueckzahl(row)
+
+
+KARTEN_RASTER = '<div class="grid-auto">'
+KARTEN_HINWEIS = ('<!-- Karten generiert von scripts/gen_zubehoer_sections.py, '
+                  'nicht von Hand editieren -->')
+
+
+# Was auf der Karte steht: das Merkmal, an dem sich das Passen entscheidet, und immer die Bewertung.
+# Hubs und /produkte/ zeigen die ersten drei Merkmale; bei acht der zehn Kühler- und Trigger-Karten fehlten so die Sterne.
+KARTEN_FELDER = {
+    'finger-sleeves': ('Material', 'Set', 'Bew.'),
+    'kuehler': ('Montage', 'Anschluss', 'Bew.'),
+    'trigger': ('Auslöser', 'Buttons', 'Trigger', 'Für', 'Bew.'),
+}
+
+
+def karten_reihenfolge(rows):
+    """Kaufbar vor nicht kaufbar, dann Sterne, dann Zahl der Bewertungen.
+
+    Bis zum 22.12.2026 stand die Reihenfolge von Hand auf den Seiten: der Kuehler mit den wenigsten
+    Sternen auf Platz 2, das nicht empfohlene 40er-Pack vor dem Set mit 4,2 Sternen, der nicht
+    lieferbare Trigger mitten in der Liste."""
+    return sorted(rows, key=lambda r: (r['stock'] != 'ja', -r['rating'], -r['count'], r['slug']))
+
+
+def abzeichen(rows):
+    """{slug: Markup}. Alle drei Abzeichen folgen aus den Daten.
+
+    "#1 Empfehlung" traegt das bestbewertete kaufbare Modell ab der §A6-Schwelle. "Preistipp" gibt es nur,
+    wo eine Stueckzahl den Preis vergleichbar macht: das Set mit dem niedrigsten Preis je Huelse. Bei den
+    Triggern waere es sonst der Aufsatz fuer 10 Euro gewesen, der zwei statt vier Ausloeser hat und nur ohne
+    Huelle haelt. "Keine Empfehlung" steht auf jedem Modell unter der Schwelle (§A6): Die Warnung stand bis
+    dahin nur im Text und in der Tabelle darunter, neben dem Kaufknopf nicht. Vorher stand auf zwei Karten
+    "#1 Bestseller" und "Bestseller": Den Verkaufsrang belegt ein Abzug vom Juli fuer ein Set, fuer das andere
+    nichts."""
+    aus = {r['slug']: '<span class="pcard-badge zub-keine">Keine Empfehlung</span>'
+           for r in rows if r['rating'] < pd.A6_SCHWELLE}
+    gut = [r for r in karten_reihenfolge(rows) if r['stock'] == 'ja' and r['rating'] >= pd.A6_SCHWELLE]
+    if not gut:
+        return aus
+    aus[gut[0]['slug']] = '<span class="pcard-badge badge-top">#1 Empfehlung</span>'
+    rest = [r for r in gut[1:] if stueckzahl(r) and je_stueck(r) < je_stueck(gut[0])]
+    if rest:
+        tipp = min(rest, key=lambda r: (je_stueck(r), r['slug']))
+        aus[tipp['slug']] = '<span class="pcard-badge badge-budget">Preistipp</span>'
+    return aus
+
+
+def karten_setzen(html, rows, key, wo):
+    """Das Kartenraster der Seite neu schreiben, mit derselben Kartenfunktion wie Hubs und /produkte/."""
+    if html.count(KARTEN_RASTER) != 1:
+        raise SystemExit(f'FEHLER: {wo}: {html.count(KARTEN_RASTER)} Kartenraster statt genau eines')
+    a = html.index(KARTEN_RASTER)
+    marken, felder = abzeichen(rows), KARTEN_FELDER[key]
+    for r in rows:
+        zahl = sum(k in felder for k, _v in r['specs'])
+        if zahl != 3:
+            raise SystemExit(f'FEHLER: {wo}: Karte {r["slug"]} zeigt {zahl} statt drei Merkmale ({felder})')
+    karten = ''.join(card_html(r['p'], featured=(i == 0), abzeichen=marken.get(r['slug'], ''), felder=felder)
+                     for i, r in enumerate(karten_reihenfolge(rows)))
+    return (html[:a] + KARTEN_RASTER + '\n      ' + KARTEN_HINWEIS + karten + '\n    </div>'
+            + html[_div_ende(html, a):])
+
+
+def stueck_grafik(rows):
+    """Preis je Huelse als Balken, teuerste zuerst. Zahl und Sterne stehen als Text daneben."""
+    je = sorted(((r['preis'] / stueckzahl(r), r) for r in rows if stueckzahl(r)),
+                key=lambda t: (-t[0], t[1]['preis']))
+    if len(je) != len(rows):
+        raise SystemExit('FEHLER: Ein Sleeve-Set hat keine Stückzahl, die Grafik je Hülse wäre unvollständig')
+    hoch = je[0][0]
+    zeilen = []
+    for wert, r in je:
+        g = f'{wert / hoch:.3f}'.rstrip('0').rstrip('.')
+        zeilen.append(
+            f'      <tr><td class="zub-stueck-name">{link(r)}<small>'
+            + fest(f'{stueckzahl(r)} Stück für {eur(r["preis"])} · {pd.sterne_text(r["rating"])} Sterne')
+            + '</small></td>'
+            f'<td><div class="zub-stueck-zelle"><span class="zub-stueck-balken" style="--g:{g}" '
+            f'aria-hidden="true"></span><span class="zub-stueck-zahl">{komma(wert)}&nbsp;€</span></div></td></tr>')
+    return ('    <h3>Was kostet eine Hülse?</h3>\n'
+            '    <table class="zub-stueck">\n'
+            '      <thead><tr><th class="zub-stueck-name" scope="col">Set</th><th scope="col">Preis pro Hülse</th>'
+            '</tr></thead>\n      <tbody>\n' + '\n'.join(zeilen) + '\n      </tbody>\n    </table>\n')
 
 
 def sleeves_text(rows, L, alle):
@@ -365,6 +570,7 @@ def sleeves_text(rows, L, alle):
         f'{eur(gs["preis"])} für {stueckzahl(gs)} Hülsen, also '
         f'{komma(pro[gs["slug"]])} Euro je Stück, bei '
         f'{pd.sterne_text(gs["rating"])}.</p>\n'
+        + stueck_grafik(rows)
         + absatz(
             (f'{gross(anteil(len(schw), n, "Sets"))} '
              f'{vb(len(schw), "liegt", "liegen")} unter {komma(3.8, 1)} Sternen. '
@@ -382,23 +588,6 @@ def trigger_text(rows, L):
     teu, gue = teuerst(rows), guenstigst(rows)
     schw = schwache(rows)
     weg = nicht_kaufbar(rows)
-    handy, tablet, ohne = handydicken(rows)
-    tief, hoch, hoch_set = dicken_spanne(handy)
-    obergrenze_satz = obergrenze(handy, hoch_set)
-    tablet_satz = (f' {gross(mz(len(tablet), "Set", "Sets"))} '
-                   f'{vb(len(tablet), "nennt", "nennen")} statt einer Handydicke eine '
-                   f'Tablet-Angabe.') if tablet else ''
-    # "darunter" setzt mehrere voraus; bei genau einem Set heisst es "und zwar".
-    zusatz = ('' if best(rows) not in ohne else
-              ', und zwar beim bestbewerteten' if len(ohne) == 1 else
-              ', darunter beim bestbewerteten')
-    ohne_satz = (f' Bei {mz_dativ(len(ohne), "Set", "Sets")} steht in unseren Daten gar '
-                 f'keine Maßangabe{zusatz}.') if ohne else ''
-    # Ohne Tablet-Fall und ohne Luecke gibt es nichts zu beklagen.
-    # NICHT `lage` nennen: so hiess die lokale Variable zuerst und hat die Funktion
-    # `lage()` aus dem Modulkopf verdeckt. Ein Namensstreit, der erst beim Lauf auffiel.
-    datenlage = ('und hier ist unsere Datenlage lückenhaft'
-                 if (tablet or ohne) else 'und unsere Daten decken das ab')
     vier = [r for r in rows if ausloeser(r) == 4]
     zwei = [r for r in rows if ausloeser(r) == 2]
     return (
@@ -422,13 +611,7 @@ def trigger_text(rows, L):
         + (' Zwei reichen, wenn nur Schießen und Zielen auf die Schultern wandern '
            'sollen.' if zwei else '')
         + '</p>\n'
-        f'    <p><strong>Die Handydicke entscheidet, ob das Set überhaupt passt</strong>, '
-        f'{datenlage}: {gross(anteil(len(handy), n, "Sets"))} '
-        f'{vb(len(handy), "nennt", "nennen")} eine Handydicke, die Angaben '
-        f'reichen von {tief} bis {hoch} Millimetern. {obergrenze_satz}'
-        f'{tablet_satz}{ohne_satz} Miss dein Handy mit Hülle nach, bevor du bestellst: '
-        f'Eine dicke Schutzhülle ist der häufigste Grund, warum ein Aufsatz nicht '
-        f'greift.</p>\n'
+        + dicken_grafik(rows)
         + (f'    <p>{gross(anteil(len(schw), n, "Sets"))} '
            f'{vb(len(schw), "liegt", "liegen")} unter {komma(3.8, 1)} Sternen und '
            f'{vb(len(schw), "ist", "sind")} deshalb in der Tabelle grau '
@@ -440,39 +623,13 @@ def trigger_text(rows, L):
     )
 
 
-def obergrenze(handy, hoch_set):
-    """Der Nebensatz zur groessten Spanne.
-
-    Gehoert sie einem Set, das man nicht bestellen kann, sagt der Satz das und nennt
-    die Grenze unter den lieferbaren. Sonst nennt er nur das Set. Das ersetzt ein
-    Gate, das vorher strenger war als der Text selbst und beim naechsten
-    Lieferstatus-Wechsel rot geworden waere, obwohl der Satz sich schon richtig
-    umgeschrieben haette (Pruefbericht 01.11., Hinweis 2).
-    """
-    if hoch_set['stock'] == 'ja':
-        return f'Die größte Spanne hat der {link(hoch_set)}.'
-    lieferbar = [b for _a, b, r in handy if r['stock'] == 'ja']
-    if not lieferbar:
-        return (f'Die Obergrenze gehört zum {link(hoch_set)}, der {lage(hoch_set)} '
-                f'ist; unter den lieferbaren Sets nennt keines eine Handydicke.')
-    return (f'Die Obergrenze gehört allerdings zum {link(hoch_set)}, der '
-            f'{lage(hoch_set)} ist; unter den lieferbaren Sets endet die Reihe bei '
-            f'{max(lieferbar)} Millimetern.')
-
-
 def handydicken(rows):
-    """Wer nennt eine Handydicke, wer eine Tablet-Dicke, wer gar nichts.
+    """(handy, tablet, ohne): wer eine Handydicke nennt, wer eine Tablet-Dicke, wer gar nichts.
 
-    Die erste Fassung hiess `dickenspanne()` und gab nur (min, max) zurueck. Daraus
-    wurde der Satz "die Angaben unserer sieben Sets reichen von 3 bis 13 Millimetern"
-    -- und der war dreifach falsch: Nur vier Sets nennen ueberhaupt eine Handydicke,
-    eines nennt eine TABLET-Dicke, und zwei nennen gar nichts, darunter ausgerechnet
-    das bestbewertete. Ein Schweigen im Datenkern ist kein Beleg (§A5), und die alte
-    Fassung hat es als einen gelesen.
-
-    Dazu kam ein stiller Filter: `w <= 30` sollte Zoll-Angaben fernhalten und haette
-    einen echten 33-mm-Grip beim naechsten Abgleich lautlos verschluckt. Jetzt
-    entscheidet das FELD ueber die Art der Angabe, nicht die Groesse der Zahl.
+    `handy` traegt (Untergrenze oder None, Obergrenze, "unter"?, Zeile). Das Feld entscheidet ueber
+    die Art der Angabe, nicht die Groesse der Zahl. Ein Haendler, der nur "bis 11mm" schreibt, nennt
+    keine Untergrenze: Dann steht hier None und auf der Seite "bis 11 mm". Die Fassung bis zum
+    22.12.2026 las aus "bis 11mm" die Spanne 11 bis 11.
     """
     handy, tablet, ohne = [], [], []
     for r in rows:
@@ -482,26 +639,100 @@ def handydicken(rows):
             continue
         # Ein Feld, das BEIDES nennt ("Smartphone/Tablet 5-13mm"), traegt eine
         # Handy-Angabe und gehoert nicht in den Tablet-Topf -- sonst faellt die
-        # Handy-Angabe stillschweigend aus der Spanne.
+        # Handy-Angabe stillschweigend aus der Grafik.
         if re.search(r'(?i)tablet|ipad', feld) \
                 and not re.search(r'(?i)smartphone|handy|phone', feld):
             tablet.append(r)
             continue
-        werte = [int(x) for x in re.findall(r'(\d+)\s*(?:–|-|bis|mm)', feld)]
-        if not werte:
+        m = re.fullmatch(r'\D*?(?:(\d+)\s*(?:–|-|bis)\s*(\d+)|(bis|unter|<)\s*(\d+))\s*mm', feld)
+        if not m:
             raise SystemExit(f'FEHLER: "{feld}" nennt keine lesbare Millimeter-Angabe '
                              f'({r["slug"]}) -- Text und Gate muessen angepasst werden')
-        handy.append((min(werte), max(werte), r))
+        if m.group(1):
+            handy.append((int(m.group(1)), int(m.group(2)), False, r))
+        else:
+            handy.append((None, int(m.group(4)), m.group(3) != 'bis', r))
     if not handy:
         raise SystemExit('FEHLER: kein einziges Set nennt eine Handydicke')
     return handy, tablet, ohne
 
 
-def dicken_spanne(handy):
-    """(kleinste Untergrenze, groesste Obergrenze, Set mit der Obergrenze)."""
-    tief = min(a for a, _b, _r in handy)
-    hoch = max(handy, key=lambda t: t[1])
-    return tief, hoch[1], hoch[2]
+def dicke_text(tief, hoch, unter):
+    if tief is not None:
+        return f'{tief} bis {hoch}&nbsp;mm'
+    return f'{"unter" if unter else "bis"} {hoch}&nbsp;mm'
+
+
+def huelle_art(row):
+    """'zaehlt', 'ab' oder '' (der Haendler sagt nichts). Ein dritter Wert ist ein Abbruch."""
+    wert = pd.spec(row['p'], 'Hülle')
+    if not wert:
+        return ''
+    if wert.startswith('zählt zur Dicke mit'):
+        return 'zaehlt'
+    if wert.startswith('muss ab'):
+        return 'ab'
+    raise SystemExit(f'FEHLER: Hülle "{wert}" ({row["slug"]}) kennt der Text nicht')
+
+
+HUELLE_CHIP = {'zaehlt': 'Hülle zählt mit', 'ab': 'Hülle muss ab', '': 'zur Hülle keine Angabe'}
+
+
+def huellen_satz(handy):
+    """"Bei vier Sets zählt die Hülle zur Dicke mit, beim … muss sie ab." Es zaehlen nur die Sets mit
+    Handydicke, also die in der Grafik. Mengen ohne Treffer entfallen."""
+    z = {k: [r for _t, _h, _u, r in handy if huelle_art(r) == k] for k in HUELLE_CHIP}
+    wer = lambda gr: (f'beim {link(gr[0])}' if len(gr) == 1 else f'bei {mz_dativ(len(gr), "Set", "Sets")}')
+    teile = []
+    if z['zaehlt']:
+        teile.append(f'{wer(z["zaehlt"])} zählt die Hülle laut Händler zur Dicke mit')
+    if z['ab']:
+        teile.append(f'{wer(z["ab"])} muss sie ab')
+    if z['']:
+        teile.append(f'{wer(z[""])} steht dazu nichts im Angebot')
+    return gross(und_liste(teile)) + '.'
+
+
+def dicken_grafik(rows):
+    """Balken je Set auf einer Achse von 0 bis 14 mm. Eine Farbe, der Wert steht als Text daneben."""
+    handy, tablet, ohne = handydicken(rows)
+    if max(h for _t, h, _u, _r in handy) >= ACHSE_MM:
+        raise SystemExit('FEHLER: Eine Handydicke reicht bis ans Ende der Achse, ACHSE_MM erhöhen')
+    if ohne:
+        raise SystemExit(f'FEHLER: {[r["slug"] for r in ohne]} nennt weder Handy- noch Tablet-Dicke, '
+                         f'die Grafik zeigt sonst nicht alle Sets')
+    proz = lambda mm: f'{mm / ACHSE_MM * 100:.1f}'.rstrip('0').rstrip('.')
+    zeilen = []
+    for tief, hoch, unter, r in sorted(handy, key=lambda t: (-t[1], t[2], t[3]['stock'] != 'ja', t[0] or 0,
+                                                             t[3]['preis'])):
+        zusatz = HUELLE_CHIP[huelle_art(r)] + ('' if r['stock'] == 'ja' else f' · {lage(r)}')
+        offen = tief is None
+        zeilen.append(
+            '      <div class="zub-dick-zeile">'
+            f'<div class="zub-dick-name">{link(r)}<small>{zusatz}</small></div>'
+            f'<div class="zub-dick-spur" aria-hidden="true"><span class="zub-dick-balken{" is-offen" if offen else ""}" '
+            f'style="left:{proz(tief or 0)}%;width:{proz(hoch - (tief or 0))}%"></span></div>'
+            f'<div class="zub-dick-wert">{dicke_text(tief, hoch, unter)}</div></div>')
+    marken = ''.join(f'<span style="left:{proz(m)}%">{m}{" mm" if m else ""}</span>' for m in (0, 5, 10))
+    zeilen.append('      <div class="zub-dick-zeile" aria-hidden="true"><div class="zub-dick-name"></div>'
+                  f'<div class="zub-dick-achse">{marken}</div><div class="zub-dick-wert"></div></div>')
+    tab = ''
+    if tablet:
+        teile = []
+        for r in tablet:
+            m = re.fullmatch(r'Tablet/iPad <(\d+)mm', spec_of(r, 'Für'))
+            zoll = pd.spec(r['p'], 'Displaygröße')
+            if not m or not zoll:
+                raise SystemExit(f'FEHLER: {r["slug"]}: Tablet-Angabe nicht lesbar')
+            teile.append(f'{link(r)} für Tablets von {fest(zoll)}, die dünner als {m.group(1)} Millimeter sind')
+        tab = f' Nicht in der Grafik: der {und_liste(teile)}.'
+    offen_satz = (' Läuft ein Balken nach links aus, nennt der Händler keine Untergrenze.'
+                  if any(t is None for t, _h, _u, _r in handy) else '')
+    return ('    <h3>Wie dick darf dein Handy sein?</h3>\n'
+            '    <p>Daran entscheidet sich, ob ein Set überhaupt passt. Miss dein Handy, bevor du bestellst. '
+            f'{huellen_satz(handy)}</p>\n'
+            '    <div class="zub-dick">\n' + '\n'.join(zeilen) + '\n    </div>\n'
+            f'    <p class="zub-note">Angaben der Händler auf Amazon.{offen_satz}{tab}</p>\n')
 
 
 def passiv(rows):
@@ -510,7 +741,7 @@ def passiv(rows):
     out = []
     for r in rows:
         # Zwei Schreibweisen im Datenkern: die Bauart steht entweder als WERT unter
-        # "Typ" ("USB-Kontakte", "Kapazitiv", "Mechanisch/Silikon") oder als eigenes
+        # "Typ" ("Kapazitiv", "Mechanisch/Silikon", "Mechanisch (wie Maustasten)") oder als eigenes
         # FELD "Kontakte" mit dem Wert "vergoldet". Die erste Fassung las nur Werte
         # und hat die beiden Sets mit Kontakte-Feld übersehen.
         if re.search(r'(?i)mechanisch|kapazitiv|kontakt', spec_of(r, 'Typ')) \
@@ -529,20 +760,6 @@ def ausloeser(row):
             if m:
                 return int(m.group(1))
     return None
-
-
-def dickenspanne(rows):
-    """Kleinste und groesste Millimeter-Angabe ueber alle Kompatibilitaets-Specs."""
-    werte = []
-    for r in rows:
-        for k, v in r['specs']:
-            if k.startswith(('Für', 'Kompatibel')):
-                werte += [int(x) for x in re.findall(r'(\d+)\s*(?:–|-|bis|mm|Zoll)', v)
-                          if 'Zoll' not in v[v.find(x):v.find(x) + 8]]
-    werte = [w for w in werte if w <= 30]        # Zoll-Angaben sind keine Millimeter
-    if not werte:
-        raise SystemExit('FEHLER: keine Dicken-Angabe in den Trigger-Specs gefunden')
-    return min(werte), max(werte)
 
 
 def hub_text(alles, L):
@@ -606,6 +823,7 @@ def kategorie_tabelle(alles):
 
 def faqs_kuehler(rows, L):
     bst, teu = best(rows), teuerst(rows)
+    watt = re.search(r'über (\d+) W', spec_of(bst, 'Anschluss'))
     schw = schwache(rows)
     fragen = [
         ('Bringt ein Handy-Kühler wirklich etwas?',
@@ -617,7 +835,7 @@ def faqs_kuehler(rows, L):
         ('Welcher Handy-Kühler ist der beste?',
          f'Nach der Bewertungslage in dieser Kategorie führt der '
          f'{bst["name"]} mit {pd.sterne_text(bst["rating"])} Sternen aus '
-         f'{pd.anzahl_text(bst["count"])} Bewertungen bei {eur(bst["preis"])}. Der '
+         f'{pd.anzahl_text(bst["count"])} Bewertungen bei {eur(bst["preis"])}. {nur_magnet(bst)}Der '
          f'teuerste Kühler bei uns ist nicht der beste: Der {teu["name"]} kostet '
          f'{eur(teu["preis"])} und steht bei {pd.sterne_text(teu["rating"])}.'),
         ('Peltier oder Lüfter: Was ist der Unterschied?',
@@ -632,9 +850,10 @@ def faqs_kuehler(rows, L):
          f'{vb(len(rows), "hängt", "hängen")} während des Spielens am USB-Kabel, und '
          f'{zwn(len(ohne_akku_belegt(rows)))} von ihnen '
          f'{vb(len(ohne_akku_belegt(rows)), "nennt", "nennen")} ausdrücklich, dass kein '
-         f'eigener Akku verbaut ist. Wie viel Leistung die Quelle liefern muss, steht in '
-         f'den Daten des jeweiligen Modells: beim {bst["name"]} '
-         f'{spec_of(bst, "Anschluss")}.'),
+         f'eigener Akku verbaut ist.'
+         + (f' Für volle Leistung nennt der Hersteller beim {bst["name"]} mehr als {watt.group(1)} Watt. '
+            f'Laut einer Rezension läuft er auch an einer Powerbank.'
+            if watt and bst['slug'] == 'black-shark-funcooler' else '')),
     ]
     if schw:
         fragen.append(
@@ -672,15 +891,16 @@ def faqs_sleeves(rows, L, alle):
          f'Zwei pro Hand, also vier für die 4-Finger-Steuerung. Die Sets reichen von '
          f'{min(stueckzahl(r) for r in rows if stueckzahl(r))} bis '
          f'{stueckzahl(gross)} Stück. Gekauft wird also Vorrat, nicht Bedarf. '
-         'Sie verschleißen und sind Verbrauchsmaterial.'),
+         'Wie lange eine Hülse hält, geht in den Rezensionen weit auseinander: von ein paar '
+         'Tagen bis zu einem halben Jahr.'),
     ]
 
 
 def faqs_trigger(rows, L):
     bst, teu = best(rows), teuerst(rows)
     zwei = [r for r in rows if ausloeser(r) == 2]
-    handy, tablet, ohne = handydicken(rows)
-    tief, hoch, hoch_set = dicken_spanne(handy)
+    handy, tablet, _ohne = handydicken(rows)
+    grenzen = [h for _t, h, _u, _r in handy]
     weg = nicht_kaufbar(rows)
     fragen = [
         ('Sind Trigger in PUBG Mobile erlaubt?',
@@ -694,23 +914,15 @@ def faqs_trigger(rows, L):
          f'{vb(len(passiv(rows)), "überträgt", "übertragen")} den Druck laut Datenblatt '
          f'rein mechanisch, kapazitiv oder über Kontakte: aufstecken, fertig, ohne '
          f'Kopplung. {gross(mz(len(rows) - len(passiv(rows)), "Set", "Sets"))} '
-         f'{vb(len(rows) - len(passiv(rows)), "nennt", "nennen")} darüber hinaus eigene '
-         f'Technik, nämlich der {bst["name"]} einen '
-         f'Lüfter mit Akku und der {teu["name"]} ein Schnellfeuer in '
-         f'{spec_of(teu, "Schnellfeuer")}.'),
+         f'{vb(len(rows) - len(passiv(rows)), "hat", "haben")} einen Akku: Der '
+         f'{bst["name"]} lädt damit auch dein Handy. Beim {teu["name"]} braucht ihn die linke '
+         f'Hälfte. Ist er leer, funktioniert sie nicht.'),
         ('Passen Trigger an jedes Handy?',
-         f'Nein, die Dicke entscheidet'
-         + (', und unsere Daten decken das nicht lückenlos ab' if (tablet or ohne)
-            else '')
-         + f': {gross(anteil(len(handy), len(rows), "Sets"))} '
-         f'{vb(len(handy), "nennt", "nennen")} eine Handydicke, sie reichen von {tief} '
-         f'bis {hoch} Millimetern. {obergrenze(handy, hoch_set)}'
-         + (f' {gross(mz(len(tablet), "Set", "Sets"))} '
-            f'{vb(len(tablet), "nennt", "nennen")} eine Tablet-Angabe.' if tablet else '')
-         + (f' {gross(mz(len(ohne), "Set", "Sets"))} '
-            f'{vb(len(ohne), "nennt", "nennen")} gar keine.' if ohne else '')
-         + ' Miss dein Handy mit Hülle, nicht ohne: Eine dicke Schutzhülle ist der '
-           'häufigste Grund, warum ein Aufsatz nicht greift.'),
+         f'Nein, die Dicke entscheidet. {gross(anteil(len(handy), len(rows), "Sets"))} '
+         f'{vb(len(handy), "nennt", "nennen")} eine Obergrenze fürs Handy, je nach Set '
+         f'{min(grenzen)} bis {max(grenzen)} Millimeter'
+         + (f', {zwn(len(tablet))} {vb(len(tablet), "ist", "sind")} für Tablets gebaut' if tablet else '')
+         + f'. {huellen_satz(handy)} Miss dein Handy so, wie du damit spielen willst.'),
         ('Welcher Trigger ist der beste?',
          f'Der {bst["name"]}: {pd.sterne_text(bst["rating"])} Sterne aus '
          f'{pd.anzahl_text(bst["count"])} Bewertungen bei {eur(bst["preis"])}. Das '
@@ -724,9 +936,9 @@ def faqs_trigger(rows, L):
         fragen.insert(3, (
             'Zwei oder vier Auslöser?',
             f'Vier, wenn du die 6-Finger-Steuerung lernen willst. Zwei reichen, wenn '
-            f'nur Schießen und Zielen auf die Schultern sollen. Vier Auslöser '
-            f'{vb(len(rows) - len(zwei), "hat", "haben")} '
-            f'{anteil(len(rows) - len(zwei), len(rows), "unserer Trigger-Sets")}.'))
+            f'nur Schießen und Zielen auf die Schultern sollen. '
+            f'{gross(zwn(len(rows) - len(zwei)))} unserer {zw(len(rows))} Trigger-Sets '
+            f'{vb(len(rows) - len(zwei), "hat", "haben")} vier Auslöser.'))
     return fragen
 
 
@@ -919,29 +1131,27 @@ def check_claims(alles, L):
     if len(vier) <= len(zwei):
         f.append('Trigger: vier Auslöser sind nicht mehr die Regel im Sortiment')
 
-    # Trigger: die Dicken-Aussage nennt drei Mengen und eine Obergrenze. Alle vier
-    # Teile werden gemessen, weil der Satz vorher aus einem Schweigen eine Zusage
-    # gemacht hat (Pruefbericht 01.11., Blocker 3).
+    # Trigger: Die Grafik zeigt jedes Set, das eine Handydicke nennt, das Tablet-Set steht
+    # darunter. Ein Schweigen im Datenkern ist keine Zusage (Pruefbericht 01.11., Blocker 3).
     handy, tablet, ohne = handydicken(tri)
     if len(handy) + len(tablet) + len(ohne) != len(tri):
         f.append('Trigger: die Dicken-Zuordnung deckt nicht mehr alle Sets ab')
-    # Keine Gates auf die drei Mengenstaerken: Substantiv und Verb kommen aus `mz()`
-    # und `vb()`, der Zusatz "darunter beim bestbewerteten" steht unter Bedingung, und
-    # fehlende Mengen lassen ihren Satz ganz weg. Ein Gate haette hier nur die
-    # naechste korrekte Datenpflege blockiert (Pruefbericht 01.11., Blocker 1).
-    # Kein Gate auf die Lieferbarkeit der Obergrenze: `obergrenze()` schreibt den
-    # Nebensatz aus der Datenlage und deckt alle drei Faelle ab.
+    # Keine Gates auf die Mengenstaerken: Substantiv und Verb kommen aus `mz_dativ()` und
+    # `vb()`, und fehlende Mengen lassen ihren Satzteil weg (Pruefbericht 01.11., Blocker 1).
+    # Fehlt einem Set jede Dicken-Angabe, bricht `dicken_grafik()` ab.
 
-    # Trigger: "fuenf uebertragen passiv, zwei nennen eigene Technik"
+    # Trigger: "fuenf uebertragen passiv, zwei haben einen Akku"
     pas = passiv(tri)
     rest_tri = [r for r in tri if r not in pas]
     if {r['slug'] for r in rest_tri} != {best(tri)['slug'], teuerst(tri)['slug']}:
         f.append(f'Trigger: die beiden Sets mit eigener Technik sind nicht mehr das '
                  f'bestbewertete und das teuerste, sondern '
                  f'{[r["slug"] for r in rest_tri]}')
-    if not spec_of(teuerst(tri), 'Schnellfeuer'):
-        f.append('Trigger: das teuerste Set nennt kein Schnellfeuer mehr, der Satz '
-                 'über seine eigene Technik trägt nicht')
+    if pd.spec(teuerst(tri)['p'], 'Strom') != 'linke Hälfte mit Akku':
+        f.append('Trigger: beim teuersten Set steht der Akku der linken Hälfte nicht mehr in '
+                 'den Daten, die Antwort zu Bluetooth und Akku trägt nicht')
+    if 'Powerbank' not in best(tri)['claim'] or 'Akku' not in spec_of(best(tri), 'Extra'):
+        f.append('Trigger: das bestbewertete Set lädt laut Datenkern kein Handy mehr')
 
     # Sleeves: der Text nennt jetzt den Zweitplatzierten mit Zahl
     rang = sorted(alle, key=lambda r: -r['count'])
@@ -1000,7 +1210,8 @@ def block_fuer(key, alles, L, html, canonical):
         if key == 'kuehler':
             txt, faqs = kuehler_text(rows, L), faqs_kuehler(rows, L)
             h2 = 'Handy-Kühler kaufen: Darauf kommt es an'
-            spalte, wert = 'Typ', lambda r: spec_of(r, 'Typ')
+            # "Typ" sagte dreimal Peltier. Wie der Kuehler haelt, unterscheidet sie wirklich.
+            spalte, wert = 'Hält per', lambda r: spec_of(r, 'Montage')
             # Der Text nennt den AK77 als einzige Kuehlung mit Akku: seine Zahlen
             # muessen deshalb im Drift-Gate erlaubt sein.
             extra = [L_zeile(L, 'ozkak-trigger-set')]
@@ -1047,6 +1258,11 @@ def apply_to_file(path, key, alles, L):
     #    Einfuegemuster und muss mit weg, sonst waechst die Datei bei jedem Lauf.
     html = re.sub(re.escape(START) + r'.*?' + re.escape(END) + r'\n?', '', html, flags=re.S)
     html = re.sub(re.escape(CSS_START) + r'.*?' + re.escape(CSS_END) + r'\n?', '', html, flags=re.S)
+
+    # 1b. Produktkarten der Kategorie. Steht vor Schritt 3, weil die ItemList die Reihenfolge der
+    #     sichtbaren Karten uebernimmt.
+    if key != 'hub':
+        html = karten_setzen(html, alles[key], key, os.path.relpath(path, ROOT))
 
     # 2. Seiten-CSS vor </head>
     if '</head>' not in html:

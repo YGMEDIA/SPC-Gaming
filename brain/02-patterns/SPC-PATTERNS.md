@@ -664,8 +664,19 @@ Klasse gewinnt. Soll ein Baustein an einem Ort anders aussehen, nennt die Regel 
 **Gate:** `scripts/stil_pruefung.py`, Frage 2. Ein Befund heißt fast immer: Ort in `:where()`.
 **Gesetze:** §A7.
 
+## P-21 · Abzug-Bindung-Pattern [bewiesen 22.12.2026]
+**Wann:** Eine Aussage über ein Produkt stammt aus einem Abzug: Bauform, Maß, Lieferumfang, Gerät, Foto.
+**Form:** Eine Tabelle im Prüfskript, je Produkt mit ASIN und den abgeschriebenen Werten. Der Datenkern wird
+dagegen geprüft, die Seiten gegen den Datenkern. Wechselt die ASIN, wird es laut.
+**Grafiken und Ranglisten** rechnet das Prüfskript selbst noch einmal, ohne den Generator zu importieren. Sonst
+bestätigt der Generator seinen eigenen Fehler.
+**Nicht so:** den Datenkern aus dem Prüfskript füllen oder umgekehrt. Beide werden von Hand aus dem Abzug
+geschrieben, das ist der Sinn.
+**Vorlagen:** `_LISTING` in `verify.py` (Controller), `LISTING` in `scripts/zubehoer_pruefung.py` (Zubehör).
+**Gesetze:** §A5.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.1 · 2026-12-22*
+*SPC Pattern-Katalog v6.2 · 2026-12-22*

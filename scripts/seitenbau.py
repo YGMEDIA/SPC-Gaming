@@ -281,7 +281,7 @@ def masse(text):
     Enden. Ohne diese Zeile waere die Obergrenze aus den Trigger-Specs unbelegt und
     das Gate haette den eigenen, korrekten Satz rot gemacht.
     """
-    t = re.sub(r'<[^>]+>', ' ', text).lower().replace('\u2009', ' ')
+    t = re.sub(r'<[^>]+>', ' ', text).lower().replace('\u2009', ' ').replace('&nbsp;', ' ')
     zahl = r'(\d+(?:[.,]\d+)?)'
     wort = r'([a-zäöüß°%]{1,12})'
     paare = set()

@@ -77,6 +77,7 @@ KURZ = {
     'Ozkak L1R1-Aufsatz': 'ozkak-mini-portable',
     'Ouligay-30er-Pack': 'ouligay-sleeves', 'Ouligay': 'ouligay-sleeves',
     'RISOKA-Set': 'risoka-finger-sleeves', 'RXKFIGX-Pack': 'rxkfigx-sleeves',
+    'Jremreo': 'magnet-peltier-cooler', 'Toaluea': 'toaluea-trigger-joystick',
 }
 ALIAS = dict(KURZ)
 for p in items:

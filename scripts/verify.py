@@ -5569,6 +5569,96 @@ VERBOTEN = [
      'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
     ('Ja, uneingeschränkt. Sie verändern keine Eingaben', 'blog/finger-sleeves-sinnvoll/index.html',
      'dafuer gibt es keinen Beleg (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('Größen fallen klein aus', 'scripts/gen_content.py',
+     'es gibt nur eine Groesse; eine Rezension nennt sie zu klein, eine passend (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('bester Stückpreis', 'scripts/gen_content.py',
+     'das RXKFIGX-Pack kostet je Huelse weniger (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('fährt mit diesem Pack am günstigsten', 'scripts/gen_content.py',
+     'das RXKFIGX-Pack kostet je Huelse weniger (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('leiern schneller aus als Marken-Sets', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('gilt als etwas langlebiger und hygienischer', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Handwäsche mit mildem Waschmittel ist unproblematisch', 'scripts/gen_content.py',
+     'kein Listing und keine Rezension sagt etwas zum Waschen (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Kein anderes Sleeve-Set im deutschen Markt', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('halten bei täglicher Nutzung mehrere Monate', 'scripts/gen_content.py',
+     'eine Rezension nennt fast ein halbes Jahr bei zwei bis sieben Stunden pro Woche (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Polyester ist Silber- und Carbonfaser hier schlicht unterlegen', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Polyester leitet schlechter als Silber-/Carbonfaser', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('verstellbar für jede Fingergröße', 'produkte/index.html',
+     'an den Huelsen laesst sich nichts verstellen (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Silberfasern verbessern die Touchscreen-Präzision', 'blog/finger-sleeves-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('das funktioniert auf jedem kapazitiven Touchscreen', 'blog/finger-sleeves-sinnvoll/index.html',
+     'eine Rezension aus Italien berichtet das Gegenteil (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Sie sind waschbar, verlieren aber mit der Zeit', 'blog/finger-sleeves-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Waschen verlängert die Lebensdauer', 'blog/finger-sleeves-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Im Zweifel eine Nummer enger wählen', 'blog/finger-sleeves-sinnvoll/index.html',
+     'keins der vier Sets hat eine Groessenwahl (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Einen kleineren, aber messbaren Effekt: Die Reibung auf dem Glas sinkt', 'blog/finger-sleeves-sinnvoll/index.html',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Alle getesteten Modelle findest du in der', 'blog/finger-sleeves-sinnvoll/index.html',
+     'wir testen nicht selbst, wir werten Angaben und Rezensionen aus'),
+    ('passen immer und jedem', 'geschenke/index.html',
+     'laut Rezensionen zu klein, zu eng oder zu locker (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('passen jedem und lösen ein echtes Problem', 'blog/geschenke-fuer-mobile-gamer/index.html',
+     'laut Rezensionen zu klein, zu eng oder zu locker (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('MagSafe + Clip', 'scripts/gen_content.py',
+     'der FunCooler 6 hat keine Klammer, er haelt nur per Magnet (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('per MagSafe oder Clip', 'scripts/gen_content.py',
+     'der FunCooler 6 hat keine Klammer, er haelt nur per Magnet (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Netzteil ≥20W', 'zubehoer/handy-kuehler/index.html',
+     'der Hersteller nennt mehr als 20 Watt fuer die beste Leistung, nicht als Pflicht (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Benötigt zwingend ≥20W', 'scripts/gen_content.py',
+     'der Hersteller nennt mehr als 20 Watt fuer die beste Leistung, nicht als Pflicht (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('bleibt das Handy auch nach Stunden leistungsstabil', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('MagSafe-Montage (iPhone) + Clip-Option', 'scripts/gen_content.py',
+     'unser Listing ist die Android-Ausfuehrung mit Klammern, die iPhone-Version ist ein eigener Artikel (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('per Klemm-Mechanik an praktisch jedem Smartphone', 'scripts/gen_content.py',
+     'der Hersteller nennt Android und 67 bis 88 mm Breite (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('hält Flaggschiff-Handys auch in langen Sessions unter der Drossel-Grenze', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('kühlt mindestens gleichwertig', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('MagSafe-Halterung und App-Steuerung', 'blog/handy-kuehler-sinnvoll/index.html',
+     'ohne Magnetring haelt der FunCooler 6 nicht, das gehoert zur Empfehlung (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Peltier-Kühler, Lüfterkühler und MagSafe', 'zubehoer/handy-kuehler/index.html',
+     'alle drei Kuehler bei uns arbeiten mit Peltier-Element'),
+    ('Teure Peltier-Kühler bieten mehr', 'zubehoer/handy-kuehler/index.html',
+     'der teuerste Kuehler bei uns ist der am schlechtesten bewertete'),
+    ('mit dünner Hülle klappt das meist noch', 'scripts/gen_content.py',
+     'zur Huelle sagt das Listing von RISOKA nichts (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('die beigelegten Polster', 'scripts/gen_content.py',
+     'dem AK77 liegen laut Listing keine Polster bei (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('USB-Kontakte', 'produkte/index.html',
+     'der kleine Ozkak arbeitet mechanisch und hat keinen USB-Anschluss (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('das verhindert Korrosion', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Wer sich die 10 Minuten nimmt, ist danach zufrieden', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('die Klemmen wirken einfacher als beim Ozkak-Pendant', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Abstriche in der Verarbeitungskonstanz', 'scripts/gen_content.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Schnellfeuer mit 5 einstellbaren Stufen', 'scripts/gen_content.py',
+     'Stufe 1 ist der normale Schuss, Schnellfeuer sind die Stufen 2 bis 5 (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Dicke Hüllen musst du abnehmen (max. ~10 mm', 'scripts/gen_content.py',
+     'zur Huelle sagt das Listing nichts, zwei Kaeufer lassen sie dran (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('die kapazitive Übertragung funktioniert durch übliche Schutzschichten', 'blog/trigger-erlaubt-pubg/index.html',
+     'das haengt vom Set ab, die Listings nennen verschiedene Grenzen (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Gute Modelle nicht: Kontaktflächen und Klemmen sind gummiert', 'blog/trigger-erlaubt-pubg/index.html',
+     'eine Rezension zum AK77 berichtet von Kratzern am Rahmen ohne Huelle (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Eine dicke Schutzhülle ist der häufigste Grund', 'scripts/gen_zubehoer_sections.py',
+     'dafuer gibt es keinen Beleg (brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md)'),
+    ('Alle modernen Clip-Controller nutzen diesen Anschluss', 'controller/ios/index.html',
+     'mehrere Modelle bei uns verbinden sich nur per Bluetooth'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -7314,6 +7404,19 @@ try:
     _spielregeln()
 except Exception as _e:                                       # pragma: no cover
     err(f'§A6: scripts/spielregeln.py brach ab, Aussagen über Spielregeln sind UNGEPRUEFT: {type(_e).__name__}: {_e}')
+
+# ---------- §A5/§A6 · Zubehoer gegen sein Listing und gegen die fertige Seite (22.12.2026) ----------
+# Zwei Trigger zeigten seit ihrer Aufnahme das Foto des anderen, ein Kuehler hatte bei uns eine Klammer, die es
+# nicht gibt, und die Seite des Tablet-Griffs empfahl als Ersatz einen Griff fuers Handy. ASIN, Foto, Geraete und
+# Merkmale der 14 Teile sind jetzt an ihren Abzug gebunden, die drei Grafiken und die Karten der Kategorieseiten
+# werden ein zweites Mal gerechnet. Regeln, Vergleiche und Grenzen: scripts/zubehoer_pruefung.py. Belege:
+# brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md.
+try:
+    import zubehoer_pruefung as _zp
+    for _befund in _zp.befunde():
+        err(f'§A5/§A6: {_befund}')
+except (Exception, SystemExit) as _e:                                       # pragma: no cover
+    err(f'§A5/§A6: scripts/zubehoer_pruefung.py brach ab, das Zubehör ist UNGEPRUEFT: {type(_e).__name__}: {_e}')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

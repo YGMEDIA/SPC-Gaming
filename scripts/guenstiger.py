@@ -102,6 +102,36 @@ def finden(p, items):
                                           pfeld(q, 'slug')))
 
 
+def _spec(p, feld):
+    return next((str(v) for k, v in (p.get('specs') or []) if k == feld), '')
+
+
+def unterschied(p, q):
+    """Woran das guenstigere Modell scheitern kann, als Satz. '' wenn die Daten nichts hergeben.
+
+    Bis zum 22.12.2026 endete der Kasten mit "Wer die Unterschiede nicht ausdruecklich braucht, faehrt mit
+    dem guenstigeren Modell besser", ohne sie zu nennen. Beim Backbone One mit Lightning-Stecker empfahl er
+    so das USB-C-Modell, das an kein iPhone 14 passt, beim Ozkak-Paar mit vier Ausloesern einen Aufsatz mit
+    zweien, der nur ohne Huelle haelt.
+    """
+    a, b = _spec(p, 'Verb.'), _spec(q, 'Verb.')
+    if a != b:
+        if 'kabelgebunden' in b:
+            return 'Das günstigere Modell ist aber ein klassisches Gamepad am Kabel, das Handy steht daneben.'
+        if b == 'USB-C':
+            return ('Das günstigere Modell steckst du aber per USB-C an, beim iPhone geht das erst ab dem '
+                    'iPhone 15.')
+        if a and b:
+            return f'Das günstigere Modell verbindest du aber anders: {b} statt {a}.'
+    teile = []
+    if _spec(q, 'Hülle').startswith('muss ab') and not _spec(p, 'Hülle').startswith('muss ab'):
+        teile.append('passt nur an Handys ohne Hülle')
+    za, zb = (re.match(r'\d+', _spec(x, 'Auslöser')) for x in (p, q))
+    if za and zb and int(zb.group(0)) < int(za.group(0)):
+        teile.append(f'hat {zb.group(0)} statt {za.group(0)} Auslöser')
+    return f'Das günstigere Modell {" und ".join(teile)}.' if teile else ''
+
+
 _EXAKT = re.compile(r'^\d+(?:\.\d{3})*\s*€$')
 
 
@@ -134,13 +164,16 @@ def html(p, items, esc):
     marke = pfeld(q, 'brand')
     voll = name if marke.lower() in name.lower() else f'{marke} {name}'
     ziel = (pfeld(q, 'detail') or '').rstrip('/') + '/'
+    unter = unterschied(p, q)
     return (f'<div class="note note-info"><strong>Günstiger und besser bewertet:</strong> '
             f'Der <a href="{esc(ziel)}">{esc(voll)}</a> kostet '
             f'{esc(pfeld(q, "price").strip())} und kommt '
             f'auf {sterne_text(qst)} Sterne aus {anzahl_text(qc)} Bewertungen. Dieses '
             f'Modell hier liegt bei {sterne_text(pst)} aus {anzahl_text(pc)} und kostet '
-            f'{rund}{diff} € mehr. Wer die Unterschiede nicht ausdrücklich braucht, fährt '
-            f'mit dem günstigeren Modell besser.</div>')
+            f'{rund}{diff} € mehr. '
+            + (f'{unter} Passt das für dich, fährst du damit besser.' if unter else
+               'Wer die Unterschiede nicht ausdrücklich braucht, fährt mit dem günstigeren Modell besser.')
+            + '</div>')
 
 
 def block(inhalt):

@@ -148,6 +148,14 @@ def detail_label(detail):
     return LABEL_DATENBLATT if str(detail or '').startswith('/produkte/') else LABEL_TEST
 
 
+_SYMBOL = {'kuehler': '❄️', 'finger-sleeves': '🧤', 'trigger': '🎯'}
+
+
+def symbol(p):
+    """Das Zeichen, das auf Karten steht, bis das Produktfoto geladen ist."""
+    return _SYMBOL.get(text(p, 'platform'), '🎯') if text(p, 'type') == 'zubehoer' else '🎮'
+
+
 def spec_paare(p):
     """Die lesbaren (Schluessel, Wert)-Paare eines Produkts, beide als String.
 

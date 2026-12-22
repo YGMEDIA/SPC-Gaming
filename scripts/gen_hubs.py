@@ -9,7 +9,7 @@ import json, re, html
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from produktdaten import detail_label, stock_klasse, stock_label
+from produktdaten import detail_label, stock_klasse, stock_label, symbol
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = 'https://smartphone-controller.com'
 items = json.load(open(f'{ROOT}/assets/data/products.json'))
@@ -78,20 +78,23 @@ def entferne_block(s, name):
                    weg, s, flags=re.S)
     return s
 
-def card_html(p, featured=False):
-    """Identisches Markup wie hub-render.js/produkte.js — JS überschreibt später 1:1."""
+def card_html(p, featured=False, abzeichen='', felder=None):
+    """Identisches Markup wie hub-render.js/produkte.js — JS überschreibt später 1:1.
+    `abzeichen` (fertiges Markup) und `felder` (welche Merkmale statt der ersten drei) nutzen nur die
+    Zubehoer-Seiten. Dort rendert kein Skript nach."""
+    alle = p.get('specs') or []
+    zeigen = [s for s in alle if s[0] in felder] if felder else alle[:3]
     specs = ''.join(f'<span class="spec-tag"><span class="k">{esc(s[0])}</span> {esc(s[1])}</span>'
-                    for s in (p.get('specs') or [])[:3])
+                    for s in zeigen)
     # B9: Die Beschriftung sagt, was den Leser erwartet -- Test oder Datenblatt. Vorher
     # stand hier pauschal "Mehr erfahren", auf 66 Karten, die auf einen echten Test zeigen.
     detail = (f'<a href="{esc(p["detail"])}" class="btn-detail">'
               f'{esc(detail_label(p["detail"]))}</a>') if p['detail'] else ''
     img = f' data-img="{esc(p["img"])}"' if p.get('img') else ''
-    icon = ('❄️' if p['platform'] == 'kuehler' else '🧤' if p['platform'] == 'finger-sleeves' else '🎯') \
-        if p['type'] == 'zubehoer' else '🎮'
+    icon = symbol(p)
     return f'''
       <article class="pcard{' featured' if featured else ''}" data-product="{esc(p['slug'])}">
-        <div class="pcard-img"><div class="product-icon">{icon}</div></div>
+        <div class="pcard-img">{abzeichen}<div class="product-icon">{icon}</div></div>
         <div class="pcard-body">
           <div class="pcard-brand">{esc(p.get('brand') or '—')}</div>
           <h2 class="pcard-name">{esc(p['name'])}</h2>
@@ -165,7 +168,7 @@ HUBS = {
    list_name='Die besten Android-Controller 2026',
    new_desc='Android-Controller im Vergleich 2026: USB-C-Clips, Bluetooth-Gamepads & Teleskop-Controller für Samsung, Pixel & Xiaomi — mit Preisen, Bewertungen und ehrlichen Schwächen.',
    seo_h2='Android-Controller kaufen: Darauf kommt es an',
-   seo=[ 'Android ist die offenste Plattform fürs Controller-Gaming: Praktisch jedes Bluetooth-Gamepad koppelt sich ohne Umwege, USB-C-Clip-Controller wie der <a href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo</a> laufen per Plug-and-Play, und mit Apps wie Mantis lassen sich sogar Spiele ohne native Controller-Unterstützung per Key-Mapping steuern — eine Freiheit, die es auf dem iPhone so nicht gibt.',
+   seo=[ 'Android ist die offenste Plattform fürs Controller-Gaming: Praktisch jedes Bluetooth-Gamepad koppelt sich ohne Umwege, USB-C-Clip-Controller wie der <a href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo</a> laufen per Plug-and-Play, und mit Apps wie Mantis lassen sich viele Spiele ohne native Controller-Unterstützung per Key-Mapping steuern. In PUBG Mobile lass das bleiben: KRAFTON verbietet in seinen Nutzungsbedingungen nicht autorisierte Software.',
         'Die Wahl hängt von deinem Spielstil ab: <strong>USB-C-Clips</strong> (GameSir, Razer Kishi) für minimale Latenz und kompetitives Spielen, <strong>Bluetooth-Controller, die das Handy zwischen die Griffe nehmen</strong>, als günstiger Einstieg ab rund 23 € (<a href="/produkte/marsgaming-mgpx/">Mars Gaming MGPX</a>). Oder ein <strong>klassisches Gamepad</strong>, wenn du denselben Controller auch am PC nutzen willst. Beim <a href="/produkte/marsgaming-mgp-bt2/">Mars Gaming MGP-BT2</a> liegt eine Halterung für Handys bis 7 Zoll bei, der <a href="/controller/universal/8bitdo-ultimate-2c-review/">8BitDo Ultimate 2C</a> hat keine: Dort steht das Handy daneben.',
         'Wichtig für Samsung-Nutzer: In Kombination mit Samsung DeX oder dem integrierten Game Booster laufen Controller besonders rund. Und wer Wert auf Langlebigkeit legt, achtet auf Hall-Effect-Sticks (GameSir G8, EasySMX M15, 8BitDo Ultimate Mobile) — sie verhindern den gefürchteten Stick-Drift dauerhaft.'],
    faqs=[('Welcher Controller ist der beste für Android?','Unser Gesamtsieger ist der GameSir G8 Galileo (ca. 68 €, USB-C, Hall-Effect). Preistipp unter den Clip-Controllern ist der GameSir X5 Lite (ca. 36 €). Wer ein klassisches Gamepad will, greift zum 8BitDo Ultimate 2C (ca. 28 €, mit Kabel und ohne Handy-Halterung).'),

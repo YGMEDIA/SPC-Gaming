@@ -1,3 +1,22 @@
+## 22.12.2026 (Content): Zubehör gegen sein Listing · zwei Produktfotos waren vertauscht
+
+Protokoll: `05-protokoll/2026-12-22-content-zubehoer-gegen-listing.md`. Beleg:
+`03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md`.
+
+Alle 14 Zubehörteile sind gegen Yasins Abzüge gelesen. Zwei Ozkak-Trigger zeigten das Foto des anderen,
+der Black Shark hält nur per Magnet (wir schrieben „oder Clip"), der kleine Ozkak geht nicht mit Hülle, und die
+Seite des Tablet-Griffs empfahl als Ersatz einen Griff fürs Handy.
+
+**Neu:** Karten der drei Kategorieseiten aus dem Datenkern, mit Bewertung und „Keine Empfehlung" unter 3,8 Sternen.
+Drei Grafiken: Handydicke bei Triggern, Halterung bei Kühlern, Preis pro Hülse bei Sleeves. Der Ratgeber zu Finger
+Sleeves ist neu.
+
+**Gate:** `scripts/zubehoer_pruefung.py`. `LISTING` bindet ASIN, Hauptfoto, Geräte und Merkmale. Wer einen Wert
+ändert, trägt zuerst die Fundstelle in die Belegdatei ein.
+
+**Nächster geplanter Schritt:** der Kühler-Ratgeber mit echten Messwerten (drei Tests gefunden), dann Duell-Links
+und zwei neue Artikel (CoD Mobile, Samsung).
+
 ## 22.12.2026 (Content): Was die Spielregeln wirklich sagen
 
 Protokoll: `05-protokoll/2026-12-22-content-pubg-regeln.md`. Beleg:
@@ -12,9 +31,6 @@ Artikel `blog/trigger-erlaubt-pubg` ist neu, mit Quellen.
 
 **Offen auf Pinterest:** Der Pin „Sind Trigger bei PUBG Mobile erlaubt?" verspricht noch, dass kein Bann droht.
 Text in `gen_pins.py` ist berichtigt, der Austausch braucht Yasins Ja.
-
-**Nächster geplanter Schritt:** das Zubehör aus den Abzügen (Teil C), dann Duell-Links und zwei neue
-Artikel (CoD Mobile, Samsung).
 
 ## 22.12.2026 (Design): Links im Text erkennt man
 

@@ -25,6 +25,7 @@ Die --rename-Datei ist {slug: {"name": [alt, neu], "claim": [alt, neu],
 "rating": [alt, neu]}} und wird pro Preis-Welle einmal geschrieben.
 """
 
+import html as _html
 import json
 import os
 import re
@@ -432,6 +433,12 @@ def audit_vergleich(fehler):
                               f'guenstiger ist aber {paar[guenstiger]["slug"]} '
                               f'({preise[guenstiger]} statt {preise[markiert]} Euro)')
 
+# Chips, die kein Feld in `specs` haben und haben duerfen. "Plattform" fasst worksOn zusammen, das prueft
+# verify.py. "Gewicht" ist die ausgeschriebene Form von "Gew.".
+CHIP_FREI = {'Plattform'}
+CHIP_ALIAS = {'Gewicht': 'Gew.'}
+
+
 def audit(products, mit_text=True):
     """§A1-Audit ueber das ganze Repo: Karten, Schema-Werte und Hub-Zugehoerigkeit
     gegen products.json. Findet, was zwischen den Generator-Markern NICHT geprueft
@@ -498,6 +505,21 @@ def audit(products, mit_text=True):
                                       f'verschachteltes <span>. Beides muss von Hand '
                                       f'aufgeloest werden, der Sync kann es nicht '
                                       f'reparieren; der Wert bleibt ungeprueft')
+
+                # Umgekehrt: Jeder Chip braucht sein Merkmal in products.json. Sync und Audit gehen die
+                # Specs des PRODUKTS durch, ein Chip mit fremdem Merkmal kam deshalb in beiden nicht
+                # vor. Am 22.12.2026 blieb so "Kompatibel iOS/Android 3–12mm" auf der Karte stehen,
+                # nachdem das Feld im Datenkern "Für" hiess.
+                eigene = {str(k) for k, _v in p.get('specs', [])}
+                for cm in re.finditer(r'<span class="k">([^<]*)</span>([^<]*)', block):
+                    k, wert = _html.unescape(cm.group(1)).strip(), _html.unescape(cm.group(2)).strip()
+                    if k in eigene or k in CHIP_FREI:
+                        continue
+                    feld = CHIP_ALIAS.get(k)
+                    if feld and str(spec(p, feld)).strip() == wert:
+                        continue
+                    fehler.append(f'{rel}: Karte {slug} zeigt {k} "{wert}", in products.json gibt es dieses '
+                                  f'Merkmal {"mit einem anderen Wert" if feld else "nicht"}')
 
         # 2. Schema-Werte auf Produkt-/Review-Seiten
         for sm in re.finditer(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', html, re.S):

@@ -18,7 +18,8 @@
 > sind eingearbeitet bei Kishi V3, V3 Pro, Backbone One (2. Gen), Backbone Pro, ROG Tessen, G8 Galileo
 > und X5 Lite (Beleg `2026-12-22-laden-huelle-ruecktasten.md`), der G8 Plus und die Mars-Geräte schon
 > davor. Plattform, iPhone-Generation, Handylänge und alle übrigen Controller stehen in
-> `2026-12-22-controller-gegen-listing.md`. Offen ist nur noch das Zubehör (Teil C).
+> `2026-12-22-controller-gegen-listing.md`, das Zubehör (Teil C) in `2026-12-22-zubehoer-gegen-listing.md`.
+> Offen sind nur noch die Gewichte der drei Mars Gaming.
 
 # Teil A · Controller
 

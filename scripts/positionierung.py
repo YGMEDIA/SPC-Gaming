@@ -171,7 +171,7 @@ def fakten(items, wurzel='.'):
         'kurzchecks': len(items) - len(tests),
         'kompat': sum(1 for p in items if kompat_html(p, lambda x: x)),
         # Die Negativzeile steht NICHT in jedem Kasten: `kompat()` liefert sie nur, wenn
-        # die Verbindungsart eine Ausgrenzung hergibt. Erste Fassung des Textes sagte "an
+        # Verbindungsart oder Listing eine Ausgrenzung hergeben. Erste Fassung des Textes sagte "an
         # welche Geraete es passt und an welche nicht" ueber alle 33 -- gemessen tragen 13
         # davon eine Negativzeile. Der staerkere Teil der Aussage galt fuer ein Drittel.
         'kompat_nein': sum(1 for p in items if (kompat(p) or (None, None, None))[1]),
@@ -220,7 +220,7 @@ def html_start(f, esc):
         f'        <p>Auf {f["kompat"]} unserer {f["produkte"]} Produktseiten steht in '
         'einem eigenen Kasten, an welche Geräte ein Modell passt, auf '
         f'{f["kompat_nein"]} davon auch ausdrücklich, an welche nicht. Abgeleitet aus '
-        'der Verbindungsart, nicht getextet: Ein Lightning-Controller passt nicht an ein '
+        'Anschluss und Maßen, nicht getextet: Ein Lightning-Controller passt nicht an ein '
         'iPhone 15, und das gehört vor den Kauf, nicht in die Rücksendung.</p>\n'
         '      </div>\n'
         '      <div class="feature-card">\n'

@@ -1186,7 +1186,7 @@
     "asin": "B0DTTT23P7",
     "brand": "WLLHYF",
     "name": "Anti-Schweiß Finger Sleeves",
-    "claim": "Silberfaser-Hülsen gegen schwitzige Finger, touchscreen-tauglich. Zehn Stück in fünf Farben.",
+    "claim": "Silberfaser-Hülsen gegen schwitzige Finger, touchscreen-tauglich. Zehn graue Hülsen, Rand in fünf Farben.",
     "price": "7 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/81YVt1kmfXL._AC_SL1500_.jpg",
@@ -1207,6 +1207,10 @@
       [
         "Bew.",
         "4,2 (89)"
+      ],
+      [
+        "Größe",
+        "Einheitsgröße, dehnbar"
       ]
     ],
     "worksOn": [
@@ -1222,7 +1226,7 @@
     "asin": "B0C9D8BB9B",
     "brand": "Ouligay",
     "name": "Fingerschutz Daumenhülsen",
-    "claim": "Carbonfaser-Hülsen im 30er-Pack, verstellbar für jede Fingergröße.",
+    "claim": "30 dehnbare Fingerhülsen im Pack. Sie passen laut Händler den meisten Fingergrößen.",
     "price": "7 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/81F1ufTJi3L._AC_SL1500_.jpg",
@@ -1234,7 +1238,7 @@
     "specs": [
       [
         "Material",
-        "Carbonfaser"
+        "Carbon- oder Silberfaser"
       ],
       [
         "Set",
@@ -1299,7 +1303,7 @@
     "asin": "B0D9Y9116S",
     "brand": "RXKFIGX",
     "name": "Gaming Fingerhüllen (40er-Pack)",
-    "claim": "40er-Massenpack aus Polyesterfaser. Die Bewertungen fallen durchwachsen aus, eher für Gelegenheitsspieler.",
+    "claim": "40er-Massenpack aus Polyesterfaser. Die Bewertungen sind schwach, wir empfehlen ihn nicht.",
     "price": "7 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/71ED-8DQMML._AC_SL1500_.jpg",
@@ -1358,6 +1362,14 @@
         "USB (kein Akku)"
       ],
       [
+        "Kabel",
+        "liegt bei"
+      ],
+      [
+        "Für",
+        "Handys bis 10 cm Breite, Tablets per Magnet"
+      ],
+      [
         "Bew.",
         "3,6 (166)"
       ]
@@ -1375,7 +1387,7 @@
     "asin": "B0GWL9QDRG",
     "brand": "Black Shark",
     "name": "FunCooler 6",
-    "claim": "Kühlt per Peltier-Element mit 20 Watt, hält magnetisch am Handy. Braucht ein Netzteil, hat keinen Akku.",
+    "claim": "Kühlt per Peltier-Element mit 20 Watt, hält per Magnet. Braucht ein Netzteil und ein eigenes USB-C-Kabel, hat keinen Akku.",
     "price": "30 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/71qZ04OnZ-L._AC_SL1500_.jpg",
@@ -1391,11 +1403,27 @@
       ],
       [
         "Montage",
-        "MagSafe + Clip"
+        "Magnet, keine Klammer"
       ],
       [
         "Anschluss",
-        "USB-C (Netzteil ≥20W)"
+        "USB-C (am besten über 20 W)"
+      ],
+      [
+        "Kabel",
+        "liegt nicht bei"
+      ],
+      [
+        "Für",
+        "Handys mit Magnetring, z. B. MagSafe"
+      ],
+      [
+        "Nicht für",
+        "Handys ohne Magnetring oder Magnetaufkleber"
+      ],
+      [
+        "Gew.",
+        "75 g"
       ],
       [
         "Bew.",
@@ -1415,7 +1443,7 @@
     "asin": "B09LVF2RYL",
     "brand": "Razer",
     "name": "Phone Cooler Chroma",
-    "claim": "Kühlt kräftig, ist dabei aber hörbar laut. Die schwächste Bewertung im Kühler-Segment unseres Sortiments.",
+    "claim": "Peltier-Kühler mit Klammern für Android. Mehrere Käufer nennen ihn laut, die Bewertung ist die schwächste unter unseren Kühlern.",
     "price": "70 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/718z-leXZdL._AC_SL1500_.jpg",
@@ -1430,6 +1458,10 @@
         "Peltier + Lüfter"
       ],
       [
+        "Montage",
+        "Klammern, 67 bis 88 mm"
+      ],
+      [
         "Anschluss",
         "USB-C (Netzteil)"
       ],
@@ -1438,15 +1470,26 @@
         "Chroma 12 LEDs"
       ],
       [
+        "Kabel",
+        "1,5 m, liegt bei"
+      ],
+      [
+        "Für",
+        "Android-Handys, 67 bis 88 mm breit"
+      ],
+      [
+        "Nicht für",
+        "iPhone (dafür gibt es eine MagSafe-Version)"
+      ],
+      [
         "Bew.",
         "3,3 (74)"
       ]
     ],
     "worksOn": [
-      "universal"
+      "android"
     ],
     "gallery": [
-      "https://m.media-amazon.com/images/I/71jXJLn0QoL._AC_SL1500_.jpg",
       "https://m.media-amazon.com/images/I/61Yfve1cZlL._AC_SL1500_.jpg",
       "https://m.media-amazon.com/images/I/61vonrymF0L._AC_SL1500_.jpg"
     ]
@@ -1455,7 +1498,7 @@
     "asin": "B0DPQQJYL4",
     "brand": "RISOKA",
     "name": "2x Mobile Gaming Trigger (4 Buttons)",
-    "claim": "Zwei Auslöser mit je zwei belegbaren Tasten, mechanisch spürbar. Für PUBG und CoD Mobile.",
+    "claim": "Zwei Klemmen mit je zwei Tasten und spürbarem Druckpunkt. Für Handys bis 11 Millimeter Dicke.",
     "price": "20 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/61vgsEZOweL._AC_SL1500_.jpg",
@@ -1499,11 +1542,11 @@
   {
     "asin": "B0CNPVCJCL",
     "brand": "Ozkak",
-    "name": "4-Auslöser Grip L1R1 L2R2 (grün)",
-    "claim": "Vier Auslöser für 6-Finger-Steuerung, die Gummipuffer schonen das Display. Ohne Bluetooth.",
+    "name": "Trigger-Paar L1R1 L2R2 (grün)",
+    "claim": "Zwei Klemmen mit je zwei Auslösern für 6-Finger-Steuerung. Für Handys von 3 bis 12 Millimeter, Hülle mitgerechnet.",
     "price": "17 €",
     "stock": "ja",
-    "img": "https://m.media-amazon.com/images/I/61XjzG2nwrL._AC_SL1001_.jpg",
+    "img": "https://m.media-amazon.com/images/I/61LY-tkSPWL._AC_SL1001_.jpg",
     "detail": "/produkte/ozkak-6finger/",
     "slug": "ozkak-6finger",
     "type": "zubehoer",
@@ -1519,8 +1562,12 @@
         "Kapazitiv"
       ],
       [
-        "Kompatibel",
-        "iOS/Android 3–12mm"
+        "Für",
+        "Smartphone 3–12mm"
+      ],
+      [
+        "Hülle",
+        "zählt zur Dicke mit"
       ],
       [
         "Bew.",
@@ -1531,7 +1578,6 @@
       "universal"
     ],
     "gallery": [
-      "https://m.media-amazon.com/images/I/61LY-tkSPWL._AC_SL1001_.jpg",
       "https://m.media-amazon.com/images/I/711WE09JF5L._AC_SL1001_.jpg",
       "https://m.media-amazon.com/images/I/51xqXXb6TEL._AC_SL1001_.jpg"
     ],
@@ -1548,7 +1594,7 @@
     "claim": "Vier Trigger, ein Lüfter gegen Überhitzung und eine 4000-mAh-Powerbank in einem Griff.",
     "price": "27 €",
     "stock": "ja",
-    "img": "https://m.media-amazon.com/images/I/61LY-tkSPWL._AC_SL1001_.jpg",
+    "img": "https://m.media-amazon.com/images/I/61XjzG2nwrL._AC_SL1001_.jpg",
     "detail": "/produkte/ozkak-trigger-set/",
     "slug": "ozkak-trigger-set",
     "type": "zubehoer",
@@ -1564,6 +1610,22 @@
         "Lüfter + Akku"
       ],
       [
+        "Für",
+        "Smartphone unter 12mm"
+      ],
+      [
+        "Breite",
+        "69 bis 90 mm"
+      ],
+      [
+        "Hülle",
+        "zählt zur Dicke mit"
+      ],
+      [
+        "Gew.",
+        "350 g"
+      ],
+      [
         "Bew.",
         "4,2 (478)"
       ]
@@ -1572,7 +1634,6 @@
       "universal"
     ],
     "gallery": [
-      "https://m.media-amazon.com/images/I/61XjzG2nwrL._AC_SL1001_.jpg",
       "https://m.media-amazon.com/images/I/61uo6PFunqL._AC_SL1001_.jpg",
       "https://m.media-amazon.com/images/I/61Slvno7J-L._AC_SL1001_.jpg"
     ],
@@ -1586,7 +1647,7 @@
     "asin": "B07ZQ9G7ZX",
     "brand": "Ozkak",
     "name": "L1R1 Trigger-Aufsatz",
-    "claim": "Zwei Auslöser zum Aufstecken, ohne Kopplung und ohne Akku. Für Handys von 5 bis 9 Millimeter Dicke.",
+    "claim": "Zwei Auslöser zum Aufstecken, ohne Kopplung und ohne Akku. Für Handys ohne Hülle, 5 bis 9 Millimeter dick.",
     "price": "10 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/610UceC+wkL._AC_SL1001_.jpg",
@@ -1602,11 +1663,15 @@
       ],
       [
         "Typ",
-        "USB-Kontakte"
+        "Mechanisch (wie Maustasten)"
       ],
       [
         "Für",
         "Smartphone 5–9mm"
+      ],
+      [
+        "Hülle",
+        "muss ab, Folie darf bleiben"
       ],
       [
         "Bew.",
@@ -1626,7 +1691,7 @@
     "asin": "B0BGR4DGSQ",
     "brand": "Ozkak",
     "name": "Mobile Controller 4-Trigger (vergoldete Kontakte)",
-    "claim": "Vier Auslöser für 6-Finger-Steuerung mit vergoldeten Kontakten. Ohne Bluetooth, sofort einsatzbereit.",
+    "claim": "Vier Auslöser für 6-Finger-Steuerung mit vergoldeten Kontakten. Ohne Bluetooth, nicht fürs iPad.",
     "price": "18 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/619xiKhExWL._AC_SL1001_.jpg",
@@ -1643,6 +1708,18 @@
       [
         "Kontakte",
         "vergoldet"
+      ],
+      [
+        "Für",
+        "Smartphone 5–13mm"
+      ],
+      [
+        "Hülle",
+        "zählt zur Dicke mit"
+      ],
+      [
+        "Nicht für",
+        "iPad"
       ],
       [
         "Bew.",
@@ -1690,6 +1767,10 @@
         "Smartphone 5–13mm"
       ],
       [
+        "Hülle",
+        "zählt zur Dicke mit"
+      ],
+      [
         "Bew.",
         "4,1 (85)"
       ]
@@ -1723,11 +1804,19 @@
       ],
       [
         "Schnellfeuer",
-        "5 Stufen"
+        "4 Stufen (nur links oben)"
       ],
       [
         "Für",
         "Tablet/iPad <10mm"
+      ],
+      [
+        "Displaygröße",
+        "7 bis 13 Zoll"
+      ],
+      [
+        "Strom",
+        "linke Hälfte mit Akku"
       ],
       [
         "Bew.",
@@ -1735,7 +1824,7 @@
       ]
     ],
     "worksOn": [
-      "universal"
+      "tablet"
     ],
     "gallery": [
       "https://m.media-amazon.com/images/I/61wW2swDgeL._SL1001_.jpg",

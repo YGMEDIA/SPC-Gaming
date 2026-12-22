@@ -8,18 +8,18 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#0b2540">
-  <title>Handy Trigger 2026 — Test für PUBG & CoD Mobile</title>
+  <title>Handy-Trigger 2026 für PUBG & CoD Mobile im Vergleich</title>
   <meta name="description" content="Handy-Trigger für PUBG Mobile und CoD Mobile im Vergleich: Preise, Bewertungen und Schwächen. Dazu, was die Turnierregeln sagen.">
   <link rel="canonical" href="https://smartphone-controller.com/zubehoer/trigger/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="smartphone-controller.com">
   <meta property="og:locale" content="de_DE">
-  <meta property="og:title" content="Handy Trigger 2026 — Test für PUBG & CoD Mobile">
+  <meta property="og:title" content="Handy-Trigger 2026 für PUBG & CoD Mobile im Vergleich">
   <meta property="og:description" content="Handy-Trigger für PUBG Mobile und CoD Mobile im Vergleich: Preise, Bewertungen und Schwächen. Dazu, was die Turnierregeln sagen.">
   <meta property="og:url" content="https://smartphone-controller.com/zubehoer/trigger/">
   <meta property="og:image" content="https://smartphone-controller.com/assets/img/og-default.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Handy Trigger 2026 — Test für PUBG & CoD Mobile">
+  <meta name="twitter:title" content="Handy-Trigger 2026 für PUBG & CoD Mobile im Vergleich">
   <meta name="twitter:description" content="Handy-Trigger für PUBG Mobile und CoD Mobile im Vergleich: Preise, Bewertungen und Schwächen. Dazu, was die Turnierregeln sagen.">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/og-default.jpg">
   <link rel="stylesheet" href="/assets/css/style.css?v=0dfde88e">
@@ -38,6 +38,40 @@
 .zub-table tr.is-weak td{background:var(--surface-2);color:var(--ink-dim)}
 .zub-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .zub-note{color:var(--ink-soft);font-size:.9rem;margin-top:10px}
+.zub-keine{background:var(--amber-bg);color:var(--amber)}
+.zub-dick{display:grid;gap:14px;margin:18px 0 12px;padding:18px 18px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
+.zub-dick-zeile{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 118px;gap:4px 16px;align-items:center}
+.zub-dick-name{font-size:14px;line-height:1.35}
+.zub-dick-name a,.zub-passt-kopf a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.zub-dick-name small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:3px}
+.zub-dick-spur{position:relative;height:12px;border-radius:4px;background:var(--bg);overflow:hidden}
+.zub-dick-spur::before{content:"";position:absolute;z-index:1;top:0;bottom:0;width:2px;margin-left:-1px;left:35.7%;background:var(--surface)}
+.zub-dick-spur::after{content:"";position:absolute;z-index:1;top:0;bottom:0;width:2px;margin-left:-1px;left:71.4%;background:var(--surface)}
+.zub-dick-balken{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:4px}
+.zub-dick-balken.is-offen{border-radius:0 4px 4px 0;background:linear-gradient(90deg,transparent,var(--blue) 38%)}
+.zub-dick-wert{font-weight:700;color:var(--ink);font-size:14px;white-space:nowrap}
+.zub-dick-achse{position:relative;height:18px;font-size:12px;color:var(--ink-soft)}
+.zub-dick-achse span{position:absolute;transform:translateX(-50%)}
+.zub-dick-achse span:first-child{transform:none}
+@media(max-width:640px){.zub-dick-zeile{grid-template-columns:minmax(0,1fr) auto}.zub-dick-spur,.zub-dick-achse{grid-column:1/-1;grid-row:2}}
+.zub-passt{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 12px}
+.zub-passt-karte{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);padding:16px 16px 14px}
+.zub-passt-kopf{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}
+.zub-passt-kopf b{white-space:nowrap;color:var(--ink)}
+.zub-passt-liste{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.zub-passt-liste li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.45;color:var(--ink)}
+.zub-passt-liste small{display:block;color:var(--ink-soft);font-size:12.5px}
+.zub-ico{width:22px;height:22px;color:var(--blue)}
+.zub-ico.is-ja{color:var(--good)}
+.zub-ico.is-nein{color:var(--red)}
+.zub-stueck{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:14px}
+:where(.zub-stueck) th{text-align:left;padding:9px 0;border-bottom:2px solid var(--line);color:var(--ink-soft);font-weight:700;font-size:13px}
+:where(.zub-stueck) td{padding:12px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.zub-stueck-name{width:46%;padding-right:14px}
+.zub-stueck-name small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+.zub-stueck-zelle{display:flex;align-items:center;gap:9px}
+.zub-stueck-balken{flex:0 0 auto;width:calc((100% - 62px) * var(--g));height:12px;background:var(--blue);border-radius:0 4px 4px 0}
+.zub-stueck-zahl{white-space:nowrap;font-weight:700;color:var(--ink);font-size:15px}
 </style>
 <!-- ZUB-CSS:END -->
 </head>
@@ -82,91 +116,99 @@
       <div><strong>Vor dem Turnier fragen:</strong> In offiziellen Turnieren von PUBG Mobile brauchen Zusatzgeräte eine Genehmigung. Für normale Matches haben wir keine Regel gefunden, die Trigger nennt. <a href="/blog/trigger-erlaubt-pubg/">Was die Regeln sagen</a></div>
     </div>
     <div class="grid-auto">
-      
-      <article class="pcard">
-        <div class="pcard-img"><div class="product-icon">🎯</div></div>
+      <!-- Karten generiert von scripts/gen_zubehoer_sections.py, nicht von Hand editieren -->
+      <article class="pcard featured" data-product="ozkak-trigger-set">
+        <div class="pcard-img"><span class="pcard-badge badge-top">#1 Empfehlung</span><div class="product-icon">🎯</div></div>
         <div class="pcard-body">
-          <div class="pcard-brand">Ozkak</div><h2 class="pcard-name">AK77 Controller-Grip (Lüfter + 4 Trigger)</h2>
+          <div class="pcard-brand">Ozkak</div>
+          <h2 class="pcard-name">AK77 Controller-Grip (Lüfter + 4 Trigger)</h2>
           <p class="pcard-claim">Vier Trigger, ein Lüfter gegen Überhitzung und eine 4000-mAh-Powerbank in einem Griff.</p>
-          <div class="pcard-specs"><span class="spec-tag"><span class="k">Trigger</span> 4 Stück</span><span class="spec-tag"><span class="k">Extra</span> Lüfter + Akku</span><span class="spec-tag"><span class="k">Bew.</span> 4,2 (478)</span></div>
-          <div class="pcard-foot"><div class="price-row"><span class="price">27 €</span><span class="in-stock">Verfügbar</span></div>
-          <div class="pcard-actions"><a href="/produkte/ozkak-trigger-set/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B086JPTLDD" data-product="ozkak-trigger-set" href="#" data-img="https://m.media-amazon.com/images/I/61LY-tkSPWL._AC_SL1001_.jpg">Kaufen →</a></div></div>
+          <div class="pcard-specs"><span class="spec-tag"><span class="k">Trigger</span> 4 Stück</span><span class="spec-tag"><span class="k">Für</span> Smartphone unter 12mm</span><span class="spec-tag"><span class="k">Bew.</span> 4,2 (478)</span></div>
+          <div class="pcard-foot">
+            <div class="price-row"><span class="price">27 €</span><span class="in-stock">Verfügbar</span></div>
+            <div class="pcard-actions"><a href="/produkte/ozkak-trigger-set/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B086JPTLDD" data-product="ozkak-trigger-set" href="#" data-img="https://m.media-amazon.com/images/I/61XjzG2nwrL._AC_SL1001_.jpg">Kaufen →</a></div>
+          </div>
         </div>
       </article>
-
-          <article class="pcard" data-product="risoka-trigger">
-            <div class="pcard-img"><div class="product-icon">🎯</div></div>
-            <div class="pcard-body">
-              <div class="pcard-brand">RISOKA</div><h2 class="pcard-name">2x Mobile Gaming Trigger (4 Buttons)</h2>
-              <p class="pcard-claim">Zwei Auslöser mit je zwei belegbaren Tasten, mechanisch spürbar. Für PUBG und CoD Mobile.</p>
-              <div class="pcard-specs"><span class="spec-tag"><span class="k">Buttons</span> 4 (2 pro Seite)</span><span class="spec-tag"><span class="k">Typ</span> Mechanisch/Silikon</span><span class="spec-tag"><span class="k">Für</span> Smartphone bis 11mm</span></div>
-              <div class="pcard-foot">
-                <div class="price-row"><span class="price">20 €</span><span class="in-stock">Verfügbar</span></div>
-                <div class="pcard-actions"><a href="/produkte/risoka-trigger/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B0DPQQJYL4" data-product="risoka-trigger" href="#" data-img="https://m.media-amazon.com/images/I/61vgsEZOweL._AC_SL1500_.jpg">Kaufen →</a></div>
-              </div>
-            </div>
-          </article>
-          <article class="pcard" data-product="ozkak-trigger-l1r1">
-            <div class="pcard-img"><div class="product-icon">🎯</div></div>
-            <div class="pcard-body">
-              <div class="pcard-brand">Ozkak</div><h2 class="pcard-name">Mobile Controller 4-Trigger (vergoldete Kontakte)</h2>
-              <p class="pcard-claim">Vier Auslöser für 6-Finger-Steuerung mit vergoldeten Kontakten. Ohne Bluetooth, sofort einsatzbereit.</p>
-              <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 4 (L1R1/L2R2)</span><span class="spec-tag"><span class="k">Kontakte</span> vergoldet</span><span class="spec-tag"><span class="k">Bew.</span> 4,0 (687)</span></div>
-              <div class="pcard-foot">
-                <div class="price-row"><span class="price">18 €</span><span class="in-stock">Verfügbar</span></div>
-                <div class="pcard-actions"><a href="/produkte/ozkak-trigger-l1r1/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B0BGR4DGSQ" data-product="ozkak-trigger-l1r1" href="#" data-img="https://m.media-amazon.com/images/I/619xiKhExWL._AC_SL1001_.jpg">Kaufen →</a></div>
-              </div>
-            </div>
-          </article>
-          <article class="pcard" data-product="toaluea-trigger-joystick">
-            <div class="pcard-img"><div class="product-icon">🎯</div></div>
-            <div class="pcard-body">
-              <div class="pcard-brand">Toaluea</div><h2 class="pcard-name">Mobile Controller 4-Trigger (Clip mit Polster)</h2>
-              <p class="pcard-claim">Vier Auslöser mit vergoldeten Kontakten, gepolstertes Clip-System. Ohne Kopplung nutzbar.</p>
-              <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 4 (L1R1/L2R2)</span><span class="spec-tag"><span class="k">Kontakte</span> vergoldet</span><span class="spec-tag"><span class="k">Für</span> Smartphone 5–13mm</span></div>
-              <div class="pcard-foot">
-                <div class="price-row"><span class="price">9 €</span><span class="out-stock">Nicht verfügbar</span></div>
-                <div class="pcard-actions"><a href="/produkte/toaluea-trigger-joystick/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B0F3JF5P5J" data-product="toaluea-trigger-joystick" href="#" data-img="https://m.media-amazon.com/images/I/61hIpRuk+7L._SL1500_.jpg">Kaufen →</a></div>
-              </div>
-            </div>
-          </article>
-          <article class="pcard" data-product="ozkak-6finger">
-            <div class="pcard-img"><div class="product-icon">🧤</div></div>
-            <div class="pcard-body">
-              <div class="pcard-brand">Ozkak</div><h2 class="pcard-name">4-Auslöser Grip L1R1 L2R2 (grün)</h2>
-              <p class="pcard-claim">Vier Auslöser für 6-Finger-Steuerung, die Gummipuffer schonen das Display. Ohne Bluetooth.</p>
-              <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 4 (L1R1/L2R2)</span><span class="spec-tag"><span class="k">Typ</span> Kapazitiv</span><span class="spec-tag"><span class="k">Kompatibel</span> iOS/Android 3–12mm</span></div>
-              <div class="pcard-foot">
-                <div class="price-row"><span class="price">17 €</span><span class="in-stock">Verfügbar</span></div>
-                <div class="pcard-actions"><a href="/produkte/ozkak-6finger/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B0CNPVCJCL" data-product="ozkak-6finger" href="#" data-img="https://m.media-amazon.com/images/I/61XjzG2nwrL._AC_SL1001_.jpg">Kaufen →</a></div>
-              </div>
-            </div>
-          </article>
-          <article class="pcard" data-product="ozkak-mini-portable">
-            <div class="pcard-img"><div class="product-icon">🎯</div></div>
-            <div class="pcard-body">
-              <div class="pcard-brand">Ozkak</div><h2 class="pcard-name">L1R1 Trigger-Aufsatz</h2>
-              <p class="pcard-claim">Zwei Auslöser zum Aufstecken, ohne Kopplung und ohne Akku. Für Handys von 5 bis 9 Millimeter Dicke.</p>
-              <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 2 (L1R1)</span><span class="spec-tag"><span class="k">Typ</span> USB-Kontakte</span><span class="spec-tag"><span class="k">Für</span> Smartphone 5–9mm</span></div>
-              <div class="pcard-foot">
-                <div class="price-row"><span class="price">10 €</span><span class="in-stock">Verfügbar</span></div>
-                <div class="pcard-actions"><a href="/produkte/ozkak-mini-portable/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B07ZQ9G7ZX" data-product="ozkak-mini-portable" href="#" data-img="https://m.media-amazon.com/images/I/610UceC+wkL._AC_SL1001_.jpg">Kaufen →</a></div>
-              </div>
-            </div>
-          </article>
-          <article class="pcard" data-product="ozkak-trigger-gamepad">
-            <div class="pcard-img"><div class="product-icon">🎯</div></div>
-            <div class="pcard-body">
-              <div class="pcard-brand">Ozkak</div><h2 class="pcard-name">Tablet Game Controller Schnellfeuer</h2>
-              <p class="pcard-claim">Der einzige Trigger-Grip bei uns für Tablets bis 13 Zoll, mit elektronischem Schnellfeuer.</p>
-              <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 4 (6-Finger)</span><span class="spec-tag"><span class="k">Schnellfeuer</span> 5 Stufen</span><span class="spec-tag"><span class="k">Für</span> Tablet/iPad &lt;10mm</span></div>
-              <div class="pcard-foot">
-                <div class="price-row"><span class="price">33 €</span><span class="in-stock">Verfügbar</span></div>
-                <div class="pcard-actions"><a href="/produkte/ozkak-trigger-gamepad/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B096S5WV62" data-product="ozkak-trigger-gamepad" href="#" data-img="https://m.media-amazon.com/images/I/61McniyZUhL._SL1001_.jpg">Kaufen →</a></div>
-              </div>
-            </div>
-          </article>
+      <article class="pcard" data-product="ozkak-trigger-l1r1">
+        <div class="pcard-img"><div class="product-icon">🎯</div></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Ozkak</div>
+          <h2 class="pcard-name">Mobile Controller 4-Trigger (vergoldete Kontakte)</h2>
+          <p class="pcard-claim">Vier Auslöser für 6-Finger-Steuerung mit vergoldeten Kontakten. Ohne Bluetooth, nicht fürs iPad.</p>
+          <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 4 (L1R1/L2R2)</span><span class="spec-tag"><span class="k">Für</span> Smartphone 5–13mm</span><span class="spec-tag"><span class="k">Bew.</span> 4,0 (687)</span></div>
+          <div class="pcard-foot">
+            <div class="price-row"><span class="price">18 €</span><span class="in-stock">Verfügbar</span></div>
+            <div class="pcard-actions"><a href="/produkte/ozkak-trigger-l1r1/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B0BGR4DGSQ" data-product="ozkak-trigger-l1r1" href="#" data-img="https://m.media-amazon.com/images/I/619xiKhExWL._AC_SL1001_.jpg">Kaufen →</a></div>
+          </div>
         </div>
+      </article>
+      <article class="pcard" data-product="risoka-trigger">
+        <div class="pcard-img"><div class="product-icon">🎯</div></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">RISOKA</div>
+          <h2 class="pcard-name">2x Mobile Gaming Trigger (4 Buttons)</h2>
+          <p class="pcard-claim">Zwei Klemmen mit je zwei Tasten und spürbarem Druckpunkt. Für Handys bis 11 Millimeter Dicke.</p>
+          <div class="pcard-specs"><span class="spec-tag"><span class="k">Buttons</span> 4 (2 pro Seite)</span><span class="spec-tag"><span class="k">Für</span> Smartphone bis 11mm</span><span class="spec-tag"><span class="k">Bew.</span> 4,0 (88)</span></div>
+          <div class="pcard-foot">
+            <div class="price-row"><span class="price">20 €</span><span class="in-stock">Verfügbar</span></div>
+            <div class="pcard-actions"><a href="/produkte/risoka-trigger/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B0DPQQJYL4" data-product="risoka-trigger" href="#" data-img="https://m.media-amazon.com/images/I/61vgsEZOweL._AC_SL1500_.jpg">Kaufen →</a></div>
+          </div>
+        </div>
+      </article>
+      <article class="pcard" data-product="ozkak-mini-portable">
+        <div class="pcard-img"><div class="product-icon">🎯</div></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Ozkak</div>
+          <h2 class="pcard-name">L1R1 Trigger-Aufsatz</h2>
+          <p class="pcard-claim">Zwei Auslöser zum Aufstecken, ohne Kopplung und ohne Akku. Für Handys ohne Hülle, 5 bis 9 Millimeter dick.</p>
+          <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 2 (L1R1)</span><span class="spec-tag"><span class="k">Für</span> Smartphone 5–9mm</span><span class="spec-tag"><span class="k">Bew.</span> 3,9 (330)</span></div>
+          <div class="pcard-foot">
+            <div class="price-row"><span class="price">10 €</span><span class="in-stock">Verfügbar</span></div>
+            <div class="pcard-actions"><a href="/produkte/ozkak-mini-portable/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B07ZQ9G7ZX" data-product="ozkak-mini-portable" href="#" data-img="https://m.media-amazon.com/images/I/610UceC+wkL._AC_SL1001_.jpg">Kaufen →</a></div>
+          </div>
+        </div>
+      </article>
+      <article class="pcard" data-product="ozkak-6finger">
+        <div class="pcard-img"><div class="product-icon">🎯</div></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Ozkak</div>
+          <h2 class="pcard-name">Trigger-Paar L1R1 L2R2 (grün)</h2>
+          <p class="pcard-claim">Zwei Klemmen mit je zwei Auslösern für 6-Finger-Steuerung. Für Handys von 3 bis 12 Millimeter, Hülle mitgerechnet.</p>
+          <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 4 (L1R1/L2R2)</span><span class="spec-tag"><span class="k">Für</span> Smartphone 3–12mm</span><span class="spec-tag"><span class="k">Bew.</span> 3,8 (112)</span></div>
+          <div class="pcard-foot">
+            <div class="price-row"><span class="price">17 €</span><span class="in-stock">Verfügbar</span></div>
+            <div class="pcard-actions"><a href="/produkte/ozkak-6finger/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B0CNPVCJCL" data-product="ozkak-6finger" href="#" data-img="https://m.media-amazon.com/images/I/61LY-tkSPWL._AC_SL1001_.jpg">Kaufen →</a></div>
+          </div>
+        </div>
+      </article>
+      <article class="pcard" data-product="ozkak-trigger-gamepad">
+        <div class="pcard-img"><span class="pcard-badge zub-keine">Keine Empfehlung</span><div class="product-icon">🎯</div></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Ozkak</div>
+          <h2 class="pcard-name">Tablet Game Controller Schnellfeuer</h2>
+          <p class="pcard-claim">Der einzige Trigger-Grip bei uns für Tablets bis 13 Zoll, mit elektronischem Schnellfeuer.</p>
+          <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 4 (6-Finger)</span><span class="spec-tag"><span class="k">Für</span> Tablet/iPad &lt;10mm</span><span class="spec-tag"><span class="k">Bew.</span> 3,7 (280)</span></div>
+          <div class="pcard-foot">
+            <div class="price-row"><span class="price">33 €</span><span class="in-stock">Verfügbar</span></div>
+            <div class="pcard-actions"><a href="/produkte/ozkak-trigger-gamepad/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B096S5WV62" data-product="ozkak-trigger-gamepad" href="#" data-img="https://m.media-amazon.com/images/I/61McniyZUhL._SL1001_.jpg">Kaufen →</a></div>
+          </div>
+        </div>
+      </article>
+      <article class="pcard" data-product="toaluea-trigger-joystick">
+        <div class="pcard-img"><div class="product-icon">🎯</div></div>
+        <div class="pcard-body">
+          <div class="pcard-brand">Toaluea</div>
+          <h2 class="pcard-name">Mobile Controller 4-Trigger (Clip mit Polster)</h2>
+          <p class="pcard-claim">Vier Auslöser mit vergoldeten Kontakten, gepolstertes Clip-System. Ohne Kopplung nutzbar.</p>
+          <div class="pcard-specs"><span class="spec-tag"><span class="k">Auslöser</span> 4 (L1R1/L2R2)</span><span class="spec-tag"><span class="k">Für</span> Smartphone 5–13mm</span><span class="spec-tag"><span class="k">Bew.</span> 4,1 (85)</span></div>
+          <div class="pcard-foot">
+            <div class="price-row"><span class="price">9 €</span><span class="out-stock">Nicht verfügbar</span></div>
+            <div class="pcard-actions"><a href="/produkte/toaluea-trigger-joystick/" class="btn-detail">Zum Kurzcheck</a><a class="btn-amazon" data-asin="B0F3JF5P5J" data-product="toaluea-trigger-joystick" href="#" data-img="https://m.media-amazon.com/images/I/61hIpRuk+7L._SL1500_.jpg">Kaufen →</a></div>
+          </div>
+        </div>
+      </article>
+    </div>
   </div></section>
 <!-- ZUB-EXT:START (generiert von scripts/gen_zubehoer_sections.py, nicht von Hand editieren) -->
   <section class="section"><div class="container zub-ext" style="max-width:820px">
@@ -174,7 +216,18 @@
     <p>Trigger bringen Schultertasten ans Handy, auch in Spielen, die keinen Controller unterstützen: Sie tippen aufs Display, wo sonst dein Finger tippt. Wir führen sieben Sets von 9 € bis 33 €, das günstigste davon ist derzeit nicht kaufbar.</p>
     <p>Dasselbe Muster wie bei den Kühlern: <strong>Das teuerste Set ist das am schlechtesten bewertete.</strong> Der <a href="/produkte/ozkak-trigger-gamepad/">Ozkak Tablet Game Controller Schnellfeuer</a> kostet 33 € und steht bei 3,7 aus 280 Bewertungen. Vorn liegt der <a href="/produkte/ozkak-trigger-set/">Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger)</a> mit 4,2 aus 478 Bewertungen bei 27 €. Er ist das einzige unserer sieben Sets mit Lüfter und Akku, deckt also die Kühlfrage gleich mit ab.</p>
     <p><strong>Zwei oder vier Auslöser?</strong> Sechs der sieben Sets haben vier, eins hat zwei. Vier Auslöser sind die Voraussetzung für die 6-Finger-Steuerung. Zwei reichen, wenn nur Schießen und Zielen auf die Schultern wandern sollen.</p>
-    <p><strong>Die Handydicke entscheidet, ob das Set überhaupt passt</strong>, und hier ist unsere Datenlage lückenhaft: Vier der sieben Sets nennen eine Handydicke, die Angaben reichen von 3 bis 13 Millimetern. Die Obergrenze gehört allerdings zum <a href="/produkte/toaluea-trigger-joystick/">Toaluea Mobile Controller 4-Trigger (Clip mit Polster)</a>, der derzeit nicht kaufbar ist; unter den lieferbaren Sets endet die Reihe bei 12 Millimetern. Ein Set nennt statt einer Handydicke eine Tablet-Angabe. Bei zwei Sets steht in unseren Daten gar keine Maßangabe, darunter beim bestbewerteten. Miss dein Handy mit Hülle nach, bevor du bestellst: Eine dicke Schutzhülle ist der häufigste Grund, warum ein Aufsatz nicht greift.</p>
+    <h3>Wie dick darf dein Handy sein?</h3>
+    <p>Daran entscheidet sich, ob ein Set überhaupt passt. Miss dein Handy, bevor du bestellst. Bei vier Sets zählt die Hülle laut Händler zur Dicke mit, beim <a href="/produkte/ozkak-mini-portable/">Ozkak L1R1 Trigger-Aufsatz</a> muss sie ab und beim <a href="/produkte/risoka-trigger/">RISOKA 2x Mobile Gaming Trigger (4 Buttons)</a> steht dazu nichts im Angebot.</p>
+    <div class="zub-dick">
+      <div class="zub-dick-zeile"><div class="zub-dick-name"><a href="/produkte/ozkak-trigger-l1r1/">Ozkak Mobile Controller 4-Trigger (vergoldete Kontakte)</a><small>Hülle zählt mit</small></div><div class="zub-dick-spur" aria-hidden="true"><span class="zub-dick-balken" style="left:35.7%;width:57.1%"></span></div><div class="zub-dick-wert">5 bis 13&nbsp;mm</div></div>
+      <div class="zub-dick-zeile"><div class="zub-dick-name"><a href="/produkte/toaluea-trigger-joystick/">Toaluea Mobile Controller 4-Trigger (Clip mit Polster)</a><small>Hülle zählt mit · derzeit nicht kaufbar</small></div><div class="zub-dick-spur" aria-hidden="true"><span class="zub-dick-balken" style="left:35.7%;width:57.1%"></span></div><div class="zub-dick-wert">5 bis 13&nbsp;mm</div></div>
+      <div class="zub-dick-zeile"><div class="zub-dick-name"><a href="/produkte/ozkak-6finger/">Ozkak Trigger-Paar L1R1 L2R2 (grün)</a><small>Hülle zählt mit</small></div><div class="zub-dick-spur" aria-hidden="true"><span class="zub-dick-balken" style="left:21.4%;width:64.3%"></span></div><div class="zub-dick-wert">3 bis 12&nbsp;mm</div></div>
+      <div class="zub-dick-zeile"><div class="zub-dick-name"><a href="/produkte/ozkak-trigger-set/">Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger)</a><small>Hülle zählt mit</small></div><div class="zub-dick-spur" aria-hidden="true"><span class="zub-dick-balken is-offen" style="left:0%;width:85.7%"></span></div><div class="zub-dick-wert">unter 12&nbsp;mm</div></div>
+      <div class="zub-dick-zeile"><div class="zub-dick-name"><a href="/produkte/risoka-trigger/">RISOKA 2x Mobile Gaming Trigger (4 Buttons)</a><small>zur Hülle keine Angabe</small></div><div class="zub-dick-spur" aria-hidden="true"><span class="zub-dick-balken is-offen" style="left:0%;width:78.6%"></span></div><div class="zub-dick-wert">bis 11&nbsp;mm</div></div>
+      <div class="zub-dick-zeile"><div class="zub-dick-name"><a href="/produkte/ozkak-mini-portable/">Ozkak L1R1 Trigger-Aufsatz</a><small>Hülle muss ab</small></div><div class="zub-dick-spur" aria-hidden="true"><span class="zub-dick-balken" style="left:35.7%;width:28.6%"></span></div><div class="zub-dick-wert">5 bis 9&nbsp;mm</div></div>
+      <div class="zub-dick-zeile" aria-hidden="true"><div class="zub-dick-name"></div><div class="zub-dick-achse"><span style="left:0%">0</span><span style="left:35.7%">5 mm</span><span style="left:71.4%">10 mm</span></div><div class="zub-dick-wert"></div></div>
+    </div>
+    <p class="zub-note">Angaben der Händler auf Amazon. Läuft ein Balken nach links aus, nennt der Händler keine Untergrenze. Nicht in der Grafik: der <a href="/produkte/ozkak-trigger-gamepad/">Ozkak Tablet Game Controller Schnellfeuer</a> für Tablets von 7 bis 13&nbsp;Zoll, die dünner als 10 Millimeter sind.</p>
     <p>Eins der sieben Sets liegt unter 3,8 Sternen und ist deshalb in der Tabelle grau hinterlegt.</p>
     <p>Willst du damit in einem Turnier spielen, frag vorher die Turnierleitung. Was die Regeln von PUBG Mobile und Call of Duty: Mobile sagen, steht hier: <a href="/blog/trigger-erlaubt-pubg/">Sind Trigger bei PUBG Mobile erlaubt?</a></p>
     <h3>Alle sieben Trigger-Sets im Vergleich</h3>
@@ -183,7 +236,7 @@
       <tbody>
       <tr><td><a href="/produkte/toaluea-trigger-joystick/">Toaluea Mobile Controller 4-Trigger (Clip mit Polster)</a></td><td>9 €</td><td>4 (L1R1/L2R2)</td><td>4,1 (85)</td><td>Nicht verfügbar</td></tr>
       <tr><td><a href="/produkte/ozkak-mini-portable/">Ozkak L1R1 Trigger-Aufsatz</a></td><td>10 €</td><td>2 (L1R1)</td><td>3,9 (330)</td><td>Verfügbar</td></tr>
-      <tr><td><a href="/produkte/ozkak-6finger/">Ozkak 4-Auslöser Grip L1R1 L2R2 (grün)</a></td><td>17 €</td><td>4 (L1R1/L2R2)</td><td>3,8 (112)</td><td>Verfügbar</td></tr>
+      <tr><td><a href="/produkte/ozkak-6finger/">Ozkak Trigger-Paar L1R1 L2R2 (grün)</a></td><td>17 €</td><td>4 (L1R1/L2R2)</td><td>3,8 (112)</td><td>Verfügbar</td></tr>
       <tr><td><a href="/produkte/ozkak-trigger-l1r1/">Ozkak Mobile Controller 4-Trigger (vergoldete Kontakte)</a></td><td>18 €</td><td>4 (L1R1/L2R2)</td><td>4,0 (687)</td><td>Verfügbar</td></tr>
       <tr><td><a href="/produkte/risoka-trigger/">RISOKA 2x Mobile Gaming Trigger (4 Buttons)</a></td><td>20 €</td><td>4 (2 pro Seite)</td><td>4,0 (88)</td><td>Verfügbar</td></tr>
       <tr><td><a href="/produkte/ozkak-trigger-set/">Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger)</a></td><td>27 €</td><td>4 Stück</td><td>4,2 (478)</td><td>Verfügbar</td></tr>
@@ -196,17 +249,17 @@
     <h2>Häufige Fragen zu Trigger-Aufsätzen</h2>
     <div class="faq-list">
       <details class="faq-item"><summary>Sind Trigger in PUBG Mobile erlaubt?</summary><div class="faq-a">Im offiziellen Turnier nicht ohne Genehmigung, die braucht dort jedes Zusatzgerät. Für normale Matches haben wir keine Regel gefunden, die Trigger-Aufsätze erlaubt oder verbietet. Ausführlich, mit Quellen: <a href="/blog/trigger-erlaubt-pubg/">Sind Trigger bei PUBG Mobile erlaubt?</a></div></details>
-      <details class="faq-item"><summary>Brauchen Trigger Bluetooth oder einen Akku?</summary><div class="faq-a">Meist nicht. Fünf der sieben Sets übertragen den Druck laut Datenblatt rein mechanisch, kapazitiv oder über Kontakte: aufstecken, fertig, ohne Kopplung. Zwei Sets nennen darüber hinaus eigene Technik, nämlich der Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger) einen Lüfter mit Akku und der Ozkak Tablet Game Controller Schnellfeuer ein Schnellfeuer in 5 Stufen.</div></details>
-      <details class="faq-item"><summary>Passen Trigger an jedes Handy?</summary><div class="faq-a">Nein, die Dicke entscheidet, und unsere Daten decken das nicht lückenlos ab: Vier der sieben Sets nennen eine Handydicke, sie reichen von 3 bis 13 Millimetern. Die Obergrenze gehört allerdings zum <a href="/produkte/toaluea-trigger-joystick/">Toaluea Mobile Controller 4-Trigger (Clip mit Polster)</a>, der derzeit nicht kaufbar ist; unter den lieferbaren Sets endet die Reihe bei 12 Millimetern. Ein Set nennt eine Tablet-Angabe. Zwei Sets nennen gar keine. Miss dein Handy mit Hülle, nicht ohne: Eine dicke Schutzhülle ist der häufigste Grund, warum ein Aufsatz nicht greift.</div></details>
-      <details class="faq-item"><summary>Zwei oder vier Auslöser?</summary><div class="faq-a">Vier, wenn du die 6-Finger-Steuerung lernen willst. Zwei reichen, wenn nur Schießen und Zielen auf die Schultern sollen. Vier Auslöser haben sechs der sieben unserer Trigger-Sets.</div></details>
+      <details class="faq-item"><summary>Brauchen Trigger Bluetooth oder einen Akku?</summary><div class="faq-a">Meist nicht. Fünf der sieben Sets übertragen den Druck laut Datenblatt rein mechanisch, kapazitiv oder über Kontakte: aufstecken, fertig, ohne Kopplung. Zwei Sets haben einen Akku: Der Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger) lädt damit auch dein Handy. Beim Ozkak Tablet Game Controller Schnellfeuer braucht ihn die linke Hälfte. Ist er leer, funktioniert sie nicht.</div></details>
+      <details class="faq-item"><summary>Passen Trigger an jedes Handy?</summary><div class="faq-a">Nein, die Dicke entscheidet. Sechs der sieben Sets nennen eine Obergrenze fürs Handy, je nach Set 9 bis 13 Millimeter, eins ist für Tablets gebaut. Bei vier Sets zählt die Hülle laut Händler zur Dicke mit, beim <a href="/produkte/ozkak-mini-portable/">Ozkak L1R1 Trigger-Aufsatz</a> muss sie ab und beim <a href="/produkte/risoka-trigger/">RISOKA 2x Mobile Gaming Trigger (4 Buttons)</a> steht dazu nichts im Angebot. Miss dein Handy so, wie du damit spielen willst.</div></details>
+      <details class="faq-item"><summary>Zwei oder vier Auslöser?</summary><div class="faq-a">Vier, wenn du die 6-Finger-Steuerung lernen willst. Zwei reichen, wenn nur Schießen und Zielen auf die Schultern sollen. Sechs unserer sieben Trigger-Sets haben vier Auslöser.</div></details>
       <details class="faq-item"><summary>Welcher Trigger ist der beste?</summary><div class="faq-a">Der Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger): 4,2 Sterne aus 478 Bewertungen bei 27 €. Das teuerste Trigger-Set bei uns ist nicht das beste: Der Ozkak Tablet Game Controller Schnellfeuer kostet 33 € und steht bei 3,7. Der Toaluea Mobile Controller 4-Trigger (Clip mit Polster) ist derzeit nicht kaufbar.</div></details>
     </div>
   </div></section>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "ItemList", "name": "Trigger-Aufsätze im Sortiment 2026", "url": "https://smartphone-controller.com/zubehoer/trigger/", "numberOfItems": 7, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger)", "url": "https://smartphone-controller.com/produkte/ozkak-trigger-set/"}, {"@type": "ListItem", "position": 2, "name": "RISOKA 2x Mobile Gaming Trigger (4 Buttons)", "url": "https://smartphone-controller.com/produkte/risoka-trigger/"}, {"@type": "ListItem", "position": 3, "name": "Ozkak Mobile Controller 4-Trigger (vergoldete Kontakte)", "url": "https://smartphone-controller.com/produkte/ozkak-trigger-l1r1/"}, {"@type": "ListItem", "position": 4, "name": "Toaluea Mobile Controller 4-Trigger (Clip mit Polster)", "url": "https://smartphone-controller.com/produkte/toaluea-trigger-joystick/"}, {"@type": "ListItem", "position": 5, "name": "Ozkak 4-Auslöser Grip L1R1 L2R2 (grün)", "url": "https://smartphone-controller.com/produkte/ozkak-6finger/"}, {"@type": "ListItem", "position": 6, "name": "Ozkak L1R1 Trigger-Aufsatz", "url": "https://smartphone-controller.com/produkte/ozkak-mini-portable/"}, {"@type": "ListItem", "position": 7, "name": "Ozkak Tablet Game Controller Schnellfeuer", "url": "https://smartphone-controller.com/produkte/ozkak-trigger-gamepad/"}]}
+{"@context": "https://schema.org", "@type": "ItemList", "name": "Trigger-Aufsätze im Sortiment 2026", "url": "https://smartphone-controller.com/zubehoer/trigger/", "numberOfItems": 7, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger)", "url": "https://smartphone-controller.com/produkte/ozkak-trigger-set/"}, {"@type": "ListItem", "position": 2, "name": "Ozkak Mobile Controller 4-Trigger (vergoldete Kontakte)", "url": "https://smartphone-controller.com/produkte/ozkak-trigger-l1r1/"}, {"@type": "ListItem", "position": 3, "name": "RISOKA 2x Mobile Gaming Trigger (4 Buttons)", "url": "https://smartphone-controller.com/produkte/risoka-trigger/"}, {"@type": "ListItem", "position": 4, "name": "Ozkak L1R1 Trigger-Aufsatz", "url": "https://smartphone-controller.com/produkte/ozkak-mini-portable/"}, {"@type": "ListItem", "position": 5, "name": "Ozkak Trigger-Paar L1R1 L2R2 (grün)", "url": "https://smartphone-controller.com/produkte/ozkak-6finger/"}, {"@type": "ListItem", "position": 6, "name": "Ozkak Tablet Game Controller Schnellfeuer", "url": "https://smartphone-controller.com/produkte/ozkak-trigger-gamepad/"}, {"@type": "ListItem", "position": 7, "name": "Toaluea Mobile Controller 4-Trigger (Clip mit Polster)", "url": "https://smartphone-controller.com/produkte/toaluea-trigger-joystick/"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Sind Trigger in PUBG Mobile erlaubt?", "acceptedAnswer": {"@type": "Answer", "text": "Im offiziellen Turnier nicht ohne Genehmigung, die braucht dort jedes Zusatzgerät. Für normale Matches haben wir keine Regel gefunden, die Trigger-Aufsätze erlaubt oder verbietet. Ausführlich, mit Quellen: Sind Trigger bei PUBG Mobile erlaubt?"}}, {"@type": "Question", "name": "Brauchen Trigger Bluetooth oder einen Akku?", "acceptedAnswer": {"@type": "Answer", "text": "Meist nicht. Fünf der sieben Sets übertragen den Druck laut Datenblatt rein mechanisch, kapazitiv oder über Kontakte: aufstecken, fertig, ohne Kopplung. Zwei Sets nennen darüber hinaus eigene Technik, nämlich der Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger) einen Lüfter mit Akku und der Ozkak Tablet Game Controller Schnellfeuer ein Schnellfeuer in 5 Stufen."}}, {"@type": "Question", "name": "Passen Trigger an jedes Handy?", "acceptedAnswer": {"@type": "Answer", "text": "Nein, die Dicke entscheidet, und unsere Daten decken das nicht lückenlos ab: Vier der sieben Sets nennen eine Handydicke, sie reichen von 3 bis 13 Millimetern. Die Obergrenze gehört allerdings zum Toaluea Mobile Controller 4-Trigger (Clip mit Polster), der derzeit nicht kaufbar ist; unter den lieferbaren Sets endet die Reihe bei 12 Millimetern. Ein Set nennt eine Tablet-Angabe. Zwei Sets nennen gar keine. Miss dein Handy mit Hülle, nicht ohne: Eine dicke Schutzhülle ist der häufigste Grund, warum ein Aufsatz nicht greift."}}, {"@type": "Question", "name": "Zwei oder vier Auslöser?", "acceptedAnswer": {"@type": "Answer", "text": "Vier, wenn du die 6-Finger-Steuerung lernen willst. Zwei reichen, wenn nur Schießen und Zielen auf die Schultern sollen. Vier Auslöser haben sechs der sieben unserer Trigger-Sets."}}, {"@type": "Question", "name": "Welcher Trigger ist der beste?", "acceptedAnswer": {"@type": "Answer", "text": "Der Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger): 4,2 Sterne aus 478 Bewertungen bei 27 €. Das teuerste Trigger-Set bei uns ist nicht das beste: Der Ozkak Tablet Game Controller Schnellfeuer kostet 33 € und steht bei 3,7. Der Toaluea Mobile Controller 4-Trigger (Clip mit Polster) ist derzeit nicht kaufbar."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Sind Trigger in PUBG Mobile erlaubt?", "acceptedAnswer": {"@type": "Answer", "text": "Im offiziellen Turnier nicht ohne Genehmigung, die braucht dort jedes Zusatzgerät. Für normale Matches haben wir keine Regel gefunden, die Trigger-Aufsätze erlaubt oder verbietet. Ausführlich, mit Quellen: Sind Trigger bei PUBG Mobile erlaubt?"}}, {"@type": "Question", "name": "Brauchen Trigger Bluetooth oder einen Akku?", "acceptedAnswer": {"@type": "Answer", "text": "Meist nicht. Fünf der sieben Sets übertragen den Druck laut Datenblatt rein mechanisch, kapazitiv oder über Kontakte: aufstecken, fertig, ohne Kopplung. Zwei Sets haben einen Akku: Der Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger) lädt damit auch dein Handy. Beim Ozkak Tablet Game Controller Schnellfeuer braucht ihn die linke Hälfte. Ist er leer, funktioniert sie nicht."}}, {"@type": "Question", "name": "Passen Trigger an jedes Handy?", "acceptedAnswer": {"@type": "Answer", "text": "Nein, die Dicke entscheidet. Sechs der sieben Sets nennen eine Obergrenze fürs Handy, je nach Set 9 bis 13 Millimeter, eins ist für Tablets gebaut. Bei vier Sets zählt die Hülle laut Händler zur Dicke mit, beim Ozkak L1R1 Trigger-Aufsatz muss sie ab und beim RISOKA 2x Mobile Gaming Trigger (4 Buttons) steht dazu nichts im Angebot. Miss dein Handy so, wie du damit spielen willst."}}, {"@type": "Question", "name": "Zwei oder vier Auslöser?", "acceptedAnswer": {"@type": "Answer", "text": "Vier, wenn du die 6-Finger-Steuerung lernen willst. Zwei reichen, wenn nur Schießen und Zielen auf die Schultern sollen. Sechs unserer sieben Trigger-Sets haben vier Auslöser."}}, {"@type": "Question", "name": "Welcher Trigger ist der beste?", "acceptedAnswer": {"@type": "Answer", "text": "Der Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger): 4,2 Sterne aus 478 Bewertungen bei 27 €. Das teuerste Trigger-Set bei uns ist nicht das beste: Der Ozkak Tablet Game Controller Schnellfeuer kostet 33 € und steht bei 3,7. Der Toaluea Mobile Controller 4-Trigger (Clip mit Polster) ist derzeit nicht kaufbar."}}]}
 </script>
 <!-- ZUB-EXT:END -->
 </main>

@@ -254,8 +254,9 @@ def werte():
     w['kuehler_teuer'], w['p_kuehler_teuer'] = hole('razer-phone-cooler')
     w['guenstig'], w['p_guenstig'] = hole('8bitdo-ultimate-2c')
     _, w['p_kuehler_gut'] = hole('black-shark-funcooler')
-    w['n_tablet'] = sum(1 for p in ps if 'tablet' in (p.get('worksOn') or []))
     ctrl = [p for p in ps if pd.text(p, 'type') == 'controller']
+    # Nur Controller: Der Trigger-Griff von Ozkak passt auch nur an Tablets, ist aber keiner.
+    w['n_tablet'] = sum(1 for p in ctrl if 'tablet' in (p.get('worksOn') or []))
     w['n_ctrl'] = len(ctrl)
 
     # Hall-Effect zaehlt NUR ueber die Zeile ["Sticks", "Hall-Effect"]. Der Razer
