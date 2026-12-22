@@ -1,3 +1,14 @@
+## 22.12.2026 (Design): Links im Text erkennt man
+
+Protokoll: `05-protokoll/2026-12-22-design-links-im-text.md`.
+
+217 Links auf 58 Seiten sahen aus wie der Text daneben, vor allem auf den Markenseiten und im
+Tablet-Hub. Jetzt ist jeder Link im Satz unterstrichen und blau, im roten Warnkasten nur unterstrichen.
+Ein Link ohne Strich in einem Satz macht `verify.py` rot (`scripts/stil_pruefung.py`, Frage 3).
+
+**Nächster geplanter Schritt:** die PUBG-Aussagen („erlaubt", „ohne Risiko"), dann das Zubehör aus den
+Abzügen (Teil C), Duell-Links und zwei neue Artikel (CoD Mobile, Samsung).
+
 ## 22.12.2026 (Content): Controller gegen ihr Listing · Finder empfahl iPhone-Nutzern einen Android-Controller
 
 Protokoll: `05-protokoll/2026-12-22-content-controller-gegen-listing.md`. Beleg:
@@ -15,10 +26,6 @@ wir nur noch den M4 Snap-On.
 **Gate `_LISTING`** in `verify.py`: 19 Controller mit ASIN, Plattform, Handylänge und Gewicht.
 Hier stehen die Werte, gegen die der Datenkern geprüft wird. Wer einen Wert nachträgt, legt erst
 den Beleg ab.
-
-**Nächster geplanter Schritt:** Links im Fließtext sind auf 35 Seiten nicht zu erkennen (LOOP-STATE),
-danach die PUBG-Aussagen („erlaubt", „ohne Risiko"), dann das Zubehör aus den Abzügen (Teil C),
-Duell-Links und zwei neue Artikel (CoD Mobile, Samsung).
 
 ## 22.12.2026 (Design): Knöpfe lesbar, große Überschriften zurück, Karten enger
 

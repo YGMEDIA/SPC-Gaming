@@ -1381,7 +1381,17 @@ ul, ol { list-style: none; }
 :where(main) :where(.container[style*="760px"]) p { line-height: 1.7; margin-bottom: 14px; color: var(--ink); }
 :where(main) :where(.container[style*="760px"]) :is(ul, ol) { margin: 0 0 16px 22px; line-height: 1.7; }
 :where(main) :where(.container[style*="760px"]) li { margin-bottom: 7px; }
-:where(main) :where(.container[style*="760px"]) a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+/* Links im Text erkennt man: blau und unterstrichen, nicht nur im Artikel. Blau allein reicht nicht,
+   neben dem Grau der Texte ist der Unterschied für viele Augen zu klein. Bis zum 22.12.2026 sahen
+   217 Links auf 58 Seiten aus wie der Text um sie herum. Links mit Klasse (Knöpfe, Karten)
+   sind nicht gemeint. verify.py prüft in <main> jeden Link, der in einem Satz steht, außer Knöpfen. */
+:where(main) :where(.container[style*="760px"]) a,
+:where(main) :where(p, li, td, dd, .faq-a, .note, .notice, .vb-text, .article-byline) a:where(:not([class])) {
+  color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+:where(main) :where(p, li, td, dd, .faq-a, .note, .notice, .vb-text, .article-byline) a:where(:not([class])):hover { text-decoration-thickness: 2px; }
+/* Im roten Warnkasten bleibt der Link in der Farbe des Textes: Blau auf --red-bg hätte 4,13:1. */
+:where(.note-warn) a { color: inherit; }
 /* FAQ */
 .faq-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .faq-item {

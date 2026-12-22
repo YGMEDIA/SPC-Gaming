@@ -7228,17 +7228,18 @@ else:
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem
-# 09.07.2026: Die Regel fuer Links im Artikel wog mehr als .btn-primary. Zwei Fragen an jede
-# Seite: Hat jeder Text 4,5:1 gegen seinen Grund, auch mit der Maus darauf? Und verliert eine
-# Klasse gegen eine Regel, die das Element nur ueber Tag, Attribut oder Ort kennt? Rechnung,
-# Falltabelle und die bekannten Grenzen: scripts/stil_pruefung.py.
+# 09.07.2026: Die Regel fuer Links im Artikel wog mehr als .btn-primary. Drei Fragen an jede
+# Seite: Hat jeder Text 4,5:1 gegen seinen Grund, auch mit der Maus darauf? Verliert eine
+# Klasse gegen eine Regel, die das Element nur ueber Tag, Attribut oder Ort kennt? Und ist
+# jeder Link, der in einem Satz steht, unterstrichen? Rechnung, Falltabelle und die bekannten
+# Grenzen: scripts/stil_pruefung.py.
 def _darstellung():
     import stil_pruefung as pr
     for fall in pr.selbsttest():
         err(f'§A7: Falltabelle von scripts/stil_pruefung.py stimmt nicht: {fall}')
     with open('assets/css/style.css', encoding='utf-8') as datei:
         css = datei.read()
-    zahl, blass, verloren = pr.bestand(pages + ['404.html'] * os.path.exists('404.html'), css)
+    zahl, blass, verloren, strichlos = pr.bestand(pages + ['404.html'] * os.path.exists('404.html'), css)
     if not zahl:
         err('§A7: scripts/stil_pruefung.py hat keinen einzigen Text gemessen')
     for (maus, regel, vorn, hinten), (k, wo, text) in blass.items():
@@ -7252,6 +7253,9 @@ def _darstellung():
     for (regel, staerker), (eig, wo) in verloren.items():
         err(f'§A7: {pr.satz_verloren(regel, staerker, eig)} — auf {len(wo)} Seiten, zuerst {wo[0]}. '
             'Die staerkere Regel kennt das Element nur ueber seinen Ort: Setz den Ort in :where()')
+    for seite, text in strichlos:
+        err(f'§A7: Link „{text[:60]}" in {seite} steht in einem Satz und ist nicht unterstrichen: Man '
+            'erkennt ihn nicht als Link')
     # Die Farbtabelle selbst: JavaScript baut Karten und Finder aus denselben Farben, und was
     # es baut, sieht die Seitenpruefung nicht.
     tafel, hell = pr.Stil((css,)).variablen, ('--bg', '--surface', '--surface-2', '--blue-bg')

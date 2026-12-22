@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Zwei Fragen an Stylesheet und Seiten, beantwortet durch Nachrechnen, welche Regel GEWINNT.
+"""Drei Fragen an Stylesheet und Seiten, beantwortet durch Nachrechnen, welche Regel GEWINNT.
 
 1. Ist jede Schrift lesbar? Kontrast gegen den Grund, mindestens 4,5:1 (WCAG AA).
 2. Verliert eine Klasse gegen eine Regel, die ihr Element nur ueber Tag, Attribut oder Ort kennt?
+3. Erkennt man einen Link, der in einem Satz steht? Er muss unterstrichen sein.
 
 Anlass (22.12.2026): Die Regeln fuer den Artikeltext (`main .container h2`, `main .container[…] a`)
 wogen mehr als `.btn-primary`, `.pcard-name` und `.emo-navy h2`. In 18 Artikeln war der blaue
 Hauptknopf blau beschriftet, auf der Startseite standen 46-px-Ueberschriften mit 23 px. Kein Gate
 sah hin, weil jede Regel fuer sich richtig war. Gerechnet wird mit allen Vorfahren, den
 <style>-Bloecken der Seite und dem style-Attribut.
+
+Frage 3 kam am selben Tag dazu: `a { color: inherit; text-decoration: none; }` galt ueberall, nur der
+Artikeltext hatte eine Gegenregel. Auf den Uebersichten, Marken- und Testseiten war ein Link im Satz
+von den Woertern daneben nicht zu unterscheiden.
 
 Es gilt je Eigenschaft die staerkste Deklaration (`!important`, dann Gewicht, dann Reihenfolge).
 Setzt keine Regel eine Schriftfarbe, gilt die des Elternelements. Beim Grund zaehlt die erste
@@ -41,6 +46,9 @@ WAS ES NICHT KANN, soweit bekannt:
   · Frage 2 vergleicht nur, wo BEIDE Regeln dieselbe Eigenschaft setzen. Der Abstand, den die
     Artikel-Regel ueber 205 Produktnamen legte, faellt nicht darunter: Die Karte hatte keinen
     eigenen Wert. `margin` und `padding` werden in ihre Seiten zerlegt, andere Kurzformen nicht.
+  · Frage 3 gilt fuer Links in <main>, deren Block auch Woerter ausserhalb von Links hat. Eine reine
+    Linkliste, Brotkrumen und andere <nav>, Knoepfe (`.btn`) und Karten, die einen Block umschliessen,
+    prueft sie nicht. Ein Strich aus `border-bottom` zaehlt nicht als unterstrichen.
 
 Aufruf:  python3 scripts/stil_pruefung.py [baum]     (Falltabelle, dann Bestand; Exit 1 bei Befund)
 """
@@ -57,6 +65,8 @@ _LEER = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'me
          'param', 'source', 'track', 'wbr'}
 _STUMM = {'script', 'style', 'noscript', 'template', 'title', 'option', 'svg'}
 _NAMEN = {'white': '#ffffff', 'black': '#000000'}
+_IM_SATZ = {'a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'i', 'ins', 'kbd', 'mark',
+            'q', 's', 'samp', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'var'}
 
 
 def kontrast(a, b):
@@ -114,9 +124,12 @@ def _deklarationen(text):
     return aus
 
 
+_KURZ = {'background-color': 'background', 'text-decoration-line': 'text-decoration'}
+
+
 def _eigenschaften(text):
-    """[(Name, Wert, wichtig, Stelle)]: `background-color` als `background`, `margin` und
-    `padding` in ihre vier Seiten zerlegt. Eigene Variablen fehlen."""
+    """[(Name, Wert, wichtig, Stelle)]: `background-color` als `background`, `text-decoration-line`
+    als `text-decoration`, `margin` und `padding` in ihre vier Seiten zerlegt. Eigene Variablen fehlen."""
     aus = []
     for i, (n, w, wichtig) in enumerate(_deklarationen(text)):
         if n.startswith('--'):
@@ -127,7 +140,7 @@ def _eigenschaften(text):
                 else (teile + teile[1:2])[:4]
             aus += [(f'{n}-{s}', x, wichtig, i) for s, x in zip(('top', 'right', 'bottom', 'left'), (o, r, u, l))]
         else:
-            aus.append(('background' if n == 'background-color' else n, w, wichtig, i))
+            aus.append((_KURZ.get(n, n), w, wichtig, i))
     return aus
 
 
@@ -392,6 +405,28 @@ def verliert(html_text, css_text):
     return [x for kette in leser.elemente for x in stil.ueberstimmt(kette)]
 
 
+def ohne_strich(html_text, css_text):
+    """[Linktext] fuer jeden Link in <main>, der in einem Satz steht und nicht unterstrichen ist."""
+    leser, stil = _lies(html_text, css_text)
+    satz, links = set(), {}
+    for kette, text in leser.texte:
+        if not any(e['tag'] == 'main' for e in kette) or any(e['tag'] == 'nav' for e in kette):
+            continue
+        n = max(i for i, e in enumerate(kette) if e['tag'] not in _IM_SATZ)     # der Block um den Text
+        a = next((i for i in range(n + 1, len(kette)) if kette[i]['tag'] == 'a'), None)
+        if a is not None:
+            links.setdefault(id(kette[a]), (id(kette[n]), kette[:a + 1], text))
+        elif re.search(r'\w\w', text):
+            satz.add(id(kette[n]))
+    aus = []
+    for block, kette, text in links.values():
+        if block in satz and 'btn' not in kette[-1]['c']:
+            w = stil.wert(kette, 'text-decoration')
+            if not w or 'underline' not in w[0]:
+                aus.append(text)
+    return aus
+
+
 def messe(html_text, css_text, maus=False):
     """[(Kontrast oder None, Text, Schrift, Grund, Regel der Schrift)] fuer jeden Text der Seite.
     Mit maus=True so, als stuende der Mauszeiger auf dem Text."""
@@ -488,9 +523,34 @@ _FAELLE_KLASSE = [
 ]
 
 
+_A = 'a{color:inherit;text-decoration:none}'
+# (Fall, CSS, HTML, erwartete Links ohne Strich)
+_FAELLE_LINK = [
+    ('Der Fehler vom 22.12.2026: Link im Satz sieht aus wie der Satz', _A, '<main><p>Der <a href="/">L</a> haelt lange.</p></main>', ['L']),
+    ('Farbe allein reicht nicht', _A + 'p a{color:#00f}', '<main><p>Der <a href="/">L</a> haelt lange.</p></main>', ['L']),
+    ('Unterstrichen reicht', _A + 'p a{text-decoration:underline}', '<main><p>Der <a href="/">L</a> haelt lange.</p></main>', []),
+    ('Langform reicht', _A + 'p a{text-decoration-line:underline}', '<main><p>Der <a href="/">L</a> haelt lange.</p></main>', []),
+    ('Strich mit Staerke in der Kurzform reicht', _A + 'p a{text-decoration:underline 1px}', '<main><p>Der <a href="/">L</a> haelt lange.</p></main>', []),
+    ('Nur mit der Maus unterstrichen reicht nicht', _A + 'a:hover{text-decoration:underline}', '<main><p>Der <a href="/">L</a> haelt lange.</p></main>', ['L']),
+    ('Die Regel gilt nur in <p>, der Link steht im Kasten', _A + ':where(p) a{text-decoration:underline}', '<main><div class="note">Der <a href="/">L</a> haelt.</div></main>', ['L']),
+    ('Eine Klasse nimmt den Strich weg', _A + ':where(p) a{text-decoration:underline}.x{text-decoration:none}', '<main><p>Der <a class="x" href="/">L</a> haelt.</p></main>', ['L']),
+    ('Fett gesetzter Link im Satz', _A, '<main><p>Der <strong><a href="/">L</a></strong> haelt lange.</p></main>', ['L']),
+    ('Der Text steht im fetten Teil', _A, '<main><li><strong>Tablet:</strong> <a href="/">L</a></li></main>', ['L']),
+    ('Linkliste ohne eigene Woerter', _A, '<main><td><a href="/">L</a> · <a href="/">L</a></td></main>', []),
+    ('Brotkrumen', _A, '<main><nav class="breadcrumb"><a href="/">L</a> › Seite</nav></main>', []),
+    ('Knopf neben Text', _A, '<main><div>Noch Fragen? <a class="btn btn-primary" href="/">L</a></div></main>', []),
+    ('Karte umschliesst den Absatz', _A, '<main><a href="/"><p>L mit Text</p></a></main>', []),
+    ('Ausserhalb von <main>', _A, '<footer><p>Der <a href="/">L</a> haelt lange.</p></footer>', []),
+]
+
+
 def selbsttest():
     """Liste der Faelle, in denen die Auswertung etwas anderes ergibt als erwartet."""
     fehler = []
+    for name, css, markup, soll in _FAELLE_LINK:
+        ist = ohne_strich(markup, css)
+        if ist != soll:
+            fehler.append(f'{name}: erwartet {soll}, gefunden {ist}')
     for name, css, markup, soll in _FAELLE_KLASSE:
         ist = [x[0] for x in verliert(markup, css)]
         if ist != soll:
@@ -503,12 +563,13 @@ def selbsttest():
 
 
 def bestand(seiten, css_text):
-    """(Zahl der Texte, blass, verloren) ueber alle Seiten.
+    """(Zahl der Texte, blass, verloren, strichlos) ueber alle Seiten.
     blass: {(Maus?, Regel, Schrift, Grund): (Kontrast, Seiten, Text)} unter der Grenze. Kontrast None
     heisst: nicht zu beurteilen. Was schon in Ruhe auffaellt, kommt fuer den Zustand mit der Maus
     nicht ein zweites Mal vor.
-    verloren: {(Regel, staerkere Regel): ({Eigenschaft: (Wert, deren Wert)}, Seiten)}."""
-    zahl, blass, verloren = 0, {}, {}
+    verloren: {(Regel, staerkere Regel): ({Eigenschaft: (Wert, deren Wert)}, Seiten)}.
+    strichlos: [(Seite, Linktext)]."""
+    zahl, blass, verloren, strichlos = 0, {}, {}, []
     for seite in seiten:
         with open(seite, encoding='utf-8') as datei:
             inhalt = datei.read()
@@ -525,7 +586,8 @@ def bestand(seiten, css_text):
             eig[name] = (w, w2)
             if seite not in wo:
                 wo.append(seite)
-    return zahl, blass, verloren
+        strichlos += [(seite, text) for text in ohne_strich(inhalt, css_text)]
+    return zahl, blass, verloren, strichlos
 
 
 def als_text(f):
@@ -546,13 +608,16 @@ if __name__ == '__main__':
     alle = [f for f in sorted(glob.glob('**/*.html', recursive=True))
             if not re.match(r'(brain|SPC-Gaming-Visuals|scripts)/', f)]
     with open('assets/css/style.css', encoding='utf-8') as datei:
-        zahl, blass, verloren = bestand(alle, datei.read())
+        zahl, blass, verloren, strichlos = bestand(alle, datei.read())
     for (maus, regel, schrift, grund), (k, seiten, text) in sorted(
             blass.items(), key=lambda x: (x[1][0] or 0, -len(x[1][1]))):
         print(f'{"nicht zu beurteilen" if k is None else f"{k:.2f}:1"} {"mit Maus" if maus else "        "} '
               f'{len(seiten):3d} Seiten  {als_text(schrift)} auf {als_text(grund)}  {regel}  „{text[:50]}"  {seiten[0]}')
     for (regel, staerker), (eig, seiten) in sorted(verloren.items(), key=lambda x: -len(x[1][1])):
         print(f'{len(seiten):3d} Seiten  {satz_verloren(regel, staerker, eig)}  {seiten[0]}')
-    print(f'{len(_FAELLE) + len(_FAELLE_KLASSE)} Faelle, {len(falsch)} falsch; {len(alle)} Seiten, {zahl} Texte, '
-          f'{len(blass)} Gruppen unter {GRENZE}:1, {len(verloren)} ueberstimmte Klassen')
-    sys.exit(1 if falsch or blass or verloren or not zahl else 0)
+    for seite, text in strichlos:
+        print(f'Link ohne Strich  {seite}  „{text[:60]}"')
+    print(f'{len(_FAELLE) + len(_FAELLE_KLASSE) + len(_FAELLE_LINK)} Faelle, {len(falsch)} falsch; {len(alle)} Seiten, '
+          f'{zahl} Texte, {len(blass)} Gruppen unter {GRENZE}:1, {len(verloren)} ueberstimmte Klassen, '
+          f'{len(strichlos)} Links ohne Strich')
+    sys.exit(1 if falsch or blass or verloren or strichlos or not zahl else 0)
