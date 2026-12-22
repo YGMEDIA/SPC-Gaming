@@ -28,20 +28,44 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 MAIN_JS = 'assets/js/main.js'
 
+_NAV = re.compile(r'(?m)^[ \t]*function buildHeader\([^)]*\)\s*\{\s*const nav\s*=\s*\[(.*?)\];',
+                  re.S)
+_KOMMENTAR = re.compile(r'^[ \t]*//[^\n]*|/\*[\s\S]*?\*/', re.M)
+_FELD = re.compile(r"""(\w+)\s*:\s*(?:'([^'\\]*)'|"([^"\\]*)")""")
+
 
 def nav_aus_mainjs():
-    """Das nav-Array aus buildHeader() lesen. Einzige Quelle der Navigation."""
-    s = open(MAIN_JS, encoding='utf-8').read()
-    m = re.search(r'function buildHeader\([^)]*\)\s*\{\s*const nav\s*=\s*\[(.*?)\];',
-                  s, re.S)
+    """Das nav-Array aus buildHeader() lesen. Einzige Quelle der Navigation.
+
+    Ein einfacher Leser: erste Funktion buildHeader() im Quelltext, darin das Array nav,
+    darin Eintraege aus Feldern der Form name: 'Text' oder name: "Text". Ganze
+    //-Zeilen und /*…*/ im Array zaehlen nicht. Ein Eintrag, der sich so nicht ganz lesen
+    laesst (Backticks, eine Variable, ein Backslash, kein href oder label), ist ein
+    Abbruch, ebenso alles, was kein {…} ist (...EXTRA).
+    OB ER RICHTIG GELESEN HAT, entscheidet er nicht. verify.py fuehrt main.js aus und
+    vergleicht das Ergebnis mit der statischen Kopfzeile (Gate "Mit und ohne JavaScript
+    dasselbe"). Die dritte Fassung wollte es am Quelltext beweisen, mit 150 Zeilen Regeln,
+    und der Prueflauf fand trotzdem vier Faelle, in denen beides auseinanderlief.
+    """
+    m = _NAV.search(open(MAIN_JS, encoding='utf-8').read())
     if not m:
         raise SystemExit(f'FEHLER: nav-Array in {MAIN_JS} nicht gefunden — '
                          f'Struktur von buildHeader() geaendert?')
+    liste = _KOMMENTAR.sub('', m.group(1))
+    fremd = re.sub(r'[\s,]', '', re.sub(r'\{[^{}]*\}', '', liste))
+    if fremd:
+        raise SystemExit(f'FEHLER: das nav-Array in {MAIN_JS} enthaelt etwas, das kein '
+                         f'Eintrag der Form {{…}} ist: {fremd[:60]}')
     eintraege = []
-    for zeile in re.finditer(r'\{([^{}]*)\}', m.group(1)):
-        feld = dict(re.findall(r"(\w+)\s*:\s*'([^']*)'", zeile.group(1)))
-        if 'href' in feld and 'label' in feld:
-            eintraege.append(feld)
+    for zeile in re.finditer(r'\{([^{}]*)\}', liste):
+        feld = {k: (a or b) for k, a, b in _FELD.findall(zeile.group(1))}
+        uebrig = re.sub(r'[\s,]', '', _FELD.sub('', zeile.group(1)))
+        if uebrig or not feld.get('href') or not feld.get('label'):
+            raise SystemExit(
+                f'FEHLER: ein Eintrag des nav-Arrays in {MAIN_JS} ist nicht lesbar: '
+                f'{{{zeile.group(1).strip()[:90]}}}. Erlaubt sind Felder der Form '
+                f'name: \'Text\' oder name: "Text", mit href und label')
+        eintraege.append(feld)
     if not eintraege:
         raise SystemExit(f'FEHLER: nav-Array in {MAIN_JS} ist leer oder anders notiert')
     return eintraege

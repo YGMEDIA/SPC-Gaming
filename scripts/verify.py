@@ -251,13 +251,31 @@ for _z in ('marken/ipega', 'marken/mocute'):
         if not ('noindex' in _h and 'http-equiv="refresh"' in _h and len(_h) < 1200 and '<main' not in _h):
             err(f"ZOMBIE: {_f} ist kein Redirect-Stub (§B2) — Marken-Voll-Content bleibt gelöscht")
 
+# Was der Deploy weglaesst, ist keine Seite dieser Site (22.12.2026): Es zaehlt nicht als
+# Linkquelle, und ein Verweis darauf waere live ein 404. rsync --exclude mit einem einfachen
+# Namen trifft diesen Namen in JEDER Tiefe. Steht am rsync etwas anderes als --exclude mit
+# einfachen Namen, meldet das §B5-Gate zu Kopf- und Fusszeile einen Fehler.
+try:
+    # Ohne Kommentare: Ein --exclude, das nur dort steht, schliesst nichts aus.
+    _deploy_yml = re.sub(r'(?m)(?:^|(?<=\s))#.*$', '',
+                         open('.github/workflows/deploy.yml', encoding='utf-8').read())
+except OSError:
+    _deploy_yml = ''
+_nicht_ausgeliefert = {_a or _b or _c for _a, _b, _c in re.findall(
+    r"""--exclude[ =]+(?:'([^']+)'|"([^"]+)"|([^\s'"\\]+))""", _deploy_yml)}
+
+
+def _ausgeliefert(_pfad):
+    return not any(_teil in _nicht_ausgeliefert for _teil in _pfad.split('/'))
+
+
 pages = sorted(glob.glob('**/index.html', recursive=True))
-pages = [p for p in pages if not p.startswith(('brain/', 'scripts/', '.github/'))]
+pages = [p for p in pages if not p.startswith(('brain/', 'scripts/', '.github/')) and _ausgeliefert(p)]
 # 404.html gehoert dazu: GitHub Pages liefert sie unter jeder nicht existierenden URL, sie
 # traegt also Kopf, Fuss, Pflichtangaben und Assets wie jede andere Seite. Ohne sie hier
 # waere sie die einzige ausgelieferte HTML-Datei ohne Gate — und damit haette das
 # Schliessen einer ungegateten Flaeche eine neue geoeffnet.
-if os.path.exists('404.html'):
+if os.path.exists('404.html') and _ausgeliefert('404.html'):
     pages.append('404.html')
 
 # ---------- 2 · products.json ----------
@@ -3512,7 +3530,149 @@ if os.path.exists(_PJS):
 # Fassung hat sie nachgebaut (`'noindex' in _h`) -- genau die "zweite Wahrheit", die P-15
 # Mechanismus 1 verbietet, und mit demselben Fehler: Ein Blog-Artikel, der das Wort
 # "noindex" im Text nennt, fiel still als Linkquelle aus dem Waisen-Gate.
-from hublinks import ist_stub as _ist_stub_quelle
+from hublinks import ist_stub as _ist_stub_quelle, stub_art as _stub_art
+from html.parser import HTMLParser as _HTMLParser
+
+
+class _LinkLeser(_HTMLParser):
+    """Jeder Verweis im Markup: <a href> und <area href>, gelesen mit html.parser.
+
+    EIN Leser fuer das Waisen-Gate und fuer Kopf- und Fusszeile (21.12.2026). Vorher gab es
+    zwei, und der Prueflauf hat an beiden andere Luecken gefunden.
+
+    tags:  je Start-Tag (Tag, erstes href oder None, Zahl der href-Attribute)
+    links: je Verweis (href oder None, sichtbarer Text, Zahl der href, geschlossen?)
+    frei:  der Text ausserhalb der Verweise, in Stuecken
+    basis: True, wenn die Seite ein <base>-Element traegt
+    Ein href kommt so zurueck, wie html.parser ihn liefert: Entities sind aufgeloest, sonst
+    ist nichts bereinigt. Kommentare liest der Parser nicht als Markup, <script> und
+    <style> auch nicht. <template> und <textarea> werden stummgeschaltet: Ihr Inhalt ist
+    kein Verweis, und html.parser behandelt <textarea> je nach Python-Version verschieden.
+    """
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tags, self.links, self.frei, self.basis = [], [], [], False
+        self._offen, self._stumm = None, 0
+
+    def _ablegen(self, _geschlossen):
+        self.links.append((self._offen[0], ' '.join(self._offen[1].split()),
+                           self._offen[2], _geschlossen))
+        self._offen = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('template', 'textarea'):
+            self._stumm += 1
+            return
+        if self._stumm:
+            return
+        if tag == 'base':
+            self.basis = True
+        if tag not in ('a', 'area'):
+            return
+        _hrefs = [_v for _k, _v in attrs if _k == 'href']
+        _erstes = _hrefs[0] if _hrefs else None
+        self.tags.append((tag, _erstes, len(_hrefs)))
+        if tag == 'area':
+            self.links.append((_erstes, (dict(attrs).get('alt') or '').strip(),
+                               len(_hrefs), True))
+            return
+        if self._offen is not None:             # das vorige <a> wurde nie geschlossen
+            self._ablegen(False)
+        self._offen = [_erstes, '', len(_hrefs)]
+
+    def handle_data(self, data):
+        if self._offen is not None:
+            self._offen[1] += data
+        elif not self._stumm:
+            self.frei.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ('template', 'textarea'):
+            self._stumm = max(0, self._stumm - 1)
+        elif tag == 'a' and self._offen is not None:
+            self._ablegen(True)
+
+    def close(self):
+        super().close()
+        if self._offen is not None:
+            self._ablegen(False)
+
+
+_EIGENER_HOST = 'smartphone-controller.com'
+# DIE VIER FORMEN, in denen ein Verweis in Kopf- und Fusszeile stehen darf. Verglichen wird
+# der Wert des href, wie der Leser oben ihn liefert, und zwar als Ganzes. Nichts wird vorher
+# bereinigt, normalisiert oder aufgeloest: Was keine der vier Formen hat, ist rot, auch wenn
+# ein Browser es verstuende.
+#   seite    /pfad/ oder /datei.xml. Genau ein / am Anfang, jedes Segment beginnt mit
+#            Buchstabe oder Ziffer, danach Buchstaben, Ziffern, Punkt, Binde- und
+#            Unterstrich. Dahinter wahlweise ?… und #…
+#   anker    #name
+#   kontakt  mailto:… oder tel:…
+#   fremd    https:// mit einem Host aus Kleinbuchstaben, Ziffern, Bindestrich und Punkt,
+#            ohne Port und Benutzerteil. Die eigene Domain und alles unter ihr gehoert
+#            NICHT dazu: Eigene Seiten stehen als Pfad.
+# Bis zur dritten Fassung wurde zuerst aufgeloest und dann nur der Pfad geprueft. Damit
+# musste das Gate die eigene Domain in jeder Schreibweise selbst erkennen, und das gelang
+# nicht: Ein weicher Trennstrich, ein U+3002 statt des Punkts oder ein breitenloses
+# Leerzeichen im Host machten einen Verweis auf uns zu einem fremden (dritter Prueflauf).
+_SEGMENT = r'[A-Za-z0-9][A-Za-z0-9._-]*'
+_FORM_SEITE = re.compile(rf'(/(?:{_SEGMENT}/)*(?:{_SEGMENT})?)'
+                         r'(?:\?[A-Za-z0-9._~=&%+-]*)?(?:#[A-Za-z0-9._~%-]*)?\Z')
+_FORM_ANKER = re.compile(r'#[A-Za-z0-9][A-Za-z0-9._-]*\Z')
+_FORM_KONTAKT = re.compile(r'(?:mailto|tel):[A-Za-z0-9+][!-~]*\Z')
+_LABEL = r'[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'
+_FORM_FREMD = re.compile(rf'https://((?:{_LABEL}\.)+{_LABEL})(?:[/?#][!-~]*)?\Z')
+
+
+def _verweis_form(_href):
+    """(Form, Wert) nach der Regel oben, oder (None, '') fuer alles andere.
+
+    Der Wert ist bei `seite` der Pfad ohne ? und #, bei `fremd` der Host, sonst der ganze
+    href.
+    """
+    _roh = _href or ''
+    _m = _FORM_SEITE.match(_roh)
+    if _m:
+        return 'seite', _m.group(1)
+    if _FORM_ANKER.match(_roh):
+        return 'anker', _roh
+    if _FORM_KONTAKT.match(_roh):
+        return 'kontakt', _roh
+    _m = _FORM_FREMD.match(_roh)
+    if _m and _m.group(1) != _EIGENER_HOST and not _m.group(1).endswith('.' + _EIGENER_HOST):
+        return 'fremd', _m.group(1)
+    return None, ''
+
+
+def _lies_links(_markup):
+    """Markup durch den Link-Leser. Ein Abbruch des Parsers ist ein Befund, kein Absturz."""
+    _l = _LinkLeser()
+    try:
+        _l.feed(_markup)
+        _l.close()
+    except Exception as _e:
+        return None, f'{type(_e).__name__}: {_e}'
+    return _l, ''
+
+
+def _datei_genau(_pfad):
+    """Gibt es die Datei in genau dieser Gross- und Kleinschreibung?
+
+    os.path.isfile sagt auf einem Mac auch zu Sitemap.xml ja, wenn sitemap.xml daliegt.
+    Der Server unterscheidet; dort waere das ein 404.
+    """
+    _ort = '.'
+    for _teil in _pfad.split('/'):
+        try:
+            if _teil not in os.listdir(_ort):
+                return False
+        except OSError:
+            return False
+        _ort = os.path.join(_ort, _teil)
+    return os.path.isfile(_ort)
+
+
 
 
 # Verwaiste Seiten im SEO-Sinn (§B): indexierbar, in der Sitemap, aber von keiner
@@ -3521,8 +3681,15 @@ from hublinks import ist_stub as _ist_stub_quelle
 # ohne einen einzigen internen Link wird selten gecrawlt und rankt entsprechend.
 # Gefunden hat die erste Messung genau eine: produkte/gamesir-g4s/, waehrend die neun
 # anderen Longtail-Datenblaetter alle von einem Marken-Hub verlinkt sind.
-# Links aus den JS-Dateien zaehlen mit (Navigation und Footer entstehen dort), noindex-
-# Seiten und Redirect-Stubs sind ausgenommen — die sollen bewusst unverlinkt sein.
+# noindex-Seiten und Redirect-Stubs sind ausgenommen — die sollen bewusst unverlinkt sein.
+# LINKS AUS DEN JS-DATEIEN ZAEHLEN SEIT DEM 21.12.2026 NICHT MEHR MIT. Bis dahin taten sie
+# es, mit der Begruendung "Navigation und Footer entstehen dort". Genau diese Ausnahme hat
+# verdeckt, dass die Link-Spalten der Fusszeile nur per JavaScript existierten:
+# /ueber-uns/ hatte statisch NULL eingehende Links und galt hier als verlinkt, weil der
+# Pfad in main.js stand. Ein Link, den erst ein Skript baut, ist fuer jeden Abruf ohne
+# JavaScript kein Link, und §A2 verlangt die Seite ohne JavaScript. Navigation und
+# Fusszeile stehen inzwischen statisch in jeder Seite (sync_header.py, sync_footer.py),
+# die Ausnahme hat also keinen Gegenstand mehr und waere nur noch ein Loch.
 _url_zu_datei = {('/' if _f == 'index.html' else '/' + os.path.dirname(_f).replace(os.sep, '/') + '/'): _f
                  for _f in pages}
 _verlinkt = set()
@@ -3538,27 +3705,47 @@ for _f in pages:
     # echten Link, und das Gate hat nichts gemerkt, weil es die Quelle nicht angesehen hat.
     if _ist_stub_quelle(_h):
         continue
-    for _m in re.finditer(r'href="(/[^"#?]*)"', _h):
-        _u = _m.group(1)
+    # Gezaehlt wird, was ein Verweis IST: das href eines <a> oder <area>, nicht jede
+    # Zeichenfolge `href="/…"`. Bis zum 21.12.2026 zaehlte auch ein Pfad in einem
+    # Inline-Skript oder in einem Kommentar (Probe des Prueflaufs: eine sonst unverlinkte
+    # Seite galt damit als verlinkt). Dieselbe Luecke wie bei den JS-Dateien, eine Ebene
+    # tiefer. Die zweite Fassung las per Regex und zaehlte deshalb `data-href` und einen
+    # Verweis in <template> als Link, `<area href>` dagegen nicht; jetzt liest derselbe
+    # Parser wie im Gate fuer Kopf- und Fusszeile.
+    # Gezaehlt wird ein Verweis nur in der Form `seite` (_verweis_form): /pfad/. Relativ
+    # oder mit ausgeschriebener Domain zaehlt er nicht; davon gibt es heute keinen.
+    # WAS DIESER ZAEHLER NICHT KANN: Er fragt nach EINEM eingehenden Verweis, nicht ob die
+    # Seite von der Startseite aus erreichbar ist. rel="nofollow", ein per CSS versteckter
+    # Verweis und einer in <noscript> zaehlen mit.
+    _ll, _ll_fehler = _lies_links(_h)
+    if _ll is None:
+        err(f"§B: {_f} laesst sich nicht als HTML lesen ({_ll_fehler}) — die Verweise "
+            f"dieser Seite sind damit ungezaehlt")
+        continue
+    if _ll.basis:
+        # Jedes Gate hier loest Verweise gegen die eigene Domain auf. Ein <base> wuerde
+        # das fuer die ganze Seite aendern, ohne dass ein einziger Link anders aussieht.
+        err(f"§B5: {_f} traegt ein <base>-Element — es biegt jeden Verweis der Seite um, "
+            f"und alle Linkpruefungen hier rechnen ohne es")
+    for _tag, _href, _n_href in _ll.tags:
+        _form, _u = _verweis_form(_href)
+        if _form != 'seite' or '.' in _u.rsplit('/', 1)[-1]:
+            continue
         if not _u.endswith('/'):
             _u += '/'
         if _u in _url_zu_datei and _url_zu_datei[_u] != _f:
             _verlinkt.add(_u)
-for _js in sorted(glob.glob('assets/js/*.js')):
-    _s = open(_js, encoding='utf-8').read()
-    for _m in re.finditer(r"""href=["'](/[^"'#?]*)|href:\s*['"](/[^'"]+)""", _s):
-        _u = _m.group(1) or _m.group(2)
-        if not _u.endswith('/'):
-            _u += '/'
-        _verlinkt.add(_u)
 for _u, _f in sorted(_url_zu_datei.items()):
     if _u == '/' or _u in _verlinkt:
         continue
-    _h = open(_f, encoding='utf-8').read()
-    if 'noindex' in _h or 'http-equiv="refresh"' in _h:
+    # Ausgenommen ist, was die Stub-Regel als noindex oder Weiterleitung erkennt. Bis zum
+    # 21.12.2026 stand hier `'noindex' in _h`: das WORT statt des Meta-Tags, zwanzig Zeilen
+    # unter dem Kommentar, der genau das verbietet.
+    if _ist_stub_quelle(open(_f, encoding='utf-8').read()):
         continue
-    err(f"§B: {_f} ist indexierbar, wird aber von keiner einzigen Seite verlinkt — "
-        f"eine Seite ohne internen Link wird selten gecrawlt")
+    err(f"§B: {_f} ist indexierbar, wird aber von keiner einzigen Seite verlinkt "
+        f"(gezaehlt wird <a href=\"/pfad/\">) — eine Seite ohne internen Link wird "
+        f"selten gecrawlt")
 
 # Kompatibilitaets-Antwort (Massnahme B1, §A1). Auf den 29 generierten /produkte/-Seiten
 # deckt das der Zeichenvergleich in 6c ab. Die 13 handgepflegten Review-Seiten haben
@@ -4355,19 +4542,25 @@ for _f in pages:
 # (drei Generatoren und 111 HTML-Dateien) und haette dort beliebig auseinanderlaufen
 # koennen -- genau die Lage, die der Header vor sync_header.py hatte, und genau das
 # Muster, nach dem an einem einzigen Tag dreimal zwei Kopien derselben Regel gedriftet
-# sind. Quelle ist jetzt buildFooter() in main.js; damit sagen die Fassung ohne JS und
-# die mit JS zwangslaeufig dasselbe.
+# sind. Quelle ist jetzt buildFooter() in main.js. Ob die Fassung mit JavaScript dasselbe
+# sagt, prueft das Gate "Mit und ohne JavaScript dasselbe" weiter unten.
+# Ausgenommen sind Weiterleitungen, erkannt am <meta>-Tag (hublinks.stub_art). Bis zum
+# 22.12.2026 reichte dafuer die ZEICHENFOLGE http-equiv="refresh": Eine echte Seite, die sie
+# als Beispiel im Text traegt, haette ihre Fusszeile verlieren koennen, ohne dass es auffiel.
 try:
     import sync_footer as _sf
     _SOLL_FOOTER = _sf.footer_html(*_sf.aus_mainjs())
-except Exception as _e:
+# SystemExit gehoert dazu: sync_footer.py bricht bei einer Vorlage, die es nicht sicher
+# uebersetzen kann, mit `raise SystemExit` ab. `except Exception` faengt das nicht, verify
+# endete dann mit der Meldung des Sync-Skripts statt mit seiner eigenen Fehlerliste.
+except (Exception, SystemExit) as _e:
     _SOLL_FOOTER = None
     err(f"§C2: Pflicht-Footer nicht ableitbar ({type(_e).__name__}: {_e}) — ohne die "
         f"Quelle in main.js laesst er sich nicht pruefen")
 if _SOLL_FOOTER:
     for _f in pages:
         _h = open(_f, encoding='utf-8').read()
-        if 'http-equiv="refresh"' in _h:
+        if _stub_art(_h) == 'weiterleitung':
             continue
         _m = re.search(r'<footer[^>]*id="site-footer"[^>]*>(.*?)</footer>', _h, re.S)
         if not _m:
@@ -4388,20 +4581,20 @@ if _SOLL_FOOTER:
 # Fassung verglich nur href="...": ein Nav-Label liess sich durch beliebigen Text
 # ersetzen und der Trust-Strip ("Unabhaengig & herstellerneutral", "42 Modelle im
 # Sortiment", "Datenstand September 2026") stand auf 109 Seiten voellig ungeprueft.
-# Ein FEHLENDES header-Element fiel ebenfalls nicht auf, nur ein leeres -- Stubs werden
-# wie beim Footer-Gate ueber http-equiv="refresh" abgegrenzt.
+# Ein FEHLENDES header-Element fiel ebenfalls nicht auf, nur ein leeres. Weiterleitungen
+# sind ausgenommen wie beim Footer-Gate.
 try:
     sys.path.insert(0, 'scripts')
     import sync_header as _sh
     _SOLL_HEADER = _sh.header_html(_sh.nav_aus_mainjs(), _sh.trust_aus_mainjs())
-except Exception as _e:
+except (Exception, SystemExit) as _e:        # SystemExit: siehe Fusszeile weiter oben
     _SOLL_HEADER = None
     err(f"§A2: statischer Header nicht ableitbar ({type(_e).__name__}: {_e}) — ohne die "
         f"Quelle in main.js laesst sich die Navigation nicht pruefen")
 if _SOLL_HEADER:
     for _f in pages:
         _h = open(_f, encoding='utf-8').read()
-        if 'http-equiv="refresh"' in _h:
+        if _stub_art(_h) == 'weiterleitung':
             continue
         _m = re.search(r'<header[^>]*id="site-header"[^>]*>(.*?)</header>', _h, re.S)
         if not _m:
@@ -4415,6 +4608,311 @@ if _SOLL_HEADER:
             err(f"§A2: {_f} weicht im site-header von scripts/sync_header.py ab — "
                 f"'python3 scripts/sync_header.py' laufen lassen; steht die Abweichung "
                 f"absichtlich dort, gehoert sie ins nav-Array in main.js")
+
+# Ziele in Kopf- und Fusszeile (§B5, 21.12.2026). Was dort steht, steht in jeder Seite.
+# Zeigt ein solcher Link auf eine Weiterleitung oder eine noindex-Seite, steht derselbe
+# tote Verweis auf der ganzen Domain, und die allgemeine Linkpruefung merkt es nicht: Sie
+# fragt nur, ob es die Datei gibt, und die gibt es (nachgestellt mit /marken/ipega/, einer
+# "Seite umgezogen"-Seite: verify blieb gruen).
+#
+# VIERTE FASSUNG (22.12.2026). Drei Prueflaeufe haben drei Fassungen widerlegt, und jedes
+# Mal am selben Punkt: Das Gate musste eine falsche Form KENNEN, um sie abzulehnen (erst
+# Schreibweisen des Tags, dann der Adresse, dann des Hosts). Jetzt gelten zwei Regeln, die
+# das Richtige verlangen:
+#   1. Ein Verweis hat eine von vier Formen (_verweis_form, die Liste steht dort).
+#   2. Was main.js in Kopf- und Fusszeile schreibt, ist dasselbe wie die statische Fassung,
+#      Verweis fuer Verweis und im uebrigen Text. Dafuer wird main.js ausgefuehrt (naechstes
+#      Gate), nicht gelesen.
+# Von den Verweisen der Form `seite` wird dann geprueft, ob das Ziel existiert, ausgeliefert
+# wird und keine Weiterleitung und keine noindex-Seite ist.
+#
+# Gemessen ist das mit den Gegenproben zum Protokoll vom 21.12.2026, jede einzeln mit
+# Fehlerzahl im Anhang (brain/05-protokoll/2026-12-21-site-statischer-fuss-proben.md).
+# WAS DIESES GATE NICHT KANN:
+#   - Fremde Ziele prueft es nicht. Eine Adresse, die erst ein anderer Server auf uns
+#     umleitet (github.io, ein URL-Kuerzer), laeuft als `fremd` durch.
+#   - Es prueft <a> und <area>. <form action>, <link href> und Knoepfe mit onclick nicht.
+#   - Ob es zu einem #anker die id gibt, prueft es nicht.
+#   - Eine Weiterleitung per JavaScript auf der Zielseite sieht es nicht, noindex nur an
+#     den <meta>-Tags, die hublinks.ist_stub liest (nicht: robots.txt, HTTP-Kopf,
+#     unavailable_after).
+#   - Es liest mit html.parser. Ein Browser liest kaputtes Markup anders, und Python 3.12
+#     (CI) anders als 3.14. Dagegen steht die Gegenzaehlung; machen Parser und Zaehlung
+#     denselben Fehler, merkt es niemand. Den einen bekannten Fall (<!-->) verbietet
+#     _lies_chrome.
+#   - Ueberstreng, in die sichere Richtung: `<a ` in einem Attributwert bringt die
+#     Gegenzaehlung zum Anschlagen, ein Verzeichnis mit Punkt im Namen gilt ohne
+#     Schluss-Schraegstrich als Datei.
+from html import unescape as _entities_aufloesen
+
+# Die Ausschlussliste ist oben gelesen, wo `pages` entsteht. Verstanden wird genau ein
+# rsync-Aufruf aus -a, --exclude mit einem Namen und den zwei Ordnern. Alles andere
+# (--exclude-from, --filter, --include …) koennte eine Seite weglassen, ohne dass es hier
+# auffaellt. Was deploy.yml danach aus _site/ entfernt (eine andere Zeile, ein anderer
+# Schritt), sieht es nicht.
+_rsync = re.findall(r'(?m)^(?![ \t]*(?:-[ \t]+)?name:).*?\brsync\b((?:.*\\\n)*.*)$', _deploy_yml)
+_rsync_rest = [_t for _b in _rsync for _t in re.sub(
+    r"""--exclude[ =]+(?:'[^']+'|"[^"]+"|[^\s'"\\]+)""", ' ', _b).replace('\\\n', ' ').split()]
+if _nicht_ausgeliefert and (len(_rsync) != 1 or sorted(_rsync_rest) != ['-a', './', '_site/']):
+    err(f"§B5: der rsync-Aufruf in deploy.yml hat eine andere Form, als dieses Gate lesen kann "
+        f"({len(_rsync)} Aufrufe, neben --exclude: {' '.join(_rsync_rest)[:80]}) — ob eine Seite "
+        f"ausgeliefert wird, ist damit ungeprueft")
+if not _nicht_ausgeliefert:
+    err("§B5: die Ausschlussliste des Deploys (.github/workflows/deploy.yml, rsync "
+        "--exclude) ist nicht lesbar — ob ein Ziel in Kopf- oder Fusszeile "
+        "ueberhaupt ausgeliefert wird, ist damit ungeprueft")
+for _muster in sorted(_nicht_ausgeliefert):
+    if not re.fullmatch(r'[\w.-]+', _muster):
+        err(f"§B5: deploy.yml schliesst \"{_muster}\" aus, das ist kein einfacher "
+            f"Name. Dieses Gate vergleicht nur einfache Namen; ob ein Ziel in Kopf- "
+            f"oder Fusszeile darunter faellt, ist damit ungeprueft")
+
+
+def _pruefe_chrome_link(_wo, _quelle, _href, _text, _n_href, _geschlossen):
+    """Ein Verweis aus Kopf- oder Fusszeile gegen die Regel oben."""
+    _name = f'"{_text}"' if _text else 'ohne Text'
+    if _n_href > 1:
+        err(f"§B5: die {_wo} fuehrt einen Link mit {_n_href} href-Attributen ({_name}) — "
+            f"der Browser nimmt das erste, ein Leser des Quelltexts vielleicht das "
+            f"letzte. Eines streichen, {_quelle}")
+    if not _geschlossen:
+        err(f"§B5: die {_wo} fuehrt ein <a>, das nicht geschlossen wird ({_name}) — "
+            f"alles dahinter haengt am selben Link. </a> setzen, {_quelle}")
+    if _href is None:
+        err(f"§B5: die {_wo} fuehrt ein <a> ohne href ({_name})")
+        return
+    _form, _z = _verweis_form(_href)
+    if _form is None:
+        err(f"§B5: die {_wo} verlinkt \"{_href}\" ({_name}). Erlaubt sind dort nur vier "
+            f"Formen: eine eigene Seite als /pfad/ (oder eine Datei als /datei.xml), "
+            f"#anker, mailto: oder tel:, und https:// mit einer fremden Domain in "
+            f"Kleinbuchstaben. Ein Link ohne Ziel (leer, #, javascript:) und die eigene "
+            f"Domain ausgeschrieben gehoeren nicht dazu. So schreiben, {_quelle}")
+        return
+    if _form != 'seite':
+        return
+    _letztes = _z.rsplit('/', 1)[-1]
+    if '.' in _letztes:
+        # Eine Datei (sitemap.xml, 404.html), keine Seitenadresse.
+        _datei = _z.lstrip('/')
+        if _letztes == 'index.html':
+            err(f"§B5: die {_wo} verlinkt {_href} ({_name}), also die Datei statt der "
+                f"Adresse der Seite. Ohne index.html verlinken, {_quelle}")
+        elif not _datei_genau(_datei):
+            err(f"§B5: die {_wo} verlinkt {_href} ({_name}), die Datei gibt es nicht — "
+                f"der Verweis steht in jeder Seite")
+        elif not _ausgeliefert(_datei):
+            err(f"§B5: die {_wo} verlinkt {_href} ({_name}). Die Datei liegt im Repo, "
+                f"wird aber nicht ausgeliefert (deploy.yml schliesst sie aus) — live "
+                f"waere das ein 404 auf jeder Seite")
+        elif _datei.endswith(('.html', '.htm')) and \
+                _ist_stub_quelle(open(_datei, encoding='utf-8').read()):
+            err(f"§B5: die {_wo} verlinkt {_href} ({_name}), das ist eine Weiterleitung "
+                f"oder eine noindex-Seite — der Verweis steht in jeder Seite. Ziel "
+                f"aendern oder die Zeile streichen, {_quelle}")
+        return
+    _zf = _url_zu_datei.get(_z if _z.endswith('/') else _z + '/')
+    if _zf is None and _datei_genau(_z.strip('/') + '/index.html'):
+        err(f"§B5: die {_wo} verlinkt {_href} ({_name}). Die Seite liegt im Repo, wird aber "
+            f"nicht ausgeliefert (deploy.yml schliesst sie aus) — live waere das ein 404 auf "
+            f"jeder Seite")
+    elif _zf is None:
+        err(f"§B5: die {_wo} verlinkt {_href} ({_name}), die Seite gibt es nicht — "
+            f"der Verweis steht in jeder Seite")
+    elif _ist_stub_quelle(open(_zf, encoding='utf-8').read()):
+        err(f"§B5: die {_wo} verlinkt {_href} ({_name}), das ist eine Weiterleitung "
+            f"oder eine noindex-Seite — der Verweis steht in jeder Seite und fuehrt "
+            f"Leser wie Crawler ins Leere. Ziel auf die echte Seite aendern oder die "
+            f"Zeile streichen, {_quelle}")
+    elif not _z.endswith('/'):
+        err(f"§B5: die {_wo} verlinkt {_href} ({_name}) ohne Schluss-Schraegstrich — "
+            f"der Server leitet dann auf jeder Seite erst um. Mit / am Ende "
+            f"schreiben, {_quelle}")
+
+
+def _lies_chrome(_markup):
+    """(gelesene Links oder None, Befunde) zu einem Markup von Kopf- oder Fusszeile.
+
+    Ein Befund ist (Art, Text) mit zwei Platzhaltern: wo er steht und wo man ihn aendert.
+    """
+    _bef = []
+    if '\u2014' in _entities_aufloesen(_markup):
+        _bef.append(('strich', '§D: die {} enthaelt einen Gedankenstrich (—, auch als '
+                     '&mdash; oder &#8212;). Der Satz steht in jeder Seite; Komma, Punkt '
+                     'oder Doppelpunkt setzen, {}'))
+    if re.search(r'<!--?-?>', _markup):
+        _bef.append(('kommentar', '§B5: die {} enthaelt einen Kommentar, der sofort wieder '
+                     'schliesst (<!--> oder <!--->). Browser und html.parser lesen das Folgende '
+                     'verschieden. Als <!-- Text --> schreiben oder streichen, {}'))
+    _cl, _cl_fehler = _lies_links(_markup)
+    if _cl is None:
+        return None, _bef + [('lesbar', '§B5: die {} laesst sich nicht als HTML lesen ('
+                              + re.sub(r'[{}]', ' ', _cl_fehler)
+                              + ') — ihre Verweise sind damit ungeprueft. Suchen {}')]
+    _n_tags = len(re.findall(r'<(?:a|area)(?=[\s>/])',
+                             re.sub(r'<!--.*?-->', ' ', _markup, flags=re.S), re.I))
+    if _n_tags != len(_cl.links):
+        _bef.append(('zahl', f'§B5: die {{}} traegt {_n_tags} <a>-Tags, gelesen wurden '
+                     f'{len(_cl.links)} Links — der Parser sieht das Markup anders als es '
+                     f'dasteht, und was er nicht sieht, prueft hier niemand. Suchen {{}}'))
+    return _cl, _bef
+
+
+_CHROME = (('Kopfzeile', _SOLL_HEADER, 'im nav-Array bzw. in buildHeader() in main.js'),
+           ('Fusszeile', _SOLL_FOOTER, 'in buildFooter() in main.js'))
+_chrome_statisch, _chrome_befunde = {}, {}
+for _wo, _markup, _quelle in _CHROME:
+    if not _markup:
+        continue
+    _cl, _chrome_befunde[_wo] = _lies_chrome(_markup)
+    for _art, _b in _chrome_befunde[_wo]:
+        err(_b.format(_wo, _quelle))
+    if _cl is None:
+        continue
+    _chrome_statisch[_wo] = _cl
+    for _href, _text, _n_href, _zu in _cl.links:
+        _pruefe_chrome_link(_wo, _quelle, _href, _text, _n_href, _zu)
+
+# Mit und ohne JavaScript dasselbe (§A2, 22.12.2026). main.js ersetzt Kopf- und Fusszeile
+# beim Laden durch seine eigene Fassung. sync_header.py und sync_footer.py leiten die
+# statische aus dem Quelltext ab, und ob sie ihn richtig gelesen haben, hat bis zur dritten
+# Fassung niemand gemessen, nur begruendet. Der dritte Prueflauf fand vier Wege, auf denen
+# alle Gates gruen blieben und im Browser etwas anderes stand (eine auskommentierte Kopie
+# der Funktion, Markup in einem label, \/ im href, ein Vergleich mit < in der Vorlage).
+# Jetzt fuehrt scripts/kopf_fuss_probe.js das Skript aus, fuer die Adresse jeder Seite, und
+# verglichen wird das Ergebnis: die Verweise in ihrer Reihenfolge (Ziel und Text) und der
+# Text drumherum, ohne Leerraum.
+# Nur mit JavaScript duerfen genau zwei Verweise da sein, je einer:
+_NUR_MIT_JS = {'Kopfzeile': ('/blog/', 'Blog'),                  # der Blog-Knopf
+               'Fusszeile': ('#', 'Cookie-Einstellungen')}       # oeffnet den Dialog
+# Der Blog-Knopf steht nicht in der statischen Fassung; ob sein Ziel taugt, wird hier geprueft.
+_pruefe_chrome_link('Kopfzeile', 'in buildHeader() in main.js', *_NUR_MIT_JS['Kopfzeile'],
+                    1, True)
+# WAS DIESER VERGLEICH NICHT KANN:
+#   - Die Probe ist kein Browser. Was sie nicht nachstellt, steht in ihrem Kopf (Fristen,
+#     spaet angemeldete Horcher, document.body, die Suche im Dokument). Deshalb gilt unten
+#     zusaetzlich die Regel _ANFASSER.
+#   - Er kennt einen Zustand: keine gespeicherte Einwilligung, keine Fensterbreite, kein
+#     Klick, kein Scrollen. Was main.js nur unter einer anderen Bedingung einsetzt, faellt
+#     nicht auf.
+#   - Ausgefuehrt wird nur main.js. Ein anderes Skript (im HTML der Seite, ueber GTM), das
+#     Kopf oder Fuss veraendert, sieht er nicht.
+#   - Er liest beide Fassungen mit html.parser und vergleicht Verweise und Text ohne
+#     Leerraum. Bilder und alle Attribute ausser href (class, rel, target, aria-…)
+#     vergleicht er nicht.
+import shutil as _sh_chrome
+_PROBE_CHROME = 'scripts/kopf_fuss_probe.js'
+
+
+def _ohne_leerraum(_t):
+    return re.sub(r'\s+', '', _t)
+
+
+def _chrome_lauf():
+    """Die Laeufe der Probe, einer je Seite, oder None (dann ist der Grund gemeldet)."""
+    _seiten = []
+    for _f in pages:
+        _h = open(_f, encoding='utf-8').read()
+        if _stub_art(_h) == 'weiterleitung':
+            continue
+        _akt = re.search(r'<html\b[^>]*\bdata-active-page="([^"]*)"', _h)
+        _seiten.append({'pfad': '/' if _f == 'index.html' else '/' + (
+                            _f if _f == '404.html' else os.path.dirname(_f) + '/'),
+                        'aktiv': _akt.group(1) if _akt else ''})
+    try:
+        _pr = subprocess.run([_sh_chrome.which('node'), _PROBE_CHROME], text=True,
+                             input=json.dumps({'seiten': _seiten}), capture_output=True,
+                             timeout=120)
+        # Erst der Exit-Code: Bricht node mitten in der Ausgabe ab, ist sie nicht lesbar, und
+        # die Meldung hiesse sonst nur "Unterminated string".
+        _erg = (json.loads(_pr.stdout or '{}') if _pr.returncode == 0 else
+                {'fehler': f'Exit {_pr.returncode}: {_pr.stderr.strip()[-200:]}'})
+    except (subprocess.TimeoutExpired, ValueError) as _e:
+        _erg = {'fehler': f'{type(_e).__name__}: {str(_e)[:200]}'}
+    if len(_erg.get('laeufe') or []) != len(_seiten):
+        err(f"§A2: main.js laesst sich nicht ausfuehren ({_erg.get('fehler') or 'keine Ausgabe'}"
+            f") — ob Kopf- und Fusszeile mit JavaScript dasselbe sagen wie ohne, ist damit "
+            f"ungeprueft")
+        return None
+    return _erg['laeufe']
+
+
+# main.js fasst Kopf und Fuss nur an diesen Zeilen an, jede weitere ist ein Fehler. So haengt
+# der Vergleich nur noch bei dem an der Probe, was buildHeader(), buildFooter() und activePage
+# selbst fragen. Erkannt wird
+# eine Zeile an den vier Namen im Suchmuster unten, auch in einem Kommentar; ein Verweis
+# href="#site-header" (nach oben) zaehlt nicht. Holt sich main.js die Elemente anders
+# (querySelector('footer'), document.body), sehen es weder Regel noch Probe.
+_ANFASSER = ["const headerEl = document.getElementById('site-header');",
+             "const footerEl = document.getElementById('site-footer');",
+             "if (headerEl) headerEl.innerHTML = buildHeader(activePage);",
+             "if (footerEl) footerEl.innerHTML = buildFooter();"]
+try:
+    _ist_anfasser = [_z.strip() for _z in open('assets/js/main.js', encoding='utf-8')
+                     if re.search(r'(?<!href="#)site-(?:header|footer)|headerEl|footerEl', _z)]
+except OSError:
+    _ist_anfasser = None                     # dass main.js fehlt, melden andere Gates
+if _ist_anfasser not in (None, _ANFASSER):
+    _fremde_z = [_z for _z in _ist_anfasser if _z not in _ANFASSER]
+    err(f"§A2: main.js fasst Kopf- oder Fusszeile anders an als in den {len(_ANFASSER)} Zeilen der "
+        f"Liste _ANFASSER ({_fremde_z[0][:90] if _fremde_z else 'eine fehlt, steht doppelt oder in anderer Reihenfolge'}"
+        f"). Der Vergleich mit und ohne JavaScript gilt nur fuer sie. Zeile zuruecknehmen, oder "
+        f"die Liste bewusst nachziehen und das Ergebnis im Browser ansehen")
+
+if len(_chrome_statisch) == 2:
+    if not os.path.exists(_PROBE_CHROME):
+        err(f"§A2: {_PROBE_CHROME} fehlt — ob Kopf- und Fusszeile mit JavaScript dasselbe "
+            f"sagen wie ohne, ist damit ungeprueft")
+    elif not _sh_chrome.which('node'):
+        # Warnung statt Fehler wie bei den anderen node-Proben: Die CI macht aus "node
+        # fehlt" selbst einen Abbruch (deploy.yml).
+        warn('§A2: node fehlt — main.js wurde NICHT ausgefuehrt. Ob Kopf- und Fusszeile mit '
+             'JavaScript dasselbe sagen wie ohne, ist in diesem Lauf ungeprueft')
+    else:
+        _varianten = {}                      # (Bereich, Markup) -> erste Seite damit
+        for _l in _chrome_lauf() or []:
+            _varianten.setdefault(('Kopfzeile', _l['kopf']), _l['pfad'])
+            _varianten.setdefault(('Fusszeile', _l['fuss']), _l['pfad'])
+        _gemeldet = set()
+        for (_wo, _markup), _seite in _varianten.items():
+            _quelle = dict((_w, _q) for _w, _, _q in _CHROME)[_wo]
+            _stat = _chrome_statisch[_wo]
+            _cl, _bef = _lies_chrome(_markup)
+            # Was die statische Fassung genauso hat, steht oben schon im Bericht.
+            _schon = {_art for _art, _ in _chrome_befunde[_wo]}
+            for _art, _b in _bef:
+                if _art not in _schon and (_wo, _b) not in _gemeldet:
+                    _gemeldet.add((_wo, _b))
+                    err(_b.format(f'{_wo} mit JavaScript', _quelle))
+            if _cl is None:
+                continue
+            _soll = [(_h, _ohne_leerraum(_t)) for _h, _t, _, _ in _stat.links]
+            _ist = [(_h, _ohne_leerraum(_t)) for _h, _t, _, _ in _cl.links]
+            _extra = (_NUR_MIT_JS[_wo][0], _ohne_leerraum(_NUR_MIT_JS[_wo][1]))
+            _grund = ''
+            if _extra not in _ist:
+                _grund = f'der Verweis {_extra} fehlt mit JavaScript'
+            else:
+                _ist.remove(_extra)
+                _mehr = [_x for _x in _ist if _x not in _soll]
+                _weniger = [_x for _x in _soll if _x not in _ist]
+                if _mehr or _weniger:
+                    _grund = ((f'nur mit JavaScript da: {_mehr[:3]}' if _mehr else '')
+                              + (' · ' if _mehr and _weniger else '')
+                              + (f'nur ohne JavaScript da: {_weniger[:3]}' if _weniger else '')
+                              + f'; der eine Verweis {_extra}, den es nur mit JavaScript '
+                                f'geben darf, ist schon abgezogen')
+                elif _ist != _soll:
+                    _grund = (f'dieselben Verweise, aber anders sortiert oder verschieden oft '
+                              f'({len(_ist)} mit JavaScript, {len(_soll)} ohne)')
+                elif _ohne_leerraum(''.join(_cl.frei)) != _ohne_leerraum(''.join(_stat.frei)):
+                    _grund = 'der Text ausserhalb der Verweise ist verschieden'
+            if _grund and (_wo, _grund) not in _gemeldet:
+                _gemeldet.add((_wo, _grund))
+                err(f"§A2: die {_wo} sagt mit JavaScript etwas anderes als ohne ({_grund}; "
+                    f"zuerst auf {_seite}). Statisch steht, was scripts/sync_"
+                    f"{'header' if _wo == 'Kopfzeile' else 'footer'}.py aus main.js liest; "
+                    f"der Fehler liegt {_quelle} oder in dieser Ableitung")
 
 # Bildmarke in Kopf und Fuss (§A2, 20.12.2026). main.js baut Header und Footer und trug
 # dort bis zu diesem Tag ein generisches Gamepad-Icon -- nicht die Marke, sondern ein

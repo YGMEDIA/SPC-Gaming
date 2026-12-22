@@ -1,3 +1,45 @@
+## 21.12.2026 (Site): Die Fusszeile steht jetzt im HTML · GSC Lauf 9
+
+Auftrag: „geh die Seite noch mal durch, optimier, bring mehr Leben, Reichweite, Traffic,
+Design rein." Dieses Paket ist die Reichweite.
+
+**GSC Lauf 9, selbst gelesen** (`brain/03-research/raw/gsc/2026-12-21.md`): 28 Tage 0
+Klicks, 54 Impressionen (Lauf 7: 184, Lauf 8: 82), Position 50,9. **61 Seiten indexiert, von
+den 111 indexierbaren stehen 50 nicht im Index:** 38 nie abgerufen, 12 abgerufen und
+verworfen, darunter der Testsieger-Test, die drei Bestenlisten unter `/vergleich/` und fünf
+der sieben Duelle.
+
+**Ursache im Unterbau gefunden:** Die Link-Spalten der Fusszeile gab es nur mit JavaScript.
+Statisch verlinkte die Startseite 27 andere Seiten (jetzt 42), drei Seiten waren gar nicht
+erreichbar, sechs lagen drei Klicks tief. Seiten mit 0 bis 2 eingehenden Links: 71 % nicht
+im Index, mit 11 und mehr: 13 %.
+
+**Gebaut:** `sync_footer.py` schreibt die ganze Fusszeile aus `main.js` statisch in alle
+Seiten (fünf Link-Spalten, 34 Links auf 33 verschiedene Ziele; nur „Cookie-Einstellungen"
+bleibt JS). Tiefe vorher 1/27/75/6 plus drei unerreichbare, nachher 1/42/68/0, unerreichbar
+nur `/suche/` (noindex). Drei neue Gates in `verify.py`: Links aus JS-Dateien zählen nicht
+mehr als Verlinkung. Kein Link in Kopf- oder Fusszeile darf auf Weiterleitung, noindex oder
+ins Leere zeigen, erlaubt sind dort vier Schreibweisen (`/pfad/`, `#anker`, `mailto:`/`tel:`,
+`https://` mit fremder Domain). Und Kopf- und Fusszeile sagen mit JavaScript dasselbe wie
+ohne: Dafür führt `scripts/kopf_fuss_probe.js` die `main.js` für jede Seite in node aus,
+statt ihren Quelltext zu deuten, und `main.js` darf beide nur an festgelegten Zeilen
+anfassen. Das ist die achte Fassung, sieben Prüfläufe haben Lücken oder falsche Aussagen gefunden. Gemessen mit 220 Gegenproben und 92 Angriffen des Prüfers, einzeln im
+Protokoll-Anhang. Was die Gates nicht können, steht als Liste am Gate.
+
+**Ehrlich dazu:** Das löst einen Teil. Position 50 ist ein Autoritätsproblem, das die Site
+nicht von innen behebt (Yasins Feld: Reddit, Gutefrage).
+
+**Braucht Yasin:** Ja oder Nein zu „Indexierung beantragen" in der Search Console für die
+wichtigsten nicht indexierten Seiten (sein Konto, sein Klick oder seine Freigabe).
+
+**Nächster geplanter Schritt:** Design-Paket (Kopfzeile auf dem Handy von 246 auf 130 px,
+Kopfzeile springt beim Laden nicht mehr, Startseiten-Hero mit Foto, leichtere Bilder). Danach die Korrekturen aus Yasins 44 Amazon-Abzügen
+(`SPC-Gaming-Visuals/PDF/`, inzwischen alle gelesen): abxylute S8 und GameSir G8 Plus tragen
+eine falsche Bauform beziehungsweise Variante. Nach der ersten Lesung werfen wir außerdem
+mehreren Controllern ein fehlendes Laden während des Spielens vor, das ihr Listing nennt; das
+wird vor der Korrektur am Bild gegengeprüft. Danach Duell-Links auf Produkt- und Testseiten,
+danach zwei neue Artikel (CoD Mobile, Samsung).
+
 ## 21.12.2026 (Content): Fuenf Gewichtsangaben ohne Beleg entfernt, Gate dahinter
 
 Naechster Punkt aus der Liste. **Pruefen ging nicht:** amazon.de ist fuer mich in Chrome

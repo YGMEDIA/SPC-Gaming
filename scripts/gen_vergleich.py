@@ -589,8 +589,7 @@ def neue_seite(v, by):
                           {'@type': 'ListItem', 'position': 3, 'name': kurz,
                            'item': url}]}, ensure_ascii=False)
     kopf = _sh.header_html(_sh.nav_aus_mainjs(), _sh.trust_aus_mainjs())
-    hinweis, links, schluss = _sf.aus_mainjs()
-    fuss = _sf.footer_html(hinweis, links, schluss)
+    fuss = _sf.footer_html(*_sf.aus_mainjs())
     return f"""<!DOCTYPE html>
 <html lang="de">
 <head>

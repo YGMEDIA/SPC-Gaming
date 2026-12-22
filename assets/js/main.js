@@ -177,29 +177,43 @@
       </div>
     </div>
     <div class="foot-col">
-      <h4>Controller</h4>
+      <p class="foot-h">Controller</p>
       <a href="/produkte/">Alle Produkte</a>
       <a href="/controller/">Alle Controller</a>
       <a href="/controller/ios/">iPhone Controller</a>
       <a href="/controller/android/">Android Controller</a>
       <a href="/controller/universal/">Universal</a>
+      <a href="/controller/tablet/">Tablet & iPad</a>
       <a href="/controller/mini-gamepad/">Mini-Gamepads</a>
     </div>
     <div class="foot-col">
-      <h4>Zubehör</h4>
+      <p class="foot-h">Vergleiche</p>
+      <a href="/vergleich/">Alle Vergleiche</a>
+      <a href="/controller/beste/">Bester Handy Controller</a>
+      <a href="/vergleich/beste-iphone-controller/">Beste iPhone Controller</a>
+      <a href="/vergleich/beste-android-controller/">Beste Android Controller</a>
+      <a href="/vergleich/beste-budget-controller/">Beste Budget Controller</a>
+      <a href="/controller-finder/">Controller-Finder</a>
+    </div>
+    <div class="foot-col">
+      <p class="foot-h">Zubehör</p>
+      <a href="/zubehoer/">Zubehör-Übersicht</a>
       <a href="/zubehoer/finger-sleeves/">Finger Sleeves</a>
       <a href="/zubehoer/trigger/">Trigger & Auslöser</a>
       <a href="/zubehoer/handy-kuehler/">Handy-Kühler</a>
+      <a href="/gaming-phones/">Gaming Phones</a>
+      <a href="/geschenke/">Geschenke</a>
     </div>
     <div class="foot-col">
-      <h4>Marken</h4>
+      <p class="foot-h">Marken</p>
+      <a href="/marken/">Alle Marken</a>
       <a href="/marken/gamesir/">GameSir</a>
       <a href="/marken/razer/">Razer</a>
       <a href="/marken/backbone/">Backbone</a>
       <a href="/marken/8bitdo/">8BitDo</a>
     </div>
     <div class="foot-col">
-      <h4>Über uns</h4>
+      <p class="foot-h">Über uns</p>
       <a href="/ueber-uns/">Über uns</a>
       <a href="/redaktion/">Testmethodik</a>
       <a href="/affiliate-hinweis/">Affiliate-Info</a>
@@ -208,7 +222,7 @@
     </div>
   </div>
   <p class="foot-affiliate">
-    Transparenz-Hinweis: Einige Links auf dieser Seite sind Affiliate-Links (Amazon PartnerNet). Kaufst du über einen solchen Link, erhalten wir eine kleine Provision — für dich ändert sich der Preis nicht. Das beeinflusst unsere Tests und Bewertungen nicht.
+    Transparenz-Hinweis: Einige Links auf dieser Seite sind Affiliate-Links (Amazon PartnerNet). Kaufst du über einen solchen Link, erhalten wir eine kleine Provision, für dich ändert sich der Preis nicht. Das beeinflusst unsere Tests und Bewertungen nicht.
   </p>
 </div>
 <div class="foot-bottom">

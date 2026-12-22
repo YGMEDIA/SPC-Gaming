@@ -13,6 +13,7 @@
 
 ### §A2 · Statik zuerst — GEO-Gesetz [bewiesen]
 Jede Seite zeigt ihren vollen Inhalt ohne JavaScript (KI-Crawler führen kein JS aus). JS hydratisiert identisches Markup, überschreibt nie mit anderem. Bewiesen per No-JS-Playwright-Test (11.07.): Hubs 26/25/25 Karten, /produkte/ 40. verify.py wacht darüber.
+**Das gilt auch für Verweise (21.12.2026):** Ein Link, den nur JavaScript baut, ist für Crawler kein Link. Die Link-Spalten der Fusszeile standen bis zu diesem Tag nur in `main.js`; statisch waren drei Seiten unerreichbar und sechs lagen drei Klicks tief. Seitdem schreibt `sync_footer.py` die ganze Fusszeile ins HTML, und der Waisen-Zähler in verify.py liest keine JS-Dateien mehr: Verlinkt ist, was im ausgelieferten HTML steht.
 
 ### §A3 · Affiliate-Link-Automation [bewiesen]
 Links entstehen ausschließlich in main.js aus `data-asin` → `amazon.de/dp/[ASIN]?tag=ygmedia-21`, mit `rel="nofollow sponsored noopener"`. Buttons im HTML tragen nie harte Amazon-URLs. Tag-Änderung = eine Stelle.
@@ -91,6 +92,7 @@ Die ersten Rankings/Klicks kommen über Info-Content (GSC-Beleg 18.07.). Jeder B
 
 ### §B5 · Interne Links brechen nie [bewiesen]
 Jeder href="/..." zeigt auf eine existierende Seite. verify.py prüft projektweit (Historie: 14 tote Details-Buttons — behoben 11.07.).
+**Verweise, die auf jeder Seite stehen, tragen eine zweite Pflicht (21./22.12.2026):** Ein Ziel in Kopf- oder Fusszeile darf keine Weiterleitung und keine `noindex`-Seite sein. Der Fehler stünde sonst 112-mal im Baum. Dafür gelten zwei Regeln. **1. Vier Schreibweisen sind erlaubt:** eine eigene Seite als `/pfad/` (oder Datei), `#anker`, `mailto:`/`tel:`, und `https://` mit einer fremden Domain in Kleinbuchstaben. Alles andere ist ein Fehler, auch die eigene Domain ausgeschrieben. **2. Mit JavaScript steht dort dasselbe wie ohne.** verify.py führt `main.js` dafür aus und vergleicht Verweise und Text. Drei Fassungen dieses Gates lasen stattdessen den Quelltext und wurden dreimal widerlegt. Was die Gates nicht prüfen, steht dort als Liste.
 
 ---
 
@@ -137,6 +139,7 @@ Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung s
 ## Änderungslog
 | Datum | Änderung |
 |---|---|
+| 2026-12-21 | v1.8 — §A2: **Statik gilt auch für Verweise** (Fusszeile komplett statisch, JS-Links zählen im Waisen-Zähler nicht mehr). §B5: Ziele in Kopf- und Fusszeile dürfen keine Weiterleitung und kein `noindex` sein, vier erlaubte Schreibweisen, und mit JavaScript steht dort dasselbe wie ohne (gemessen durch Ausführen). Anlass: GSC Lauf 9, 50 von 111 indexierbaren Seiten nicht im Index. |
 | 2026-12-21 | v1.7 — §A5: **Amazon ist für Claude in Chrome gesperrt** (Werkzeug-Sperre, nicht umgehen), damit gilt vorerst wieder nur Yasins Screenshot als Quelle. Dazu das **Gewichts-Gate**: Gramm-Angaben nur mit Beleg im Datenkern, zweistufig geprüft. Anlass: fünf unbelegte Gewichte auf vier Testseiten, eine davon mit Selbstwiderspruch. |
 | 2026-10-06 | v1.6 — §A5 um **drei Vorschriften für Gegenproben** ergänzt (Deckungsraum zählen statt schätzen · Rot-Proben zählen Befunde, nicht Exitcodes · Teilstring ist nie Deckung). Anlass: eine Messwert-Prüfung, die 96 bis 100 Prozent aller Zahlen von 1 bis 2000 erlaubte und deren eigene Rot/Grün-Probe sie trotzdem als wirksam auswies, weil sie den Exitcode las. |
 | 2026-10-06 | v1.5 — §A5 um die **vier Prüfungen an einem Beleg** ergänzt (Produktzugehörigkeit, Zahl statt Feldname, Umgebung des Treffers, Lücke ≠ Abwesenheit) plus die Gegenrichtung (eine belegte Zahl zu streichen ist derselbe Fehler wie eine zu erfinden). Anlass: sieben Fälle an einem Tag beim Bau der Vergleichsseiten, darunter ein Häkchen, das mit einer Zeile aus dem Schwächen-Block derselben Produktseite belegt war. |

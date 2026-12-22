@@ -47,7 +47,9 @@ genug gesehen.
 import glob
 import html
 import os
+import functools
 import re
+from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -82,8 +84,60 @@ def _rumpf(text):
     return re.sub(r'<(script|style)\b.*?</\1>', ' ', s, flags=re.S)
 
 
-_ROBOTS = re.compile(r'<meta[^>]+name=["\']robots["\'][^>]*content="[^"]*noindex', re.I)
-_REFRESH = re.compile(r'<meta[^>]+http-equiv=["\']refresh["\']', re.I)
+# Unter diesen Namen sucht der Leser unten eine robots-Angabe: der allgemeine und sieben
+# Crawler-Namen. Ein noindex nur fuer EINEN davon macht die Seite fuer unsere Zwecke genauso
+# zum schlechten Ziel.
+_ROBOTS_NAMEN = ('robots', 'googlebot', 'googlebot-news', 'bingbot', 'slurp',
+                 'duckduckbot', 'yandex', 'baiduspider')
+
+
+# Alles vor dem Ziel einer Weiterleitung: Sekunden, Trenner, `url=`, Anfuehrungszeichen.
+_REFRESH_ZEIT = re.compile(r"^[\d.\s]*[;,]?\s*(?:url\s*=\s*)?[\x22\x27]?")
+
+
+class _MetaLeser(HTMLParser):
+    """Sucht in den <meta>-Tags einer Seite nach noindex und nach einer Weiterleitung."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.noindex = self.weiterleitung = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag != 'meta':
+            return
+        a = {}
+        for k, v in attrs:
+            a.setdefault(k, (v or '').strip().lower())       # das ERSTE Attribut gilt
+        angaben = [t.strip() for t in a.get('content', '').split(',')]
+        if a.get('name') in _ROBOTS_NAMEN and ('noindex' in angaben or 'none' in angaben):
+            self.noindex = True
+        if a.get('http-equiv') == 'refresh' and _REFRESH_ZEIT.sub('', a.get('content', '')):
+            self.weiterleitung = True
+
+
+@functools.lru_cache(maxsize=None)
+def stub_art(text):
+    """'weiterleitung', 'noindex' oder None, gelesen aus den <meta>-Tags der ganzen Seite.
+
+    weiterleitung: ein <meta http-equiv="refresh"> mit einem Ziel im content. Ohne Ziel
+                   (content="300") laedt sich die Seite nur selbst neu und ist eine echte.
+    noindex:       ein <meta>, dessen name in _ROBOTS_NAMEN steht und dessen content, an
+                   Kommas geteilt, die Angabe noindex oder none enthaelt. Verglichen wird
+                   die ganze Angabe: `max-image-preview:none` ist kein noindex. Bis zur
+                   dritten Fassung (21.12.2026) reichte das Wort, und eine indexierbare
+                   Seite mit dieser Angabe galt als Stub.
+    Traegt eine Seite beides, gilt weiterleitung. Den Unterschied brauchen die Gates, die
+    Kopf- und Fusszeile vergleichen: Eine Weiterleitung hat keine, /suche/ (noindex) schon.
+    NICHT ERKANNT werden: eine Weiterleitung per JavaScript, robots.txt, ein X-Robots-Tag
+    im HTTP-Kopf, unavailable_after, andere Crawler-Namen, Angaben mit Leerzeichen statt
+    Komma dazwischen. Ein canonical auf eine andere Seite prueft verify.py eigens.
+    """
+    leser = _MetaLeser()
+    leser.feed(text)
+    leser.close()
+    if leser.weiterleitung:
+        return 'weiterleitung'
+    return 'noindex' if leser.noindex else None
 
 
 def ist_stub(text):
@@ -102,9 +156,17 @@ def ist_stub(text):
     noindex-Weiterleitung (`/marken/ipega/`, `/marken/mocute/`). Fuer einen Crawler sind
     diese Seiten damit verwaist -- das Waisen-Gate in verify.py hat sie trotzdem
     durchgewunken, weil es Links von Stub-Seiten mitzaehlte.
+
+    DRITTE FASSUNG (21.12.2026): Die zweite las das Tag mit zwei Mustern, die genau die
+    Schreibweise dieses Repos kannten. Ein Prueflauf hat sechs andere gezeigt, in denen
+    eine noindex-Seite als echte Seite durchging: `content` vor `name`, einfache
+    Anfuehrungszeichen, gar keine, `googlebot` statt `robots`, `content="none"` und ein
+    `http-equiv=refresh` ohne Anfuehrungszeichen. Jetzt liest ein HTML-Parser die
+    <meta>-Tags der GANZEN Seite; Reihenfolge und Quotierung der Attribute spielen damit
+    keine Rolle mehr, und ein auskommentiertes Tag zaehlt nicht mehr mit. Die Regel und was
+    sie nicht erkennt, steht an stub_art().
     """
-    kopf = text[:text.index('</head>') + 7] if '</head>' in text else text[:4000]
-    return bool(_ROBOTS.search(kopf) or _REFRESH.search(kopf))
+    return stub_art(text) is not None
 
 
 # Eine Produktkarte. NUR solche Links begruenden eine Zuordnung -- ein redaktioneller

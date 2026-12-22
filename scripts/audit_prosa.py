@@ -21,6 +21,9 @@ wird von verify.py Abschnitt 6c über den Generator-Abgleich erfasst.
 """
 import json, os, re, sys, glob
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from produktdaten import A6_SCHWELLE  # noqa: E402  (eine Zahl, eine Quelle)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
@@ -445,6 +448,26 @@ def fremdbezug(text, start, ende, eigen):
     return False
 
 
+_A6_TEXT = str(A6_SCHWELLE).replace('.', ',')
+
+
+def ist_empfehlungsschwelle(text, start, wert):
+    """Die Empfehlungsschwelle (§A6) ist kein Produktwert.
+
+    Seit dem 21.12.2026 steht sie in der statischen Fusszeile JEDER Seite ("Unsere
+    Empfehlungsschwelle liegt bei 3,8 Sternen"). Vorher baute nur main.js diesen Satz,
+    die Seitenpruefungen haben ihn nie gesehen. Statisch fiel er sofort auf: 51 Seiten
+    (41 Produkt- und Testseiten und alle zehn Vergleichsseiten) meldeten einen Sternwert
+    ohne Produkt.
+
+    Ausgenommen ist der Satz nur MIT SEINEM WERT. "Schwelle liegt bei 4,0 Sternen" bleibt
+    ein Befund, und eine Seite, die 3,8 Sterne ohne diesen Satz nennt, ebenfalls. Dass
+    der Wert in main.js derselbe ist wie in produktdaten.py, prueft verify.py (§A6).
+    """
+    return (wert.replace('.', ',') == _A6_TEXT
+            and bool(re.search(r'schwelle liegt bei\s*$', text[max(0, start - 30):start], re.I)))
+
+
 def pruefe_seitenwerte():
     """Sterne und Bewertungszahlen seitenweit gegen die Produkte im Kontext.
 
@@ -502,6 +525,8 @@ def pruefe_seitenwerte():
             if re.search(r'\b(?:unter|über|ab|mindestens|weniger als|mehr als)\s*$', _vs, re.I):
                 continue
             _wert = (m.group(1) or m.group(2)).replace('.', ',')
+            if ist_empfehlungsschwelle(text, m.start(), _wert):
+                continue
             if eigen is None:
                 _np = naechstes_produkt(text, m.start())
                 if _np is None or _wert == bewertung(_np)[0] or _wert in global_sterne:
@@ -735,7 +760,7 @@ def pruefe_vergleiche():
                                 f'(erlaubt: {sorted(erlaubt_preis)})',
                                 re.sub(r'\s+', ' ', text[max(0, m.start() - 90):m.end() + 60])))
         for m in re.finditer(r'(\d[.,]\d)\s*(?:von 5\s*)?Stern', text):
-            if m.group(1) not in sterne:
+            if m.group(1) not in sterne and not ist_empfehlungsschwelle(text, m.start(), m.group(1)):
                 befunde.append((f, text[:m.start()].count('\n') + 1, 'Vergleichsseite',
                                 f'{m.group(1)} Sterne gehört zu keinem Produkt der Seite '
                                 f'(erlaubt: {sorted(sterne)})',
