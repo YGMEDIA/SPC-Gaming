@@ -377,7 +377,7 @@
     "asin": "B0F2JFWSJ5",
     "brand": "Razer",
     "name": "Kishi V3",
-    "claim": "Vier frei belegbare Zusatztasten und eine App ohne Abo. Der bestbewertete Razer in unserem Sortiment.",
+    "claim": "Driftfreie TMR-Sticks, zwei belegbare Rücktasten und eine App ohne Abo. Der bestbewertete Razer in unserem Sortiment.",
     "price": "78 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/618HoYQQUrL._AC_SL1500_.jpg",
@@ -402,6 +402,10 @@
       [
         "Bew.",
         "4,4 (157)"
+      ],
+      [
+        "Gew.",
+        "175 g"
       ]
     ],
     "worksOn": [
@@ -948,7 +952,7 @@
     "asin": "B0F2JGV9NK",
     "brand": "Razer",
     "name": "Kishi V3 Pro",
-    "claim": "Haptisches Feedback wie bei Konsolen-Controllern, dazu vier frei belegbare Zusatztasten. Lädt beim Spielen nicht.",
+    "claim": "Haptisches Feedback wie bei Konsolen-Controllern, aber nur an Android und Windows 11. Dazu vier frei belegbare Zusatztasten.",
     "price": "124 €",
     "stock": "ja",
     "img": "https://m.media-amazon.com/images/I/71+GwlwjuOL._AC_SL1500_.jpg",
@@ -968,11 +972,15 @@
       ],
       [
         "Extra",
-        "2 Rücktasten"
+        "4 Zusatztasten"
       ],
       [
         "Bew.",
         "4,2 (152)"
+      ],
+      [
+        "Gew.",
+        "266 g"
       ]
     ],
     "worksOn": [

@@ -47,6 +47,10 @@ Welche es sind, steht in STATUS als Punkt fuer Yasin (er braucht Screenshots):
   Gew. 135 g (x5-lite) · Extra 4 Ruecktasten (kishi-v3) · Sticks TMR+Haptik und
   Extra Haptik (kishi-v3-pro) · Sticks Hall-Effect (x2s) · Sticks Hall-Effect
   (ultimate-mobile) · Fokus Shooter (rog-tessen) · Akku 40 h (backbone-pro)
+Nachtrag 22.12.2026: Yasins Juli-Abzuege klaeren drei davon. Der kishi-v3 hat zwei
+belegbare Ruecktasten, nicht vier; der kishi-v3-pro hat zwei plus zwei Bumper; die 40 h
+des backbone-pro nennt sein Listing, sie stehen auf der Testseite. Der Generator zeigt
+weiterhin nur, was products.json fuehrt.
 
 WAS DIESER GENERATOR NICHT PRUEFT, ausdruecklich und nicht geschlossen (R31):
   · Der BADGE-Text ist freier redaktioneller Text und voellig ungegatet. Proben des
@@ -220,6 +224,28 @@ def ist_kabelgebunden(p):
     return 'kabelgebunden' in spec_wie(p, 'Verb').lower()
 
 
+# Controller, die das Handy nicht halten. Ein Klemm-Controller auf Platz 1 kann das, der Kandidat nicht: Das ist ein
+# Unterschied, den ein Kaeufer sofort merkt. products.json fuehrt die Bauform nicht als Feld, deshalb haengt der Satz an der
+# eigenen Testseite. Fehlt dort die Stelle, bricht der Lauf ab, statt den Satz stehen zu lassen.
+OHNE_HALT = {'8bitdo-ultimate-2c': ('controller/universal/8bitdo-ultimate-2c-review/index.html',
+                                    'Kein Clip / keine Handy-Halterung')}
+
+
+def kann_funken(p):
+    """Positiv abgeleitet: Eine unbekannte Schreibweise in `Verb.` gilt nicht als Funk, der Satz entfaellt dann."""
+    return bool(re.search(r'BT|Bluetooth', spec_wie(p, 'Verb')))
+
+
+def haelt_kein_handy(p):
+    if p['slug'] not in OHNE_HALT:
+        return False
+    datei, beleg = OHNE_HALT[p['slug']]
+    with open(datei, encoding='utf-8') as f:
+        if beleg not in f.read():
+            sys.exit(f'FEHLER: {datei} belegt "{beleg}" nicht mehr, OHNE_HALT in gen_bestenliste.py pruefen')
+    return True
+
+
 def faktenzeile(p):
     """Die nachrechenbare Zeile unter dem Claim: Bewertung, Preis, Plattformen, Sticks.
 
@@ -363,7 +389,11 @@ def ehrlichtext(liste_def, menge, erster):
 
     # Was in den DATEN gegen Platz 1 spricht. Nur gemessene Unterschiede.
     nachteile = []
-    if ist_kabelgebunden(best):
+    if haelt_kein_handy(best) and not haelt_kein_handy(erster):
+        nachteile.append('er hält das Handy nicht fest, du brauchst einen Ständer oder eine Halterung dazu')
+    # Das Kabel zaehlt nur, wenn Platz 1 selbst funkt. Bis zum 22.12.2026 stand der Punkt auch dort, wo Platz 1 an
+    # demselben Kabel haengt (G8 Galileo, X5 Lite): kein Unterschied, also kein Argument.
+    if ist_kabelgebunden(best) and kann_funken(erster):
         nachteile.append('er ist kabelgebunden, hat also keine Funkverbindung')
     fokus = liste_def['fokus']
     # Nur iPhone und Android: Nur fuer diese beiden sagt die Kompatibilitaetsliste
@@ -398,13 +428,13 @@ def ehrlichtext(liste_def, menge, erster):
     if nachteile:
         grund = ('Was in seinen Daten gegen Platz 1 spricht: '
                  + '; '.join(nachteile) + '.')
-        # Der Schlusssatz muss zur ART des Nachteils passen. "Wer darauf verzichten kann"
+        # Der Schlusssatz muss zur ART des Nachteils passen. "Wer damit leben kann"
         # ergibt bei einem reinen PREIS-Nachteil keinen Sinn: Auf einen hoeheren Preis
         # verzichtet man nicht, man zahlt ihn. Genau so stand es in der ersten Fassung
         # auf der iPhone-Liste, wo der Kandidat 110 € teurer ist.
         schluss = ('Wer das Geld ausgeben will, bekommt die bessere Bewertung.'
                    if nachteile == [teurer] else
-                   'Wer darauf verzichten kann, kauft ihn.')
+                   'Wer damit leben kann, kauft ihn.')
     else:
         # Kein messbarer Nachteil: Das wird gesagt, nicht ueberspielt. Genau dieser Fall
         # tritt auf der Android-Liste ein, sobald der Fokus das iPhone-Argument streicht.

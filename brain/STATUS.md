@@ -1,3 +1,29 @@
+## 22.12.2026 (Content): Acht Controller, denen wir falsche Schwächen angehängt haben
+
+Protokoll: `05-protokoll/2026-12-22-content-laden-huelle-ruecktasten.md`. Beleg:
+`03-research/raw/amazon/2026-12-22-laden-huelle-ruecktasten.md`.
+
+**Laden beim Spielen:** Kishi V3, Kishi V3 Pro, Backbone One (2. Gen) und ROG Tessen können es
+laut Listing, wir schrieben „Kein Pass-Through-Charging". Beim Backbone Pro und der PlayStation
+Edition war der Nachteil unbelegt. Kaufempfehlungen hingen daran: Der G8 Galileo gewinnt
+gegen den Kishi V3 weiterhin, jetzt wegen Preis und Zahl der Bewertungen.
+
+**Kishi V3 hat zwei Zusatztasten, nicht vier.** Vier hat der V3 Pro. Unsere eigenen Seiten nannten
+für beide vier, und das galt uns als Beleg.
+
+**Hüllen-Ratgeber neu:** dreizehn Controller statt fünf, jede Zeile gestützt auf Hersteller oder
+Rezension. „Backbone braucht das nackte Handy" war beim Backbone Pro falsch, ihm liegen Adapter bei.
+
+**Backbone+ ist fürs Cloud-Gaming nicht nötig.** Das stand auf mehreren Seiten anders.
+
+**Gate** in `verify.py`, gebunden an die ASIN der acht Controller. Auf dem Stand davor meldet das neue
+`verify.py` 121 Fehler. Die Sitemap trägt jetzt das Datum der Seiten, die sich am 22.12. geändert haben.
+
+**Nächster geplanter Schritt:** Teil 2 der Abzüge, zweiter Schritt: Plattform-Angaben (ROG Tessen
+am iPhone, iPhone-Generationen beim G8 Galileo und EasySMX M15), der 8BitDo Ultimate Mobile als
+Teleskop-Controller, dann das Zubehör. Danach die PUBG-Aussagen („erlaubt", „ohne Risiko"), Duell-Links
+und zwei neue Artikel (CoD Mobile, Samsung).
+
 ## 22.12.2026 (Content): G8 Plus ist ein Kabel-Controller · Mars Gaming berichtigt
 
 Protokoll: `05-protokoll/2026-12-22-content-g8-plus-mars-gaming.md`.
@@ -18,10 +44,7 @@ bei MGPX und MGP-BT2 erst nach einem Firmware-Update.
 **Gates hängen jetzt am Listing (ASIN):** Der alte Fehler hatte jede Prüfung bestanden, weil
 der Datenkern selbst falsch war.
 
-**Nächster geplanter Schritt:** Korrekturen aus Teil 2 der Abzüge
-(`03-research/raw/amazon/2026-12-22-juli-abzuege-teil-2.md`), zuerst die vier Controller,
-denen wir das Laden beim Spielen zu Unrecht absprechen. Danach Duell-Links, danach zwei neue
-Artikel (CoD Mobile, Samsung).
+**Nächster Schritt:** läuft, siehe Eintrag „Acht Controller" darüber.
 
 ## 22.12.2026 (Content): abxylute S8 hatte die falsche Bauform · viertes Tablet-Modell
 
@@ -478,7 +501,7 @@ Regel: Ein Todo steht an genau EINEM Ort; diese Tabelle verlinkt nur. Neue Todos
 | **Der redaktionelle Fließtext hatte kein Werkzeug, nur ein Audit** | §A1 | **GESCHLOSSEN 06.10.:** Nach dem Vollabgleich meldete `audit_prosa.py` **418** veraltete Stellen, und `--rename` konnte nur vollständige Bewertungs-Strings der Form „4,2 (1.953)" ersetzen — im Text steht „4,2 von 5 Sternen aus 1.953 Bewertungen". Jetzt `scripts/preiswelle.py`: Tabelle aus `git show HEAD:products.json` abgeleitet (nach dem Commit leer und ein No-Op), jede Fundstelle vor dem Schreiben **zugeordnet** mit derselben Regel, die das Audit prüft (importiert, nicht nachgebaut: Name davor · Name dahinter · der Ort). Ohne Zuordnung wird berichtet, nicht geschrieben. Gemessen: 356 Stellen geschrieben, **159 korrekt abgelehnt** (der Wert gehört dem Produkt, das danebensteht) — ein globales Replace hätte diese 159 zerstört, und 10 der 30 geänderten Werte sind heute der Wert eines anderen Produkts. Rest von Hand: 47. |
 | **Abgeleitete Zahlen kippen bei jeder Preiswelle stumm** | §A5/§A6 | **GESCHLOSSEN 06.10.:** 22 Differenzsätze („8 € günstiger" bei 10 € Differenz, „13 € teurer" bei 9 €, „152 € sind 72 € mehr" bei 124/52) und die **siebenzeilige Black-Friday-Schwellen-Matrix**, die 4 Prozent Rabatt behauptete, wo sie 20 versprach — auf einer Seite, deren erster Absatz Transparenz zusichert. Sie stehen in keinem Produkt und werden daher von keiner Wertprüfung erfasst. Alle nachgerechnet; **neues Gate** für die Matrix, das die Deal-Regel aus der Seite selbst liest und die ANZAHL der lesbaren Zeilen gegen die Tabelle hält (12 Fälle gemessen, 0 falsch). |
 | **Das Hall-Effect-Gate las einen verneinten Satz als Versprechen** | §A6/§D | **GESCHLOSSEN 06.10.:** „Potentiometer-Sticks (kein Hall-Effect) und eine Haptik, die man für 23 € erwarten darf" wurde als „verspricht Hall-Effect ab 23 EUR" gemeldet. Ausgelöst hat es eine Preisänderung (34 → 23 €, die den Abstand zur Schwelle umdrehte), der Fehlalarm lag aber vorher im Muster: Es kannte keine Verneinung. Jetzt mit Verneinungs-Ausnahme, 11 Fälle gemessen (5 rot, 6 grün), 0 falsch. **Fehlalarme sind nicht die harmlose Richtung** — ein Gate, das wahre Sätze rot macht, wird umgangen. |
-| **„4 Rücktasten" stand 11 Mal auf der Site und ist widerlegt** | §A5 | **GESCHLOSSEN 06.10.:** Am Morgen desselben Tages war bei Amazon belegt: 2 Rücktasten (M1/M2) plus 2 Klauengriff-Bumper, zusammen „4 frei belegbare Tasten". Der Spec-Chip-Pass hat nur `products.json` korrigiert, nicht die Prosa. Jetzt überall „vier frei belegbare Zusatztasten" bzw. „zwei Rücktasten plus zwei Bumper", in der Vergleichstabelle „2 Rücktasten + 2 Bumper". |
+| **„4 Rücktasten" stand 11 Mal auf der Site und ist widerlegt** | §A5 | **GESCHLOSSEN 06.10.:** Am Morgen desselben Tages war bei Amazon belegt: 2 Rücktasten (M1/M2) plus 2 Klauengriff-Bumper, zusammen „4 frei belegbare Tasten". Der Spec-Chip-Pass hat nur `products.json` korrigiert, nicht die Prosa. Jetzt überall „vier frei belegbare Zusatztasten" bzw. „zwei Rücktasten plus zwei Bumper", in der Vergleichstabelle „2 Rücktasten + 2 Bumper". **Nachtrag 22.12.:** Die Vier stimmt nur für den V3 Pro. Der einfache Kishi V3 hat zwei belegbare Rücktasten; die zwei Bumper in seiner Tabelle sind L1 und R1. |
 | **Der Scuf Nomad kostet fast das Doppelte (40 → 75 €) und drei Aussagen kippten mit** | §A6 | **GESCHLOSSEN 06.10.:** Der einzige gestiegene Preis des Abgleichs. Falsch geworden sind: „mit 75 € günstig für die Ausstattung", der PRO-Punkt „günstiger als die meisten iPhone-Controller im Sortiment" (tatsächlich sind 18 von 23 anderen günstiger, also das Gegenteil) und „Für 36 € mehr bietet der G8 Plus" (der ist jetzt 3 € BILLIGER). Alle drei neu geschrieben. **Lehre: Bei fallenden Preisen ist eine veraltete Zahl peinlich, bei steigenden ist sie eine falsche Kaufempfehlung.** |
 | **Sechs Renderstellen tragen Produktdaten, fünf davon waren ungeprüft** (30.09. in drei Prüfrunden aufgedeckt) | §A1/§A4 | **GESCHLOSSEN 30.09.:** Karte, Hero-Lead, Schema, Technik-Tabelle plus CTA-Leiste, Empfehlungskacheln und Vergleichstabellen sind jetzt alle im Sync und im Audit. Schwerster Einzelfund: Die Vergleichsseite kishi-ultra-vs-g8-plus markierte den teureren Controller als Preissieger und argumentierte durchgehend über "29 € günstiger" — neu geschrieben. Dazu 25 §A4-Verstöße behoben (Schema-Wert ohne sichtbare Entsprechung, Ursache war eine zweite Label-Variante "Amazon-Bewertung"). Details: `05-protokoll/2026-09-30-renderstellen-vollsync.md` |
 | **Der Prosa-Text der Detailseiten kam aus einer zweiten, veralteten Quelle** (`gen_content.py`), ein Feld speist fünf Renderziele | §A1/§A4 | **GESCHLOSSEN 30.09.:** Quelle korrigiert, Regen abgesichert, `verify.py` 6c vergleicht jede generierte Seite zeichengleich mit `build()`. Damit sind alle fünf Ziele mit EINER Invariante abgedeckt, und eine Handkorrektur am Output kann nicht mehr stumm verloren gehen. |
@@ -799,7 +822,7 @@ Nachgezogen: Der **`claim` des G8 Plus** behauptete „der einzige der Marke mit
 - **Die Beleg-Pflicht hatte eine Hälfte vergessen.** Sie griff bei `✗` am Zellenanfang. Zwei falsche **positive** Behauptungen liefen durch: **`Chroma-RGB ✓ Ja`** für den Kishi V3 Pro (Chroma ist im Repo nur für den Kishi **Ultra** belegt; der einzige Chroma-Eintrag im Datenkern ist der *Phone Cooler Chroma*) und **`App: GameSir Nexus`** (genau ein Treffer im ganzen Repo, nämlich diese Zelle, während die eigene Testseite „✓ Keine App-Pflicht, kein Abo" sagt und meine Zeile diese belegte Aussage ersetzt hatte). **Jetzt braucht jede der 23 `merkmale`-Zeilen einen Beleg** — `{'a': (Datei, Suchtext), 'b': …}`, seitengebunden, weil eine Zeile meist auf beiden Seiten etwas behauptet. Für echte Einschätzungen steht `'EINSCHAETZUNG'`, und die darf dann kein Häkchen tragen.
 - **Nach dem Pass-Through-Fix trugen zwei von drei Urteilen die alte Prämisse weiter.** Wenn beide G8 durchladen, kann „Laden während des Spielens entscheidet" nicht stehen bleiben. Absatz umgeschrieben, `kurzurteil` und `urteil` übersehen. Jetzt entscheiden Klinke, vier Euro und die bessere Bewertung.
 - **„40 Stunden" lebte in drei Meta-Tags derselben Datei weiter**, aus der ich die Angabe aus Lead und Vorteilsliste entfernt hatte. Drei Stellen, die kein Leser sieht und jede Suchmaschine.
-- **„Zwei Dinge, die der Backbone nicht hat"** auf der ältesten Vergleichsseite: Pass-Through belegt, Klinke nicht.
+- **„Zwei Dinge, die der Backbone nicht hat"** auf der ältesten Vergleichsseite: Pass-Through belegt, Klinke nicht. *(Nachtrag 22.12.: Der Beleg war unsere eigene Nachteilsliste, und die war falsch. Der Backbone One lädt beim Spielen.)*
 - **Informationsverlust in die andere Richtung:** „Sticks: keine Angabe" für den Backbone Pro, während seine Testseite „✗ Keine Hall-Effect-Sticks" sagt. Jetzt als belegte Zeile drin.
 - Fund in meinem eigenen Fix: Die Unterdrückung doppelter Bauteilzeilen prüfte 60 Zeichen des gerenderten HTML und griff in den ersten Wert hinein; ein Spec-Text wie „TMR-Sticks + Hall-Effect-Trigger" hätte eine fremde Zeile **still** gelöscht. Jetzt nur das Label.
 - Rot/Grün für die ausgeweitete Pflicht: **5 Fälle, 0 falsch.** Repoweite Gegenprobe über alle Blocker-Klassen: 0 Treffer. **Alle sieben „einzige"-Aussagen im Repo einzeln gegen products.json nachgezählt und korrekt.**
@@ -809,7 +832,7 @@ Nachgezogen: Der **`claim` des G8 Plus** behauptete „der einzige der Marke mit
 - **Vier Gate-Umgehungen, einzeln vorgeführt und alle exit 0:** leere Beleg-Liste (Schleife lief null mal) · leerer Suchtext (`'' in text` ist immer wahr) · verwaister Beleg ohne Zeile · falsch getypter Eintrag. Alle vier werden jetzt rot.
 - **Die Lücke hinter Blocker 1:** Der Em-Dash im Titel war im Code behoben und stand weiter in **sechs Meta-Tags** der zwei neuen Seiten, weil der Generator bei bestehenden Dateien nur den Markerblock pflegt. „baumstabil=True" beweist genau das und nicht mehr. Das Gate vergleicht jetzt `<title>`, `og:title` und `twitter:title` gegen das `titel`-Feld.
 - **Drei Urteile widersprachen der eigenen Seite:** „Klinke … überlegene Wahl" gegen eine Tabelle, die „keine Angabe" sagt · „Die Klinkenbuchse, vier Euro weniger … entscheiden" gegen einen Lead, der sagt „Die Entscheidung fällt woanders" · „deckt mehr Einsatzfälle ab" gegen eine identische Plattformen-Zeile und einen Gegner, der zusätzlich an Windows 11 läuft. **Das zweite habe ich in Runde 5 selbst eingebaut, beim Beheben des vorigen Widerspruchs.**
-- **Ein Blocker war eine Korrektur, die ich zu weit getrieben hatte:** „✓ 2 Rücktasten + 2 Bumper" auf „✓ 2 Rücktasten" verkürzt, weil der Datenkern nur `Extra: 2 Rücktasten` führt. Der Beleg für die Vier stand in zwei FAQ-Stellen der Testseite („zwei Rücktasten plus zwei Bumper"), und 14 Seiten nennen vier. Zurückgenommen. **Eine belegte Zahl zu halbieren ist derselbe Fehler wie eine zu erfinden, nur in die andere Richtung.**
+- **Ein Blocker war eine Korrektur, die ich zu weit getrieben hatte:** „✓ 2 Rücktasten + 2 Bumper" auf „✓ 2 Rücktasten" verkürzt, weil der Datenkern nur `Extra: 2 Rücktasten` führt. Der Beleg für die Vier stand in zwei FAQ-Stellen der Testseite („zwei Rücktasten plus zwei Bumper"), und 14 Seiten nennen vier. Zurückgenommen. **Eine belegte Zahl zu halbieren ist derselbe Fehler wie eine zu erfinden, nur in die andere Richtung.** *(Nachtrag 22.12.: Beim V3 Pro stimmt die Vier, beim einfachen Kishi V3 waren zwei richtig. Vierzehn eigene Seiten sind kein Beleg.)*
 - Dazu zwei Scheinbelege: `'Gewicht'` war mit dem **Feldnamen** `"Gew."` belegt und hätte auch bei „999 g" gehalten (jetzt `'138 g'`); der Abo-Beleg nannte weder „Backbone+" noch den Monatstakt. Und eine Dopplung, die meine eigene Unterdrückungsregel nicht erfasste („Sticks" und „Hall-Trigger" über dasselbe Bauteil).
 - Rot/Grün für die Umgehungen: **6 Fälle, 0 falsch.** 23 `merkmale`-Zeilen, 23 Beleg-Einträge, deckungsgleich. **`verify.py` ist das Pflicht-Gate und startet acht Prüfungen selbst** (`gen_bestenliste`, `gen_brand_sections`, `gen_preisfrage`, `gen_vergleich`, `sync_guenstiger`, `sync_hublinks`, `sync_positionierung`, `sync_zeitversprechen`). Von Hand laufen davor `audit_prosa`, `sync_product_values --audit`, `sync_footer`, `sync_lesezeit`, `sync_kompat`, `css_kaskade`, `gen_pages`, `sync_header` und `preiswelle`. Alle exit 0. **Gezählt statt geschätzt: 17 Skripte haben ein wirksames `--check`/`--audit`**, zwei (`gen_hubs`, `gen_longtail`) lehnen das Flag jetzt ausdrücklich ab, statt es zu ignorieren und zu schreiben.
 

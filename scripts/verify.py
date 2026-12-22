@@ -5306,7 +5306,9 @@ for _p in items:
 # Die Strings sind bewusst eng gefasst: Sie müssen die widerlegte Aussage treffen und
 # dürfen legitime Formulierungen nicht blockieren. "Bluetooth-Gamepads" allein wäre zu
 # breit (die Tablet-Seiten empfehlen Bluetooth-Gamepads völlig zu Recht), "Nur der Kishi
-# Ultra" ebenso (er ist tatsächlich der einzige mit Klinke und Passthrough).
+# Ultra" ebenso ("Nur der Kishi Ultra hat TPSiV-Sticks" waere richtig). Bis zum 22.12.2026
+# stand hier, er sei der einzige mit Klinke und Passthrough: Laden kann man auch am Kishi V3
+# und am V3 Pro (siehe das Gate "Laden, Klinke, Huelle, Ruecktasten und Abo").
 VERBOTEN = [
     ("doppelt so teure V3 Pro", "marken/razer/index.html",
      "der Preisabstand ist kein Faktor zwei; die konkrete Prozentzahl steht im Text und folgt products.json"),
@@ -5408,6 +5410,32 @@ VERBOTEN = [
      "iPad mini steht nur in einer Ueberschrift, das Listing widerspricht sich also"),
     ("Von Razer ist hier nur ein Modell die belegte Wahl", "blog/controller-fuer-tablet",
      "der Kishi Ultra nennt Tablets bis 8 Zoll ebenfalls (claim), es sind zwei"),
+    # Paket "Laden, Klinke, Huelle, Ruecktasten und Abo", 22.12.2026. Belege je Produkt in
+    # brain/03-research/raw/amazon/2026-12-22-laden-huelle-ruecktasten.md
+    ("Vier frei belegbare Zusatztasten und eine App ohne Abo", "products.json (claim des Kishi V3)",
+     "der Kishi V3 hat zwei belegbare Ruecktasten, vier Zusatztasten hat der V3 Pro"),
+    ("Lädt beim Spielen nicht", "products.json (claim des Kishi V3 Pro)",
+     "der V3 Pro hat eine zweite USB-C-Buchse nur zum Laden"),
+    ("Cloud-Gaming-Funktionen erfordern", "controller/beste/index.html",
+     "Cloud-Gaming laeuft ohne Backbone+, das Abo schaltet nur Zusatzfunktionen der App frei"),
+    ("GeForce Now) erfordern", "controller/beste/index.html",
+     "dieselbe widerlegte Aussage im sichtbaren Text der FAQ"),
+    ("brauchen das nackte Handy ohne Hülle", "blog/huellen-kompatibilitaet/index.html",
+     "dem Backbone Pro liegen magnetische Adapter fuer Handys mit Huelle bei"),
+    ("Hardcases unter zwei Millimetern gehen meist durch", "scripts/gen_pins.py",
+     "die Grenze haengt am Modell: X2s bis 1 mm, G8 Galileo laut einer Rezension nicht mit 2 bis 3 mm"),
+    ("der besten Haptik im Sortiment", "marken/backbone/index.html",
+     "der Abzug des Backbone Pro nennt keine Haptik"),
+    ("für die Hälfte vergleichbare Stick-Technik", "marken/backbone/index.html",
+     "GameSir verbaut Hall-Effect-Sticks, der Backbone Pro ALPS-Sticks ohne Hall-Technik"),
+    ("kauft vier Zusatztasten, feinere TMR-Sticks", "marken/razer/index.html",
+     "TMR-Sticks haben Kishi V3 und V3 Pro; der Pro hat zwei Bumper mehr, nicht vier Tasten mehr"),
+    ("das Sondermodell für Tablets", "marken/razer/index.html",
+     "der Kishi V3 Pro nimmt Tablets bis 8 Zoll ebenfalls"),
+    ("ShanWan Bluetooth Controller (mit Halterung)", "assets/data/longtail.json",
+     "der ShanWan spannt das Handy zwischen seine Griffe, eine Halterung hat er nicht"),
+    ("Sehr dicke Hüllen solltest du vor dem Einspannen abnehmen", "scripts/gen_content.py",
+     "laut einer Rezension passt in den Trust GXT 735G ein Galaxy S25 Ultra samt Rugged Case"),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -6498,10 +6526,12 @@ if os.path.exists(_ratgeber):
 #   - Pruefen, ob der Datenkern stimmt. Das kann nur ein Beleg.
 # Zusammensetzungen gehoeren dazu: "bluetoothfaehig", "Funkverbindung", "2,4-GHz-Dongle"
 # liefen durch die erste Fassung (Prueflauf vom 22.12.2026). "Funktion" ist kein Funk.
-_G8P_FUNK = re.compile(r'(?i)(?<![\w-])(?:bluetooth\w*|kabellos\w*|drahtlos\w*|wireless|'
-                       r'dual[- ]mode|funk(?!tion)\w*|2,4[- ]?GHz|BT)(?![\w])|(?i:dongles?)(?![\w])')
+# "Low-Latency-Bluetooth", "2.4 GHz" und ein "G8\u2011Plus" mit geschuetztem Bindestrich liefen
+# bis zum 22.12.2026 ebenfalls durch.
+_G8P_FUNK = re.compile(r'(?i)(?<!\w)(?:bluetooth\w*|kabellos\w*|drahtlos\w*|wireless|'
+                       r'dual[- ]mode|funk(?!tion)\w*|2[.,]4[-\u2011\s]?GHz|BT)(?![\w])|(?i:dongles?)(?![\w])')
 _G8P_NEIN = re.compile(r'(?i)(?<![\w])(?:kein|keine|keinen|keinem|keiner|ohne|nicht|statt|weder)(?![\w])')
-_G8P_NAME = re.compile(r'(?<![\w-])G8(?:[ -]?Plus|\+)(?![\w-])')
+_G8P_NAME = re.compile(r'(?<![\w-])G8(?:[-\u2011\s]?Plus|\+)(?![\w-])')
 # Satzgrenze: Punkt, Ausrufe- oder Fragezeichen, dann Leerraum, dann ein Grossbuchstabe,
 # ein Anfuehrungszeichen, eine Klammer oder ein Listenzeichen. Nicht nach einer Zahl
 # ("2. Gen", "ab dem 15. …") und nicht nach "ca.", "bzw.", "inkl.", "max.", "Nr.": Die
@@ -6722,6 +6752,217 @@ if _nicht_leer(_uc_hall, '_uc_hall'):
                 '"guenstigster USB-C-Controller mit Hall-Effect-Sticks im Teleskop-Format" gilt nicht '
                 'mehr fuer den GameSir X5 Lite (Testseite, blog/guenstige-handy-controller/, '
                 'blog/gamesir-oder-backbone/)')
+
+# ---------- §A5/§A6 · Laden, Klinke, Huelle, Ruecktasten und Abo (22.12.2026) ----------
+# Sechs Testseiten fuehrten "Kein Pass-Through-Charging" als Nachteil. Bei vieren (Kishi V3,
+# V3 Pro, Backbone One, ROG Tessen) nennt Yasins Amazon-Abzug vom Juli 2026 das Laden beim
+# Spielen ausdruecklich, bei zweien (Backbone Pro, PlayStation Edition) belegt den Nachteil
+# kein Abzug. Dazu kamen "Cloud-Gaming nur mit Backbone+", "braucht das nackte
+# Handy ohne Huelle" beim Backbone Pro und "Kein 3,5-mm-Anschluss" beim X5 Lite, alles ohne
+# Beleg. Umgekehrt fuehrte der Datenkern den Kishi V3 mit vier Zusatztasten, er hat zwei.
+# Duelle, Ratgeber und Karten haben das weitergetragen, Kaufurteile hingen daran. Belege mit
+# Seite und Fundstelle: brain/03-research/raw/amazon/2026-12-22-laden-huelle-ruecktasten.md.
+#
+# Je Produkt, gebunden an die ASIN:
+#   pflicht    Muster, die auf der eigenen Testseite stehen muessen (die belegten Merkmale).
+#   nie        Wendungen ohne Beleg im Listing. Rot auf der eigenen Testseite, auf jeder Karte
+#              mit dem Kauf-Button dieser ASIN und in jedem Satz anderswo, der das Modell nennt
+#              und kein zweites aus dieser Liste.
+#   nie_eigen  wie `nie`, aber nur auf der eigenen Testseite und den Karten: "Turbo" steht
+#              anderswo zu Recht neben dem X5 Lite, weil der Satz ein anderes Modell meint.
+# Fuer alle acht zusammen gilt:
+#   Laden und Klinke: Kein Abzug verneint eines von beiden. "Kein Pass-Through", "laedt beim
+#     Spielen nicht" oder "Kein 3,5-mm-Anschluss" ist deshalb rot, sobald der Satz eines der
+#     acht nennt oder auf einer ihrer Testseiten steht.
+#   Duelle: Auf /vergleich/<a>-vs-<b>/ ist dieselbe Verneinung auch ohne Namen im Satz rot.
+#     Heute steht dort kein Modell, dessen Listing Laden oder Klinke ausschliesst.
+#   Backbone+: Ein Satz, der "Cloud" und "Backbone+" nennt, muss den Zusammenhang verneinen.
+# Huellen-Tabelle in blog/huellen-kompatibilitaet/: Zeile, ASIN und Einstufung (gruen, gelb,
+#   rot) muessen zu _HUELLE passen, jede Zeile braucht dort einen Beleg, keine darf fehlen.
+# WAS DIESES GATE NICHT KANN:
+#   - Eine Aussage finden, die anders formuliert ist ("Akku geht beim Spielen zur Neige", "Eine
+#     Klinke hat er nicht") oder die das Modell nicht nennt und auf einer fremden Seite steht.
+#   - Einen Satz ueber zwei Modelle der Liste zuordnen, wenn es um etwas anderes als Laden und
+#     Klinke geht ("Der V3 hat zwei, der V3 Pro vier Zusatztasten" ist richtig).
+#   - Verneinung verstehen. Es sucht Woerter im selben Satz. "Dem S8 fehlt das Durchladen, das
+#     der Kishi V3 hat" waere richtig und wird trotzdem rot: dann in zwei Saetze trennen.
+#   - Die uebrigen Controller pruefen. Jede Zeile braucht einen eigenen Beleg.
+#   - Pruefen, ob ein Abzug noch stimmt. Er ist vom Juli 2026.
+#   - Karten lesen, die erst JavaScript baut.
+_K1_VERNEINT = (
+    re.compile(r'(?i)(?:kein\w*|ohne) (?:[\w-]+ ){0,2}(?:pass-?through|durchlad)'
+               r'|fehl\w*[^.\u00b6]{0,90}(?:pass-?through|durchlad)'
+               r'|(?:pass-?through|durchlad)[^.\u00b6]{0,120}(?:fehl\w*|gibt es nicht|hat er nicht)'
+               r'|(?:lädt|laden)(?: [^.\u00b6]{0,40})? (?:beim|während des) Spielens?[^.\u00b6]{0,15}\bnicht\b'
+               r'|(?:lädt|laden) [^.\u00b6]{0,40}\bnicht (?:durch|weiter)\b'),
+    re.compile(r'(?i)(?:kein\w*|ohne) (?:[\w-]+ ){0,1}(?:3,5|Klinke|Kopfhörer-?(?:anschluss|buchse|ausgang))'),
+)
+_K1_ABO = r'(?i)(?<!kein )(?<!ohne )Abo (?:für Cloud|nötig|Pflicht)|nackte\w* Handy'
+_K1_FAKTEN = {
+    'razer-kishi-v3': dict(
+        asin='B0F2JFWSJ5', name=r'(?<![\w-])Kishi V3(?![\w-])(?! Pro)',
+        beleg='zwei programmierbare Ruecktasten (M1/M2), zweite USB-C-Buchse nur zum Laden',
+        pflicht=(r'2 programmierbare Rücktasten', r'Pass-Through-Charging: Das Handy lädt beim Spielen',
+                 r'zweite USB-C-Buchse'),
+        nie=(r'(?i)(?<!\w)(?:4|vier) (?:[\w-]+ ){0,3}(?:Rück|Rückseiten|Zusatz)tasten',)),
+    'razer-kishi-v3-pro': dict(
+        asin='B0F2JGV9NK', name=r'(?<![\w-])(?:Kishi )?V3 Pro(?![\w-])',
+        beleg='zweite USB-C-Buchse nur zum Laden, Handy samt Huelle und Kamera bis 13,5 mm, '
+              'Haptik nur ab Android 12 und unter Windows 11',
+        pflicht=(r'4 frei belegbare Zusatztasten', r'Pass-Through-Charging: Das Gerät lädt beim Spielen',
+                 r'13,5 mm', r'Haptik läuft nicht am iPhone'),
+        nie=()),
+    'backbone-one-2': dict(
+        asin='B0CTJ45GLG', name=r'(?<![\w-])Backbone One(?! ?[–-]? ?(?:PlayStation|PS))(?![\w-])',
+        beleg='Pass-Through-Laden in der Produktbeschreibung',
+        pflicht=(r'Pass-Through-Charging: Das Handy lädt beim Spielen', r'ohne Backbone\+'),
+        nie=(_K1_ABO,)),
+    'backbone-pro': dict(
+        asin='B0DQM23MLZ', name=r'(?<![\w-])Backbone Pro(?![\w-])',
+        beleg='3,5-mm-Klinke, belegbare Ruecktasten, magnetische Adapter fuer Handys mit Huelle, '
+              'nutzbar ohne Backbone+',
+        pflicht=(r'3,5-mm-Klinke', r'Belegbare Rücktasten', r'[Mm]agnetische Adapter für Handys mit Hülle',
+                 r'ohne Backbone\+-Abo'),
+        nie=(_K1_ABO, r'(?i)kein\w* (?:Rück|Zusatz)tast')),
+    'backbone-one-ps': dict(
+        asin='B0BHH8DT37', name=r'(?<![\w-])(?:Backbone One [–-] )?PlayStation Edition(?![\w-])',
+        beleg='fuer diese ASIN liegt kein Abzug vor, also auch kein Beleg fuer eine Schwaeche',
+        quelle='in SPC-Gaming-Visuals/PDF/ gesucht am 22.12.2026', pflicht=(r'Lightning',), nie=(_K1_ABO,)),
+    'asus-rog-tessen': dict(
+        asin='B0BRYX6RQR', name=r'(?<![\w-])(?:ROG )?Tessen(?![\w-])',
+        beleg='18-Watt-Pass-Through, zwei programmierbare Rueckhebel, Huelle kann dranbleiben',
+        pflicht=(r'Pass-Through mit 18 Watt', r'Zwei programmierbare Rückhebel', r'Handyhülle kann laut Asus dranbleiben'),
+        nie=(r'(?i)kein\w* (?:Rück|Zusatz)(?:tast|hebel)|nackte\w* Handy',)),
+    'gamesir-g8-galileo': dict(
+        asin='B0CXHVCTW9', name=r'(?<![\w-])G8 Galileo(?![\w-])',
+        beleg='belegbare Ruecktasten; laut einer Rezension passt er mit 2 bis 3 mm dicker Huelle nicht; '
+              'als Gewicht nennt das Listing nur 520 g zu 1 x 1 x 1 cm',
+        pflicht=(r'Pass-Through', r'Belegbare Rücktasten', r'2 bis 3 mm'),
+        nie=(r'(?i)kein\w* (?:Rück|Zusatz)tast|(?<!\w)etwas schwer(?!\w)',)),
+    'gamesir-x5-lite': dict(
+        asin='B0DXPMVCWC', name=r'(?<![\w-])X5 Lite(?![\w-])',
+        beleg='Pass-Through Charging in den Aufzaehlungspunkten; einen Turbo nennt das Listing nicht',
+        pflicht=(r'Pass-Through-Charging: Das Handy lädt beim Spielen',), nie=(),
+        nie_eigen=(r'(?i)(?<![\w-])Turbo',)),
+}
+_k1_namen = {k: re.compile(v['name']) for k, v in _K1_FAKTEN.items()}
+_k1_asin_ok = {}
+_k1_seiten = {}
+for _slug, _m in _K1_FAKTEN.items():
+    _p = next((p for p in items if isinstance(p, dict) and p.get('slug') == _slug), None)
+    if _p is None:
+        err(f"§A1: products.json kennt '{_slug}' nicht mehr — das Gate zu Laden, Huelle und Tasten "
+            f"liefe fuer dieses Modell leer (umbenannt oder entfernt?)")
+        continue
+    if _pfeld(_p, 'asin') != _m['asin']:
+        err(f"§A5: {_slug} traegt die ASIN \"{_pfeld(_p, 'asin')}\" statt {_m['asin']}. Das Gate zu Laden, "
+            f"Huelle und Tasten ist an dieses Listing gebunden ({_m['beleg']}). Fuer ein anderes Listing: "
+            f"Beleg ablegen und das Gate bewusst anpassen")
+        continue
+    _k1_asin_ok[_slug] = _m
+    _seite = _pfeld(_p, 'detail').strip('/') + '/index.html'
+    if not os.path.exists(_seite):
+        err(f"§A1: {_seite} fehlt — das Gate zu Laden, Huelle und Tasten von {_slug} liefe leer")
+        continue
+    _k1_seiten[_seite] = _slug
+    _eigen_txt = _text_und_metas(_KARTE_BLOCK.sub(' \u00b6 ', open(_seite, encoding='utf-8').read()))
+    for _muster in _m['pflicht']:
+        if not re.search(_muster, _eigen_txt):
+            err(f"§A5: {_seite} nennt nicht mehr, was das Listing {_m['asin']} belegt ({_m['beleg']}): "
+                f"Muster \"{_muster}\" ohne Treffer")
+
+def _k1_melde(_f, _slug, _treffer, _satz):
+    err(f"§A6: {_f} schreibt ueber {_slug} \"{_treffer}\": \"{_satz.strip()[:140]}\" — das Listing "
+        f"{_K1_FAKTEN[_slug]['asin']} belegt das nicht ({_K1_FAKTEN[_slug]['beleg']}; "
+        f"{_K1_FAKTEN[_slug].get('quelle', 'Amazon-Abzug vom Juli 2026')})")
+
+for _f in _zu_pruefen:
+    if not os.path.exists(_f):
+        continue
+    _roh = open(_f, encoding='utf-8').read()
+    _html = _f.endswith('.html')
+    _duell = bool(re.match(r'vergleich/[^/]+-vs-[^/]+/', _f))
+    _eigen = _k1_seiten.get(_f)
+    _basis = _KARTE_BLOCK.sub(' \u00b6 ', _roh) if _html else _roh
+    for _satz in _G8P_SATZ.split(_text_und_metas(_basis) if _html else _quellsaetze(_roh)):
+        _genannt = [k for k in _k1_asin_ok if _k1_namen[k].search(_satz)]
+        for _n in _K1_VERNEINT:
+            _t = _n.search(_satz)
+            if _t and (_genannt or _eigen):
+                _k1_melde(_f, (_genannt or [_eigen])[0], _t.group(0), _satz)
+            elif _t and _duell:
+                err(f"§A6: {_f} verneint Laden oder Klinke mit \"{_t.group(0)}\": \"{_satz.strip()[:140]}\" — "
+                    f"kein Listing der Modelle in unseren Duellen schliesst eines von beiden aus "
+                    f"(Amazon-Abzuege vom Juli 2026)")
+        _wer = [_eigen] if _eigen and not _genannt else (_genannt if len(_genannt) == 1 else [])
+        for _slug in _wer:
+            for _n in _K1_FAKTEN[_slug]['nie'] + (_K1_FAKTEN[_slug].get('nie_eigen', ()) if _eigen == _slug else ()):
+                _t = re.search(_n, _satz)
+                if _t:
+                    _k1_melde(_f, _slug, _t.group(0), _satz)
+        if (re.search(r'(?i)cloud', _satz) and 'Backbone+' in _satz and not _G8P_NEIN.search(_satz)):
+            err(f"§A5: {_f} verbindet Cloud-Gaming mit Backbone+: \"{_satz.strip()[:140]}\" — das Abo schaltet "
+                f"nur Zusatzfunktionen der App frei, Cloud-Gaming laeuft ohne (xbox.com/play im Browser)")
+    if not _html:
+        continue
+    for _karte in _KARTE_BLOCK.findall(_roh):
+        for _slug, _m in _k1_asin_ok.items():
+            if f'data-asin="{_m["asin"]}"' not in _karte:
+                continue
+            for _satz in _G8P_SATZ.split(_text_und_metas(_karte)):
+                for _n in _K1_VERNEINT + tuple(re.compile(x) for x in _m['nie'] + _m.get('nie_eigen', ())):
+                    _t = _n.search(_satz)
+                    if _t:
+                        _k1_melde(_f + ' (Karte)', _slug, _t.group(0), _satz)
+
+# Die Tabelle im Huellen-Artikel: slug -> (ASIN des Abzugs, Einstufung, Muster in der Zeile).
+_HUELLE_SEITE = 'blog/huellen-kompatibilitaet/index.html'
+_HUELLE = {
+    'razer-kishi-v3': ('B0F2JFWSJ5', 'hk-ja', r'Laut Razer'),
+    'razer-kishi-v3-pro': ('B0F2JGV9NK', 'hk-ja', r'13,5 mm'),
+    'asus-rog-tessen': ('B0BRYX6RQR', 'hk-ja', r'Das sagt Asus'),
+    'backbone-pro': ('B0DQM23MLZ', 'hk-ja', r'magnetische Adapter'),
+    'turtle-beach-atom': ('B0BDXSWZMF', 'hk-ja', r'Laut Hersteller.*67 bis 92 mm'),
+    'shanwan-bt-white': ('B0BR7LGZ8W', 'hk-ja', r'Laut Hersteller'),
+    'trust-gxt-rgb': ('B0DVLTX8SX', 'hk-ja', r'Laut Rezensionen'),
+    '8bitdo-ultimate-mobile': ('B0DK36N98Q', 'hk-ja', r'Laut einer Rezension'),
+    'abxylute-m4-snapon': ('B0FWBYDF8Y', 'hk-ja', r'MagSafe'),
+    'viture-8bitdo': ('B0F5WRZ3LJ', 'hk-ein', r'Laut einer Rezension'),
+    'gamesir-x2s': ('B0D5GTM2PL', 'hk-ein', r'Nur bis 1 mm'),
+    'gamesir-g8-galileo': ('B0CXHVCTW9', 'hk-ein', r'2 bis 3 mm.*Rezension'),
+    'easysmx-m15': ('B0D97VQGFT', 'hk-nein', r'Hersteller empfiehlt'),
+}
+_HK_ZEICHEN = {'hk-ja': '✓', 'hk-ein': '⚠', 'hk-nein': '✗'}
+if not os.path.exists(_HUELLE_SEITE):
+    err(f"§A1: {_HUELLE_SEITE} fehlt — das Gate zur Huellen-Tabelle liefe leer")
+else:
+    _zeilen = re.findall(r'<tr><td><a href="([^"]+)">[^<]*</a></td><td><strong class="([^"]*)">(.*?)</td></tr>',
+                         open(_HUELLE_SEITE, encoding='utf-8').read(), re.S)
+    _nach_pfad = {_pfeld(p, 'detail'): p for p in items if isinstance(p, dict)}
+    _gesehen = []
+    for _pfad, _klasse, _rest in _zeilen:
+        _p = _nach_pfad.get(_pfad)
+        _slug = _p.get('slug') if _p else None
+        if _slug not in _HUELLE:
+            err(f"§A5: {_HUELLE_SEITE} fuehrt eine Zeile zu {_pfad}, zu der _HUELLE keinen Beleg kennt. "
+                f"Beleg ablegen und hier eintragen, oder die Zeile streichen")
+            continue
+        _gesehen.append(_slug)
+        _asin, _soll, _muster = _HUELLE[_slug]
+        _text = re.sub(r'<[^>]+>', ' ', _rest)
+        if _pfeld(_p, 'asin') != _asin:
+            err(f"§A5: {_HUELLE_SEITE}, Zeile {_slug}: products.json fuehrt \"{_pfeld(_p, 'asin')}\", der Beleg zur "
+                f"Huelle gehoert zu {_asin}. Fuer ein anderes Listing einen neuen Beleg ablegen")
+        if _klasse != _soll or not _text.strip().startswith(_HK_ZEICHEN[_soll]):
+            err(f"§A5: {_HUELLE_SEITE}, Zeile {_slug}: Einstufung \"{_klasse}\" mit \"{_text.strip()[:40]}\", "
+                f"belegt ist {_soll} ({_HK_ZEICHEN[_soll]})")
+        if not re.search(_muster, _text, re.S):
+            err(f"§A5: {_HUELLE_SEITE}, Zeile {_slug}: Muster \"{_muster}\" fehlt, die Zeile nennt ihre Quelle "
+                f"oder ihre Grenze nicht mehr")
+    if sorted(_gesehen) != sorted(_HUELLE):
+        err(f"§A5: {_HUELLE_SEITE}: Zeilen und Belege decken sich nicht. Fehlend: "
+            f"{sorted(set(_HUELLE) - set(_gesehen)) or 'keine'}, doppelt: "
+            f"{sorted({x for x in _gesehen if _gesehen.count(x) > 1}) or 'keine'}")
 
 # ---------- Ergebnis ----------
 print(f"Geprüft: {len(pages)} Seiten · {schema_count} JSON-LD-Blöcke · {len(items)} Produkte")

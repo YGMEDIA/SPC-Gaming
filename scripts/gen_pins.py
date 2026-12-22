@@ -456,7 +456,7 @@ def pins(w):
          f"{w['p_kuehler_teuer']} Euro, {S(w['kuehler_teuer'][0])} Sterne. Der bestbewertete "
          f"kostet {w['p_kuehler_gut']}. Alle Zahlen offen.", "Vergleich ansehen", 82),
         ("de-tablet", "blog/controller-fuer-tablet.jpg", "Nachgezählt",
-         f"Nur {w['n_tablet']} von {w['n_ctrl']} Controllern passen ans Tablet",
+         f"{w['n_tablet']} Controller, die auch ans Tablet passen",
          "Alle fünf nennen eine Grenze, aber in verschiedenen Maßen: 8 bis 8,8 Zoll "
          "bei dreien, 213 und 215 mm bei zweien.",
          "Welche das sind", 84),
@@ -530,8 +530,8 @@ def pins3(w):
 
         ("de3-huelle", "blog/huellen-kompatibilitaet.jpg", "Häufiger Fehler",
          "Muss die Hülle runter?",
-         "Dünne Hardcases unter zwei Millimetern gehen meist durch, Outdoor- und "
-         "Ring-Hüllen praktisch nie. Mit Tabelle, welcher Controller Platz lässt.",
+         "Das hängt vom Controller ab: Manche nehmen das Handy samt Hülle, andere "
+         "nur ohne. Mit Tabelle, Modell für Modell.",
          "Nachlesen", 82, ""),
 
         ("de3-finder", "blog/was-ist-ein-smartphone-controller.jpg", "Kaufhilfe",

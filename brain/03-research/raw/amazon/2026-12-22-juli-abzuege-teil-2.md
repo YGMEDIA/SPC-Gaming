@@ -14,6 +14,11 @@
 > 06.10.2026. Werbeaussagen eines Händlers widerlegen kein eigenes Urteil, nur eine falsche
 > Tatsache.
 
+> **Stand der Einarbeitung (22.12.2026):** Laden beim Spielen, Klinke, Hülle, Rücktasten und Abo
+> sind eingearbeitet bei Kishi V3, V3 Pro, Backbone One (2. Gen), Backbone Pro, ROG Tessen, G8 Galileo
+> und X5 Lite (Beleg `2026-12-22-laden-huelle-ruecktasten.md`), der G8 Plus und die Mars-Geräte schon
+> davor. Offen sind die Angaben zu Plattform und iPhone-Generation und alles zu den übrigen Produkten.
+
 # Teil A · Controller
 
 ## shanwan-bt-white · B0BR7LGZ8W
@@ -131,7 +136,7 @@ Befunde:
 
 Kein Widerspruch bei: Variante (V3, nicht Pro), Teleskop, USB-C, kein Bluetooth, TMR-Sticks und Hall-Effect-Trigger, iPhone ab 15 („iPhone 15 series und höher“), Android 14, Windows 11, Nexus ohne Abo, Hüllen-Spielraum („Funktioniert mit den meisten beliebten Smartphone-Cases“).
 Am Rand:
-- „4 frei belegbare Zusatztasten“ deckt sich mit Aufzählungspunkt 4 („4 frei belegbare Tasten“: 2 Rücktasten plus 2 „Klauengriff-Bumper“). Die Tabelle führt aber nur „Zwei programmierbare Zurück-Tasten (M1/M2)“ neben „Zwei Bumper (L1/R1)“. Ob die Bumper wirklich zusätzliche Tasten sind, ist aus dem Abzug unsicher. Unsere Spec sagt „2 Rücktasten“.
+- „4 frei belegbare Zusatztasten“ deckt sich mit Aufzählungspunkt 4 („4 frei belegbare Tasten“: 2 Rücktasten plus 2 „Klauengriff-Bumper“). Die Tabelle führt aber nur „Zwei programmierbare Zurück-Tasten (M1/M2)“ neben „Zwei Bumper (L1/R1)“. Ob die Bumper wirklich zusätzliche Tasten sind, ist aus dem Abzug unsicher. Unsere Spec sagt „2 Rücktasten“. [Geklärt am 22.12.2026: Es sind zwei. L1/R1 sind die normalen Schultertasten, die Bumper für den Klauengriff hat nur der Pro.]
 - „Im Lieferumfang“ steht „Razer Kishi Ultra V3“, offenbar ein Fehler im Listing.
 Nicht prüfbar: „statt optischer Sticks“ beim V2, „Razer-Verarbeitungsqualität“, „bestbewertete Razer in unserem Sortiment“, Videolänge 0:39.
 

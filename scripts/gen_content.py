@@ -26,7 +26,7 @@ CONTENT = {
   pros=["Bis zu 12 Stunden Akkulaufzeit","Dual-Vibration — spürbares Feedback","Europäische Marke mit erreichbarem Support","RGB abschaltbar"],
   cons=["Bluetooth-Latenz höher als bei USB-C-Controllern","Kein Hall-Effect — Stick-Drift langfristig möglich"],
   faqs=[("Hat der Trust GXT 735G Hall-Effect-Sticks?","Nein, er nutzt klassische Potentiometer-Sticks. Bei intensiver Nutzung kann langfristig Stick-Drift auftreten. Driftfreie Alternativen in der Preisklasse: 8BitDo Ultimate Mobile oder GameSir X5 Lite."),
-        ("Passt mein Handy in den Teleskop-Rahmen?","Der Rahmen dehnt sich für gängige Smartphone-Größen. Sehr dicke Hüllen solltest du vor dem Einspannen abnehmen.")]),
+        ("Passt mein Handy in den Teleskop-Rahmen?","Der Rahmen dehnt sich für gängige Smartphone-Größen, und in den Amazon-Rezensionen passt auch ein großes Handy mit Hülle: einmal ein Galaxy S25 Ultra samt Rugged Case, einmal ein S26 Ultra.")]),
 "shanwan-teleskop-black": dict(
   verdict="Der schwarze ShanWan-Teleskop-Controller kostet rund 40 € und trägt 4,2 Sterne bei 830 Bewertungen — für den Preis macht er wenig falsch.",
   desc=["Wie sein weißes Schwestermodell setzt der schwarze ShanWan auf ein Teleskop-Design mit verstellbarer Joystick-Höhe und linearem Auslöser. Das Handy wird zwischen die Griffe gespannt, gekoppelt wird per Bluetooth — ohne App-Zwang, ohne Abo.",
@@ -40,7 +40,7 @@ CONTENT = {
   desc=["Der M15 ist EasySMX' Angriff auf die Mittelklasse: Mechanische Tasten mit knackigem Feedback, dazu Hall-Effect-Sticks und -Trigger, die per Magnetsensor arbeiten und damit dauerhaft driftfrei bleiben. Diese Kombination findest du sonst erst in deutlich teureren Controllern.",
    "Das kantige Mecha-Design ist Geschmackssache — auffällig ist es allemal. Verbunden wird wahlweise per Bluetooth oder USB-C-Kabel; für latenzkritische Spiele empfehlen wir die Kabelverbindung. Mit 4,1 Sternen bei über 700 Bewertungen hat sich der M15 eine solide Fanbasis erspielt."],
   pros=["Hall-Effect-Sticks UND -Trigger — dauerhaft driftfrei","Mechanische Tasten mit präzisem Druckpunkt","Wahlweise Bluetooth oder USB-C","4,1 Sterne bei 772 Bewertungen"],
-  cons=["Mecha-Optik polarisiert","Etwas größer/schwerer als klassische Teleskop-Controller"],
+  cons=["Mecha-Optik polarisiert","Laut Hersteller solltest du die Handyhülle vorher abnehmen"],
   faqs=[("Was bringen Hall-Effect-Trigger?","Sie messen den Tastendruck magnetisch statt über mechanische Kontakte — das verhindert Verschleiß und ermöglicht präzise analoge Eingaben, z. B. fürs Gasgeben in Rennspielen."),
         ("Bluetooth oder USB-C — was soll ich nutzen?","Für Shooter und schnelle Spiele: USB-C (praktisch kein Input-Lag). Für Couch-Gaming und Cloud Gaming reicht Bluetooth völlig.")]),
 "abxylute-s8": dict(

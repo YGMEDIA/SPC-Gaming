@@ -460,7 +460,7 @@ def extra_faqs(s, allst, L):
              f'Beim Kishi V3 für {L.price("razer-kishi-v3")} Euro ja: Er steht bei '
              f'{L.rating("razer-kishi-v3")} von 5 Sternen, der {L.price("razer-kishi-v3-pro")} Euro '
              f'teure V3 Pro bei {L.rating("razer-kishi-v3-pro")}. Der Aufpreis kauft Ausstattung und '
-             f'kostet Zufriedenheit. Preis-Leistungs-Sieger der Marke ist damit das Einstiegsmodell. '
+             f'kostet Zufriedenheit. Preis-Leistungs-Sieger der Marke ist damit der Kishi V3. '
              f'Wer weniger ausgeben will, findet bei <a href="/marken/gamesir/">GameSir</a> ab '
              f'{gs["cheapest"]["price"]} Euro Hall-Effect-Technik.'),
         ]

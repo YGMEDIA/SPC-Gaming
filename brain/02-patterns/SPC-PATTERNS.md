@@ -94,6 +94,7 @@ Ausfall selbst ein Fehler, mit der letzten stderr-Zeile in der Meldung.
 **Die eigene Seite ist dabei Zwischenlager, nicht Quelle [21.12.2026].** Für Bauform, Maße und Verbindung zählt der Beleg unter `03-research/raw/amazon/`. Die S8-Produktseite beschrieb ein „Gamepad ohne Klemme", der Abzug zeigt ausziehbare Griffe; wer die Seite zitiert hätte, hätte den Fehler weitergetragen (der Universal-Hub hat genau das getan).
 **Gate für eine Produkttatsache: Pflicht, Falsch, Nie [bewiesen 22.12.2026].** Vorlage ist `_MARS_FORM` in `verify.py`. Je Gerät: die ASIN, Muster, die auf der Seite stehen MÜSSEN (sonst bliebe eine Seite grün, die alles Belegte weglässt), Wörter der falschen Variante, die nur verneint vorkommen dürfen, und Wendungen, die selbst eine Verneinung sind („ohne Klemme") und an der Satzregel vorbeiliefen. Dazu mindestens eine Kontrolle mit einem richtigen Satz: Beim ersten Lauf meldete das Gate zwei Sätze, die nichts mit dem Gerät zu tun hatten, weil es nach „MGP-BT2." keine Satzgrenze sah.
 **Ein Textabgleich liest keine Bilder [22.12.2026].** Titel und Aufzählungspunkte eines Listings sind nicht das ganze Listing: Vergleichstabellen, Kompatibilität und Grenzen stehen oft in A+-Grafiken. „Kommt im Text nicht vor" belegt nur das. Beleg: Der X5 Lite galt seit dem 30.09. als nicht tablet-tauglich, weil Titel und Bullets kein Tablet nennen; die Grafik auf Seite 3 des Abzugs nennt das iPad mini.
+**Gate für erfundene Schwächen [22.12.2026].** Vorlage ist `_K1_FAKTEN` in `verify.py`. Zwei Hälften gehören zusammen: Das belegte Merkmal muss auf der eigenen Seite stehen, und seine Verneinung ist überall rot, wo der Satz das Modell nennt. Nur die erste Hälfte ließe das Duell daneben weiter das Gegenteil sagen, nur die zweite eine Seite grün, die zum Thema schweigt. Vor dem Einbau läuft das neue Gate einmal über den alten Stand: Findet es dort die bekannten Fehler nicht, prüft es nichts.
 **Schema-Kopplung (§A4):** Wenn der Block FAQs erzeugt, das FAQPage-Schema aus dem FINALEN HTML neu rendern, nicht parallel pflegen. Assertion: Anzahl sichtbarer `<details>` == Anzahl Question-Objekte. Achtung: Jede falsche Aussage in einer FAQ steht damit doppelt, sichtbar und in den strukturierten Daten.
 **Bestandstext der Zielseite gegenlesen [Kernlehre 30.09., zweiter Teil]:** Ein Generator, der in eine Seite mit vorhandenem Text einfügt, muss den Bestandstext zum selben Thema kennen und angleichen. Sonst entstehen Widersprüche INNERHALB einer Seite, und die sind schlimmer als ein einheitlicher Fehler: Das FAQPage-Schema wird aus dem sichtbaren HTML gerendert, zieht die alte Antwort also aktiv in die strukturierten Daten. Beleg: Nach der ersten Korrekturrunde sagte marken/razer im neuen Block "alle drei führen das iPad mini", in der Bestands-FAQ zwölf Zeilen tiefer "Nur der Kishi Ultra". Praktisch: Nach jedem Generatorlauf die Zielseite nach den Schlüsselbegriffen des neuen Textes durchsuchen (Tablet, Bluetooth, Plattformnamen) und jede Trefferstelle lesen.
 **Korrigierte Formulierungen maschinell sperren.** Eine Korrektur an Bestandstext, den ein Generator anfasst, ist verlierbar: Am 30.09. hat ein `git checkout` auf dieselbe Datei eine Handkorrektur aus der Vorrunde überschrieben, und das fiel erst zwei Prüfrunden später auf. Widerlegte Formulierungen gehören deshalb als verbotene Strings mit Begründung in `verify.py` (dort Abschnitt 7), analog zu den CNAME- und Zombie-Invarianten.
@@ -102,7 +103,7 @@ Ausfall selbst ein Fehler, mit der letzten stderr-Zeile in der Meldung.
 **Neue CSS-Klassen:** gegen style.css prüfen, bevor sie live gehen — verify.py fängt ungestyltes Markup NICHT. Fehlt eine Klasse, kommt sie nach dem Muster der Vergleichsseiten in einen Seiten-`<style>`-Block (dort liegt auch `.vs-table`).
 **Superlative:** nur mit explizitem Geltungsbereich im Satz ("der vier Marken mit eigenem Hub" statt "in unserem Sortiment"). Drei von vier abgefangenen Fehlern am 30.09. und der Fehler vom 29.09. waren Superlative mit unausgesprochenem Bezugsrahmen.
 **Aussagen-Gate zusätzlich zum Drift-Gate [ergänzt 30.09.]:** Das Drift-Gate prüft, ob eine ZAHL belegt ist. Es fängt nicht, wenn eine VERGLEICHSAUSSAGE kippt, obwohl alle Zahlen darin korrekt sind. Genau das passierte am 30.09.: Nach dem Amazon-Abgleich stimmte "GameSir hat mehr Bewertungen als die drei anderen zusammen" nicht mehr (3.504 gegen 3.941), und zwei Produkte, die im Text über den Preis verglichen wurden, kosteten plötzlich dasselbe. Deshalb prüft der Generator jede Vergleichsrelation, die im Text behauptet wird, vor dem Rendern gegen die Daten und bricht ab, wenn eine nicht mehr trägt.
-**Quellen-Wahrheit hat zwei Ebenen [30.09.]:** §A1 macht products.json zur Pflege-Wahrheit, nicht zur Wahrheitsfindung. Beim Abgleich mit Amazon lag zweimal products.json falsch, zweimal die Review-Seite, einmal beide. Bei Widerspruch entscheidet nur die Herstellerangabe, und zwar aus TITEL und FEATURE-BULLETS der Produktseite: Fremdempfehlungen und Varianten-Listings stehen im selben DOM und führen sonst zu falschen Bestätigungen.
+**Quellen-Wahrheit hat zwei Ebenen [30.09.]:** §A1 macht products.json zur Pflege-Wahrheit, nicht zur Wahrheitsfindung. Beim Abgleich mit Amazon lag zweimal products.json falsch, zweimal die Review-Seite, einmal beide. Bei Widerspruch entscheidet nur die Herstellerangabe, und zwar aus TITEL und FEATURE-BULLETS der Produktseite: Fremdempfehlungen und Varianten-Listings stehen im selben DOM und führen sonst zu falschen Bestätigungen. [Nachtrag 22.12.2026: Titel und Aufzählungspunkte werden zwischen Geschwistermodellen kopiert. Der Kishi V3 trägt „Sensa HD Haptics" im Titel und „4 frei belegbare Tasten" im Aufzählungspunkt, beides gehört zum Pro. Sagt die technische Tabelle desselben Listings etwas anderes, entscheidet eine zweite Herstellerquelle.]
 **Gates haben eine Reichweite, und die ist kleiner als man denkt [30.09.]:** Drift- und Aussagen-Gate prüfen NUR den Bereich zwischen den Generator-Markern. Produktkarten, Bestands-FAQs, Schema-Werte und Hub-Zugehörigkeit liegen außerhalb; dort lagen elf von siebzehn Befunden. Deshalb gehört zusätzlich ein generisches §A1-Audit ins verify-Gate, das HTML repoweit gegen products.json hält (`sync_product_values.py --audit`: Karten mit allen Spec-Chips, Schema-Werte, Hub-Zugehörigkeit gegen worksOn). Eine generische Invariante schlägt jede Liste verbotener Strings, weil sie auch die Fehler fängt, die noch niemand gemacht hat.
 **Karten-Scan beginnt am `<article>`, nicht am `data-product` [30.09., zweite Lehre]:** In 29 von 202 Karten sitzt `data-product` erst im Kauf-Button, also HINTER Claim und Preiszeile. Ein Scan ab dort überspringt genau die Felder, die gesynct werden sollen. Folge am 30.09.: 32 veraltete Claims und 23 falsche Preise blieben stehen, das Audit meldete trotzdem grün. Zweiter Blindfleck derselben Klasse: Karten mit einem Slug, den products.json nicht kennt (`backbone-one` statt `backbone-one-2`), wurden stumm übersprungen. Das Audit meldet verwaiste Slugs jetzt als Fehler.
 **Sync-Werkzeuge ordnen über IDs zu, nie über Namen [30.09., teuer gelernt]:** `sync_kacheln` matchte über den Produktnamen und zerstörte vier redaktionelle Teaser, weil ein Label wie "G8 Galileo vs. Kishi V3" auf einen Produktnamen ENDET. Zuordnung gehört über den Slug (hier im href des umschließenden `<a>`), und die Ersetzung darf immer nur den Teil treffen, für den sie zuständig ist, nie `[^<]*` über die ganze Zelle. Zellen ohne den erwarteten Wert gar nicht anfassen. Nebenlehre: Mein Code-Kommentar behauptete, gegen Präfix-Kollisionen zu schützen (Kishi V3 in Kishi V3 Pro) — die echte Gefahr waren Suffixe. Ein Kommentar, der die falsche Gefahr benennt, ist schlimmer als keiner.
@@ -450,10 +451,10 @@ dieser Zelle). Regel seit dem 06.10., für JEDE `merkmale`-Zeile:
 'belege': {
     # Seitengebunden: 'a' und 'b' tragen je ihren eigenen Beleg, weil jede
     # Seite der Zeile etwas anderes behauptet.
-    'Pass-Through': {'a': ('controller/ios/backbone-one-2-review/index.html',
-                           'Kein Pass-Through-Charging'),
-                     'b': ('assets/data/products.json',
-                           'Laden während des Spielens')},
+    'Stick-Technik': {'a': ('controller/ios/backbone-one-2-review/index.html',
+                            'Keine Hall-Effect-Sticks'),
+                      'b': ('controller/universal/gamesir-g8-galileo-review/index.html',
+                            'Hall-Effect')},
     'Design': 'EINSCHAETZUNG',   # kein ✓, kein ✗, keine Zahl, kein Ja/Nein/Kein
 }
 ```
@@ -507,10 +508,10 @@ das ist zwischen zwei Prüfrunden passiert. Dafür gibt es keine Maschine, nur d
 
 ```python
 'belege': {
-    'Pass-Through': {'a': ('controller/ios/backbone-one-2-review/index.html',
-                           'Kein Pass-Through-Charging'),
-                     'b': ('assets/data/products.json',
-                           'Laden während des Spielens')},
+    'Stick-Technik': {'a': ('controller/ios/backbone-one-2-review/index.html',
+                            'Keine Hall-Effect-Sticks'),
+                      'b': ('controller/universal/gamesir-g8-galileo-review/index.html',
+                            'Hall-Effect')},
 }
 ```
 
@@ -530,7 +531,8 @@ falsch-roter Batteriefälle. Macher ≠ Prüfer ist nicht nur eine Aussage über
 sondern auch über die Zeit. Besonders gefährlich bei den Batterien, die Dateien mutieren
 und zurückstellen: Sie können einen parallelen Edit überschreiben.
 
-**Und die Gegenrichtung ist genauso ein Fehler:** Eine belegte Zahl zu streichen, weil man
+**Und die Gegenrichtung ist genauso ein Fehler** (das Beispiel gilt nur für den V3 Pro, siehe
+Nachtrag in Constitution §A5)**:** Eine belegte Zahl zu streichen, weil man
 ihren Beleg nicht gefunden hat, ist so falsch wie eine zu erfinden — „✓ 2 Rücktasten +
 2 Bumper" auf „2 Rücktasten" verkürzt, während 14 Seiten im Repo und zwei FAQ-Stellen der
 betreffenden Testseite von vier sprachen. Vorsicht fühlt sich beim Machen wie Sorgfalt an

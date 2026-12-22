@@ -108,7 +108,7 @@
     "verdict": "Der GameSir T4 Pro war jahrelang der Budget-Tipp unter den Bluetooth-Gamepads: Multi-Plattform-Support, abnehmbare Handy-Halterung und Turbo-Funktion zum kleinen Preis. Technisch ist er inzwischen zwei Generationen hinter aktuellen Modellen, bleibt aber ein häufig gesuchter Klassiker.",
     "desc": [
       "Markenzeichen des T4 Pro sind die halbtransparente Front mit sichtbarer Platine und LED-Beleuchtung sowie die mitgelieferte, abnehmbare Halterung, die das Smartphone über dem Gamepad einspannt. Laut Hersteller unterstützt er Switch, Android, iOS und PC, dazu kommen Turbo-Tasten und zwei zusätzliche Rücktasten. Die Sticks sind klassische Potentiometer, das Gewicht liegt angenehm niedrig.",
-      "Für gelegentliches Zocken am Handy war der T4 Pro lange eine solide Empfehlung, heute macht ihm die eigene Verfügbarkeit einen Strich durch die Rechnung. Im Sortiment decken der 8BitDo Ultimate 2C (günstiges Pad mit USB-Kabel), der ShanWan Bluetooth Controller (mit Halterung) und der abxylute S8 (Multi-Plattform inklusive Switch-2-Support) dieselben Einsatzzwecke mit aktueller Technik ab."
+      "Für gelegentliches Zocken am Handy war der T4 Pro lange eine solide Empfehlung, heute macht ihm die eigene Verfügbarkeit einen Strich durch die Rechnung. Im Sortiment decken der 8BitDo Ultimate 2C (günstiges Pad mit USB-Kabel), der Mars Gaming MGP-BT2 (Gamepad mit beigelegter Halterung) und der abxylute S8 (Multi-Plattform inklusive Switch-2-Support) dieselben Einsatzzwecke mit aktueller Technik ab."
     ],
     "specs": [
       ["Verbindung", "Bluetooth (am PC auch Kabel/Empfänger je nach Modus)"],
@@ -118,10 +118,10 @@
       ["Erscheinungsjahr", "ca. 2020"]
     ],
     "availability": "Der T4 Pro ist bei Amazon.de nur noch unregelmäßig oder über Drittanbieter gelistet. Wir führen ihn deshalb ohne Kauflink und ohne Preisangabe.",
-    "alternatives": ["8bitdo-ultimate-2c", "shanwan-bt-white", "abxylute-s8"],
+    "alternatives": ["8bitdo-ultimate-2c", "marsgaming-mgp-bt2", "abxylute-s8"],
     "faqs": [
       ["Funktioniert der GameSir T4 Pro mit dem iPhone?", "Laut Hersteller ja, per Bluetooth ab iOS 13. In der Praxis hängt die Spielekompatibilität wie bei allen Gamepads vom jeweiligen Titel ab; Apple-Arcade- und Cloud-Gaming-Titel sind die sichere Bank."],
-      ["Hat der T4 Pro eine Handy-Halterung?", "Ja, eine abnehmbare Klemm-Halterung gehört zum Lieferumfang. Das Smartphone sitzt damit über dem Gamepad, ähnlich wie bei unserem ShanWan Bluetooth Controller aus dem aktuellen Sortiment."]
+      ["Hat der T4 Pro eine Handy-Halterung?", "Ja, eine abnehmbare Klemm-Halterung gehört zum Lieferumfang. Das Smartphone sitzt damit über dem Gamepad, ähnlich wie beim Mars Gaming MGP-BT2 aus unserem aktuellen Sortiment."]
     ]
   },
   {
@@ -233,7 +233,7 @@
     "verdict": "Der GameSir G4s war Mitte der 2010er eines der beliebtesten Android-Gamepads: Bluetooth plus 2,4-GHz-Dongle für den PC, Vibration, Turbo und eine abnehmbare Handy-Halterung. Ein Stück Mobile-Gaming-Geschichte, aber 2026 kein sinnvoller Kauf mehr.",
     "desc": [
       "Der G4s deckte damals ungewöhnlich viel ab: Am Android-Handy lief er per Bluetooth mit Halterung, am PC über den mitgelieferten 2,4-GHz-Empfänger, dazu kamen Vibrationsmotoren, Turbo-Funktion und ein wertiges Gehäuse mit griffiger Rückseite. Genau diese Vielseitigkeit machte ihn zum Dauerbrenner in Empfehlungslisten seiner Zeit.",
-      "Inzwischen ist die Firmware- und App-Pflege längst eingestellt, und aktuelle Spiele erwarten moderne Controller-Profile. Die Bluetooth-Kopplung an aktuellen Android-Geräten klappt oft noch, einzelne Tasten oder Modi aber nicht mehr zuverlässig. Als moderne Erben im Sortiment: der GameSir X2s für die Teleskop-Richtung, der ShanWan Bluetooth Controller für das klassische Gamepad-plus-Halterung-Konzept und das 8BitDo Ultimate 2C als Preistipp."
+      "Inzwischen ist die Firmware- und App-Pflege längst eingestellt, und aktuelle Spiele erwarten moderne Controller-Profile. Die Bluetooth-Kopplung an aktuellen Android-Geräten klappt oft noch, einzelne Tasten oder Modi aber nicht mehr zuverlässig. Als moderne Erben im Sortiment: der GameSir X2s für die Teleskop-Richtung und der 8BitDo Ultimate 2C als Preistipp. Das klassische Gamepad mit Handy-Halterung führt der Mars Gaming MGP-BT2 weiter."
     ],
     "specs": [
       ["Verbindung", "Bluetooth; am PC 2,4-GHz-Funk per Dongle"],
@@ -243,10 +243,10 @@
       ["Erscheinungsjahr", "ca. 2016"]
     ],
     "availability": "Der G4s wird nicht mehr produziert und ist bei Amazon.de allenfalls als Restbestand oder gebraucht zu finden. Wir führen ihn ohne Kauflink.",
-    "alternatives": ["gamesir-x2s", "shanwan-bt-white", "8bitdo-ultimate-2c"],
+    "alternatives": ["gamesir-x2s", "marsgaming-mgp-bt2", "8bitdo-ultimate-2c"],
     "faqs": [
       ["Funktioniert der GameSir G4s noch mit aktuellen Android-Handys?", "Die Bluetooth-Kopplung gelingt häufig noch, aber Firmware und App werden nicht mehr gepflegt, und moderne Spiele erwarten aktuelle Controller-Profile. Einzelne Tasten oder Modi funktionieren daher oft nicht mehr zuverlässig."],
-      ["Was ist der moderne Nachfolger des G4s?", "Einen direkten Nachfolger gibt es nicht. GameSir hat den Fokus auf Teleskop-Controller verlagert: Der X2s ist der geistige Erbe im Sortiment, das klassische Gamepad-plus-Halterung-Konzept übernimmt heute z. B. der ShanWan Bluetooth Controller."]
+      ["Was ist der moderne Nachfolger des G4s?", "Einen direkten Nachfolger gibt es nicht. GameSir hat den Fokus auf Teleskop-Controller verlagert: Der X2s ist der geistige Erbe im Sortiment. Das klassische Gamepad mit Handy-Halterung führt heute der Mars Gaming MGP-BT2 weiter."]
     ]
   }
 ]

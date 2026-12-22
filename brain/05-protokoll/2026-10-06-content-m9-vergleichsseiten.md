@@ -1,5 +1,10 @@
 # 2026-10-06 · Content · Maßnahme 9: Vergleichsseiten ausbauen
 
+> **Nachtrag 22.12.2026:** Zwei Belege in diesem Protokoll waren unsere eigenen Seiten, und die waren
+> falsch. „Kein Pass-Through-Charging" stimmt weder für den Backbone One noch für den Kishi V3, beide
+> laden laut Listing beim Spielen. Und vier frei belegbare Zusatztasten hat nur der Kishi V3 Pro, der
+> einfache V3 hat zwei. Berichtigt in `2026-12-22-content-laden-huelle-ruecktasten.md`.
+
 ## Was
 
 Yasin: „mach die vergleichsseiten." Maßnahme 9 der Bücher-Synthese (Sheridan), die

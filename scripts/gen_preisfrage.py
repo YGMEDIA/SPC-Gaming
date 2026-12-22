@@ -36,6 +36,10 @@ ZIEL = 'blog/was-kostet-ein-handy-controller/index.html'
 URL = 'https://smartphone-controller.com/blog/was-kostet-ein-handy-controller/'
 from datenstand import MONAT as DATENSTAND, ISO as DATENSTAND_ISO   # §A5, nicht hier zweitfuehren
 
+# Letzte Aenderung am Text dieser Seite, die nicht aus einem Preisabgleich kam
+# (Tablet-Uebersicht und Oberklasse-Absatz neu gefasst).
+TEXT_GEAENDERT = '2026-12-22'
+
 
 def esc(s):
     return html.escape(str(s), quote=True)
@@ -225,7 +229,8 @@ def baue(lesezeit=4):
         # dateModified folgt dem Datenstand: Diese Seite rechnet ihre Zahlen bei
         # jedem Preisabgleich neu, also aendert sie sich mit ihm. Als Literal hat sie
         # am 06.10.2026 "Oktober 2026" gezeigt und dateModified 2026-10-01 gefuehrt.
-        'datePublished': '2026-10-01', 'dateModified': DATENSTAND_ISO,
+        # Aendert sich der Text ohne neue Preise, zaehlt der Tag der Textaenderung.
+        'datePublished': '2026-10-01', 'dateModified': max(DATENSTAND_ISO, TEXT_GEAENDERT),
         'mainEntityOfPage': URL}, ensure_ascii=False)
     bc_schema = json.dumps({
         '@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [

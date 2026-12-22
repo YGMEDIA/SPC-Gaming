@@ -96,6 +96,11 @@ der guenstigste noch der teuerste, und der Absatz zur Bewertung waere still entf
 Er hat jetzt eine dritte Fassung. Dazu sagt die Massangabe, WELCHE Seite gemeint ist:
 die lange, denn das Geraet sitzt quer zwischen den Griffen.
 
+Vierter Nachtrag 22.12.2026 (auch der Kishi V3 Pro laedt durch). Damit gibt es kein
+Modell mehr, dessen Laden verneint ist. Vorher waere der Absatz in dem Fall ganz
+entfallen und check_claims() haette wegen des S8-Zusatzes abgebrochen. Er hat jetzt eine
+zweite Fassung: alle Modelle mit USB-C laden, das Funk-Modell bekommt seinen Zusatz.
+
 Aufruf:  python3 scripts/gen_tablet_hub.py [--check]
          --check schreibt nichts und endet mit 1, wenn die Seite abweicht.
          verify.py ruft genau das auf (seit 21.12.2026).
@@ -173,9 +178,11 @@ LADEN = {
     'gamesir-g8-plus': (
         True, 'controller/universal/gamesir-g8-plus-review/index.html',
         '✓ Pass-Through-Charging'),
+    # Bis 22.12.2026 stand hier False. Die Herstellertabelle von B0F2JGV9NK nennt neben
+    # dem Handy-Stecker einen "USB-C-Anschluss nur fuer Passthrough-Aufladen".
     'razer-kishi-v3-pro': (
-        False, 'controller/universal/razer-kishi-v3-pro-review/index.html',
-        '✗ Kein Pass-Through-Charging'),
+        True, 'controller/universal/razer-kishi-v3-pro-review/index.html',
+        '✓ Pass-Through-Charging'),
 }
 
 GROESSE = {
@@ -556,7 +563,12 @@ def haupttext(rows, n_ctrl):
             f'Durchladen für {und_liste(link(r) for r in mit)}; '
             f'bei {und_liste(link(r) for r in ohne)} nennt unser Test ausdrücklich '
             f'dessen Fehlen.' + nur_funk_satz(rows, link)
-            if mit and ohne else '')
+            if mit and ohne else
+            f'<strong>Lädt das Tablet beim Spielen weiter?</strong> Ja, bei '
+            f'{und_liste(link(r) for r in mit)} ist das Durchladen belegt: Du steckst '
+            f'das Ladekabel an den Controller und spielst weiter.'
+            + nur_funk_satz(rows, link)
+            if mit else '')
         + absatz(
             f'<strong>Die Größe ist die eigentliche Hürde.</strong> '
             f'{gross(anteil(n, n, "Modelle"))} nennen eine Grenze'
@@ -628,6 +640,12 @@ def faqs(rows, n_ctrl):
              f'dessen Fehlen.' + nur_funk_satz(rows, lambda x: x["name"]) + ' '
              f'Bei langen Sitzungen am Tablet ist das der Unterschied zwischen '
              f'Weiterspielen und Pause.'))
+    elif mit:
+        fragen.append(
+            ('Lädt das Tablet beim Spielen weiter?',
+             f'Ja, bei {und_liste(r["name"] for r in mit)} ist das Durchladen belegt: '
+             f'Du steckst das Ladekabel an den Controller und spielst weiter.'
+             + nur_funk_satz(rows, lambda x: x['name'])))
     return fragen
 
 
@@ -679,10 +697,10 @@ def check_claims(rows, alle):
     # (Bis 21.12.2026 stand hier ein Gate gegen verschiedene Verbindungsarten unter
     # den Funk-Modellen: Der Text zeigte nur die des ersten. Jetzt traegt jedes
     # Modell sein eigenes Feld in Klammern, das Gate hat nichts mehr zu bewachen.)
-    mit, ohne = laedt_mit(rows), laedt_nicht(rows)
-    # Kein Gate auf die Mengenstaerken: Der Absatz zaehlt beide Seiten auf und
-    # entfaellt, wenn eine davon leer ist. Ein Gate haette hier nur den naechsten
-    # belegten Eintrag in LADEN blockiert.
+    mit = laedt_mit(rows)
+    # Kein Gate auf die Mengenstaerken: Der Absatz zaehlt beide Seiten auf, nennt nur die
+    # ladenden, wenn es keine anderen gibt, und entfaellt ohne ladendes Modell. Ein Gate
+    # haette hier nur den naechsten belegten Eintrag in LADEN blockiert.
     # Kein Gate auf die Zahl der Groessenangaben: Der Absatz gruppiert nach Mass und
     # zaehlt beide Gruppen auf. Genau dieses Gate hat in Runde 1 verhindert, dass die
     # belegten Grenzen des V3 Pro und des G8 Plus ueberhaupt eingetragen werden
@@ -694,8 +712,8 @@ def check_claims(rows, alle):
     if sum(1 for r in rows if r['rating'] == spitze) > 1:
         f.append('mehrere Modelle teilen sich die beste Bewertung, die FAQ-Antwort '
                  'nennt aber genau einen besten')
-    if nur_funk(rows) and not (mit and ohne):
-        f.append('der Absatz über das Durchladen entfällt (eine Seite ist leer), der '
+    if nur_funk(rows) and not mit:
+        f.append('der Absatz über das Durchladen entfällt (kein Modell lädt), der '
                  'Hinweis auf die reinen Funk-Modelle ginge mit verloren')
     # Der Querverweis auf die Zubehoer-Seiten: dort ist das teuerste das schlechteste.
     for platform in ('kuehler', 'trigger'):

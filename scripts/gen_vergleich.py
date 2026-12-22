@@ -98,16 +98,19 @@ VERGLEICHE = [
         'datei': 'vergleich/backbone-one-vs-gamesir-g8/index.html',
         'a': 'backbone-one-2', 'b': 'gamesir-g8-galileo',
         'sieger': 'gamesir-g8-galileo',
-        'urteil': 'Hall-Effect-Sticks und Pass-Through-Charging. '
+        # 22.12.2026: "✗ Nein" beim Laden war falsch. Die Produktbeschreibung von
+        # B0CTJ45GLG nennt Pass-Through-Charging ausdruecklich (Juli-Abzug). Damit trug das
+        # Laden das Urteil nicht mehr. Die Klinken-Zeile ist ganz entfallen: Das Listing
+        # schweigt dazu, die Presse nennt eine, und "keine Angabe" neben einem ✓ haette
+        # wie ein Nein gelesen werden koennen.
+        'urteil': 'Driftfreie Hall-Effect-Sticks und belegbare Rücktasten für 5 € mehr. '
                   'Für die meisten Spieler ist der G8 Galileo die überlegene Wahl.',
         'merkmale': [
-            ('Pass-Through', '✗ Nein', '✓ Ja'),
-            ('3,5-mm-Klinke', 'keine Angabe', '✓ Ja'),
-            # Das Label "Abo noetig?" plus ✗ behauptete eine Pflicht. Die eigene FAQ sagt
-            # "du kannst den Controller problemlos ohne Abo nutzen", der Spec heisst
-            # App: kostenlos, und der eigene Beleg traegt den Qualifier "fuer
-            # Cloud-Gaming", den die Zelle weggelassen hat.
-            ('Abo', 'Backbone+ nur für Cloud-Gaming', '✓ Kein Abo'),
+            ('Pass-Through', '✓ Ja', '✓ Ja'),
+            ('Rücktasten', 'keine Angabe', '✓ Belegbar'),
+            # Das Label "Abo noetig?" plus ✗ behauptete eine Pflicht. Der Controller laeuft
+            # ohne Backbone+, das Abo schaltet nur Zusatzfunktionen der App frei.
+            ('Abo', 'Läuft ohne, Backbone+ ist freiwillig', '✓ Kein Abo'),
             # Die Site dokumentiert "Keine Hall-Effect-Sticks" fuer den Backbone One
             # an vier Stellen; die gerechnete Sticks-Zeile zeigte "keine Angabe" und
             # damit weniger -- auf der Zeile, die die Seite zur Entscheidungszeile
@@ -120,9 +123,9 @@ VERGLEICHE = [
         ],
         'ersetzt': {'Stick-Technik': ['Sticks']},
         'belege': {
-            'Pass-Through': {'a': ('controller/ios/backbone-one-2-review/index.html', 'Kein Pass-Through-Charging'), 'b': ('assets/data/products.json', 'Laden während des Spielens')},
-            '3,5-mm-Klinke': {'b': ('assets/data/products.json', 'eine Klinkenbuchse fürs Headset')},
-            'Abo': {'a': ('controller/ios/backbone-one-2-review/index.html', 'Backbone+-Abo für Cloud-Gaming nötig'), 'b': ('controller/universal/gamesir-g8-galileo-review/index.html', 'Keine App-Pflicht, kein Abo')},
+            'Pass-Through': {'a': ('controller/ios/backbone-one-2-review/index.html', 'Pass-Through-Charging: Das Handy lädt beim Spielen'), 'b': ('assets/data/products.json', 'Laden während des Spielens')},
+            'Rücktasten': {'b': ('controller/universal/gamesir-g8-galileo-review/index.html', '✓ Belegbare Rücktasten')},
+            'Abo': {'a': ('controller/ios/backbone-one-2-review/index.html', 'der Controller läuft ohne Abo'), 'b': ('controller/universal/gamesir-g8-galileo-review/index.html', 'Keine App-Pflicht, kein Abo')},
             'Stick-Technik': {'a': ('controller/ios/backbone-one-2-review/index.html', 'Keine Hall-Effect-Sticks'), 'b': ('assets/data/products.json', 'Hall-Effect')},
             'Gewicht': {'a': ('assets/data/products.json', '138 g')},
             'Design': 'EINSCHAETZUNG',
@@ -132,17 +135,21 @@ VERGLEICHE = [
         'datei': 'vergleich/backbone-pro-vs-kishi-v3-pro/index.html',
         'a': 'backbone-pro', 'b': 'razer-kishi-v3-pro',
         'sieger': 'razer-kishi-v3-pro',
-        'urteil': 'Haptisches Feedback und vier frei belegbare Zusatztasten schlagen das '
-                  'Backbone-Abo-Modell. Für Hardcore-Gamer ist der V3 Pro die '
-                  'konsequentere Wahl.',
+        # 22.12.2026: "Schlaegt das Backbone-Abo-Modell" war kein Grund, das Listing von
+        # B0DQM23MLZ schreibt selbst, dass der Controller ohne Backbone+ laeuft. Es nennt
+        # auch belegbare Ruecktasten, die Zeile stand auf "keine Angabe". Die Haptik des
+        # V3 Pro laeuft laut seinem Listing nicht unter iOS.
+        'urteil': '66 € weniger, driftfreie TMR-Sticks und vier frei belegbare '
+                  'Zusatztasten: Für die meisten ist der V3 Pro die bessere Wahl. Wer '
+                  'kabellos spielen will, braucht den Backbone Pro.',
         'merkmale': [
-            ('Haptik', 'keine Angabe', '✓ Sensa HD'),
-            ('Zusatztasten', 'keine Angabe', '✓ 4 frei belegbare'),
+            ('Haptik', 'keine Angabe', '✓ Sensa HD, nicht am iPhone'),
+            ('Zusatztasten', '✓ Belegbare Rücktasten', '✓ 4 frei belegbare'),
             # Der Datenkern fuehrt fuer den Backbone Pro keinen Sticks-Wert, die eigene
             # Testseite sagt es aber ausdruecklich. Die abgeleitete Zeile haette hier
             # "keine Angabe" gezeigt und damit weniger, als die Site weiss.
             ('Stick-Technik', '✗ Keine Hall-Effect-Sticks', '✓ TMR'),
-            ('Abo', '✗ Backbone+ für volle Funktionen', '✓ Kein Abo'),
+            ('Abo', 'Läuft ohne, Backbone+ ist freiwillig', '✓ Kein Abo'),
         ],
         # Die redaktionelle Zeile sagt mehr: Der Datenkern fuehrt fuer den
         # Backbone Pro keinen Sticks-Wert, seine Testseite sagt ausdruecklich
@@ -150,30 +157,37 @@ VERGLEICHE = [
         'ersetzt': {'Stick-Technik': ['Sticks']},
         'belege': {
             'Haptik': {'b': ('assets/data/products.json', 'Sensa-HD-Haptik')},
-            'Zusatztasten': {'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', '4 frei belegbare Zusatztasten')},
+            'Zusatztasten': {'a': ('controller/ios/backbone-pro-review/index.html', '✓ Belegbare Rücktasten'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', '4 frei belegbare Zusatztasten')},
             'Stick-Technik': {'a': ('controller/ios/backbone-pro-review/index.html', 'Keine Hall-Effect-Sticks'), 'b': ('assets/data/products.json', 'TMR')},
-            'Abo': {'a': ('controller/ios/backbone-pro-review/index.html', 'Backbone+-Abo nötig für volle Funktionalität'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', 'Nexus-App kostenlos')},
+            'Abo': {'a': ('controller/ios/backbone-pro-review/index.html', 'Läuft auch ohne Backbone+-Abo'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', 'Nexus-App kostenlos')},
         },
     },
     {
         'datei': 'vergleich/g8-galileo-vs-kishi-v3/index.html',
         'a': 'gamesir-g8-galileo', 'b': 'razer-kishi-v3',
         'sieger': 'gamesir-g8-galileo',
-        'urteil': 'Pass-Through-Charging und der niedrigere Preis entscheiden das Duell '
-                  'für die meisten Spieler. Wer vier frei belegbare Zusatztasten '
-                  'braucht, nimmt den Kishi V3.',
+        # 22.12.2026: Beide Gruende des alten Urteils waren falsch. Der Kishi V3 hat eine
+        # zweite USB-C-Buchse nur zum Laden, und seine Tabelle nennt zwei belegbare
+        # Ruecktasten, nicht vier; der G8 Galileo hat ebenfalls belegbare Ruecktasten
+        # (Juli-Abzuege zu B0F2JFWSJ5 und B0CXHVCTW9). Was die zwei trennt, sind Preis und
+        # Bewertung. Die Klinken-Zeile ist entfallen: Im Listing des V3 steht keine, in
+        # Razers Pressetext schon, "keine Angabe" haette in die falsche Richtung gezeigt.
+        'urteil': 'Driftfreie Sticks, belegbare Rücktasten und Laden beim Spielen haben '
+                  'beide. Der G8 Galileo kostet 10 € weniger, und hinter seiner Bewertung '
+                  'stehen 705 Stimmen statt 157. Wer nach der höheren Sternzahl geht, '
+                  'nimmt den Kishi V3.',
         'merkmale': [
-            ('Pass-Through-Charging', '✓ Ja', '✗ Nein'),
-            ('Zusatztasten', 'keine Angabe', '✓ 4 frei belegbare'),
-            ('3,5-mm-Klinke', '✓ Ja', 'keine Angabe'),
+            ('Pass-Through-Charging', '✓ Ja', '✓ Ja'),
+            ('Zusatztasten', '✓ Belegbare Rücktasten', '✓ 2 Rücktasten'),
+            ('Gewicht', 'keine Angabe', '175 g'),
             # "GameSir Nexus" stand nirgends sonst im Repo; die eigene Testseite sagt
             # ausdruecklich "Keine App-Pflicht, kein Abo".
             ('App', 'Keine App-Pflicht', 'Nexus App (kostenlos)'),
         ],
         'belege': {
-            'Pass-Through-Charging': {'a': ('assets/data/products.json', 'Laden während des Spielens'), 'b': ('controller/universal/razer-kishi-v3-review/index.html', 'Kein Pass-Through-Charging')},
-            'Zusatztasten': {'b': ('controller/universal/razer-kishi-v3-review/index.html', '4 frei belegbare Zusatztasten')},
-            '3,5-mm-Klinke': {'a': ('assets/data/products.json', 'eine Klinkenbuchse fürs Headset')},
+            'Pass-Through-Charging': {'a': ('assets/data/products.json', 'Laden während des Spielens'), 'b': ('controller/universal/razer-kishi-v3-review/index.html', 'Pass-Through-Charging: Das Handy lädt beim Spielen')},
+            'Zusatztasten': {'a': ('controller/universal/gamesir-g8-galileo-review/index.html', '✓ Belegbare Rücktasten'), 'b': ('controller/universal/razer-kishi-v3-review/index.html', '2 programmierbare Rücktasten')},
+            'Gewicht': {'b': ('assets/data/products.json', '175 g')},
             'App': {'a': ('controller/universal/gamesir-g8-galileo-review/index.html', 'Keine App-Pflicht, kein Abo'), 'b': ('controller/universal/razer-kishi-v3-review/index.html', 'Nexus-App kostenlos (kein Abo)')},
         },
     },
@@ -193,14 +207,18 @@ VERGLEICHE = [
                   'Tablet. Wer die HD-Haptik, vier Zusatztasten und die feineren '
                   'TMR-Sticks will, zahlt beim Kishi V3 Pro dafür.',
         'merkmale': [
-            ('Haptik', '✓ Vibration in den Griffen', '✓ Sensa HD'),
+            ('Haptik', '✓ Vibration in den Griffen', '✓ Sensa HD, nicht am iPhone'),
             ('Zusatztasten', '✓ Zwei Rückseitentasten', '✓ 4 frei belegbare'),
+            ('Pass-Through-Charging', '✓ Ja', '✓ Ja'),
+            ('Gewicht', '304 g', '266 g'),
             ('Windows-Betrieb', 'keine Angabe', '✓ Windows 11'),
         ],
         'belege': {
             'Haptik': {'a': ('controller/universal/gamesir-g8-plus-review/index.html', 'Vibration in den Griffen'), 'b': ('assets/data/products.json', 'Sensa-HD-Haptik')},
             'Zusatztasten': {'a': ('controller/universal/gamesir-g8-plus-review/index.html', 'zwei Rückseitentasten'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', '4 frei belegbare Zusatztasten')},
-            'Windows-Betrieb': {'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', 'Windows 11')},
+            'Pass-Through-Charging': {'a': ('controller/universal/gamesir-g8-plus-review/index.html', 'Pass-Through-Charging'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', 'Pass-Through-Charging: Das Gerät lädt beim Spielen')},
+            'Gewicht': {'a': ('assets/data/products.json', '304 g'), 'b': ('assets/data/products.json', '266 g')},
+            'Windows-Betrieb': {'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', 'iPhone, iPad Mini, Android, Windows 11')},
         },
     },
     {
@@ -251,23 +269,30 @@ VERGLEICHE = [
         'lead': 'Dieselbe Marke, dieselbe Bauform, 46 € Unterschied. Lohnt der Aufpreis?',
         'kurzurteil': 'Für die meisten Spieler reicht der Kishi V3. Er ist 46 € '
                       'günstiger und bei Amazon <strong>besser</strong> bewertet als das '
-                      'Pro-Modell. Der V3 Pro lohnt sich, wenn du haptisches Feedback '
-                      'willst oder an einem Tablet spielst.',
+                      'Pro-Modell. Der V3 Pro lohnt sich, wenn du am Android-Handy '
+                      'haptisches Feedback willst oder an einem Tablet spielst.',
         'merkmale': [
-            ('Haptik', '✗ Nein', '✓ Sensa HD'),
+            ('Haptik', '✗ Nein', '✓ Sensa HD, nicht am iPhone'),
             ('Mecha-Buttons', '✗ Nein', '✓ Ja'),
             # Chroma ist im Repo nur fuer den Kishi ULTRA belegt, nicht fuer den V3 Pro.
             # Die Zeile ist deshalb ganz entfallen, nicht auf "keine Angabe" gesetzt:
             # Ein Merkmal, das keine der beiden Seiten belegt, gehoert in keine Tabelle.
-            ('Zusatztasten', '✓ 4 frei belegbare', '✓ 4 frei belegbare'),
+            # 22.12.2026: Links stand ebenfalls 4. Der Fliesstext des V3-Listings nennt vier
+            # Tasten, seine technische Tabelle zwei (M1/M2) plus die normalen Schultertasten.
+            # Razers Pressetext gibt der Tabelle recht: Die Claw-Grip-Bumper hat nur der Pro.
+            ('Zusatztasten', '✓ 2 Rücktasten', '✓ 4 frei belegbare'),
+            ('Pass-Through-Charging', '✓ Ja', '✓ Ja'),
+            ('Gewicht', '175 g', '266 g'),
         ],
         'belege': {
             'Haptik': {'a': ('controller/universal/razer-kishi-v3-review/index.html', 'Nur wenn du haptisches Feedback und Mecha-Buttons wirklich willst'), 'b': ('assets/data/products.json', 'Sensa-HD-Haptik')},
             'Mecha-Buttons': {'a': ('controller/universal/razer-kishi-v3-review/index.html', 'Nur wenn du haptisches Feedback und Mecha-Buttons wirklich willst'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', 'Mecha-Micro-Buttons')},
-            'Zusatztasten': {'a': ('controller/universal/razer-kishi-v3-review/index.html', '4 frei belegbare Zusatztasten'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', '4 frei belegbare Zusatztasten')},
+            'Zusatztasten': {'a': ('controller/universal/razer-kishi-v3-review/index.html', '2 programmierbare Rücktasten'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', '4 frei belegbare Zusatztasten')},
+            'Pass-Through-Charging': {'a': ('controller/universal/razer-kishi-v3-review/index.html', 'Pass-Through-Charging: Das Handy lädt beim Spielen'), 'b': ('controller/universal/razer-kishi-v3-pro-review/index.html', 'Pass-Through-Charging: Das Gerät lädt beim Spielen')},
+            'Gewicht': {'a': ('assets/data/products.json', '175 g'), 'b': ('assets/data/products.json', '266 g')},
         },
         'abschnitte': """      <h2>Der Unterschied, der das Duell entscheidet</h2>
-      <p>Technisch trennt die beiden weniger, als der Preis vermuten lässt. Beide laufen über USB-C, beide haben <a href="/blog/hall-effect-vs-tmr/">TMR-Sticks</a>, beide dieselben vier frei belegbaren Zusatztasten. Was der Pro zusätzlich mitbringt, ist Ausstattung: haptisches Feedback nach Konsolen-Art, mecha-taktile Buttons und Platz für ein Tablet. Das sind 46 Euro oder 59 Prozent Aufpreis für Komfortmerkmale, nicht für bessere Grundfunktion.</p>
+      <p>Technisch trennt die beiden weniger, als der Preis vermuten lässt. Beide laufen über USB-C, beide haben <a href="/blog/hall-effect-vs-tmr/">TMR-Sticks</a>, beide laden das Handy beim Spielen. Was der Pro zusätzlich mitbringt, ist Ausstattung: haptisches Feedback nach Konsolen-Art, das am iPhone allerdings nicht läuft, mecha-taktile Buttons, zwei Claw-Grip-Bumper zusätzlich zu den zwei Rücktasten und Platz für ein Tablet. Dafür wiegt er 266 statt 175 g. Unterm Strich zahlst du 46 Euro oder 59 Prozent Aufpreis für Komfortmerkmale, nicht für bessere Grundfunktion.</p>
 
       <h2>Warum der günstigere besser bewertet ist</h2>
       <p>Das ist der ungewöhnliche Teil. Der Kishi V3 steht bei 4,4 Sternen aus 157 Bewertungen, der V3 Pro bei 4,2 aus 152, also fast dieselbe Datenbasis, und das teurere Modell liegt zurück. Wir wissen nicht, woran das liegt; Amazon liefert keine Begründung mit. Was wir sagen können: Wer 46 Euro mehr ausgibt, kauft messbar nicht die zufriedeneren Käufer mit. Wer die Haptik nicht ausdrücklich will, nimmt den V3.</p>
@@ -276,8 +301,8 @@ VERGLEICHE = [
         <a class="btn btn-secondary" href="/controller/universal/razer-kishi-v3-pro-review/">Kishi V3 Pro im Test →</a>
       </div>""",
         'urteil': 'Er kostet 46 € weniger und ist besser bewertet. Der Aufpreis zum Pro '
-                  'kauft Haptik, mecha-taktile Buttons und Tablet-Breite, keine bessere '
-                  'Grundfunktion.',
+                  'kauft Haptik, zwei Zusatztasten, mecha-taktile Buttons und '
+                  'Tablet-Breite, keine bessere Grundfunktion.',
     },
     {
         'datei': 'vergleich/g8-galileo-vs-g8-plus/index.html',
