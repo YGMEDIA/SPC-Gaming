@@ -3886,6 +3886,7 @@ _OHNE_KARTEN = [
     (re.compile(r'<(script|style)\b[^>]*>.*?</\1>', re.S), ' '),
     (re.compile(r'<(header|footer)[^>]*id="site-(?:header|footer)".*?</\1>', re.S), ' '),
     (re.compile(r'<article class="pcard.*?</article>', re.S), ' '),
+    (re.compile(r'<!-- ARTIKELKARTEN:\w+:START.*?<!-- ARTIKELKARTEN:\w+:ENDE -->', re.S), ' '),
 ]
 for _f in pages:
     _h = open(_f, encoding='utf-8').read()
@@ -5719,6 +5720,10 @@ VERBOTEN = [
      'auf drei Seiten war eins davon nicht lieferbar'),
     ('mit laufendem Hersteller-Support', 'scripts/gen_longtail.py',
      'dafuer gibt es keinen Beleg'),
+    ('KRAFTON verbietet in seinen Nutzungsbedingungen', 'blog/controller-verbindet-nicht/index.html',
+     'gelesen haben wir die koreanische Ausgabe, das steht dabei (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('KRAFTON zählt in seinen Nutzungsbedingungen', 'scripts/gen_content.py',
+     'gelesen haben wir die koreanische Ausgabe, das steht dabei (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -7492,6 +7497,33 @@ try:
         err(f'§A5/§A6: {_befund}')
 except Exception as _e:                                       # pragma: no cover
     err(f'§A5/§A6: scripts/messwerte.py brach ab, die Messwerte sind UNGEPRUEFT: {type(_e).__name__}: {_e}')
+
+# ---------- §A1/§A6 · Produktkarten in Artikeln (22.12.2026) ----------
+# In keinem der 19 Artikel stand ein Kaufknopf. Seitdem setzt sync_artikelkarten.py Karten mit Foto, Preis und Knopf in den
+# Text. Geprueft wird an der fertigen Seite: Preis, Bewertung und ASIN wie im Datenkern, zum Kauf empfohlen nur ab 3,8
+# Sternen und lieferbar, kein Knopf von Hand. Tabelle und Grenzen: scripts/artikelkarten.py.
+try:
+    import artikelkarten as _ak
+    for _befund in _ak.befunde():
+        err(f'§A1/§A6: {_befund}')
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A1/§A6: scripts/artikelkarten.py brach ab, die Kaufkarten in den Artikeln sind UNGEPRUEFT: '
+        f'{type(_e).__name__}: {_e}')
+
+# Wer Controller offiziell unterstuetzt, sagt Activision. Faellt ein Link weg, haengen die Aussagen im Artikel und auf den
+# Uebersichten in der Luft. Belege: brain/03-research/raw/spielregeln/2026-12-22-cod-mobile-controller.md.
+_COD_SEITE = 'blog/controller-fuer-call-of-duty-mobile/index.html'
+_COD_QUELLEN = ('86-what-kind-of-controllers-are-supported', '85-how-do-i-use-a-controller', '87-how-do-i-pair-my-controller',
+                '88-how-does-matchmaking-work', 'callofduty.com/mobile/esports/rules', 'warzone-mobile-service-changes',
+                'sonyinteractive.com/en/press-releases/2016/')
+if not os.path.exists(_COD_SEITE):
+    err(f'§A6: {_COD_SEITE} fehlt. Dort stehen die Quellen zu den Controllern fuer Call of Duty: Mobile')
+else:
+    with open(_COD_SEITE, encoding='utf-8', errors='replace') as _offen:
+        _ziele_cod = html.unescape(' '.join(re.findall(r'<a\b[^>]*\bhref="([^"]*)"', _offen.read())))
+    for _quelle in _COD_QUELLEN:
+        if _quelle not in _ziele_cod:
+            err(f'§A6: {_COD_SEITE} verlinkt die Quelle „{_quelle}" nicht mehr, die Aussagen dort stützen sich darauf')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

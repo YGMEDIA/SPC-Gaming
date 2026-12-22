@@ -698,8 +698,19 @@ dort gehört die Begründung zur Seite.
 **Vorlagen:** `scripts/aehnliche.py`, `scripts/duelle.py`, `gen_vergleich.kopf()`.
 **Gesetze:** §A1, §A2, §A6, §B7.
 
+## P-24 · Kaufkarten-im-Artikel-Pattern [bewiesen 22.12.2026]
+**Wann:** Ein Artikel empfiehlt Geräte oder erzählt, was Käufer mit ihnen erleben.
+**Zwei Blöcke:** `kaufen` mit Kaufknopf, nur ab 3,8 Sternen und lieferbar. `stimmen` ohne Knopf, dort stehen auch Geräte,
+von denen wir abraten.
+**Der Satz auf der Karte** nennt, für wen das Gerät passt, und mindestens eine Sache, die es nicht kann.
+**Reihenfolge:** nach einem Merkmal, das im Artikel steht (hier: offizielle Liste zuerst). Kein „Testsieger" ohne Test.
+**Technik:** Auswahl, Schild und Satz in `artikelkarten.KARTEN`, alles andere aus `products.json`. Der Artikel enthält nur
+zwei Kommentare als Platzhalter.
+**Vorlage:** `/blog/controller-fuer-call-of-duty-mobile/`.
+**Gesetze:** §A1, §A2, §A6, §C2.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.4 · 2026-12-22*
+*SPC Pattern-Katalog v6.5 · 2026-12-22*

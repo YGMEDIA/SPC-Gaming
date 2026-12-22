@@ -21,5 +21,5 @@
 16 | smartphone controller kaufen ratgeber | Smartphone Controller kaufen 2026 – Worauf du achten musst | Ratgeber | Kaufratgeber | /ratgeber/smartphone-controller-kaufen/ | 3.000 | 📝 Offen | 🟡 Mittel
 17 | backbone one vs gamesir g8 | Backbone One vs GameSir G8 Galileo – Detaillierter Vergleich 2026 | Vergleich | Vergleiche | /vergleich/backbone-one-vs-gamesir-g8/ | 2.800 | 📝 Offen | 🔴 Hoch
 18 | delta emulator iphone controller | Delta Emulator iPhone Controller einrichten – Schritt-für-Schritt | How-To | Emulation | /ratgeber/delta-emulator-controller-iphone/ | 1.800 | 📝 Offen | 🟡 Mittel
-19 | bester controller call of duty mobile | Bester Controller für Call of Duty Mobile 2026 – Top 5 | Best-of | Best-of-Listen | /vergleich/controller-call-of-duty-mobile/ | 2.500 | 📝 Offen | 🔴 Hoch
+19 | bester controller call of duty mobile | Bester Controller für Call of Duty Mobile 2026 – Top 5 | Best-of | Best-of-Listen | /blog/controller-fuer-call-of-duty-mobile/ | 2.500 | ✅ Live (22.12.2026) | 🔴 Hoch
 20 | 8bitdo ultimate mobile test | 8BitDo Ultimate Mobile Review 2026 – Budget-King im Test? | Produktreview | Marken-Reviews | /controller/universal/8bitdo-ultimate-mobile-review/ | 2.500 | 📝 Offen | 🟡 Mittel

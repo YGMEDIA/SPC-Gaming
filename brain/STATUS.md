@@ -1,3 +1,19 @@
+## 22.12.2026 (Content): Kaufberatung Call of Duty: Mobile, mit Kaufkarten
+
+Protokoll: `05-protokoll/2026-12-22-content-cod-mobile.md`. Beleg:
+`03-research/raw/spielregeln/2026-12-22-cod-mobile-controller.md`.
+
+Neuer Artikel `/blog/controller-fuer-call-of-duty-mobile/`: die offizielle Controller-Liste von Activision, vier
+Kaufkarten, fünf Käuferstimmen, Einrichten im Spiel, wer gegen wen spielt. In keinem der 19 anderen Artikel stand bis
+dahin ein Kaufknopf.
+
+**Gate:** in `verify.py`. Karten im Artikel kommen aus `scripts/artikelkarten.py`, gesetzt von
+`sync_artikelkarten.py`. Wer eine Karte ergänzt, trägt zuerst die Fundstelle in eine Belegdatei ein.
+
+**Nächster geplanter Schritt:** Kaufkarten in die übrigen 19 Artikel. Danach die großen Produktkarten auf Hubs und
+`/produkte/` (Foto ohne JavaScript, Bewertung und Warnung unter 3,8, Knopf bei vergriffenen Modellen) und der Artikel
+„Controller am Samsung Galaxy".
+
 ## 22.12.2026 (Design): Duelle und ähnliche Modelle mit Foto
 
 Protokoll: `05-protokoll/2026-12-22-design-duelle-mit-foto.md`.
@@ -10,10 +26,6 @@ Regel: gleiche Handys, lieferbar, ab 3,8 Sternen, im Preis am nächsten. Vorher 
 
 **Gate:** in `verify.py` (Karten mit Produktfoto, Kopftexte der Bestenlisten). Wer eine Liste in `gen_bestenliste.py`
 ändert, prüft Titel, Suchtext und Einleitung der Seite mit.
-
-**Nächster geplanter Schritt:** die großen Produktkarten auf Hubs und `/produkte/` (Foto ohne JavaScript, Bewertung
-und Warnung unter 3,8, Knopf bei vergriffenen Modellen). Danach zwei neue Artikel: Controller für Call of Duty:
-Mobile, Controller am Samsung Galaxy.
 
 ## 22.12.2026 (Content): Handy-Kühler mit Messwerten statt Behauptungen
 
