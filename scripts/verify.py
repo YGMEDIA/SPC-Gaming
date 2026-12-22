@@ -5870,6 +5870,34 @@ if os.path.exists(_BF):
                     f"{(1 - int(_schwelle) / int(_regulaer)) * 100:.0f} Prozent "
                     f"statt {_rm.group(1)}")
 
+# Der naechste Black Friday ist eine Rechnung: der Tag nach dem vierten Donnerstag im November.
+# Bis zum 22.12.2026 kuendigte die Seite fuer den 27.11.2026 Live-Preise an, die nie kamen,
+# und stand 25 Tage danach noch so da. Ein vergangener Termin gibt deshalb hier eine
+# WARNUNG, keinen Fehler: Der Kalender soll keinen fremden Commit sperren. Gelesen wird der
+# Text samt Metas und Schema; jeder Novembertag mit Jahreszahl muss der Black Friday oder der
+# Cyber Monday seines Jahres sein.
+if os.path.exists(_BF):
+    import datetime as _dt
+    _bft = _text_und_metas(open(_BF, encoding='utf-8').read())
+    def _bf_tag(_jahr):
+        return _dt.date(_jahr, 11, 1 + (3 - _dt.date(_jahr, 11, 1).weekday()) % 7 + 22)
+    _termine = {(int(_j), int(_t)) for _t, _j in re.findall(r'\b(\d{1,2})\.\s*(?:November|11\.)\s*(\d{4})\b', _bft)}
+    _satz = re.findall(r'Am Freitag, (\d+)\. November (\d{4})\. Der Cyber Monday folgt am (\d+)\. (\w+)\.', _bft)
+    if len(_satz) != 2 or len(set(_satz)) != 1:
+        err(f"§A5: {_BF} nennt den naechsten Black Friday nicht zweimal gleich (sichtbar und im Schema) als "
+            f"\"Am Freitag, N. November JJJJ. Der Cyber Monday folgt am N. Monat.\" (gelesen: {_satz})")
+    else:
+        _soll_bf = _bf_tag(int(_satz[0][1])); _soll_cm = _soll_bf + _dt.timedelta(days=3)
+        if (int(_satz[0][2]), _satz[0][3]) != (_soll_cm.day, {11: 'November', 12: 'Dezember'}[_soll_cm.month]):
+            err(f"§A5: {_BF} nennt als Cyber Monday den {_satz[0][2]}. {_satz[0][3]}, drei Tage nach dem "
+                f"Black Friday ist der {_soll_cm:%d.%m.}")
+        if _soll_bf < _dt.date.today():
+            warn(f"{_BF} nennt als naechsten Black Friday den {_soll_bf:%d.%m.%Y}, der ist vorbei")
+    for _j, _t in sorted(_termine):
+        if _dt.date(_j, 11, 1) + _dt.timedelta(days=_t - 1) not in (_bf_tag(_j), _bf_tag(_j) + _dt.timedelta(days=3)):
+            err(f"§A5: {_BF} nennt den {_t}. November {_j}. Black Friday ist der {_bf_tag(_j).day}., der Tag "
+                f"nach dem vierten Donnerstag.")
+
 # marken/razer nennt den Preisabstand V3 -> V3 Pro als Prozentzahl. Prozentaussagen
 # entgehen jeder Wertpruefung, weil die Zahl in keinem Produkt steht: Sie ist erst aus
 # zwei Preisen berechenbar. Nach dem Abgleich kippen sie stumm.

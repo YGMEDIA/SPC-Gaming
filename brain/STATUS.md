@@ -1,3 +1,16 @@
+## 22.12.2026 (Site): Black-Friday-Seite gilt jetzt ohne Termin
+
+Protokoll: `05-protokoll/2026-12-22-site-black-friday-ohne-termin.md`. Die Seite versprach
+für den 27.11.2026 Live-Preise, die nie kamen. Die Preisschwellen bleiben und gelten für
+jeden Sale, die Ankündigung ist raus, das FAQ sagt ehrlich, dass wir die Preise 2026 nicht
+erfasst haben. `verify.py` rechnet den nächsten Termin nach (26.11.2027) und warnt, wenn er
+vorbei ist.
+
+**Nächster geplanter Schritt:** Korrekturen aus den Amazon-Abzügen vom Juli, in dieser
+Reihenfolge: abxylute S8 (Widerspruch bei der Bauform), GameSir G8 Plus (nur USB-C, kein
+Bluetooth), angeblich fehlendes Laden beim Spielen (Kishi V3, V3 Pro, Tessen, Backbone One
+2). Danach Duell-Links, danach zwei neue Artikel (CoD Mobile, Samsung).
+
 ## 22.12.2026 (Site): Fotos auf 13 Übersichtsseiten, Blog-Bilder ein Siebtel so schwer
 
 Teil zwei des Designs. Protokoll: `05-protokoll/2026-12-22-site-mehr-leben-teil-2.md`.
@@ -14,10 +27,7 @@ Bildern. `scripts/sync_bilder.py` bindet die kleinen Fassungen ein, `verify.py` 
 **Nebenbei behoben:** `hall-effect.jpg` war ein AVIF mit falscher Endung. Die Karte
 „Mini-Joysticks" im Zubehör führte auf eine Seite ohne Joysticks.
 
-**Nächster geplanter Schritt:** Black-Friday-Seite (verspricht noch Live-Preise für den
-27.11.2026), danach die Korrekturen aus den Amazon-Abzügen: abxylute S8, GameSir G8 Plus,
-angeblich fehlendes Laden beim Spielen. Danach Duell-Links, danach zwei neue Artikel (CoD
-Mobile, Samsung).
+**Nächster Schritt:** erledigt, siehe Black-Friday-Eintrag darüber.
 
 ## 22.12.2026 (Site): Mehr Leben auf der Seite, halb so hohe Kopfzeile auf dem Handy
 

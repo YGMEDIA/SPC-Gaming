@@ -10,7 +10,7 @@
 ## Warteschlangen
 | Loop | Item | Stand |
 |---|---|---|
-| site | **Black-Friday-Seite ist abgelaufen** (gesehen 22.12.): Sie kündigt für den 27.11.2026 Live-Preise an, die nie kamen, auch im FAQ, im Schema und in `llms.txt`. Umbauen auf die Preisschwellen, die ohne Termin gelten. | offen, als Nächstes |
+| site | **Black Friday ist am 26.11.2027.** Anfang November 2027 entscheiden, ob wir Tagespreise erfassen. Nur ankündigen, wenn es feststeht. | geplant, Anfang November 2027 |
 | site | **17 ältere erzeugte Bilder ohne Beschriftung** (§A7, gezählt 22.12.): die Köpfe von 16 Artikeln und die Black-Friday-Seite. Unter `/blog/` steht seit dem 22.12. ein Hinweis unter dem Raster. Zwei zeigen fremde Marken: `hero/gaming-setup` einen Apfel und „SAMSUNG", `hero/fortnite-controller` eine Lobby wie in Fortnite; die gehören ersetzt, nicht nur beschriftet. Die Listen stehen als `_ALT_MOTIVE` und `_ALT_OHNE_HINWEIS` in `verify.py`. Nicht darin: `ratgeber/trigger-pubg.jpg` (Startseite, Blog, Trigger-Artikel), sieht erzeugt aus, Herkunft nicht dokumentiert. | braucht Yasins Entscheidung (STATUS, Punkt 8) |
 | site | **Zwei Bilder in `assets/img/ratgeber/` sind Werbebilder von GameSir** (`hall-effect.jpg`, `usb-c-vs-bluetooth.jpg`, gesehen 22.12.), sie stehen auf der Startseite, unter `/blog/` und in zwei Artikeln. §C3 schließt Pressebilder aus. Durch eigene oder beschriftete Symbolbilder ersetzen. | offen |
 | site | **Mini-Gamepad-Hub nennt im Vorspann „Joystick-Aufsätze"** (`controller/mini-gamepad/index.html:63`), wir führen keine. | offen |
