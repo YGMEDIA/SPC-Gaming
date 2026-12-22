@@ -6964,6 +6964,59 @@ else:
             f"{sorted(set(_HUELLE) - set(_gesehen)) or 'keine'}, doppelt: "
             f"{sorted({x for x in _gesehen if _gesehen.count(x) > 1}) or 'keine'}")
 
+# ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
+# In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem
+# 09.07.2026: Die Regel fuer Links im Artikel wog mehr als .btn-primary. Zwei Fragen an jede
+# Seite: Hat jeder Text 4,5:1 gegen seinen Grund, auch mit der Maus darauf? Und verliert eine
+# Klasse gegen eine Regel, die das Element nur ueber Tag, Attribut oder Ort kennt? Rechnung,
+# Falltabelle und die bekannten Grenzen: scripts/stil_pruefung.py.
+def _darstellung():
+    import stil_pruefung as pr
+    for fall in pr.selbsttest():
+        err(f'§A7: Falltabelle von scripts/stil_pruefung.py stimmt nicht: {fall}')
+    with open('assets/css/style.css', encoding='utf-8') as datei:
+        css = datei.read()
+    zahl, blass, verloren = pr.bestand(pages + ['404.html'] * os.path.exists('404.html'), css)
+    if not zahl:
+        err('§A7: scripts/stil_pruefung.py hat keinen einzigen Text gemessen')
+    for (maus, regel, vorn, hinten), (k, wo, text) in blass.items():
+        ort = f'„{text[:60]}" in {wo[0]}' + (f' und {len(wo) - 1} weiteren' if len(wo) > 1 else '')
+        if k is None:
+            err(f'§A7: {ort} steht auf einem Bild oder einer Farbe, die sich nicht nachrechnen laesst '
+                f'(Regel der Schrift: {regel}) — gib der Schrift einen eigenen Grund in fester Farbe')
+        else:
+            err(f'§A7: {ort} ist {"mit der Maus darauf " if maus else ""}kaum zu lesen: {k:.2f}:1 statt 4,5:1 '
+                f'(Schrift {pr.als_text(vorn)} auf {pr.als_text(hinten)}, Regel: {regel})')
+    for (regel, staerker), (eig, wo) in verloren.items():
+        err(f'§A7: {pr.satz_verloren(regel, staerker, eig)} — auf {len(wo)} Seiten, zuerst {wo[0]}. '
+            'Die staerkere Regel kennt das Element nur ueber seinen Ort: Setz den Ort in :where()')
+    # Die Farbtabelle selbst: JavaScript baut Karten und Finder aus denselben Farben, und was
+    # es baut, sieht die Seitenpruefung nicht.
+    tafel, hell = pr.Stil((css,)).variablen, ('--bg', '--surface', '--surface-2', '--blue-bg')
+    for vorn, gruende in (*((f, hell) for f in ('--ink', '--ink-soft', '--ink-dim', '--blue', '--good', '--amber', '--red')),
+                          ('--good', ('--good-bg',)), ('--amber', ('--amber-bg',)), ('--red', ('--red-bg',)),
+                          ('#fff', ('--navy', '--blue', '--blue-light', '--good'))):
+        for grund in gruende:
+            f1, f2 = (pr.farbe(f'var({x})' if x.startswith('--') else x, tafel) for x in (vorn, grund))
+            if not (f1 and f2):
+                err(f'§A7: {vorn} oder {grund} fehlt in :root oder ist keine Farbe')
+            elif pr.kontrast(f1, f2) < pr.GRENZE:
+                err(f'§A7: {vorn} auf {grund} hat {pr.kontrast(f1, f2):.2f}:1 statt 4,5:1 (:root in style.css)')
+
+
+try:
+    _darstellung()
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A7: scripts/stil_pruefung.py brach ab, Kontrast und Kaskade sind UNGEPRUEFT: {type(_e).__name__}: {_e}')
+
+# "UVP" stand bis zum 22.12.2026 neben 39 Preisen. 38 davon sind Amazon-Preise (§A5), der 39.
+# (ROG Phone 9 Pro auf /gaming-phones/) hat keine Quelle. Eine Preisempfehlung des Herstellers
+# haben wir nie erhoben.
+for _p in [*_zu_pruefen, *(p for p in ('404.html', 'assets/data/products.json') if os.path.exists(p))]:
+    with open(_p, encoding='utf-8', errors='replace') as _datei:
+        if re.search(r'(?<![\w+/])UVP(?![\w+/])', _datei.read()):
+            err(f'§A5: "UVP" steht in {_p} — unsere Preise sind Amazon-Preise, keine Preisempfehlung des Herstellers')
+
 # ---------- Ergebnis ----------
 print(f"Geprüft: {len(pages)} Seiten · {schema_count} JSON-LD-Blöcke · {len(items)} Produkte")
 for w in WARN: print(f"  WARN  {w}")

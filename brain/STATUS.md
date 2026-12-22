@@ -1,3 +1,20 @@
+## 22.12.2026 (Design): Knöpfe lesbar, große Überschriften zurück, Karten enger
+
+Protokoll: `05-protokoll/2026-12-22-design-bausteine-gewinnen.md`.
+
+**Ursache:** Die Regeln für den Artikeltext (`main .container h2`, `… a`, `… p`) wogen mehr als jede
+Klasse. In 18 Artikeln war der Hauptknopf blau auf blau, die großen Überschriften der Startseite
+standen auf 23 statt 32 bis 46 px, über 205 Produktnamen lagen 32 px Luft. Die Regeln sind vom 09.07.2026.
+
+**Jetzt:** Der Ort steht in `:where()`, jede Klasse gewinnt. Dazu kräftigeres Grau, Grün und Rot (alles
+ab 4,5:1). „UVP" neben 39 Preisen ist gestrichen: 38 sind Amazon-Preise, der 39. (ROG Phone 9 Pro auf
+`/gaming-phones/`, „ca. 1.199 €") hat keine Quelle.
+
+**Gate:** `scripts/stil_pruefung.py`, von `verify.py` aufgerufen. Es rechnet den Kontrast der Texte im HTML
+und meldet, wenn eine Klasse am Element gegen eine reine Ortsregel verliert. Grenzen im Kopf der Datei.
+
+**Nächster Schritt:** siehe Eintrag „Acht Controller" darunter.
+
 ## 22.12.2026 (Content): Acht Controller, denen wir falsche Schwächen angehängt haben
 
 Protokoll: `05-protokoll/2026-12-22-content-laden-huelle-ruecktasten.md`. Beleg:

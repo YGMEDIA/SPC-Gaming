@@ -241,7 +241,7 @@ FAELLE = [
      'GRUEN'),
     ('LEGITIM Absatz ausserhalb des Blocks, ohne Sortier-Satz', GESAMT,
      lambda h: h.replace('<!-- BESTEN:START -->',
-                         '<p>Alle Preise sind UVP-Angaben.</p>\n<!-- BESTEN:START -->', 1),
+                         '<p>Alle Preise stammen von Amazon.</p>\n<!-- BESTEN:START -->', 1),
      'GRUEN'),
     ('LEGITIM das Wort "sortiert" im Fliesstext', GESAMT,
      lambda h: h.replace('<!-- BESTEN:START -->',

@@ -651,8 +651,18 @@ Im Zubehör-Paket sind es rund ein Dutzend, überwiegend Regeln fremder Spiele
 der sieben Blocker aus Prüfrunde 1 lagen in dieser Klasse und wurden durch Lesen
 gefunden, nicht durch eine Maschine.
 
+## P-20 · Ortsregel-Pattern [bewiesen 22.12.2026]
+**Wann:** Eine Regel soll für alle Überschriften, Absätze oder Links an einem Ort gelten.
+**Form:** Der Ort steht in `:where()`, das Element dahinter nackt:
+`:where(main) :where(.container[style*="760px"]) p { … }`. So wiegt die Regel so viel wie `p`, und jede
+Klasse gewinnt. Soll ein Baustein an einem Ort anders aussehen, nennt die Regel seine Klasse
+(`main .vs-table tr td.winner`).
+**Nicht so:** `main .container p { … }`, danach Ausnahmen für `.btn`, `.pcard-name` und den nächsten Fall.
+**Gate:** `scripts/stil_pruefung.py`, Frage 2. Ein Befund heißt fast immer: Ort in `:where()`.
+**Gesetze:** §A7.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v5.9 · 2026-11-01*
+*SPC Pattern-Katalog v6.0 · 2026-12-22*

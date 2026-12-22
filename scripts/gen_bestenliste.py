@@ -482,8 +482,8 @@ def karte(p, nummer, label, badge_klasse, art_klasse, ebene='h3'):
     <p class="pcard-fakten">{faktenzeile(p)}</p>
     <div class="pcard-specs">{chips}</div>
     <div class="pcard-foot">
-      <div class="price-row"><span class="price">{esc(pfeld(p, 'price'))}\
-<span class="price-approx">UVP</span></span><span class="{stock_klasse(p)}">{stock_label(p)}</span></div>
+      <div class="price-row"><span class="price">{esc(pfeld(p, 'price'))}</span>\
+<span class="{stock_klasse(p)}">{stock_label(p)}</span></div>
       <div class="pcard-actions">
         <a href="{esc(detail)}" class="btn-detail">{detail_label(detail)}</a>
         <a class="btn-amazon" data-asin="{esc(pfeld(p, 'asin'))}" \

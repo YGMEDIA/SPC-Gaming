@@ -24,25 +24,29 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 ul, ol { list-style: none; }
 
 /* ---------- Design Tokens ---------- */
+/* Jede Schriftfarbe hier erreicht auf --bg, --surface, --surface-2 und --blue-bg mindestens
+   4,5:1 (WCAG AA), verify.py rechnet das nach. Bis zum 22.12.2026 lag --ink-dim bei 2,7 bis
+   3,0:1 und --good bei 3,0 bis 3,3:1. In diesen Farben stehen Brotkrumen, Marken und
+   „Verfügbar". */
 :root {
   --navy:       #0b2540;
   --blue:       #0a6ed1;
-  --blue-light: #0a7ef0;
+  --blue-light: #0a74dc;
   --blue-dim:   #cfe3f7;
   --blue-bg:    #eef4fb;
   --ink:        #10202f;
   --ink-soft:   #52617a;
-  --ink-dim:    #8a97aa;
+  --ink-dim:    #5f6e84;
   --bg:         #f4f6f9;
   --surface:    #ffffff;
   --surface-2:  #f7f9fc;
   --line:       #e3e8ef;
   --line-soft:  #eef1f6;
-  --good:       #16a34a;
+  --good:       #15803d;
   --good-bg:    #dcfce7;
   --amber:      #92400e;
   --amber-bg:   #fef3c7;
-  --red:        #dc2626;
+  --red:        #c81e1e;
   --red-bg:     #fee2e2;
   --shadow-sm:  0 1px 3px rgba(16,32,47,.06), 0 1px 2px rgba(16,32,47,.04);
   --shadow-md:  0 4px 16px rgba(16,32,47,.08);
@@ -61,6 +65,10 @@ ul, ol { list-style: none; }
 .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; width: 100%; }
 .section { padding: 56px 0; }
 .section-sm { padding: 36px 0; }
+/* Folgen zwei Abschnitte auf demselben Grund, macht der obere den Abstand allein, und die erste
+   Überschrift braucht keinen eigenen dazu. Zusammen waren es bis zu 169px. */
+.section + .section:not([style]) { padding-top: 0; }
+:where(.section, .section-sm) > :where(.container) > :where(h2:not([class])):first-child { margin-top: 0; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -356,6 +364,7 @@ ul, ol { list-style: none; }
   flex-shrink: 0;
 }
 .sec-sub { color: var(--ink-soft); font-size: 14px; margin-top: 6px; padding-left: 14px; }
+.sec-sub + .grid-auto { margin-top: 22px; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -458,11 +467,11 @@ ul, ol { list-style: none; }
   box-shadow: var(--shadow-sm);
 }
 .badge-top { background: var(--blue); color: #fff; }
-.badge-budget { background: #f59e0b; color: #fff; }
+.badge-budget { background: #f59e0b; color: var(--navy); }
 .badge-new { background: var(--good); color: #fff; }
 .pcard-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
 .pcard-brand { font-size: 11px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; margin-bottom: 3px; }
-.pcard-name { font-weight: 800; font-size: 16px; line-height: 1.22; }
+.pcard-name { font-weight: 800; font-size: 17px; line-height: 1.22; }
 .pcard-claim { color: var(--ink-soft); font-size: 13px; margin-top: 7px; line-height: 1.5; }
 /* Die nachrechenbare Zeile auf den Bestenlisten (B6): Bewertung mit Anzahl, Plattformen,
    Stick-Technik. Steht bewusst dichter und dunkler als der Claim, weil der Leser an ihr
@@ -488,7 +497,7 @@ ul, ol { list-style: none; }
   margin-top: 22px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--ink-soft);
 }
@@ -519,7 +528,6 @@ ul, ol { list-style: none; }
 .pcard-foot { margin-top: auto; padding-top: 14px; }
 .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .price { font-size: 20px; font-weight: 800; color: var(--ink); }
-.price-approx { font-size: 11px; color: var(--ink-dim); }
 .in-stock, .out-stock, .used-stock { font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
 .in-stock, .out-stock, .used-stock { color: var(--good); }
 .in-stock::before, .out-stock::before, .used-stock::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); display: block; }
@@ -639,7 +647,7 @@ ul, ol { list-style: none; }
 .finder-banner .fb-stat .cap { font-size: 11.5px; color: #7aa8c5; margin-top: 2px; }
 .finder-banner .fb-cta { flex-shrink: 0; }
 .finder-banner .btn-finder {
-  background: #0a7ef0;
+  background: var(--blue-light);
   color: #fff;
   font-size: 15px;
   font-weight: 700;
@@ -652,7 +660,7 @@ ul, ol { list-style: none; }
   text-decoration: none;
   transition: background .2s, transform .15s;
 }
-.finder-banner .btn-finder:hover { background: #1a8fff; transform: translateY(-2px); }
+.finder-banner .btn-finder:hover { background: var(--blue); transform: translateY(-2px); }
 
 /* ---------- Trust Bar ---------- */
 .trust-bar {
@@ -710,6 +718,7 @@ ul, ol { list-style: none; }
   gap: 12px;
   align-items: flex-start;
 }
+.notice > svg { flex: 0 0 auto; margin-top: 2px; }
 .notice-info { background: var(--blue-bg); border-left: 3px solid var(--blue); color: var(--ink); }
 .notice-amber { background: var(--amber-bg); border-left: 3px solid #f59e0b; color: var(--ink); }
 
@@ -787,7 +796,7 @@ ul, ol { list-style: none; }
 .foot-legal a:hover { color: #fff; }
 .foot-affiliate {
   font-size: 11.5px;
-  color: #6f8198;
+  color: #8496ad;
   line-height: 1.6;
   padding: 0 0 24px;
 }
@@ -1130,7 +1139,7 @@ ul, ol { list-style: none; }
   gap: 48px;
   align-items: center;
 }
-.emotion-copy .eyebrow { margin-bottom: 12px; }
+.emotion-copy .eyebrow { display: block; margin-bottom: 12px; font-size: 12px; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; }
 .emotion-copy h2 { font-size: 32px; line-height: 1.15; letter-spacing: -.02em; margin-bottom: 14px; }
 .emotion-lead { color: var(--ink-soft); font-size: 16px; line-height: 1.6; margin-bottom: 22px; }
 .emotion-points { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
@@ -1354,20 +1363,25 @@ ul, ol { list-style: none; }
 /* ============================================================
    Blog: Artikel-Layout, FAQ, Related, CTA
    ============================================================ */
-/* --ink-soft statt --ink-dim: 13px in #8a97aa auf dem Hero-Hintergrund (#f4f6f9) ergibt
+/* --ink-soft statt --ink-dim: 13px im damaligen #8a97aa auf dem Hero-Hintergrund (#f4f6f9) ergab
    2,74:1 und liegt damit unter WCAG AA (4,5:1); --ink-soft ergibt 5,79:1, im Browser
    nachgemessen. Die Klasse stand auf 19 Seiten, seit B12 steht sie auf 71 -- eine
    Altlast, die durch die Massnahme viermal so breit geworden waere. */
 .article-byline { font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
-/* Artikel-Prosa (max-width Container) */
-.blog-body h2, main .container h2 { margin-top: 32px; margin-bottom: 12px; font-size: 23px; letter-spacing: -.01em; }
-main .container[style*="760px"] h2 { margin-top: 34px; margin-bottom: 12px; }
-main .container[style*="760px"] h3 { margin-top: 22px; margin-bottom: 8px; font-size: 17px; }
-main .container[style*="760px"] p { line-height: 1.7; margin-bottom: 14px; color: var(--ink); }
-main .container[style*="760px"] ul, main .container[style*="760px"] ol { margin: 0 0 16px 22px; line-height: 1.7; }
-main .container[style*="760px"] li { margin-bottom: 7px; }
-main .container[style*="760px"] a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
-main .container[style*="760px"] a.btn, main .container[style*="760px"] a.btn-primary { text-decoration: none; }
+/* Artikel-Prosa (max-width Container). Was in :where() steht, zählt beim Gewicht nicht mit: Diese
+   Regeln wiegen höchstens so viel wie ein nacktes Element, und jede Klasse gewinnt gegen sie. Bis
+   zum 22.12.2026 war es umgekehrt. Sie färbten die Schrift blauer Knöpfe blau (18 Artikel),
+   schrumpften die großen Überschriften der Emotions-Bänder auf 23px und setzten 32px Luft über 205
+   Produktnamen. Überschriften mit eigener Klasse und die h2 in Kästen bekommen den Abstand nach
+   oben nicht. Die h3 in „Passend dazu" und im Schlusskasten der Artikel behalten 22px. */
+:where(.blog-body) h2, :where(main) :where(.container) :where(h2:not([class])) { margin-top: 32px; margin-bottom: 12px; font-size: 23px; letter-spacing: -.01em; }
+:where(.winner-box, .finder-banner, .pf-empty, .emotion-copy, .emo-navy, .emo-quote, .emo-photo) h2 { margin-top: 0; }
+:where(main) :where(.container[style*="760px"]) :where(h2:not([class])) { margin-top: 34px; margin-bottom: 12px; }
+:where(main) :where(.container[style*="760px"]) :where(h3:not([class])) { margin-top: 22px; margin-bottom: 8px; font-size: 17px; }
+:where(main) :where(.container[style*="760px"]) p { line-height: 1.7; margin-bottom: 14px; color: var(--ink); }
+:where(main) :where(.container[style*="760px"]) :is(ul, ol) { margin: 0 0 16px 22px; line-height: 1.7; }
+:where(main) :where(.container[style*="760px"]) li { margin-bottom: 7px; }
+:where(main) :where(.container[style*="760px"]) a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
 /* FAQ */
 .faq-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .faq-item {
@@ -1420,6 +1434,7 @@ main .container[style*="760px"] a.btn, main .container[style*="760px"] a.btn-pri
 .blog-cta p { color: #b9c9dc; margin-bottom: 18px; font-size: 14.5px; }
 /* Blog-Übersicht Grid (nutzt vorhandene article-card) */
 .article-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.article-grid .article-title { font-size: 17px; }
 @media (max-width: 900px) { .article-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .article-grid { grid-template-columns: 1fr; } }
 
@@ -1474,9 +1489,12 @@ main .container[style*="760px"] a.btn, main .container[style*="760px"] a.btn-pri
 .kompat-ja .kompat-label{color:var(--good)}
 .kompat-nein .kompat-label{color:var(--red)}
 .kompat-werte{font-size:15px;font-weight:700;color:var(--ink);line-height:1.5}
-.kompat-hinweis{font-size:13px;color:var(--ink-soft);line-height:1.6;margin:8px 0 0}
+.kompat-hinweis{font-size:14px;color:var(--ink-soft);line-height:1.6;margin:8px 0 0}
 @media(max-width:520px){.kompat-label{min-width:100%}}
 
+/* Der grüne Grund der Gewinner-Zelle. Mit td und tr im Selektor, sonst gewinnt in jeder zweiten
+   Zeile das Zebra aus dem <style> der Seite. */
+main .vs-table tr td.winner { background: var(--good-bg); color: var(--good); }
 /* Kauf-Knopf-Paar in der winner-box der Vergleichsseiten */
 .cta-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 /* Zweite Knopfreihe der Vergleichsseiten (Test-Links) */
