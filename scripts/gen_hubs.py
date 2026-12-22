@@ -132,7 +132,7 @@ def faq_html(faqs):
         <h2 style="font-size:24px;font-weight:800;margin-bottom:8px;letter-spacing:-.01em">Häufige Fragen</h2>
         <div class="faq-list" style="margin-top:8px">{inner}</div>
       </div>
-      <style>.hub-faq .faq-item{{border-bottom:1px solid var(--line);padding:16px 0}}.hub-faq .faq-item:last-child{{border-bottom:none}}.hub-faq .faq-q{{font-size:16px;font-weight:700;margin-bottom:8px}}.hub-faq .faq-a{{font-size:14px;color:var(--ink-soft);line-height:1.65}}</style>'''
+      <style>.hub-faq .faq-q{{font-size:16px;font-weight:700;margin-bottom:8px}}.hub-faq .faq-a{{font-size:14px;color:var(--ink-soft);line-height:1.65}}</style>'''
 
 def seo_text(paras, h2):
     inner = ''.join(f'<p style="font-size:15px;line-height:1.7;color:var(--ink-soft);margin-bottom:14px">{p}</p>' for p in paras)

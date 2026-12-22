@@ -260,7 +260,7 @@ def baue(lesezeit=4):
   <meta name="twitter:title" content="{esc(voll_titel)}">
   <meta name="twitter:description" content="{esc(beschreibung)}">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
-  <link rel="stylesheet" href="/assets/css/style.css?v=5a2074fb">
+  <link rel="stylesheet" href="/assets/css/style.css?v=c23dda8c">
   <style>
 .pr-tabelle{{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}}
 .pr-tabelle th,.pr-tabelle td{{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
@@ -270,8 +270,6 @@ def baue(lesezeit=4):
 .pr-antwort .pr-label{{font-size:11px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}}
 .pr-antwort p{{font-size:16px;font-weight:700;color:var(--ink);line-height:1.55;margin:0}}
 .hub-faq{{max-width:820px;margin:32px auto 0}}
-.hub-faq .faq-item{{border-bottom:1px solid var(--line);padding:16px 0}}
-.hub-faq .faq-item:last-child{{border-bottom:none}}
 .hub-faq .faq-q{{font-size:16px;font-weight:700;margin-bottom:8px}}
 .hub-faq .faq-a{{font-size:14px;color:var(--ink-soft);line-height:1.65}}
   </style>
@@ -478,13 +476,13 @@ def baue(lesezeit=4):
     <div class="foot-pay">
       <span class="foot-amazon-badge">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h16M4 8l1.5 9.5a2 2 0 002 1.5h5a2 2 0 002-1.5L16 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-        Teilnehmer am <strong>Amazon</strong>-PartnerNet
+        <span>Teilnehmer am <strong>Amazon</strong>-PartnerNet</span>
       </span>
     </div>
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=5ef582a6"></script>
+<script src="/assets/js/main.js?v=a33f0881"></script>
 </body>
 </html>
 '''
@@ -507,7 +505,9 @@ def baue_fertig():
         # danach, aber ein Generator soll nicht erst eine kaputte Seite schreiben.
         raise SystemExit('FEHLER: der gebaute Rumpf hat kein <main>-Element, '
                          'die Lesezeit laesst sich nicht bestimmen')
-    return baue(m)
+    # Kleine Bildfassungen setzt scripts/sync_bilder.py ein, hier wie auf jeder Seite.
+    from sync_bilder import bilder
+    return bilder(baue(m), ZIEL)
 
 
 def main():

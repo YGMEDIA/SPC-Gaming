@@ -261,7 +261,7 @@
     <div class="foot-pay">
       <span class="foot-amazon-badge">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h16M4 8l1.5 9.5a2 2 0 002 1.5h5a2 2 0 002-1.5L16 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-        Teilnehmer am <strong>Amazon</strong>-PartnerNet
+        <span>Teilnehmer am <strong>Amazon</strong>-PartnerNet</span>
       </span>
     </div>
   </div>

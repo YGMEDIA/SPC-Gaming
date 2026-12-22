@@ -296,6 +296,48 @@ ul, ol { list-style: none; }
   line-height: 1.6;
 }
 
+.page-hero .breadcrumb { padding: 0 0 14px; }
+.page-hero .lead { text-wrap: pretty; }   /* kein einzelnes Wort in der letzten Zeile */
+
+/* Seitenkopf mit Foto (22.12.2026). Auf breiten Bildschirmen steht das Bild rechts neben
+   der Ueberschrift, auf schmalen als flaches Band darunter, damit die Produkte nicht aus
+   dem ersten Bildschirm rutschen. Eingesetzt von scripts/sync_bilder.py. */
+.kopf-bild {
+  position: relative;
+  margin: 18px 0 0;
+  aspect-ratio: 21 / 9;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--navy);
+  box-shadow: var(--shadow-md);
+}
+.kopf-bild picture { display: block; height: 100%; }
+.kopf-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 899px) {
+  .page-hero.mit-bild { padding: 26px 0 28px; }
+}
+@media (min-width: 900px) {
+  .page-hero.mit-bild { --kopf-b: clamp(320px, 34vw, 420px); padding: 32px 0; }
+  .page-hero.mit-bild .container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: calc(var(--kopf-b) * 9 / 16);
+    padding-right: calc(var(--kopf-b) + 60px);
+  }
+  .page-hero.mit-bild .kopf-bild {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    width: var(--kopf-b);
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    transform: translateY(-50%);
+  }
+}
+
 /* ---------- Section Titles ---------- */
 .sec-head { margin-bottom: 22px; }
 .sec-title {
@@ -551,6 +593,28 @@ ul, ol { list-style: none; }
 .cat-label { font-weight: 700; font-size: 15px; }
 .cat-count { font-size: 12.5px; color: var(--ink-dim); margin-top: 3px; }
 .cat-arrow { margin-left: auto; color: var(--ink-dim); font-size: 18px; flex-shrink: 0; }
+
+/* Kategorie-Karte mit Bild (22.12.2026): Bild oben, Beschriftung darunter. */
+.cat-card.cat-foto { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.cat-bild { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--navy); }
+.cat-bild picture { display: block; height: 100%; }
+.cat-bild img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+.cat-foto:hover .cat-bild img { transform: scale(1.05); }
+.cat-zeile { display: flex; align-items: center; gap: 10px; padding: 13px 16px 14px; }
+.cat-raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 860px) { .cat-raster { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+@media (max-width: 480px) {
+  .cat-zeile { padding: 10px 12px 12px; }
+  .cat-foto .cat-label { font-size: 14px; }
+  .cat-foto .cat-count { font-size: 12px; }
+  .cat-foto .cat-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-bild img { transition: none; }
+  .cat-foto:hover .cat-bild img { transform: none; }
+}
+/* Ein Hinweis fuer mehrere kleine Bilder statt einer Beschriftung in jedem (§A7) */
+.bild-hinweis { margin-top: 12px; font-size: 12px; color: var(--ink-soft); }
 
 /* ---------- Finder Banner ---------- */
 .finder-banner {
@@ -848,13 +912,6 @@ ul, ol { list-style: none; }
   color: var(--ink);
   line-height: 1.55;
 }
-
-/* ---------- FAQ ---------- */
-.faq-list { margin-top: 8px; }
-.faq-item { border-bottom: 1px solid var(--line); padding: 18px 0; }
-.faq-item:last-child { border-bottom: none; }
-.faq-q { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
-.faq-a { font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
 
 /* ---------- Article Cards (Ratgeber-Hub, Homepage) ---------- */
 .article-card {
@@ -1339,6 +1396,7 @@ main .container[style*="760px"] a.btn, main .container[style*="760px"] a.btn-pri
   color: var(--blue);
 }
 .faq-item[open] summary::after { content: "–"; }
+.faq-item > .faq-q { padding: 16px 18px 0; margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
 .faq-a { padding: 0 18px 16px; color: var(--ink-soft); line-height: 1.6; font-size: 14.5px; }
 /* Related-Box */
 .related-box {

@@ -6073,7 +6073,7 @@ _SCROLL_EFFEKT = re.compile(r'(?i)\b(?:IntersectionObserver|(?:view|scroll|anima
 _KEIN_ERZEUGTES = tuple('/assets/img/' + _x for _x in (
     'brand/', 'products/', 'products-real/', 'ratgeber/', 'og-default.', 'autor-'))
 _BREITEN = '480|640|800|1200'               # nur diese Zahlen am Namensende gelten als Breite
-_ALT_OHNE_HINWEIS = {'blog/index.html', 'black-friday/index.html'} | {f'blog/{_a}/index.html' for _a in (
+_ALT_OHNE_HINWEIS = {'black-friday/index.html'} | {f'blog/{_a}/index.html' for _a in (
     'cloud-gaming-smartphone controller-fuer-tablet controller-iphone-15-16-usb-c '
     'controller-mit-handy-verbinden controller-verbindet-nicht finger-sleeves-sinnvoll '
     'gamesir-oder-backbone geschenke-fuer-mobile-gamer guenstige-handy-controller '
@@ -6092,6 +6092,11 @@ _BILD_TAG = re.compile(r'<(?:img|source)\b(?:"[^"]*"|' + r"'[^']*'" + r'|[^>"' +
 def _erzeugt(_z):
     """Gilt die eigene Bilddatei _z als erzeugtes Foto?"""
     return not _z.lower().endswith('.svg') and not _z.startswith(_KEIN_ERZEUGTES)
+
+# Ein Raster kleiner Karten teilt sich EINEN Hinweis (§A7), wenn er im selben Abschnitt darunter
+# steht. Auf dem Handy sind die Karten rund 160 px breit, da waere mehr Schild als Motiv zu sehen.
+_RASTER_MIT_HINWEIS = re.compile(r'<div class="(?:[^"]* )?(?:cat-raster|article-grid)(?: [^"]*)?"(?:(?!</section>).)*?'
+                                 r'<p class="bild-hinweis">[^<]*\bKI\b[^<]*</p>', re.S)
 
 def _braucht_schild(_f, _z):
     """Ist _z ein erzeugtes Foto, das auf Seite _f eine Beschriftung braucht?"""
@@ -6137,7 +6142,7 @@ for _f in sorted(set(glob.glob('assets/**/*.js', recursive=True))
             err(f"§A7: {_f} zeigt das erzeugte Bild {_z} — auf Produkt- und Testseiten erwartet "
                 f"ein Leser ein echtes Foto")
         continue
-    _offen, _vorige = _h, ''
+    _offen, _vorige = _RASTER_MIT_HINWEIS.sub(' ', _h), ''
     for _fig in re.findall(r'<figure\b.*?</figure>', _h, re.S | re.I):
         _offen = _offen.replace(_fig, ' ', 1)
         _text = _klartext(_fig)
@@ -6150,7 +6155,8 @@ for _f in sorted(set(glob.glob('assets/**/*.js', recursive=True))
         _vorige = _text
     for _z in sorted({_z for _z in _bild_ziele(_offen, _f) if _braucht_schild(_f, _z)}):
         err(f"§A7: {_f}: Das erzeugte Foto {_z} steht nicht in einem <figure> mit der Beschriftung "
-            f"\"Symbolbild (KI-generiert)\"")
+            f"\"Symbolbild (KI-generiert)\" und nicht in einem Kartenraster mit dem Hinweis darunter "
+            f"(bild-hinweis)")
 
 if os.path.exists('index.html'):
     _start = re.sub(r'<!--.*?-->', ' ', open('index.html', encoding='utf-8').read(), flags=re.S)
@@ -6230,6 +6236,27 @@ if _rang:
                     f"der Verweis fuehrt aber zu {p.get('name')}")
             if str(p.get('price')) not in re.findall(r'\d+(?:,\d\d)? €', _klartext(_t)):
                 err(f"§A1: Die Rangliste der Startseite nennt fuer {_z} nicht {p.get('price')} aus products.json")
+
+# ---------- §A7/§B5 · Eigene Bilder: kleine Fassungen und Fotos im Seitenkopf (22.12.2026) ----------
+# Die Blog-Uebersicht lud fuer 18 Vorschaubilder 2,8 MB. sync_bilder.py bindet kleine
+# Fassungen ein, haelt die Groessengrenzen und setzt die Kopfbilder der Uebersichtsseiten.
+if os.path.exists('scripts/sync_bilder.py'):
+    _rbi = _gate('sync_bilder.py', '--check')
+    if _rbi.returncode != 0:
+        _zeilen = [z for z in _rbi.stdout.splitlines() if z.startswith(('FEHLER', 'WUERDE'))]
+        err("§A7/§B5: scripts/sync_bilder.py --check schlaegt fehl — Fix: "
+            "'python3 scripts/sync_bilder.py'. " + ' · '.join(_zeilen[:3] or [_rbi.stderr[-200:]]))
+else:
+    err("§B5: scripts/sync_bilder.py fehlt — dann prueft niemand, ob die Seiten kleine "
+        "Bildfassungen laden")
+
+# .faq-item steht nur in style.css. Bis zum 22.12.2026 trugen 48 Seiten eine aeltere Regel dafuer
+# im eigenen <style>: 32 bis 36 px zu viel Luft je Karte, der letzten fehlte die Unterkante.
+for _f in pages:
+    for _st in re.findall(r'<style\b[^>]*>(.*?)</style>', open(_f, encoding='utf-8').read(), re.S | re.I):
+        if re.search(r'\.faq-item(?![\w-])', re.sub(r'/\*.*?\*/', ' ', _st, flags=re.S)):
+            err(f"§D: {_f} gestaltet .faq-item im eigenen <style> — die Karte gehoert allein "
+                f"assets/css/style.css, sonst gelten zwei Fassungen zugleich")
 
 # ---------- Ergebnis ----------
 print(f"Geprüft: {len(pages)} Seiten · {schema_count} JSON-LD-Blöcke · {len(items)} Produkte")

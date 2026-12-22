@@ -42,7 +42,7 @@
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/og-default.jpg">
   <meta property="og:site_name" content="smartphone-controller.com">
 
-  <link rel="stylesheet" href="/assets/css/style.css?v=5a2074fb">
+  <link rel="stylesheet" href="/assets/css/style.css?v=c23dda8c">
 
   <!-- Schema.org: Organization -->
   <script type="application/ld+json">
@@ -270,15 +270,6 @@
     .hv-item .name { font-size: 13px; font-weight: 700; flex: 1; }
     .hv-item .price { font-size: 13px; font-weight: 800; color: var(--ink); }
 
-    /* Category section: sechs Karten, also drei Spalten. Mit auto-fill standen am Desktop
-       fuenf in der ersten Reihe und eine allein darunter. */
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-    @media (max-width: 860px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .cat-grid { grid-template-columns: 1fr; } }
 
     /* Article teaser */
     .article-card {
@@ -701,8 +692,9 @@
 
         </div>
 
-        <div class="text-center mt-8">
+        <div class="mt-8" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
           <a href="/controller/beste/" class="btn btn-secondary">Zur Top-10-Bestenliste →</a>
+          <a href="/marken/gamesir/" class="btn btn-secondary">Alle Modelle von GameSir →</a>
         </div>
       </div>
     </section>
@@ -789,56 +781,89 @@
           <h2 class="sec-title" id="kat-title"><span class="bar" aria-hidden="true"></span> Nach Plattform & Zubehör</h2>
           <p class="sec-sub">Finde den Controller, der zu deinem Gerät passt.</p>
         </div>
-        <div class="cat-grid">
-          <a href="/controller/ios/" class="cat-card">
-            <span class="cat-icon" aria-hidden="true">📱</span>
-            <div>
-              <div class="cat-label">iPhone Controller</div>
-              <div class="cat-count">24 Modelle</div>
+        <div class="cat-raster">
+          <a href="/controller/ios/" class="cat-card cat-foto">
+            <span class="cat-bild"><picture><source type="image/webp" srcset="/assets/img/blog/controller-iphone-15-16-usb-c-480.webp 480w, /assets/img/blog/controller-iphone-15-16-usb-c-800.webp 800w, /assets/img/blog/controller-iphone-15-16-usb-c-1200.webp 1200w" sizes="(max-width: 860px) 50vw, 280px"><img src="/assets/img/blog/controller-iphone-15-16-usb-c.jpg" alt="" loading="lazy"></picture></span>
+            <div class="cat-zeile">
+              <div>
+                <div class="cat-label">iPhone Controller</div>
+                <div class="cat-count">24 Modelle</div>
+              </div>
+              <span class="cat-arrow" aria-hidden="true">›</span>
             </div>
-            <span class="cat-arrow" aria-hidden="true">›</span>
           </a>
-          <a href="/controller/android/" class="cat-card">
-            <span class="cat-icon" aria-hidden="true">🤖</span>
-            <div>
-              <div class="cat-label">Android Controller</div>
-              <div class="cat-count">26 Modelle</div>
+          <a href="/controller/android/" class="cat-card cat-foto">
+            <span class="cat-bild"><picture><source type="image/webp" srcset="/assets/img/blog/was-ist-ein-smartphone-controller-480.webp 480w, /assets/img/blog/was-ist-ein-smartphone-controller-800.webp 800w, /assets/img/blog/was-ist-ein-smartphone-controller-1200.webp 1200w" sizes="(max-width: 860px) 50vw, 280px"><img src="/assets/img/blog/was-ist-ein-smartphone-controller.jpg" alt="" loading="lazy"></picture></span>
+            <div class="cat-zeile">
+              <div>
+                <div class="cat-label">Android Controller</div>
+                <div class="cat-count">26 Modelle</div>
+              </div>
+              <span class="cat-arrow" aria-hidden="true">›</span>
             </div>
-            <span class="cat-arrow" aria-hidden="true">›</span>
           </a>
-          <a href="/controller/universal/" class="cat-card">
-            <span class="cat-icon" aria-hidden="true">🎮</span>
-            <div>
-              <div class="cat-label">Universal / Multi</div>
-              <div class="cat-count">26 Modelle</div>
+          <a href="/controller/universal/" class="cat-card cat-foto">
+            <span class="cat-bild"><picture><source type="image/webp" srcset="/assets/img/blog/controller-mit-handy-verbinden-480.webp 480w, /assets/img/blog/controller-mit-handy-verbinden-800.webp 800w, /assets/img/blog/controller-mit-handy-verbinden-1200.webp 1200w" sizes="(max-width: 860px) 50vw, 280px"><img src="/assets/img/blog/controller-mit-handy-verbinden.jpg" alt="" loading="lazy"></picture></span>
+            <div class="cat-zeile">
+              <div>
+                <div class="cat-label">Universal / Multi</div>
+                <div class="cat-count">26 Modelle</div>
+              </div>
+              <span class="cat-arrow" aria-hidden="true">›</span>
             </div>
-            <span class="cat-arrow" aria-hidden="true">›</span>
           </a>
-          <a href="/zubehoer/finger-sleeves/" class="cat-card">
-            <span class="cat-icon" aria-hidden="true">🧤</span>
-            <div>
-              <div class="cat-label">Finger Sleeves</div>
-              <div class="cat-count">4 Sets im Vergleich</div>
+          <a href="/controller/tablet/" class="cat-card cat-foto">
+            <span class="cat-bild"><picture><source type="image/webp" srcset="/assets/img/blog/controller-fuer-tablet-480.webp 480w, /assets/img/blog/controller-fuer-tablet-800.webp 800w, /assets/img/blog/controller-fuer-tablet-1200.webp 1200w" sizes="(max-width: 860px) 50vw, 280px"><img src="/assets/img/blog/controller-fuer-tablet.jpg" alt="" loading="lazy"></picture></span>
+            <div class="cat-zeile">
+              <div>
+                <div class="cat-label">Tablet & iPad</div>
+                <div class="cat-count">Was am großen Display passt</div>
+              </div>
+              <span class="cat-arrow" aria-hidden="true">›</span>
             </div>
-            <span class="cat-arrow" aria-hidden="true">›</span>
           </a>
-          <a href="/zubehoer/trigger/" class="cat-card">
-            <span class="cat-icon" aria-hidden="true">🎯</span>
-            <div>
-              <div class="cat-label">Trigger & Auslöser</div>
-              <div class="cat-count">Für PUBG & CoD Mobile</div>
+          <a href="/zubehoer/finger-sleeves/" class="cat-card cat-foto">
+            <span class="cat-bild"><picture><source type="image/webp" srcset="/assets/img/blog/finger-sleeves-sinnvoll-480.webp 480w, /assets/img/blog/finger-sleeves-sinnvoll-800.webp 800w, /assets/img/blog/finger-sleeves-sinnvoll-1200.webp 1200w" sizes="(max-width: 860px) 50vw, 280px"><img src="/assets/img/blog/finger-sleeves-sinnvoll.jpg" alt="" loading="lazy"></picture></span>
+            <div class="cat-zeile">
+              <div>
+                <div class="cat-label">Finger Sleeves</div>
+                <div class="cat-count">4 Sets im Vergleich</div>
+              </div>
+              <span class="cat-arrow" aria-hidden="true">›</span>
             </div>
-            <span class="cat-arrow" aria-hidden="true">›</span>
           </a>
-          <a href="/marken/gamesir/" class="cat-card">
-            <span class="cat-icon" aria-hidden="true">⭐</span>
-            <div>
-              <div class="cat-label">GameSir: alle Modelle</div>
-              <div class="cat-count">Marke unseres Testsiegers</div>
+          <a href="/zubehoer/trigger/" class="cat-card cat-foto">
+            <span class="cat-bild"><picture><source type="image/webp" srcset="/assets/img/hub/trigger-am-handy-480.webp 480w, /assets/img/hub/trigger-am-handy-800.webp 800w" sizes="(max-width: 860px) 50vw, 280px"><img src="/assets/img/hub/trigger-am-handy.jpg" alt="" loading="lazy"></picture></span>
+            <div class="cat-zeile">
+              <div>
+                <div class="cat-label">Trigger & Auslöser</div>
+                <div class="cat-count">Für PUBG & CoD Mobile</div>
+              </div>
+              <span class="cat-arrow" aria-hidden="true">›</span>
             </div>
-            <span class="cat-arrow" aria-hidden="true">›</span>
+          </a>
+          <a href="/zubehoer/handy-kuehler/" class="cat-card cat-foto">
+            <span class="cat-bild"><picture><source type="image/webp" srcset="/assets/img/blog/handy-kuehler-sinnvoll-480.webp 480w, /assets/img/blog/handy-kuehler-sinnvoll-800.webp 800w, /assets/img/blog/handy-kuehler-sinnvoll-1200.webp 1200w" sizes="(max-width: 860px) 50vw, 280px"><img src="/assets/img/blog/handy-kuehler-sinnvoll.jpg" alt="" loading="lazy"></picture></span>
+            <div class="cat-zeile">
+              <div>
+                <div class="cat-label">Handy-Kühler</div>
+                <div class="cat-count">Wenn das Handy heiß wird</div>
+              </div>
+              <span class="cat-arrow" aria-hidden="true">›</span>
+            </div>
+          </a>
+          <a href="/geschenke/" class="cat-card cat-foto">
+            <span class="cat-bild"><picture><source type="image/webp" srcset="/assets/img/blog/geschenke-fuer-mobile-gamer-480.webp 480w, /assets/img/blog/geschenke-fuer-mobile-gamer-800.webp 800w, /assets/img/blog/geschenke-fuer-mobile-gamer-1200.webp 1200w" sizes="(max-width: 860px) 50vw, 280px"><img src="/assets/img/blog/geschenke-fuer-mobile-gamer.jpg" alt="" loading="lazy"></picture></span>
+            <div class="cat-zeile">
+              <div>
+                <div class="cat-label">Geschenke</div>
+                <div class="cat-count">Ideen für Mobile-Gamer</div>
+              </div>
+              <span class="cat-arrow" aria-hidden="true">›</span>
+            </div>
           </a>
         </div>
+        <p class="bild-hinweis">Symbolbilder, mit KI erzeugt.</p>
       </div>
     </section>
 
@@ -862,7 +887,7 @@
         </div>
         <div class="grid-3">
           <a href="/blog/hall-effect-erklaert/" class="article-card">
-            <div class="article-thumb" style="height:130px"><img src="/assets/img/ratgeber/hall-effect.jpg" alt="Hall-Effect-Stick im Querschnitt" loading="lazy"></div>
+            <div class="article-thumb" style="height:130px"><picture><source type="image/webp" srcset="/assets/img/ratgeber/hall-effect-480.webp 480w, /assets/img/ratgeber/hall-effect-800.webp 800w" sizes="(max-width: 600px) 100vw, 400px"><img src="/assets/img/ratgeber/hall-effect.jpg" alt="Hall-Effect-Stick im Querschnitt" loading="lazy"></picture></div>
             <div class="article-body">
               <div class="article-tag">Technik</div>
               <h3 class="article-title">Hall-Effect-Sticks erklärt — warum du darauf achten solltest</h3>
@@ -871,7 +896,7 @@
             </div>
           </a>
           <a href="/blog/usb-c-vs-bluetooth/" class="article-card">
-            <div class="article-thumb" style="height:130px"><img src="/assets/img/ratgeber/usb-c-vs-bluetooth.jpg" alt="Teleskop-Controller mit eingespanntem Smartphone an einem Gaming-Schreibtisch" loading="lazy"></div>
+            <div class="article-thumb" style="height:130px"><picture><source type="image/webp" srcset="/assets/img/ratgeber/usb-c-vs-bluetooth-480.webp 480w, /assets/img/ratgeber/usb-c-vs-bluetooth-800.webp 800w, /assets/img/ratgeber/usb-c-vs-bluetooth-1200.webp 1200w" sizes="(max-width: 600px) 100vw, 400px"><img src="/assets/img/ratgeber/usb-c-vs-bluetooth.jpg" alt="Teleskop-Controller mit eingespanntem Smartphone an einem Gaming-Schreibtisch" loading="lazy"></picture></div>
             <div class="article-body">
               <div class="article-tag">Ratgeber</div>
               <h3 class="article-title">USB-C vs. Bluetooth — welcher Controller passt zu dir?</h3>
@@ -880,7 +905,7 @@
             </div>
           </a>
           <a href="/blog/trigger-erlaubt-pubg/" class="article-card">
-            <div class="article-thumb" style="height:130px"><img src="/assets/img/ratgeber/trigger-pubg.jpg" alt="Gaming-Trigger für Smartphones" loading="lazy"></div>
+            <div class="article-thumb" style="height:130px"><picture><source type="image/webp" srcset="/assets/img/ratgeber/trigger-pubg-480.webp 480w, /assets/img/ratgeber/trigger-pubg-800.webp 800w" sizes="(max-width: 600px) 100vw, 400px"><img src="/assets/img/ratgeber/trigger-pubg.jpg" alt="Gaming-Trigger für Smartphones" loading="lazy"></picture></div>
             <div class="article-body">
               <div class="article-tag">FAQ</div>
               <h3 class="article-title">Sind Trigger bei PUBG Mobile erlaubt? — die ehrliche Antwort</h3>
@@ -1048,14 +1073,14 @@
     <div class="foot-pay">
       <span class="foot-amazon-badge">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h16M4 8l1.5 9.5a2 2 0 002 1.5h5a2 2 0 002-1.5L16 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-        Teilnehmer am <strong>Amazon</strong>-PartnerNet
+        <span>Teilnehmer am <strong>Amazon</strong>-PartnerNet</span>
       </span>
     </div>
   </div>
 </div>
 </footer>
 
-  <script src="/assets/js/main.js?v=5ef582a6"></script>
+  <script src="/assets/js/main.js?v=a33f0881"></script>
 
 </body>
 </html>
