@@ -30,6 +30,7 @@ darunter Kacheln mit Zahl und Einstiegspreis, die zur Gruppe springen. Was es ni
 ## P-4 · Review-Update-Loop-Pattern
 **Wann:** Preis-/Daten-Aktualisierung bestehender Produkte.
 **Form:** Strikt seriell: Claude nennt EINEN Amazon-Link → Yasin liefert Screenshot → Daten extrahieren → products.json + betroffene HTML-Stellen updaten (Schema = sichtbarer Text!) → nächster. Nie mehrere gleichzeitig, nie ohne Screenshot.
+**Schema der Testseiten [23.12.2026]:** `scripts/sync_testschema.py` baut es aus dem Datenkern, der Direkt-Antwort und den Listen „Vorteile" und „Nachteile". Wer daran etwas ändert, lässt es danach laufen.
 **Gesetze:** §A1, §A4, §A5.
 
 ## P-5 · Blog-Artikel-Pattern
@@ -338,7 +339,7 @@ Ausfall selbst ein Fehler, mit der letzten stderr-Zeile in der Meldung.
 1. **Datenkern.** `price`, `Bew.`-Spec, `stock`. Preise auf ganze Euro, vorhandener Präfix (`ca.`/`ab`) bleibt.
 2. **Datenstand.** `MONAT` und `TAG` in `scripts/datenstand.py`, dazu von Hand der Monat im Trust-Strip von `assets/js/main.js`. In die Kopfzeile jeder Seite bringt ihn Schritt 3. Wo er sonst von Hand im Text steht, nennt `verify.py`.
 3. **Generatoren.** `python3 scripts/nachziehen.py` lässt alle laufen, die nach einer Änderung an `products.json` oder am Datenstand dran sind. Die Reihenfolge steht nur dort (seit 23.12.2026).
-4. **Schemas und Maschinenwerte.** Läuft in Schritt 3 mit: `sync_product_values.py` schreibt `offers.price`, `availability`, `ratingValue`, `reviewCount` und `data-price`. **Ausnahme:** Neun Testseiten nennen `ratingValue` zweimal, im `aggregateRating` und im `review`. Dort bleiben beide Werte stehen, `verify.py` nennt die Seite, und beide werden von Hand nachgetragen. Diese Ebene hat am 06.10. **21 falsche Werte** getragen, von denen keiner sichtbar war.
+4. **Schemas und Maschinenwerte.** Läuft in Schritt 3 mit: `sync_product_values.py` schreibt `offers.price`, `availability`, `ratingValue`, `reviewCount` und `data-price`. Das Product-Schema der 13 Testseiten baut `sync_testschema.py` ganz neu, aus Datenkern und sichtbarem Text. Korrigiert wird deshalb dort, nie im Schema. Diese Ebene hat am 06.10. **21 falsche Werte** getragen, von denen keiner sichtbar war.
 5. **Prosa.** `scripts/preiswelle.py`. Danach `nachziehen.py` **noch einmal**, weil `gen_content.py` zur Prosa gehört und die /produkte/-Seiten daraus gebaut werden.
 6. **Abgeleitete Zahlen von Hand.** Differenzen, Prozente, Spannen, Schwellen. Siehe unten. Danach `nachziehen.py` und `verify.py` **noch einmal**: Ein Skript, das etwas meldet, schreibt manchmal gar nichts (`gen_vergleich.py`: „0 geschrieben").
 

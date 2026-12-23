@@ -10,6 +10,7 @@
 ## Warteschlangen
 | Loop | Item | Stand |
 |---|---|---|
+| site | **Sterne von Amazon im Schema:** Google schreibt in den Richtlinien zu Rezensions-Snippets, man solle keine Bewertungen anderer Websites übernehmen. Unsere 42 Produktseiten tun es unter `aggregateRating`. Empfehlung: herausnehmen, sichtbar auf der Seite bleiben sie. Protokoll `2026-12-23-seo-schema-testseiten.md`. | braucht Yasins Ja |
 | site | **Kaufknöpfe auf `/black-friday/`, `/gaming-phones/` und `/vergleich/`:** Dort steht heute keiner. Auf `/vergleich/` führen die Karten zu Duellen mit Knopf, dort ist es am wenigsten dringend. | offen |
 | site | **Cookie-Hinweis am Handy kürzer:** Er ist bei 375 × 660 Pixeln 307 hoch, fast die Hälfte des Bildes, und liegt beim ersten Besuch über dem Knopf im Hero. Text und Wahl müssen bleiben (§C), nur die Form darf kleiner werden. | offen |
 | site | **Wirkt die Empfehlung vorab?** `affiliate_click` in GA4 je Seite, die vier Wochen vor und nach dem 23.12.2026. | geplant, Ende Januar 2027 |
@@ -51,6 +52,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-23 | site | **Schema der 13 Testseiten** aus einer Hand, mit Vor- und Nachteilen, Preis und ohne fremde Note, Gate §A4. Protokoll `2026-12-23-seo-schema-testseiten.md`. |
 | 2026-12-23 | dev | **`scripts/nachziehen.py`:** alle Skripte nach einer Preisänderung in einem Befehl, mit Gate §A1. Protokoll `2026-12-23-dev-nachziehen.md`. |
 | 2026-12-23 | design | **Empfehlung vorab** in 17 Artikeln, Startseite mit den Produkten zuerst und drei Duellen, vier Karten auf `/zubehoer/`, Gate und Muster P-28. Protokoll `2026-12-23-design-empfehlung-vorab.md`. |
 | 2026-12-23 | content | **Razer Kishi Ultra: was sieben Tests sagen**, zweite Seite nach P-27, mit Zeichnung im gleichen Maßstab. Protokoll `2026-12-23-content-kishi-ultra-testlage.md`. |

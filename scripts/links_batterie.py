@@ -102,7 +102,7 @@ def _im_abschnitt(h, einschub):
     """Setzt etwas in den Fliesstext einer Testseite, vor die erste Zwischenueberschrift.
 
     Bis zum 23.12.2026 stand es vor </main>. Seit der Kaufbox hat <main> dort genau vier Kinder (P-26), und jeder
-    Fall wurde daran rot: die richtigen zu Unrecht, die falschen aus einem anderen Grund, als sie behaupten.
+    Fall wurde daran rot, die richtigen zu Unrecht. Die zwei falschen nannten daneben ihren eigenen Grund.
     """
     i = h.index('<h2', h.index('<main'))
     return h[:i] + einschub + '\n' + h[i:]

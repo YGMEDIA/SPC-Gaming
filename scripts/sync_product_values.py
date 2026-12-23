@@ -555,8 +555,9 @@ def sync_schemas(rel, html, products):
 
     Geschrieben wird TEXTUELL, nicht ueber json.dumps: Die Bloecke sind von Hand
     formatiert, und ein Neuserialisieren wuerde jede Seite unnoetig umschreiben und den
-    Zeichenvergleich der Generator-Gates zerstoeren. Die Schluessel kommen in jedem
-    Block genau einmal vor (gemessen ueber alle 126 Seiten); wo das nicht gilt, wird
+    Zeichenvergleich der Generator-Gates zerstoeren. Die Schluessel kommen auf jeder der
+    42 Produktseiten genau einmal vor (gemessen am 23.12.2026; bis dahin stand ratingValue
+    auf neun Testseiten zweimal und wurde dort nie geschrieben). Wo das nicht gilt, wird
     nichts geschrieben.
     """
     p = produkt_der_seite(rel, html, products)

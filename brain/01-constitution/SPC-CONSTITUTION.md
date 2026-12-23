@@ -21,6 +21,7 @@ Links entstehen ausschließlich in main.js aus `data-asin` → `amazon.de/dp/[AS
 ### §A4 · Schema = sichtbare Wahrheit [bewiesen]
 aggregateRating immer `bestRating: "5"`, `reviewCount` > 1, jeder Schema-Wert (Preis, Rating, Count) steht sichtbar im Seitentext. Keine 10er-Skalen, keine erfundenen Counts (Historie: 4 Seiten mit 10er-Skala + count 1 — behoben 10.07.). Geschätzte Counts sind als Befund zu führen (aktuell: 5 Seiten Gruppe A mit gerundeten Werten — offen, valide aber zu präzisieren).
 **Zusatz [bewiesen 20.07.]:** Ein Product-Schema trägt IMMER mindestens eins von `offers`, `review`, `aggregateRating` — sonst meldet Google einen kritischen Produkt-Snippets-Fehler (GSC-Mail WNC-10030322: 10 Longtail-Datenblätter mit "ehrlichem" Minimal-Product). Gibt es dafür keine belegbaren Daten (§A5), dann KEIN Product-Schema (Breadcrumb + FAQ genügen). Maschinell erzwungen in verify.py.
+**Unter `review` steht unser Test, ohne Note [bewiesen 23.12.2026].** Nur die 13 Testseiten tragen es: wer getestet hat, dazu die Vor- und Nachteile Wort für Wort von der Seite. Neun Seiten gaben dort die Sterne von Amazon als unsere Note aus, und jedes Gate war grün, weil die Zahl ja auf der Seite stand. Gebaut und geprüft in `scripts/testschema.py`.
 
 ### §A5 · Produktdaten nur mit Beleg [bewiesen]
 Amazon blockt jeden programmatischen Zugriff (web_fetch 403, CDN-curl 403). Quelle für Preise/Ratings/Verfügbarkeit sind ausschließlich Yasins Screenshots; Bild-URLs kommen per Rechtsklick → Grafikadresse. Jede Datenänderung trägt ihr Screenshot-Datum in STATUS. Nie verfügbare Produkte werden entfernt, nicht schöngeredet (Historie: iPega, Mocute, RedMagic).
@@ -164,6 +165,7 @@ Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung s
 ## Änderungslog
 | Datum | Änderung |
 |---|---|
+| 2026-12-23 | v1.30: §A4: Unter `review` steht unser Test, ohne Note, unter Gate. Anlass: Neun Testseiten gaben im Schema die Sterne von Amazon als unsere aus. |
 | 2026-12-23 | v1.29: §D: Nach einer Änderung an products.json läuft `scripts/nachziehen.py`. Anlass: Hier standen zwei von 26 Skripten. |
 | 2026-12-23 | v1.28: §A6: Ließ sich ein fremder Test nur zum Teil lesen, sagt die Seite es, unter Gate. Anlass: Der Test von TechRadar zum Kishi Ultra brach bei uns ab. |
 | 2026-12-23 | v1.27: §A6: Welcher Controller mit PS Remote Play geht, steht nur mit Quelle da, unter Gate. Anlass: Sony nennt einen unserer 28 Controller, zehn bewerben Händler damit, und unter Android fallen zwei aus und zwei brauchen einen Umweg. |

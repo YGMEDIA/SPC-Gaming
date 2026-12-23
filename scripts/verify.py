@@ -7933,6 +7933,15 @@ try:
 except (Exception, SystemExit) as _e:                                       # pragma: no cover
     err(f'§A1: scripts/nachziehen.py brach ab. UNGEPRUEFT: ob nach einer Preisänderung alle Skripte mitlaufen ({type(_e).__name__}: {_e})')
 
+# ---------- §A4 · Unter `review` steht unser Test, ohne Note (23.12.2026) ----------
+# Neun Testseiten gaben die Sterne von Amazon im Schema als unsere aus. Was geprüft wird und was nicht: scripts/testschema.py
+try:
+    import testschema as _testschema
+    for _befund in _testschema.befunde():
+        err(f'§A4: {_befund}')
+except (Exception, SystemExit) as _e:                                       # pragma: no cover
+    err(f'§A4: scripts/testschema.py brach ab. UNGEPRUEFT: das Schema der Testseiten ({type(_e).__name__}: {_e})')
+
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem
 # 09.07.2026: Die Regel fuer Links im Artikel wog mehr als .btn-primary. Drei Fragen an jede

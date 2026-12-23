@@ -31,7 +31,7 @@ import sys
 KETTE = ('sync_header.py', 'gen_longtail.py', 'gen_hubs.py', 'gen_brand_sections.py', 'gen_tablet_hub.py', 'gen_mini_hub.py',
          'gen_zubehoer_sections.py', 'gen_pages.py --regen', 'gen_preisfrage.py', 'gen_vergleich.py', 'sync_aehnliche.py',
          'sync_guenstiger.py', 'sync_kaufbox.py', 'sync_duelle.py', 'gen_bestenliste.py', 'gen_finder.py', 'sync_product_values.py',
-         'sync_artikelkarten.py', 'sync_remoteplay.py', 'sync_hall_liste.py', 'sync_galaxy.py', 'sync_kompat.py', 'sync_hublinks.py',
+         'sync_testschema.py', 'sync_artikelkarten.py', 'sync_remoteplay.py', 'sync_hall_liste.py', 'sync_galaxy.py', 'sync_kompat.py', 'sync_hublinks.py',
          'sync_lesezeit.py', 'sync_positionierung.py', 'bump_asset_version.py')
 NICHT = {
     'gen_content.py': 'hält nur Texte, gen_pages.py liest sie',

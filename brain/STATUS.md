@@ -1,12 +1,21 @@
+## 23.12.2026 (SEO): Testseiten mit Vor- und Nachteilen im Schema
+
+Protokoll: `05-protokoll/2026-12-23-seo-schema-testseiten.md`.
+
+Alle 13 Testseiten nennen Suchmaschinen jetzt Preis, Verfügbarkeit, Vor- und Nachteile und wer getestet hat. Vorher gaben neun die Sterne von Amazon als unsere Note aus, und bei sechs
+fehlte der Preis. `scripts/sync_testschema.py` baut es, **Gate §A4** in `scripts/testschema.py`.
+
+**Braucht Yasin:** Die Sterne von Amazon im Schema aller 42 Produktseiten. Google will dort keine Bewertungen anderer Websites. Steht in LOOP-STATE.
+
+**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
+fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
+
 ## 23.12.2026 (Dev): Alle Seiten nachziehen, ein Befehl statt 26
 
 Protokoll: `05-protokoll/2026-12-23-dev-nachziehen.md`.
 
 `python3 scripts/nachziehen.py` lässt alle Skripte laufen, die nach einer Änderung an `products.json` oder am Datenstand dran sind. Danach `preiswelle.py`, noch einmal `nachziehen.py`, dann `verify.py` (P-17).
 **Gate §A1:** Ein neues Skript `gen_…`, `sync_…` oder `bump_…` gehört in `nachziehen.KETTE` oder mit Grund in `NICHT`.
-
-**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
-fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
 
 ## 23.12.2026 (Design): Empfehlung vorab, Startseite und Zubehör mit Produkten weiter oben
 

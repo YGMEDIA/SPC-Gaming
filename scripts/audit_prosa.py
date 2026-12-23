@@ -35,6 +35,14 @@ items = json.load(open('assets/data/products.json', encoding='utf-8'))
 bySlug = {str(p.get('slug')): p for p in items if isinstance(p, dict)}
 
 
+def _zeile(roh, stelle):
+    """Die Zeile der ersten Fundstelle im sichtbaren Text. Steht sie nur im Schema, dann die dort. Im Schema der Testseiten steht vieles
+    ein zweites Mal (testschema.py), und wer es dort korrigiert, verliert die Korrektur beim nächsten nachziehen.py."""
+    ohne = re.sub(r'(?s)<script type="application/ld\+json">.*?</script>', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), roh)
+    i = ohne.find(stelle)
+    return roh[:i if i >= 0 else roh.find(stelle)].count('\n') + 1
+
+
 def preis(p):
     # str(): `price` als Zahl, Liste oder Objekt liess `.replace` mit AttributeError
     # abbrechen -- fuenf der zehn Abbrueche vom 06.10.2026.
@@ -535,7 +543,7 @@ def pruefe_seitenwerte():
             elif fremdbezug(text, m.start(), m.end(), eigen):
                 continue
             if _wert not in sterne:
-                befunde.append((f, roh[:roh.find(m.group(0))].count('\n') + 1, 'Seitenwert',
+                befunde.append((f, _zeile(roh, m.group(0)), 'Seitenwert',
                                 f'{_wert} Sterne gehört zu keinem Produkt im Sortiment',
                                 re.sub(r'\s+', ' ', text[max(0, m.start() - 95):m.end() + 55])))
         for m in re.finditer(r'(?<![\d.,])(\d[\d.]{1,7})\s*(?:Amazon-)?(?:Bewertungen|Rezensionen|Kundenbewertungen|Stimmen|Käufer)', text):
@@ -556,7 +564,7 @@ def pruefe_seitenwerte():
                     and any(anzahl_ok(w, k, a) for a in anzahlen
                             for k in ('über', 'fast', 'rund')):
                 continue
-            befunde.append((f, roh[:roh.find(m.group(0))].count('\n') + 1, 'Seitenwert',
+            befunde.append((f, _zeile(roh, m.group(0)), 'Seitenwert',
                             f'{m.group(1)} Bewertungen gehört zu keinem Produkt im Sortiment',
                             re.sub(r'\s+', ' ', text[max(0, m.start() - 95):m.end() + 55])))
     return befunde
@@ -685,14 +693,14 @@ def pruefe_detailpreise():
                 continue
             if p and naechstes_produkt(text, m.start()) is None and _folgend is None:
                 if w != preis(p):
-                    befunde.append((f, roh[:roh.find(m.group(0))].count('\n') + 1, p['slug'],
+                    befunde.append((f, _zeile(roh, m.group(0)), p['slug'],
                                     f'{w} € ohne Produktbezug auf der Seite von {p["slug"]} '
                                     f'({p["price"]})',
                                     re.sub(r'\s+', ' ', text[max(0, m.start() - 95):m.end() + 55])))
                 continue
             if w in erlaubt:
                 continue
-            befunde.append((f, roh[:roh.find(m.group(0))].count('\n') + 1,
+            befunde.append((f, _zeile(roh, m.group(0)),
                             p['slug'] if p else 'verwaist',
                             f'{w} € gehört zu keinem Produkt im Kontext dieser Seite',
                             re.sub(r'\s+', ' ', text[max(0, m.start() - 95):m.end() + 55])))
