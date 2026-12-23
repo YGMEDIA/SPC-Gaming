@@ -93,7 +93,7 @@ def main():
     arbeit = tempfile.mkdtemp(prefix='spc-robustheit-')
     try:
         shutil.copytree(ROOT, os.path.join(arbeit, 'repo'),
-                        ignore=shutil.ignore_patterns('.git', 'node_modules', 'brain',
+                        ignore=shutil.ignore_patterns('.git', 'node_modules',
                                                       'SPC-Gaming-Visuals',
                                                       '__pycache__'))
         arbeit = os.path.join(arbeit, 'repo')

@@ -370,9 +370,9 @@ def karten_fehler(datei, seite, gruppe, nach_seite):
         if ('featured' in karte.klassen()) != (i == 0):
             aus.append(f'{datei}: Hervorgehoben sein muss genau die erste Karte, {t.slug} ist es '
                        f'{"nicht" if i == 0 else "zu Unrecht"}')
-        chips = [c.text() for c in karte.alle('span', 'spec-tag')]
-        if f'Bew. {t.merkmal("Bew.")}' not in chips:
-            aus.append(f'{datei}: Karte {t.slug} zeigt keine Bewertung, nur {chips}')
+        zeile = ' '.join(z.text() for z in karte.alle('p', 'pcard-sterne')).replace('( ', '(')
+        if not zeile.startswith(t.merkmal('Bew.').rstrip(')') + ' Bewertung'):
+            aus.append(f'{datei}: Karte {t.slug} zeigt keine Bewertung, nur {zeile!r}')
     return aus
 
 

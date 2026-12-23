@@ -89,6 +89,16 @@ function Knoten(roh, eltern) {
     set(v) { el._html = String(v); },
   });
 
+  // finder.js nimmt sich die Karten der Seite als outerHTML. Der Baum haelt Text und Kinder getrennt, die Folge
+  // innerhalb eines Elements ist hier also: eigener Text zuerst, dann die Kinder. Attribute stehen wie in der Datei.
+  Object.defineProperty(el, 'outerHTML', {
+    get() {
+      const attrs = Object.entries(el.attrs).map(([k, v]) => ` ${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`);
+      const innen = el._html === null ? el.eigenerText + el.kinder.map(k => k.outerHTML).join('') : el._html;
+      return `<${el.tag}${attrs.join('')}>${innen}</${el.tag}>`;
+    },
+  });
+
   // ABWEICHUNG VOM BROWSER, benannt statt verschwiegen: Der Browser registriert mehrere
   // Handler je Ereignis, hier gewinnt der letzte. finder.js legt nie zwei auf dasselbe
   // Element, also heute ohne Unterschied -- aber es ist eine Abweichung.
@@ -273,6 +283,7 @@ async function main(eingabe) {
     schritte_versteckt: schritte.map(s => s.istVersteckt()).filter(Boolean),
     karten_ohne_asin: 0,
     karten_ohne_text: 0,
+    karten_ersatz: [],          // Slugs, zu denen die fertige Karte auf der Seite fehlt
     step_werte,
     aktiv_start,
     aktiv_nach_klicks: [],
@@ -363,6 +374,7 @@ async function main(eingabe) {
     for (const k of karten) {
       const sm = /data-product="([^"]+)"/.exec(k);
       if (sm) slugs.add(sm[1]);
+      if (sm && /\bdata-ersatz=/.test(k) && !bericht.karten_ersatz.includes(sm[1])) bericht.karten_ersatz.push(sm[1]);
       if (!/data-asin="[^"]+"/.test(k)) bericht.karten_ohne_asin++;
       if (k.replace(/<[^>]*>/g, '').replace(/\s+/g, '').length < 10) bericht.karten_ohne_text++;
     }

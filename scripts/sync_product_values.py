@@ -3,14 +3,14 @@
 """
 sync_product_values.py — zieht Produktwerte aus products.json ins HTML nach.
 
-Ergaenzt sync_new_products.py: Jenes rendert Karten auf den drei Plattform-Hubs
-und /produkte/ neu, dieses findet die restlichen Stellen im gesamten Repo:
+Die Uebersichten, /produkte/, die Bestenlisten, der Finder und die Zubehoer-Seiten
+haben eigene Generatoren. Dieses Skript findet die restlichen Stellen im gesamten Repo:
 Karten auf Marken-, Geschenk- und Themenseiten, Bewertungs-Strings in Prosa und
 Schemas, Produktnamen und Claims.
 
 Arbeitsweise:
-  · Karten werden ueber `data-product="<slug>"` gefunden; innerhalb der Karte
-    werden Preis-Zeile und Bewertungs-Spec gegen products.json gesetzt.
+  · Karten werden ueber `data-product="<slug>"` gefunden und als Ganzes aus
+    produktkarte.py neu gebaut. Schild, Rahmen und Plus-Minus-Zeilen bleiben.
   · Bewertungs-Strings der Form "4,5 (854)" sind produktweit eindeutig genug,
     um sie global zu ersetzen, wenn der alte Wert bekannt ist.
   · Namen und Claims werden nur ersetzt, wenn der alte Wert explizit uebergeben
@@ -37,6 +37,7 @@ CHECK = '--check' in sys.argv
 SKIP_DIRS = {'.git', 'brain', 'assets', 'node_modules', 'scripts', '.github'}
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import produktkarte
 from gen_hubs import esc   # gleiche Escaping-Regel wie der Karten-Generator
 from schema_util import typen_von   # eine Definition fuer beide Skripte
 from produktdaten import (detail_label, BTN_DETAIL, btn_ziel_text,
@@ -44,25 +45,6 @@ from produktdaten import (detail_label, BTN_DETAIL, btn_ziel_text,
                           STOCK_SCHEMA, STOCK_CTA, stock,   # §A5, dieselbe Tabelle wie die Karte
                           stock_klasse, stock_label,
                           preis_zahl as _preis_roh)
-
-# Reichweite EINES Spec-Chips, gemeinsam von Schreiber und Audit benutzt. Getrennte
-# Muster sind am 30.09. zweimal auseinandergelaufen (erst beim Escaping, dann bei der
-# Reichweite) -- beide Male war das Ergebnis: Audit gruen, Schreiber loescht still.
-# Der Chip wird an seinem EIGENEN schliessenden </span> begrenzt, nicht ueber ein Muster,
-# das Tags ueberspringt. Die Tag-Ueberspringen-Variante hat bei einem rohen "<" das
-# schliessende </span> als Tag gelesen und geloescht -- derselbe Fehler, den der
-# HTML-Parser macht, nur im Reparaturwerkzeug. Mit dieser Begrenzung ist der erfasste
-# Bereich exakt der Chipinhalt, egal was darin steht, und der Schreiber stellt ihn
-# vollstaendig wieder her statt halb.
-# Struktur: <span class="spec-tag"><span class="k">LABEL</span> WERT</span>
-# Geprueft: 466 Chips im Repo, keiner mit verschachteltem <span>.
-# (?s), damit auch ein Chip erfasst wird, dessen Inhalt auf einer eigenen Zeile steht:
-# ohne DOTALL fand das Muster ihn nicht, das Audit schwieg und der Schreiber reparierte
-# ihn auch nicht. Zusaetzlich bricht der Inhalt an einem oeffnenden <span ab, damit ein
-# fehlendes </span> nicht den NAECHSTEN Chip mitfrisst -- dann gibt es gar keinen Treffer,
-# und genau das meldet der else-Zweig im Audit.
-CHIP_REST = r'</span>\s*((?:(?!</span>|<span)[\s\S])*)</span>' 
-
 
 def load_products():
     with open(os.path.join(ROOT, 'assets', 'data', 'products.json'), encoding='utf-8') as f:
@@ -87,23 +69,6 @@ def spec(p, key):
     return None
 
 
-
-def karten_bloecke(html):
-    """Alle Produktkarten als (slug, start, ende) ab dem oeffnenden <article>.
-
-    Wichtig: NICHT ab data-product scannen. In 29 Karten steht das Attribut erst
-    im Kauf-Button, also hinter Claim und Preis; ein Scan ab dort laesst genau die
-    Felder aus, die gesynct werden sollen.
-    """
-    out = []
-    for m in re.finditer(r'<article class="pcard[^"]*"', html):
-        ende = html.find('</article>', m.end())
-        if ende == -1:
-            continue
-        dm = re.search(r'data-product="([^"]+)"', html[m.start():ende])
-        if dm:
-            out.append((dm.group(1), m.start(), ende))
-    return out
 
 def sync_detail_label(html):
     """B9: Die Beschriftung des Detail-Knopfs gegen sein ZIEL setzen.
@@ -137,59 +102,13 @@ def sync_detail_label(html):
 
 
 def sync_cards(html, products):
-    """Preis und ALLE Spec-Chips jeder Produktkarte gegen products.json setzen.
+    """Jede Produktkarte der Seite auf den Stand der Vorlage bringen (produktkarte.py).
 
-    Frueher wurde nur der Bewertungs-Chip gezogen. Am 30.09. blieben dadurch
-    `Verb. Bluetooth`-Chips beim 8BitDo 2C stehen, obwohl der Claim daneben schon
-    "kabelgebunden" sagte: die Karte widersprach sich selbst.
+    Bis zum 23.12.2026 zog diese Funktion einzelne Felder nach: Preis, Badge, Satz und die Merkmale, die schon dastanden.
+    Was fehlte, blieb weg, und jede Seite hatte ihre eigene Karte. Jetzt baut die Vorlage die ganze Karte neu.
     """
-    hits = 0
-    by = {p['slug']: p for p in products}
-    for slug, start, end in reversed(karten_bloecke(html)):
-        p = by.get(slug)
-        if p:
-            block = html[start:end]
-            neu = block
-            # Preis in der price-row
-            neu = re.sub(r'(<span class="price">)[^<]*',
-                         lambda mm: mm.group(1) + p['price'], neu)
-            # Verfuegbarkeits-Badge (§A5, 06.10.2026). Es stand als Literal "Verfügbar"
-            # in der Karte, und auf fuenf handgepflegten Seiten blieb es nach dem
-            # Vollabgleich fuer drei nicht kaufbare Produkte stehen (Backbone Pro,
-            # X3 Pro, Toaluea). Die Generatoren lesen `stock` seitdem; die handgepflegten
-            # Karten brauchen diesen Schreiber, sonst ist das Gate daneben Handarbeit.
-            # Geschrieben wird Klasse UND Text zusammen: Eine gruene Klasse an
-            # "Nicht verfügbar" sagt mit der Farbe das Gegenteil des Textes.
-            neu = re.sub(r'<span class="(?:in-stock|out-stock|used-stock)">[^<]*</span>',
-                         f'<span class="{stock_klasse(p)}">{esc(stock_label(p))}</span>',
-                         neu)
-            # Claim (B2, 30.09.): Die Karten-Beschreibung folgt products.json. Sieben
-            # Produkte hatten gar keinen Claim, ihre Karten zeigten keine Beschreibung.
-            if p.get('claim'):
-                if '<p class="pcard-claim">' in neu:
-                    neu = re.sub(r'(<p class="pcard-claim">)[^<]*(</p>)',
-                                 lambda mm: mm.group(1) + esc(p['claim']) + mm.group(2), neu)
-                else:
-                    # Element fehlt ganz: hinter dem Produktnamen einsetzen. Betraf am
-                    # 30.09. sieben Karten, die dadurch voellig ohne Beschreibung dastanden.
-                    neu = re.sub(r'(</h[23]>)',
-                                 lambda mm: mm.group(1) + f'\n          <p class="pcard-claim">{esc(p["claim"])}</p>',
-                                 neu, count=1)
-            # Alle Spec-Chips. Das \s* gehoert NICHT in die Gruppe, sonst steht am
-            # Ende ein doppeltes Leerzeichen und der Lauf "aendert" korrekte Karten.
-            for k, v in p.get('specs', []):
-                # ESCAPT schreiben, genau wie das Audit weiter unten gegen esc(v) prueft.
-                # Roh geschrieben stand "Tablet/iPad <10mm" im Markup, das Audit erwartete
-                # "&lt;10mm" und wurde nach einem Schreiblauf rot. Schlimmer: das Muster
-                # [^<]* endete am eingeschleusten "<", der Rest blieb stehen und der Wert
-                # wurde beim naechsten Lauf erneut davorgesetzt ("&lt;10mm&lt;10mm...").
-                neu = re.sub(r'(<span class="k">' + re.escape(k) + r')' + CHIP_REST,
-                             lambda mm, v=v: mm.group(1) + '</span> ' + esc(v) + '</span>', neu)
-            if neu != block:
-                html = html[:start] + neu + html[end:]
-                hits += 1
-    return html, hits
-
+    html, geaendert = produktkarte.nachziehen(html, {p['slug']: p for p in products})
+    return html, len(geaendert)
 
 
 def sync_leads(html, products, path_rel):
@@ -433,12 +352,6 @@ def audit_vergleich(fehler):
                               f'guenstiger ist aber {paar[guenstiger]["slug"]} '
                               f'({preise[guenstiger]} statt {preise[markiert]} Euro)')
 
-# Chips, die kein Feld in `specs` haben und haben duerfen. "Plattform" fasst worksOn zusammen, das prueft
-# verify.py. "Gewicht" ist die ausgeschriebene Form von "Gew.".
-CHIP_FREI = {'Plattform'}
-CHIP_ALIAS = {'Gewicht': 'Gew.'}
-
-
 def audit(products, mit_text=True):
     """§A1-Audit ueber das ganze Repo: Karten, Schema-Werte und Hub-Zugehoerigkeit
     gegen products.json. Findet, was zwischen den Generator-Markern NICHT geprueft
@@ -458,68 +371,17 @@ def audit(products, mit_text=True):
         html = open(path, encoding='utf-8').read()
 
         # 1. Karten: Preis und Spec-Chips
-        for slug, start, end in karten_bloecke(html):
-            p = by.get(slug)
-            if p is None:
-                # Verwaiste Karte: Der Slug existiert in products.json nicht. Solche
-                # Karten wurden am 30.09. von Sync UND Audit uebersprungen und trugen
-                # noch Claims und Preise von vor Monaten.
-                fehler.append(f'{rel}: Karte "{slug}" hat keinen Eintrag in products.json')
-            if p:
-                block = html[start:end]
-                pm = re.search(r'<span class="price">([^<]*)', block)
-                if pm and pm.group(1).strip() != p['price']:
-                    fehler.append(f'{rel}: Karte {slug} zeigt Preis "{pm.group(1).strip()}", products.json sagt "{p["price"]}"')
-                cl = re.search(r'<p class="pcard-claim">([^<]*)</p>', block)
-                if cl and p.get('claim') and cl.group(1).strip() != esc(p['claim']):
-                    fehler.append(f'{rel}: Karte {slug} zeigt einen anderen Claim als products.json')
-                for k, v in p.get('specs', []):
-                    # DIESELBE Reichweite wie der Schreiber oben. Vorher endete das Audit am
-                    # ersten "<", waehrend der Schreiber ueber Fremdtags hinweggreift:
-                    # sichtbarer Zusatztext in einem Chip war damit fuer alle drei Gates
-                    # unsichtbar UND wurde vom naechsten Sync-Lauf stumm geloescht.
-                    # Gegen die ESCAPTE Fassung vergleichen, wie eine Zeile hoeher beim Claim:
-                    # products.json haelt Klartext ("Tablet/iPad <10mm"), im HTML steht
-                    # zwangslaeufig "&lt;10mm".
-                    cm = re.search(r'<span class="k">' + re.escape(k) + CHIP_REST, block)
-                    if cm:
-                        # ROH vergleichen, nicht tag-normalisiert. Das Audit strich Tags
-                        # vorher weg und verglich nur den Text — ein <strong> im Chip war
-                        # damit unsichtbar, waehrend der Schreiber den ganzen Bereich
-                        # ersetzt und es ersatzlos loescht. Also wieder "Audit gruen,
-                        # Schreiber loescht still", die Fehlerklasse, die der Kommentar
-                        # oben als behoben beschreibt. Schreiber und Audit teilen sich
-                        # jetzt nicht nur das Muster, sondern auch die Vergleichsregel.
-                        ist = cm.group(1).strip()
-                        if ist != esc(v):
-                            fehler.append(f'{rel}: Karte {slug} zeigt {k} "{ist}", '
-                                          f'products.json sagt "{esc(v)}"')
-                    elif re.search(r'<span class="k">' + re.escape(k) + r'</span>', block):
-                        # Label steht da, der Chip laesst sich aber nicht abgrenzen --
-                        # typischerweise fehlt das schliessende </span>. Vorher lief dieser
-                        # Fall stumm durch, waehrend der Schreiber den naechsten Chip
-                        # mitfrass. Heute 0x im Repo.
-                        fehler.append(f'{rel}: Karte {slug} hat das Label {k}, der Chip '
-                                      f'laesst sich aber nicht abgrenzen — entweder fehlt '
-                                      f'das schliessende </span> oder im Chip steht ein '
-                                      f'verschachteltes <span>. Beides muss von Hand '
-                                      f'aufgeloest werden, der Sync kann es nicht '
-                                      f'reparieren; der Wert bleibt ungeprueft')
-
-                # Umgekehrt: Jeder Chip braucht sein Merkmal in products.json. Sync und Audit gehen die
-                # Specs des PRODUKTS durch, ein Chip mit fremdem Merkmal kam deshalb in beiden nicht
-                # vor. Am 22.12.2026 blieb so "Kompatibel iOS/Android 3–12mm" auf der Karte stehen,
-                # nachdem das Feld im Datenkern "Für" hiess.
-                eigene = {str(k) for k, _v in p.get('specs', [])}
-                for cm in re.finditer(r'<span class="k">([^<]*)</span>([^<]*)', block):
-                    k, wert = _html.unescape(cm.group(1)).strip(), _html.unescape(cm.group(2)).strip()
-                    if k in eigene or k in CHIP_FREI:
-                        continue
-                    feld = CHIP_ALIAS.get(k)
-                    if feld and str(spec(p, feld)).strip() == wert:
-                        continue
-                    fehler.append(f'{rel}: Karte {slug} zeigt {k} "{wert}", in products.json gibt es dieses '
-                                  f'Merkmal {"mit einem anderen Wert" if feld else "nicht"}')
+        for slug, _a, _e, markup in produktkarte.karten(html):
+            if slug not in by:
+                if slug:
+                    fehler.append(f'{rel}: Karte "{slug}" hat keinen Eintrag in products.json')
+                continue
+            # Zeichenvergleich gegen die Vorlage: Preis, Satz, Merkmale, Sterne, Foto, Warnung und Knopf in einem.
+            ist, soll = (produktkarte.glatt(x) for x in (markup, produktkarte.soll(by[slug], markup)))
+            if ist != soll:
+                i = next((n for n, (x, y) in enumerate(zip(ist, soll)) if x != y), min(len(ist), len(soll)))
+                fehler.append(f'{rel}: Karte {slug} weicht von scripts/produktkarte.py ab. Dort: "…{soll[max(0, i - 30):i + 60]}", '
+                              f'auf der Seite: "…{ist[max(0, i - 30):i + 60]}"')
 
         # 2. Schema-Werte auf Produkt-/Review-Seiten
         for sm in re.finditer(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', html, re.S):
@@ -751,7 +613,7 @@ def sync_maschinenwerte(html, products):
 
 
 def sync_cta_verfuegbar(rel, html, products):
-    """Die Verfuegbarkeits-Zeile der Kaufleiste gegen den Datenkern setzen.
+    """Die Verfuegbarkeits-Zeile der Kaufleiste und den Knopf darunter gegen den Datenkern setzen.
 
     `gen_pages.py` rendert sie seit dem 06.10.2026 aus `stock`; die 13 handgepflegten
     Review-Seiten tragen sie als Literal. Ohne diesen Schreiber waere das Gate daneben
@@ -772,6 +634,10 @@ def sync_cta_verfuegbar(rel, html, products):
         # "sagt die Wahrheit": Die Leiste nennt Preis und Kauf-Knopf, nur die Lage nicht.
         neu_html = re.sub(r'(<div class="cta-price">[^<]*</div>\n(\s*))',
                           lambda m: m.group(1) + zeile + '\n' + m.group(2), html, count=1)
+    # Der Knopf darunter: „Kaufen" nur, wenn es das Modell gibt und wir es empfehlen. „Preis auf Amazon prüfen" bleibt, das
+    # fordert niemanden zum Kauf auf.
+    neu_html = re.sub(rf'(<a class="btn btn-primary"[^>]*data-asin="{re.escape(p["asin"])}"[^>]*>)(?:Kaufen|Zu Amazon) →(</a>)',
+                      lambda m: m.group(1) + produktkarte.knopf(p) + m.group(2), neu_html)
     return (neu_html, 1) if neu_html != html else (html, 0)
 
 

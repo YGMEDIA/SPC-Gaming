@@ -154,6 +154,23 @@ def kompat(p):
     return (ja, nein, hinweis)
 
 
+_KURZ = {'Android-Smartphones': 'Android', 'Android-Smartphones mit USB-C': 'Android', 'iPhone': 'iPhone',
+         'iPhone ab 15 (USB-C)': 'iPhone ab 15', 'iPhone bis 14 (Lightning)': 'iPhone bis 14',
+         'kleine Tablets (iPad-mini-Klasse)': 'kleine Tablets'}
+
+
+def laeuft_mit(p):
+    """Die Zeile "Läuft mit" auf der Produktkarte ("iPhone ab 15, Android"), oder '' bei Zubehoer.
+
+    Sie kommt aus kompat(), damit Karte und Produktseite nicht zwei Antworten geben. Eine Formulierung, die _KURZ nicht
+    kennt, bricht ab: Sonst fiele auf der Karte still ein Geraet weg.
+    """
+    if p.get('type') != 'controller' or not kompat(p):
+        return ''
+    kurz = [_KURZ[x] for x in kompat(p)[0]]
+    return ', '.join(sorted(kurz, key=lambda x: (not x.startswith('iPhone'), x != 'Android')))
+
+
 MASS_HINWEIS = ('Miss die lange Seite deines Geräts, und zwar mit Hülle, falls sie beim Spielen '
                 'dranbleiben soll.')
 

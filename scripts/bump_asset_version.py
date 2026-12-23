@@ -7,9 +7,8 @@ Versionsparameter behalten wiederkehrende Besucher eine alte Fassung, bis ihr Ca
 ablaeuft - bei rechtlich relevanten Texten ist das nicht hinnehmbar.
 
 Ab 30.09.2026 gilt das fuer JEDES Asset, nicht nur main.js: style.css bestimmt, ob die
-Pflichtangaben ueberhaupt lesbar sind, und finder.js / hub-render.js / produkte.js
-rendern Preise und Produktkarten. Eine veraltete Fassung davon zeigt alte Preise, also
-genau den Fehler, gegen den das ganze products.json-Gate gebaut ist.
+Pflichtangaben ueberhaupt lesbar sind, und finder.js / produkte.js entscheiden, welche
+Produktkarten jemand sieht.
 
 Nach jeder Aenderung an einem Asset einmal laufen lassen; verify.py prueft es.
 """
@@ -24,7 +23,7 @@ os.chdir(ROOT)
 
 # Jede Datei, die eine Seite ueber <link> oder <script> nachlaedt.
 ASSETS = ['assets/css/style.css', 'assets/js/main.js', 'assets/js/finder.js',
-          'assets/js/hub-render.js', 'assets/js/produkte.js']
+          'assets/js/produkte.js']
 # Auch die Generatoren tragen die Pfade als Literal, sonst schreibt der naechste Lauf
 # die alte Version zurueck.
 ZIELE = sorted(glob.glob('**/index.html', recursive=True)) + \

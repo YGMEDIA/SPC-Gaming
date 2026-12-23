@@ -54,7 +54,7 @@ UEBERUNS = 'ueber-uns/index.html'
 METHODE = 'redaktion/index.html'
 # §A5-Verfuegbarkeit (06.10.2026) und die Black-Friday-Schwellen-Matrix.
 BF = 'black-friday/index.html'
-HUBRENDER = 'assets/js/hub-render.js'
+PRODUKTE_JS = 'assets/js/produkte.js'
 PRODUKTJSON = 'assets/data/products.json'
 # Ein Produkt, dessen Verfuegbarkeit NICHT 'ja' ist -- die Karte muss das sagen.
 GEN_KARTE = 'produkte/index.html'
@@ -111,6 +111,8 @@ def _satz(h, text):
 
 
 FAELLE = [
+    # Ist schon die unveraenderte Kopie rot, sagt kein anderer Fall etwas aus
+    ('LEGITIM Nullprobe: unveraenderte Kopie', REVIEW, lambda h: h, 'GRUEN'),
     # ---- Defekte: MUESSEN rot werden -------------------------------------------------
     ('Rueckweg-Block von einer Review-Seite entfernt', REVIEW, _block_weg, 'ROT'),
     ('Rueckweg-Block von einem Datenblatt entfernt', DATENBLATT, _block_weg, 'ROT'),
@@ -143,10 +145,10 @@ FAELLE = [
     # Absatz macht dort dessen eigenes --check rot. Der Fall waere aus dem falschen Grund
     # rot geworden und haette ueber die Zuordnungsregel nichts bewiesen.
     ('Fliesstext-Erwaehnung erzeugt keine Zuordnung', 'zubehoer/trigger/index.html',
-     lambda h: h.replace('</main>',
+     lambda h: h.replace('<!-- ZUB-EXT:START',
                          '<p>Wer kuehlen will, nimmt den '
                          '<a href="/produkte/magnet-peltier-cooler/">Peltier-Kuehler</a>.'
-                         '</p></main>', 1), 'GRUEN'),
+                         '</p>\n<!-- ZUB-EXT:START', 1), 'GRUEN'),
     ('Karte verlinkt "Mehr erfahren" auf die eigene Seite', HUB,
      lambda h: h.replace('<a href="/controller/universal/gamesir-g8-galileo-review/" '
                          'class="btn-detail">',
@@ -165,8 +167,8 @@ FAELLE = [
                          '<!-- Reihenfolge: Inhalt, dann <aside -->\n'
                          '<!-- HUBLINKS:START -->', 1), 'GRUEN'),
     ('Hub-Prosa nennt das Wort "noindex"', 'zubehoer/trigger/index.html',
-     lambda h: h.replace('</main>',
-                         '<p>Altmodelle stehen bei uns auf noindex.</p></main>', 1),
+     lambda h: h.replace('<!-- ZUB-EXT:START',
+                         '<p>Altmodelle stehen bei uns auf noindex.</p>\n<!-- ZUB-EXT:START', 1),
      'GRUEN'),
 
     # --- B8: Sternzahl und Bewertungszahl sind zwei Signale -----------------------------
@@ -206,8 +208,8 @@ FAELLE = [
      'ROT'),
     ('LEGITIM Anzahl mit <strong> hervorgehoben', REDAKTION,
      lambda h: re.sub(r'(<div class="rb-count">)(.*?)(</div>)',
-                      lambda m: m.group(1) + m.group(2).replace(
-                          '1.953', '<strong>1.953</strong>') + m.group(3),
+                      lambda m: m.group(1) + re.sub(
+                          r'(\d[\d.]*)', r'<strong>\1</strong>', m.group(2), count=1) + m.group(3),
                       h, count=1, flags=re.S), 'GRUEN'),
     ('LEGITIM Badge in einem HTML-Kommentar', REDAKTION,
      lambda h: h.replace('</main>', '<!-- <div class="rating-badge">'
@@ -232,11 +234,16 @@ FAELLE = [
      lambda h: h.replace('>Zum Kurzcheck</a>', '>Mehr erfahren</a>', 1), 'ROT'),
     ('Datenblatt-Karte behauptet "Zum Test"', 'controller/ios/index.html',
      lambda h: h.replace('>Zum Kurzcheck</a>', '>Zum Test</a>', 1), 'ROT'),
-    ('JS-Fassung der Regel weicht ab', 'assets/js/finder.js',
-     lambda j: j.replace("const LABEL_TEST = 'Zum Test';",
-                         "const LABEL_TEST = 'Mehr erfahren';", 1), 'ROT_NACH_BUMP'),
-    ('JS verdrahtet die Beschriftung wieder fest', 'assets/js/hub-render.js',
-     lambda j: j.replace('${esc(detailLabel(p.detail))}', 'Mehr erfahren', 1),
+    # Seit dem 23.12.2026 baut nur produktkarte.py Karten (D6). Ein Skript, das es wieder tut, faellt auf.
+    ('Skript baut wieder selbst eine Karte (Knoepfe)', 'assets/js/finder.js',
+     lambda j: j.replace("    show('result');\n    if (window.SPCEnhance)",
+                         "    grid.innerHTML += '<article class=\"pcard\"><div class=\"pcard-foot\">"
+                         "<a class=\"btn-detail\" href=\"/\">Mehr erfahren</a></div></article>';\n"
+                         "    show('result');\n    if (window.SPCEnhance)", 1), 'ROT_NACH_BUMP'),
+    ('Skript baut wieder selbst eine Karte (Merkmale)', PRODUKTE_JS,
+     lambda j: j.replace("      grid.appendChild(k.el);\n",
+                         "      grid.appendChild(k.el);\n"
+                         "      k.el.insertAdjacentHTML('beforeend', '<span class=\"spec-tag\">Neu</span>');\n", 1),
      'ROT_NACH_BUMP'),
     ('main.js benennt den Knopf wieder um', 'assets/js/main.js',
      lambda j: j.replace('        card.classList.add',
@@ -328,7 +335,7 @@ FAELLE = [
      lambda h: re.sub(r'<!-- POSITION:START -->.*?<!-- POSITION:END -->\n?', '', h,
                       flags=re.S), 'ROT'),
     ('abgeleitete Zahl im B11-Block verfaelscht', START,
-     lambda h: h.replace('Auf 33 unserer 42', 'Auf 44 unserer 42', 1), 'ROT'),
+     lambda h: re.sub(r'Auf \d+ unserer 42 Produktseiten steht', 'Auf 11 unserer 42 Produktseiten steht', h, count=1), 'ROT'),
     # Teilstring-Falle mit eigener Pointe: "42" steht zweimal im Abschnitt. Die
     # Anwesenheitspruefung allein bleibt gruen, weil das zweite stehen bleibt -- erst das
     # Drift-Gate (keine ungedeckte Zahl) macht die Form rot.
@@ -341,7 +348,7 @@ FAELLE = [
      lambda h: h.replace('oder sie suchen ein Video dazu', 'oder sie suchen etwas dazu', 1)
                 .replace('Und statt eines Videos:', 'Und ausserdem:', 1), 'ROT'),
     ('Lesezeit-Spanne im B11-Block verfaelscht', START,
-     lambda h: h.replace('liest du in 1 bis 2 Minuten', 'liest du in 1 bis 5 Minuten', 1),
+     lambda h: re.sub(r'liest du in (\d+) bis \d+ Minuten', r'liest du in \1 bis 9 Minuten', h, count=1),
      'ROT'),
     ('B11-END-Marker entfernt', UEBERUNS,
      lambda h: h.replace('<!-- POSITION:END -->', '', 1), 'ROT'),
@@ -484,9 +491,7 @@ FAELLE = [
      lambda h: h.replace(_hall_satz(h)[0],
                          f'Etliche der {_hall_satz(h)[2]} Controller', 1), 'ROT'),
     ('LEGITIM Satz daneben ergaenzt', 'blog/hall-effect-erklaert/index.html',
-     lambda h: h.replace('Drei davon stehen hier mit Preis und Einordnung.',
-                         'Drei davon stehen hier mit Preis und Einordnung. Nachtrag: '
-                         'Stand geprueft.', 1), 'GRUEN'),
+     lambda h: h.replace('</h2>', '</h2>\n<p>Nachtrag: Stand geprueft.</p>', 1), 'GRUEN'),
     ('Zahl im Mini-Gamepad-Einstieg verfaelscht', 'controller/mini-gamepad/index.html',
      lambda h: h.replace('Ein Mini-Gamepad führen wir', 'Drei Mini-Gamepads führen wir',
                          1), 'ROT'),
@@ -502,15 +507,10 @@ FAELLE = [
     # Aus der Aufarbeitung der 14 ungedeckten Spec-Chips: Zwei davon waren wahr, standen
     # aber in keinem specs-Eintrag und wurden deshalb von nichts geprueft.
     ('Plattform-Chip laesst eine Plattform aus', 'controller/index.html',
-     lambda h: h.replace('<span class="k">Plattform</span> iOS+Android',
-                         '<span class="k">Plattform</span> nur iOS', 1), 'ROT'),
-    ('LEGITIM Plattform-Chip anders formuliert', 'controller/index.html',
-     lambda h: h.replace('<span class="k">Plattform</span> iOS+Android',
-                         '<span class="k">Plattform</span> iPhone und Android', 1),
-     'GRUEN'),
+     lambda h: h.replace('<span class="k">Läuft mit</span> iPhone ab 15, Android<',
+                         '<span class="k">Läuft mit</span> iPhone ab 15<', 1), 'ROT'),
 
     # ---- Legitim: MUSS gruen bleiben --------------------------------------------------
-    ('LEGITIM unveraendert', REVIEW, lambda h: h, 'GRUEN'),
     # Die Beschriftung kommt aus der <h1> der Zielseite. Sie steht dort NICHT als
     # zusammenhaengender Text ("<span class=\"hl\">GameSir</span> Controller 2026"),
     # deshalb wird im h1-Bereich ersetzt und nicht per Literal -- meine erste Fassung traf
@@ -548,16 +548,13 @@ FAELLE = [
      'produkte/hellcool-controller/index.html',
      lambda h: h.replace('"availability": "https://schema.org/OutOfStock"',
                          '"availability": "https://schema.org/InStock"'), 'ROT'),
-    ('JS-Label weicht von produktdaten.py ab', HUBRENDER,
-     lambda j: j.replace("nein: 'Nicht verfügbar'", "nein: 'Nicht lieferbar'"),
-     'ROT_NACH_BUMP'),
-    ('JS-Klasse weicht von produktdaten.py ab', HUBRENDER,
-     lambda j: j.replace("nein: 'out-stock'", "nein: 'in-stock'"), 'ROT_NACH_BUMP'),
-    ('JS-Renderer fuehrt die Verfuegbarkeits-Tabelle gar nicht', HUBRENDER,
-     lambda j: '\n'.join(z for z in j.split('\n')
-                         if 'STOCK_LABEL' not in z and 'STOCK_KLASSE' not in z)
-               .replace('${stockHTML(p)}', '<span class="in-stock">Verfügbar</span>'),
-     'ROT_NACH_BUMP'),
+    ('Kaufknopf an einem nicht lieferbaren Modell', GEN_KARTE,
+     lambda h: re.sub(r'(data-product="backbone-pro" href="#">)Zu Amazon', r'\1Kaufen →', h, count=1), 'ROT'),
+    ('Warnung unter 3,8 Sternen von der Karte genommen', GEN_KARTE,
+     lambda h: h.replace('<span class="pcard-badge badge-keine">Keine Empfehlung</span>', '', 1), 'ROT'),
+    ('Foto einer Karte wieder nur per Skript', GEN_KARTE,
+     lambda h: re.sub(r'<div class="pcard-img"><img class="karten-foto" src="([^"]*)"[^>]*>',
+                      r'<div class="pcard-img" data-img="\1">', h, count=1), 'ROT'),
     # Die Einrueckung ist die von json.dump(indent=2) in einer Liste von Objekten:
     # vier Leerzeichen. Mit zwei griff die Mutation nicht, und der Fall haette
     # "Mutation hat nichts geaendert" gemeldet statt etwas zu beweisen.
@@ -602,7 +599,7 @@ FAELLE = [
     # statt die Verneinungs-Ausnahme. Genau so war meine erste Fassung falsch.
     ('LEGITIM Verneinung im Hall-Satz, Quelle geaendert (kein Fehlalarm)',
      'scripts/gen_content.py',
-     lambda h: h.replace('(kein Hall-Effect)', '(ohne Hall-Effect)'), 'GRUEN_NACH_SYNC'),
+     lambda h: h.replace('"Hall-Effect-Sticks nennt das Listing nicht"', '"Laut Listing ohne Hall-Effect-Sticks"'), 'GRUEN_NACH_SYNC'),
     ('LEGITIM Redirect-Stub verlinkt zusaetzlich auf eine Seite', 'ratgeber/index.html',
      lambda h: h.replace('</body>',
                          '<p><a href="/produkte/mocute-050/">Mocute 050</a></p></body>', 1),
@@ -631,7 +628,7 @@ def main():
         for etikett, datei, mutation, soll in FAELLE:
             arbeit = os.path.join(rumpf, re.sub(r'\W+', '_', etikett)[:40])
             shutil.copytree(ROOT, arbeit,
-                            ignore=shutil.ignore_patterns('.git', 'node_modules', 'brain',
+                            ignore=shutil.ignore_patterns('.git', 'node_modules',
                                                       'SPC-Gaming-Visuals',
                                                           '__pycache__'))
             pfad = os.path.join(arbeit, datei)
@@ -646,7 +643,7 @@ def main():
             # Eine Mutation, die nicht greift, prueft NICHTS -- und sah bisher aus wie ein
             # bestandener Fall. Dieselbe Falle wie bei den Finder-Proben (R17) und, eine
             # Runde spaeter, bei der Bestenlisten-Batterie.
-            if nachher == vorher and soll != 'GRUEN':
+            if nachher == vorher and 'Nullprobe' not in etikett:
                 print(f'>>> {etikett}: Mutation hat nicht gegriffen (Datei unveraendert)')
                 ungegriffen += 1
                 shutil.rmtree(arbeit, ignore_errors=True)
@@ -699,7 +696,7 @@ def main():
                 # Kachelzahlen der Startseite ("iPhone Controller: 24 Modelle"), und ein
                 # Fall, der an einem NICHT nachgezogenen Nachbarn rot wird, prueft nicht
                 # das, wofuer er geschrieben ist.
-                for s in ('sync_new_products.py', 'sync_product_values.py', 'gen_hubs.py',
+                for s in ('sync_product_values.py', 'gen_hubs.py',
                           'gen_pages.py', 'gen_brand_sections.py', 'gen_bestenliste.py',
                           'gen_preisfrage.py', 'gen_longtail.py', 'sync_kompat.py',
                           'sync_lesezeit.py', 'sync_hublinks.py', 'sync_guenstiger.py', 'bump_asset_version.py'):
@@ -710,6 +707,9 @@ def main():
 
             art, wie = lauf(arbeit)
             ok = (art == erwartet)
+            if not ok and 'Nullprobe' in etikett:
+                print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
+                return 1
             if not ok:
                 falsch += 1
             if not kurz or not ok:

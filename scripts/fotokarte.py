@@ -4,12 +4,12 @@
 
 Drei Stellen zeigen Produkte klein: die Duell-Karten (duelle.py), der Kopf der Duell-Seiten
 (gen_vergleich.py) und "Aehnliche Modelle" (aehnliche.py). Alle drei nehmen Foto und Werte
-von hier.
+von hier. Die grosse Karte (produktkarte.py) nimmt das Foto von hier.
 
 WARUM DAS FOTO FEST IM HTML STEHT
-  Die grossen Produktkarten setzen ihr Foto erst per JavaScript ein (main.js, `data-img`).
-  Ohne JavaScript steht dort ein Zeichen. Die kleinen Karten tragen das Foto von Anfang an im
-  HTML (§A2): Es ist da, wenn kein Skript laeuft, und eine Suchmaschine liest es mit der Seite.
+  Bis zum 23.12.2026 setzte main.js die Fotos der grossen Karten erst im Browser ein. Heute traegt
+  jede Karte ihr Foto im HTML (§A2): Es ist da, wenn kein Skript laeuft, und eine Suchmaschine
+  liest es mit der Seite.
 
 WARUM DAS ZEICHEN DAHINTER STEHT
   `<img>` zuerst, das Zeichen danach. style.css versteckt das Zeichen, solange ein Foto davor

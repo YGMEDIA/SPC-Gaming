@@ -20,7 +20,7 @@ Hinweis: Die zugehörigen Karten/Detailseiten wurden am 08.–11.07. mit Bestand
 - **Preis-Welle = Rating-Welle.** Nie nur Preise prüfen: Bewertungen hängen an denselben Trägerstellen UND lösen §A6-Konsequenzen aus (Warnpflicht unter 3,8). Am 21.07. waren 42 von 42 Rating-Angaben veraltet, während die Preise dreimal gesynct worden waren.
 - **Keine geschätzten Counts mehr** ("900+", "1.200+"). Sie altern schlecht und lagen durchweg zu hoch. Exakte Zahlen sind über den Chrome-Belegweg beschaffbar.
 - **Beschaffung (Standard):** alle ASINs über Yasins Chrome, Preis aus `#corePrice_feature_div`, Rating aus `#acrPopover[title]`, Anzahl aus `#acrCustomerReviewText`; ASIN-Schlüssel aus der URL, nicht aus `#ASIN`. Rohdaten nach `03-research/raw/amazon/JJJJ-MM-TT-*.md`.
-- **Sync-Reihenfolge:** products.json → `gen_pages.py --regen` → `sync_new_products.py --refresh` (Karten, Zähler, ItemList) → Hand-Seiten → Gegen-Audit.
+- **Sync-Reihenfolge:** products.json → `gen_pages.py --regen` → `gen_hubs.py` (Übersichten und `/produkte/`: Karten, Zähler, ItemList) → `sync_product_values.py` (Karten auf allen anderen Seiten) → Hand-Seiten → Gegen-Audit.
 - **NIE an generierten Seiten von Hand korrigieren** (Generator-Drift): Quelle ist `gen_content.py` bzw. `products.json`, sonst wirft der nächste Generator-Lauf alles zurück.
 - **Immer unabhängiges Gegen-Audit** nach Massen-Syncs: Am 21.07. übersahen die Bereichs-Läufe 62 Stellen und schleppten einen neuen Fehler ein (fremder Preis in einer Karte).
 - **Varianten-Listings prüfen:** Bewertungszahlen können die ganze Varianten-Familie meinen (Backbone One PS: 16.951 statt produktgenau) und Listings ohne Preis sind ein Auslistungs-Signal.

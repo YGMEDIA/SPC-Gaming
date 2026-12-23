@@ -410,11 +410,6 @@ ul, ol { list-style: none; }
 }
 .pcard.featured { border-color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue), var(--shadow-md); }
 .pcard-clickable { cursor: pointer; }
-.pcard-clickable:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-  border-color: var(--blue);
-}
 .pcard-clickable .pcard-name { transition: color .15s; }
 .pcard-clickable:hover .pcard-name { color: var(--blue); }
 /* Large product image on review detail pages (inside .cta-box) */
@@ -444,16 +439,8 @@ ul, ol { list-style: none; }
   transition: transform .3s;
 }
 .pcard:hover .product-icon { transform: scale(1.08) translateY(-3px); }
-.pcard-img .pcard-photo {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  transition: transform .3s;
-}
-.pcard:hover .pcard-photo { transform: scale(1.06) translateY(-2px); }
+.pcard-img .karten-zeichen { font-size: 62px; filter: drop-shadow(0 8px 16px rgba(16,32,47,.14)); }
+.pcard:hover .karten-foto { transform: scale(1.06) translateY(-2px); }
 .pcard-badge {
   position: absolute;
   top: 12px;
@@ -464,20 +451,31 @@ ul, ol { list-style: none; }
   letter-spacing: .04em;
   padding: 4px 9px;
   border-radius: 7px;
+  background: var(--surface);
+  color: var(--navy);
   box-shadow: var(--shadow-sm);
 }
 .badge-top { background: var(--blue); color: #fff; }
 .badge-budget { background: #f59e0b; color: var(--navy); }
 .badge-new { background: var(--good); color: #fff; }
+.badge-keine { background: var(--amber-bg); color: var(--amber); }
 .pcard-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
 .pcard-brand { font-size: 11px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; margin-bottom: 3px; }
 .pcard-name { font-weight: 800; font-size: 17px; line-height: 1.22; }
 .pcard-claim { color: var(--ink-soft); font-size: 13px; margin-top: 7px; line-height: 1.5; }
-/* Die nachrechenbare Zeile auf den Bestenlisten (B6): Bewertung mit Anzahl, Plattformen,
-   Stick-Technik. Steht bewusst dichter und dunkler als der Claim, weil der Leser an ihr
-   die Reihenfolge nachprueft. Vorher stand auf diesen Seiten keine einzige Bewertung. */
-.pcard-fakten { color: var(--ink); font-size: 12px; margin-top: 8px; line-height: 1.45; }
-.pcard-fakten strong { color: var(--navy); }
+/* Sterne mit der Zahl der Bewertungen, auf jeder Karte (produktkarte.py). Die Zahl steht als Text daneben, die fuenf
+   Sterne sind bis --s gefuellt. */
+.pcard-sterne { color: var(--ink-soft); font-size: 13px; line-height: 1.4; margin-top: 6px; }
+.pcard-sterne strong { color: var(--ink); }
+.pcard-sterne > span:last-child { white-space: nowrap; }
+.sterne { display: inline-block; margin-right: 6px; font-size: 15px; line-height: 1; vertical-align: -1px; }
+.sterne::before {
+  content: "★★★★★";
+  background: linear-gradient(90deg, #d97706 var(--s, 0%), #cdd6e2 var(--s, 0%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 /* Der Abschnitt, der die Zahl nennt, die gegen die eigene Reihenfolge spricht (B6/P-14).
    Er lief auf Default-Styling, waehrend die Faktenzeile eine Regel bekommen hat. */
 .besten-ehrlich {
@@ -916,6 +914,10 @@ ul, ol { list-style: none; }
   .wahl-kacheln > a { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 12px 14px; text-align: left; }
   .wahl-kacheln svg { grid-row: 1 / span 3; margin: 0; }
   .wahl-kacheln b { padding-top: 2px; }
+  .wahl-kacheln.klein { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wahl-kacheln.klein > a { display: flex; padding: 12px 8px 10px; text-align: center; }
+  .wahl-kacheln.klein strong { font-size: 15px; }
+  .wahl-kacheln.klein span { font-size: 13px; }
 }
 /* Die Kopfzeile klebt oben. Ohne den Abstand verschwindet die Überschrift darunter, wenn jemand auf eine Kachel tippt. */
 :where(main) h2[id] { scroll-margin-top: calc(var(--head-h) + 62px); }
@@ -1011,8 +1013,8 @@ ul, ol { list-style: none; }
 }
 .spec-tag .k { color: var(--ink-dim); font-weight: 500; }
 .pcard-foot { margin-top: auto; padding-top: 14px; }
-.price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-.price { font-size: 20px; font-weight: 800; color: var(--ink); }
+.price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 10px; }
+.price { font-size: 20px; font-weight: 800; color: var(--ink); white-space: nowrap; }
 .in-stock, .out-stock, .used-stock { font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
 .in-stock, .out-stock, .used-stock { color: var(--good); }
 .in-stock::before, .out-stock::before, .used-stock::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); display: block; }
@@ -1031,8 +1033,9 @@ ul, ol { list-style: none; }
 .out-stock, .used-stock { color: var(--ink-dim); }
 .out-stock::before, .used-stock::before { background: var(--ink-dim); }
 .pcard-actions { display: flex; gap: 8px; }
+:where(.pcard-actions) > a { flex: 1 1 auto; }
 .btn-detail {
-  flex: 1;
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1066,6 +1069,38 @@ ul, ol { list-style: none; }
 }
 .btn-amazon:hover { background: var(--blue-light); }
 .btn-amazon:active { transform: scale(.97); }
+/* Es gibt das Modell gerade nicht regulaer, oder wir empfehlen es nicht: ein Weg zum Haendler, kein Kaufaufruf. */
+.btn-amazon.leise { background: var(--surface); color: var(--blue); border: 1.5px solid var(--line); }
+.btn-amazon.leise:hover { border-color: var(--blue); background: var(--blue-bg); }
+
+/* Auf dem Handy liegt die Karte quer: links das Foto, rechts Name, Sterne und Preis, darunter der Rest. Vorher war eine
+   Karte 457 px hoch, bei 26 Karten auf einer Uebersicht waren das 17.000 px. */
+@media (max-width: 560px) {
+  .pcard { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 14px; padding: 14px; overflow: visible; }
+  .pcard-img { grid-column: 1; grid-row: 1 / span 4; align-self: start; height: 112px; padding: 8px; border-radius: var(--radius); position: static; }
+  .pcard-img .product-icon, .pcard-img .karten-zeichen { font-size: 44px; }
+  .pcard-badge { top: -10px; left: 14px; }
+  .pcard-body, .pcard-foot { display: contents; }
+  .pcard-body > *, .pcard-foot > * { grid-column: 1 / -1; }
+  .pcard-body > .pcard-brand { grid-column: 2; grid-row: 1; }
+  .pcard-body > .pcard-name { grid-column: 2; grid-row: 2; }
+  .pcard-body > .pcard-sterne { grid-column: 2; grid-row: 3; }
+  .pcard-foot > .price-row { grid-column: 2; grid-row: 4; align-self: end; margin: 8px 0 0; }
+  .pcard-claim { margin-top: 12px; }
+  .pcard-foot > .pcard-actions { margin-top: 14px; }
+}
+/* Unter 360 px bleiben im Finder-Ergebnis und im aufgeklappten Rest der Uebersichten nur 82 bis 100 px neben dem Foto. Die Zahl der
+   Bewertungen bricht dort um, statt ueber den Rand der Karte zu laufen. */
+@media (max-width: 359px) {
+  .pcard-sterne > span:last-child { white-space: normal; }
+}
+
+/* Steht in einer Gruppe nur ein Modell, liegt die Karte auf breiten Schirmen quer. Sonst waeren daneben drei Spalten leer. */
+@media (min-width: 720px) {
+  .grid-auto:has(> .pcard:only-child) { grid-template-columns: minmax(0, 680px); }
+  .grid-auto > .pcard:only-child { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+  .grid-auto > .pcard:only-child > .pcard-img { height: auto; min-height: 220px; }
+}
 
 /* ---------- Category Card ---------- */
 .cat-card {
@@ -1315,6 +1350,7 @@ ul, ol { list-style: none; }
 .mt-12 { margin-top: 48px; }
 .mb-4 { margin-bottom: 16px; }
 .mb-8 { margin-bottom: 32px; }
+[hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 .divider { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
 
@@ -1604,17 +1640,49 @@ ul, ol { list-style: none; }
 .pf-empty p { margin-bottom: 20px; }
 /* Produkt-Sidebar responsive: unter 900px Filter oben, nicht sticky */
 @media (max-width: 900px) {
-  .pf-layout { grid-template-columns: 1fr; gap: 20px; }
+  .pf-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .pf-sidebar { position: static; }
   .pf-sidebar-inner { max-height: none; }
+  .pf-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .pf-chips::-webkit-scrollbar { display: none; }
+  .pf-chip { flex: none; }
 }
 @media (max-width: 640px) {
   .pf-toolbar { gap: 10px; }
 }
 
 /* Hub-Seiten: dynamische Produktzahl */
-.hub-toolbar { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 16px; }
-.hub-count { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+/* Die Controller einer Uebersicht nach Anschluss (anschluss.py): Kacheln zum Springen, darunter je Anschluss eine Gruppe. */
+.hub-wahl { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 10px 18px; padding: 12px 20px 12px 12px; background: var(--surface); border: 2px solid var(--blue); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.hub-wahl .duell-bild { --bild: 80px; margin: 0; padding: 6px; border-radius: var(--radius); background: linear-gradient(160deg, #f7fafe, #eef3f9); }
+.hub-wahl b { display: block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--blue); }
+.hub-wahl > div > a:not(.btn-amazon) { display: inline-block; font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--blue); }
+.hub-wahl > div > span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+.hub-wahl-kauf { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.hub-wahl-kauf .btn-amazon { min-width: 150px; }
+.hub-regel { margin: 14px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+.hub-regel strong { color: var(--ink); }
+.hub-gruppe { margin-top: 44px; }
+.hub-gruppe > h2 { font-size: 25px; line-height: 1.25; letter-spacing: -.01em; }
+.hub-gruppe > p { max-width: 720px; margin: 8px 0 20px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+.hub-zahl { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 999px; background: var(--blue-bg); color: var(--navy); font-size: 13px; font-weight: 700; letter-spacing: 0; vertical-align: 3px; white-space: nowrap; }
+.hub-rest { margin-top: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.hub-rest > summary { padding: 14px 44px 14px 16px; position: relative; font-size: 14px; line-height: 1.55; color: var(--ink-soft); cursor: pointer; list-style: none; }
+.hub-rest > summary::-webkit-details-marker { display: none; }
+.hub-rest > summary::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; color: var(--blue); }
+.hub-rest[open] > summary::after { content: "–"; }
+.hub-rest > summary strong { color: var(--ink); }
+.hub-rest > .grid-auto { padding: 12px 16px 16px; }
+@media (max-width: 640px) {
+  .section:has(> .container > #hubGrid) { padding-top: 24px; }
+  .hub-wahl { grid-template-columns: 76px minmax(0, 1fr); gap: 10px 14px; padding: 12px; }
+  .hub-wahl .duell-bild { --bild: 64px; }
+  .hub-wahl-kauf { grid-column: 1 / -1; }
+  .hub-wahl-kauf .btn-amazon { flex: 0 1 200px; }
+  .hub-gruppe { margin-top: 28px; }
+  .hub-gruppe > h2 { font-size: 23px; }
+  .hub-gruppe > p { margin: 6px 0 16px; }
+}
 /* Ratgebertext und Fragen unter den Produktkarten. Auf zwei Übersichten stehen sie direkt in <main> statt in einem .container
    und brauchen ihren eigenen Rand (Android und Universal, seit 23.12.2026) */
 .hub-seo, .hub-faq { max-width: 820px; margin: 48px auto 0; }
@@ -1790,6 +1858,7 @@ main > .hub-faq { margin-bottom: 64px; }
    Controller-Finder (interaktiv)
    ============================================================ */
 .finder {
+  scroll-margin-top: calc(var(--head-h) + 62px);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);

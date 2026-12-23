@@ -94,6 +94,7 @@ from guenstiger import html as guenstiger_html, block as guenstiger_block
 # der Text erst steht, wenn die Seite gebaut ist.
 from lesezeit import minuten as lesezeit_minuten
 from produktdaten import STOCK_SCHEMA, STOCK_CTA, stock   # §A5, eine Quelle fuer Karte, Schema und Kaufleiste
+from produktkarte import knopf   # §A6, dieselbe Regel wie auf der Karte
 from datenstand import MONAT as DATENSTAND_MONAT   # §A5, eine Quelle fuers ganze Repo
 
 
@@ -135,7 +136,7 @@ def a6_warnbox(prod):
         grenze = next((v for k, v in bx['specs'] if k == 'Nicht für'), '')
         if grenze:
             alt += f' Dieser Ersatz passt nicht an {esc(grenze)}.'
-    return (f'<div class="note note-warn"><strong>Eingeschränkte Empfehlung:</strong> Mit '
+    return (f'<div class="note note-warn"><strong>Keine Empfehlung:</strong> Mit '
             f'<strong>{str(r).replace(".", ",")} von 5 Sternen aus {c} Bewertungen</strong> liegt '
             f'dieses Produkt unter unserer Empfehlungsschwelle von '
             f'{str(A6_SCHWELLE).replace(".", ",")}.{alt}</div>')
@@ -344,7 +345,7 @@ def build(prod, c, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Kurzcheck & Preis">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=b858d5dc">
+  <link rel="stylesheet" href="/assets/css/style.css?v=c3795e03">
   <style>
 .review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
@@ -474,7 +475,7 @@ def build(prod, c, lesezeit):
             <div class="cta-brand">{esc(prod['brand'])}</div>
             <div class="cta-price">{esc(prod['price'] or 'Preis auf Amazon')}</div>
             <div class="cta-available {stock(prod) or 'nein'}">{STOCK_CTA[stock(prod)]}</div>
-            <a class="btn btn-primary" data-asin="{esc(prod['asin'])}" data-product="{esc(slug)}" href="#">Kaufen →</a>
+            <a class="btn btn-primary" data-asin="{esc(prod['asin'])}" data-product="{esc(slug)}" href="#">{knopf(prod)}</a>
             {cta_extra}
             <a class="btn btn-secondary" href="/produkte/">← Alle Produkte</a>
             <p class="cta-note">Affiliate-Link · Preis auf Amazon.de prüfen · keine Zusatzkosten für dich</p>
@@ -607,7 +608,7 @@ def build(prod, c, lesezeit):
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=861b6397"></script>
+<script src="/assets/js/main.js?v=9933385d"></script>
 </body></html>'''
 
 def build_fertig(prod, c):

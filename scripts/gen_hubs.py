@@ -9,7 +9,8 @@ import json, re, html
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from produktdaten import detail_label, stock_klasse, stock_label, symbol
+import anschluss
+import produktkarte
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = 'https://smartphone-controller.com'
 items = json.load(open(f'{ROOT}/assets/data/products.json'))
@@ -78,34 +79,15 @@ def entferne_block(s, name):
                    weg, s, flags=re.S)
     return s
 
-def card_html(p, featured=False, abzeichen='', felder=None):
-    """Identisches Markup wie hub-render.js/produkte.js — JS überschreibt später 1:1.
-    `abzeichen` (fertiges Markup) und `felder` (welche Merkmale statt der ersten drei) nutzen nur die
-    Zubehoer-Seiten. Dort rendert kein Skript nach."""
-    alle = p.get('specs') or []
-    zeigen = [s for s in alle if s[0] in felder] if felder else alle[:3]
-    specs = ''.join(f'<span class="spec-tag"><span class="k">{esc(s[0])}</span> {esc(s[1])}</span>'
-                    for s in zeigen)
-    # B9: Die Beschriftung sagt, was den Leser erwartet -- Test oder Datenblatt. Vorher
-    # stand hier pauschal "Mehr erfahren", auf 66 Karten, die auf einen echten Test zeigen.
-    detail = (f'<a href="{esc(p["detail"])}" class="btn-detail">'
-              f'{esc(detail_label(p["detail"]))}</a>') if p['detail'] else ''
-    img = f' data-img="{esc(p["img"])}"' if p.get('img') else ''
-    icon = symbol(p)
-    return f'''
-      <article class="pcard{' featured' if featured else ''}" data-product="{esc(p['slug'])}">
-        <div class="pcard-img">{abzeichen}<div class="product-icon">{icon}</div></div>
-        <div class="pcard-body">
-          <div class="pcard-brand">{esc(p.get('brand') or '—')}</div>
-          <h2 class="pcard-name">{esc(p['name'])}</h2>
-          {f'<p class="pcard-claim">{esc(p["claim"])}</p>' if p.get('claim') else ''}
-          <div class="pcard-specs">{specs}</div>
-          <div class="pcard-foot">
-            <div class="price-row"><span class="price">{esc(p.get('price') or '—')}</span><span class="{stock_klasse(p)}">{stock_label(p)}</span></div>
-            <div class="pcard-actions">{detail}<a class="btn-amazon" data-asin="{esc(p['asin'])}" data-product="{esc(p['slug'])}" href="#"{img}>Kaufen →</a></div>
-          </div>
-        </div>
-      </article>'''
+def bestenliste(platform):
+    """(Slugs in Folge, Adresse) der Bestenliste, nach der eine Uebersicht sortiert. Erst hier importiert:
+    gen_bestenliste holt sich `esc` aus diesem Modul."""
+    from gen_bestenliste import LISTEN
+    datei = {'ios': 'vergleich/beste-iphone-controller/index.html',
+             'android': 'vergleich/beste-android-controller/index.html'}.get(platform, 'controller/beste/index.html')
+    liste = next(x for x in LISTEN if x['datei'] == datei)
+    return [slug for slug, *_ in liste['ordnung']], '/' + datei.removesuffix('index.html')
+
 
 def hub_list(platform):
     return [p for p in items if p['type'] == 'controller' and
@@ -145,6 +127,19 @@ def seo_text(paras, h2):
         {inner}
       </div>'''
 
+OHNE_LAENGE = []
+
+
+def _laenge(slug):
+    """Die Handylaenge eines Modells im Satz ("110 bis 185 mm"), aus dem Datenkern. Fehlt sie, bricht erst das Schreiben ab:
+    verify.py importiert dieses Modul und soll dann noch alles andere pruefen."""
+    from produktdaten import spec
+    wert = spec(next(p for p in items if p['slug'] == slug), 'Handylänge')
+    if not wert:
+        OHNE_LAENGE.append(slug)
+    return wert
+
+
 # ============================================================
 # Inhalte pro Hub
 # ============================================================
@@ -155,9 +150,9 @@ HUBS = {
    list_name='Die besten iPhone-Controller 2026',
    new_desc='Die besten Controller für iPhone 15, 16 & 17 im Vergleich: USB-C-Clips wie Backbone One & GameSir G8 sowie Bluetooth-Gamepads — mit Preisen, Bewertungen und ehrlichen Schwächen.',
    seo_h2='iPhone-Controller kaufen: Darauf kommt es an',
-   seo=[ 'Seit dem iPhone 15 setzt Apple auf USB-C, und das hat den Controller-Markt verändert: Clip-Controller wie der <a href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo</a> oder der <a href="/controller/ios/backbone-one-2-review/">Backbone One (2. Gen)</a> stecken direkt am Anschluss. Für ältere iPhones mit Lightning-Anschluss ist die Auswahl stark eingeschränkt: Dort führt der Weg fast nur über Bluetooth-Gamepads oder die Lightning-Version des Backbone One. Du hast schon einen Controller von der PS5, PS4, Xbox oder Switch? Ob und wie er ans Handy geht, zeigt unsere <a href="/blog/controller-mit-handy-verbinden/">Anleitung mit Bildern</a>.',
+   seo=[ 'Seit dem iPhone 15 hat das iPhone einen USB-C-Anschluss. Clip-Controller wie den <a href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo</a> oder den <a href="/controller/ios/backbone-one-2-review/">Backbone One (2. Gen)</a> steckst du dort direkt an. Für ältere iPhones mit Lightning führen wir nur ein Modell zum Einstecken, die <a href="/controller/ios/backbone-one-ps-review/">PlayStation-Edition des Backbone One</a>. Sonst koppelst du per Bluetooth. Du hast schon einen Controller von der PS5, PS4, Xbox oder Switch? Ob und wie er ans Handy geht, zeigt unsere <a href="/blog/controller-mit-handy-verbinden/">Anleitung mit Bildern</a>.',
         'Grundsätzlich hast du am iPhone zwei Wege: <strong>USB-C-Clip-Controller</strong> (dein iPhone sitzt fest zwischen den Griffen, koppeln musst du nichts) oder <strong>Bluetooth-Gamepads</strong> (gehen auch an älteren iPhones und am iPad). Schneller ist meist der Stecker, aber nur um wenige Millisekunden: <a href="/blog/usb-c-vs-bluetooth/">Das zeigen Messungen am PC</a>. Für Apple Arcade, <a href="/blog/cloud-gaming-smartphone/">Cloud Gaming</a> mit Xbox oder GeForce NOW und Spiele wie Genshin Impact sind beide Wege gut. <a href="/blog/welche-spiele-controller/">Welche Spiele Controller unterstützen</a>, haben wir einzeln nachgesehen. Für Call of Duty: Mobile haben wir eine <a href="/blog/controller-fuer-call-of-duty-mobile/">eigene Kaufberatung</a>, was für PUBG Mobile gilt, steht in den FAQ.',
-        'Unsere Testsieger fürs iPhone: Der <a href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo</a> (ca. 68 €) mit Hall-Effect-Sticks als Gesamtsieger, der <a href="/controller/ios/backbone-one-2-review/">Backbone One</a> (ca. 63 €) für das beste App-Ökosystem und der <a href="/controller/universal/gamesir-x5-lite-review/">GameSir X5 Lite</a> (ca. 36 €) als Preistipp.'],
+        'Unsere drei Empfehlungen ab dem iPhone 15: Der <a href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo</a> (ca. 68 €) ist unsere erste Wahl, mit Hall-Effect-Sticks und Klinkenbuchse. Der <a href="/controller/ios/backbone-one-2-review/">Backbone One (2. Gen)</a> (ca. 63 €) wiegt nur 138 Gramm. Der <a href="/controller/universal/gamesir-x5-lite-review/">GameSir X5 Lite</a> (ca. 36 €) ist unser Preistipp.'],
    faqs=[('Welcher Controller passt zum iPhone 15, 16 und 17?','Die meisten USB-C-Clip-Controller, zum Beispiel GameSir G8 Galileo, Backbone One (2. Gen) oder Razer Kishi V3, passen an iPhone 15 und neuer. Einzelne sind nur für Android gebaut, etwa der ASUS ROG Tessen. Dazu funktionieren alle Bluetooth-Controller mit MFi- oder iOS-Unterstützung.'),
          ('Funktionieren Controller mit älteren iPhones (Lightning)?','Nur eingeschränkt: USB-C-Clips passen nicht. Für iPhone 14 und älter brauchst du entweder die Lightning-Version des Backbone One oder einen Bluetooth-Controller wie den abxylute S8.'),
          ('Kann ich mit Controller PUBG Mobile oder CoD Mobile auf dem iPhone spielen?','Call of Duty: Mobile ja. Activision unterstützt offiziell die Controller von Xbox One und Xbox Series X|S, den DualShock 4 ab der zweiten Generation, den DualSense und den Backbone One. Andere können laufen, garantiert ist es nicht. Du triffst dann nur auf andere Controller-Spieler. Für PUBG Mobile haben wir keine offizielle Unterstützung gefunden, im App Store fehlt die Angabe.'),
@@ -173,30 +168,28 @@ HUBS = {
         '<a href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo</a> steckst du einfach an. Ob dein Spiel mitmacht, steht in unserer Liste, <a href="/blog/welche-spiele-controller/">welche Spiele Controller unterstützen</a>. Kann es keine, legen Mapping-Apps wie Mantis Gamepad die Tasten auf Touch-Punkte. Lies vorher die Regeln deines Spiels, bei Brawl Stars kann laut dem Magazin everyeye dein Konto gesperrt werden. In PUBG Mobile lass das bleiben: KRAFTON verbietet in seinen koreanischen Nutzungsbedingungen nicht autorisierte Software.',
         'Die Wahl hängt von deinem Spielstil ab: <strong>USB-C-Clips</strong> (GameSir, Razer Kishi), wenn du einstecken und sofort spielen willst, <strong>Bluetooth-Controller, die das Handy zwischen die Griffe nehmen</strong>, als günstiger Einstieg ab rund 23 € (<a href="/produkte/marsgaming-mgpx/">Mars Gaming MGPX</a>). Oder ein <strong>klassisches Gamepad</strong>, wenn du denselben Controller auch am PC nutzen willst. Beim <a href="/produkte/marsgaming-mgp-bt2/">Mars Gaming MGP-BT2</a> liegt eine Halterung für Handys bis 7 Zoll bei, der <a href="/controller/universal/8bitdo-ultimate-2c-review/">8BitDo Ultimate 2C</a> hat keine: Dort steht das Handy daneben. Du hast schon einen Controller von der PS5, PS4, Xbox oder Switch? Ob und wie er ans Handy geht, zeigt unsere <a href="/blog/controller-mit-handy-verbinden/">Anleitung mit Bildern</a>.',
         'Du hast ein Samsung Galaxy? Welches Modell wie lang ist und welcher Controller so weit reicht, steht unter <a href="/blog/controller-samsung-galaxy/">Controller fürs Samsung Galaxy</a>. Dort findest du auch die Einstellung, nach der du schaust, wenn dein Handy den Controller am USB-C-Anschluss nicht erkennt. Wenn dein Controller lange halten soll, achte auf <a href="/blog/hall-effect-erklaert/">Hall-Effect-Sticks</a> (GameSir G8, EasySMX M15, 8BitDo Ultimate Mobile): Sie beugen Stick-Drift vor.'],
-   faqs=[('Welcher Controller ist der beste für Android?','Unser Gesamtsieger ist der GameSir G8 Galileo (ca. 68 €, USB-C, Hall-Effect). Preistipp unter den Clip-Controllern ist der GameSir X5 Lite (ca. 36 €). Wer ein klassisches Gamepad will, greift zum 8BitDo Ultimate 2C (ca. 28 €, mit Kabel und ohne Handy-Halterung).'),
+   faqs=[('Welcher Controller ist der beste für Android?','Unsere erste Wahl ist der GameSir G8 Galileo (ca. 68 €, USB-C, Hall-Effect-Sticks). Preistipp unter den Clip-Controllern ist der GameSir X5 Lite (ca. 36 €). Wer ein klassisches Gamepad will, greift zum 8BitDo Ultimate 2C (ca. 28 €, mit Kabel und ohne Handy-Halterung).'),
          ('USB-C oder Bluetooth: Was ist besser am Android-Handy?','Zum Einstecken USB-C: Du musst nichts koppeln, und bei vielen Modellen lädt dein Handy beim Spielen weiter. Bluetooth passt auch ans Tablet. Schneller ist meist das Kabel, aber knapp: Gamepadla hat sieben Controller am PC über beide Wege gemessen. Sechs waren am Kabel schneller, um 1 bis 10 Millisekunden.'),
          ('Kann ich PUBG Mobile oder CoD Mobile am Android-Handy mit Controller spielen?','Call of Duty: Mobile ja. Activision unterstützt offiziell die Controller von Xbox One und Xbox Series X|S, den DualShock 4 ab der zweiten Generation, den DualSense und den Backbone One. Andere können laufen, garantiert ist es nicht. Du triffst dann nur auf andere Controller-Spieler. Für PUBG Mobile haben wir keine offizielle Unterstützung gefunden, und in offiziellen Turnieren brauchen Controller eine Genehmigung.'),
-         ('Funktionieren Android-Controller auch am Smart-TV?','Die meisten Bluetooth-Modelle ja — praktisch für Cloud Gaming am Fernseher über GeForce NOW oder Xbox GamePass. USB-C-Clip-Controller sind dagegen fest ans Handy gebunden.')]),
+         ('Passt mein Handy in den Controller?', 'Miss die lange Seite deines Handys, und zwar mit Hülle, falls sie dranbleiben soll. Vergleiche das Maß mit der Handylänge auf der Karte: '
+          f'Der GameSir G8 Galileo nimmt {_laenge("gamesir-g8-galileo")}, der GameSir X5 Lite {_laenge("gamesir-x5-lite")}. Steht bei einem Modell keine, frag vor dem Kauf beim Händler nach. Eine dicke Hülle kann außerdem den Stecker auf Abstand halten, nimm sie im Zweifel ab.')]),
  'controller/universal/index.html': dict(
    platform='universal',
    crumbs=[('Home','/'),('Controller','/controller/'),('Universal','/controller/universal/')],
    list_name='Die besten Universal-Controller 2026',
    new_desc='Universal-Controller 2026 im Vergleich: Ein Controller für iPhone, Android, PC und Switch — Multi-Plattform-Modelle mit Preisen, Bewertungen und ehrlichen Schwächen.',
-   seo_h2='Universal-Controller: Ein Gerät für alles',
+   seo_h2='Universal-Controller kaufen: Darauf kommt es an',
    seo=[ 'Universal-Controller lösen ein Alltagsproblem: Wer iPhone und Android-Tablet besitzt, am PC spielt oder eine Switch im Haus hat, will nicht für jedes Gerät einen eigenen Controller kaufen. Multi-Plattform-Modelle decken mehrere davon ab. Der <a href="/produkte/abxylute-s8/">abxylute S8</a> (iPhone/iPad/Android/Switch 1 & 2) wechselt per Tastenkombination zwischen seinen Plattform-Modi. Der <a href="/produkte/marsgaming-mgp-bt2/">Mars Gaming MGP-BT2</a> koppelt laut Listing per Bluetooth mit PC, Switch, PlayStation, Android und iOS.',
         'Technisch gibt es zwei Bauformen: <strong>Teleskop-Controller</strong> (GameSir X2s, abxylute S8, HELLCOOL) spannen das Handy direkt ein, beides ist dann ein Stück. <strong>Klassische Gamepads</strong> liegen in einem Stück in der Hand. Manche bringen eine Handy-Halterung mit, der Mars Gaming MGP-BT2 zum Beispiel für Handys bis 7 Zoll; er spielt auch an PC, Switch und PlayStation. Andere halten das Handy nicht, beim 8BitDo Ultimate 2C brauchst du einen Ständer. Du hast schon einen Controller von der PS5, PS4, Xbox oder Switch? Ob und wie er ans Handy geht, zeigt unsere <a href="/blog/controller-mit-handy-verbinden/">Anleitung mit Bildern</a>.',
         'Achte beim Kauf auf zwei Dinge. Erstens die Sticks: Misst ein Magnet (Hall-Effect beim GameSir G8 und EasySMX M15, TMR beim Kishi V3 Pro), <a href="/blog/hall-effect-erklaert/">beugt das Stick-Drift vor</a>. Zweitens der Anschluss: USB-C-Modelle wie den <a href="/controller/universal/gamesir-x5-lite-review/">GameSir X5 Lite</a> steckst du an und spielst los, Bluetooth-Modelle koppeln auch mit älteren iPhones.'],
-   faqs=[('Was ist ein Universal-Controller?','Ein Controller, der mehrere Plattformen unterstützt — typischerweise iOS, Android, PC und oft Nintendo Switch. Der Plattform-Modus wird meist per Tastenkombination beim Einschalten gewählt.'),
+   faqs=[('Was ist ein Universal-Controller?','Ein Controller, der an mehr als einem System läuft, zum Beispiel am iPhone und an Android, dazu am PC oder an der Switch. Manche haben je System einen eigenen Modus: Beim abxylute S8 wechselst du ihn per Tastenkombination.'),
          ('Funktioniert ein Controller wirklich an iPhone UND Android?','Ja. Die Bluetooth-Controller in dieser Kategorie koppeln sich mit beiden Systemen. Sitzt ein USB-C-Stecker fest im Rahmen, muss es am iPhone mindestens Modell 15 sein, bei Android genügt ein USB-C-Anschluss. Eine Ausnahme gibt es: Der 8BitDo Ultimate 2C ist für Windows-PC und Android gebaut, nicht fürs iPhone.'),
-         ('Welcher Universal-Controller ist der beste?','Mit USB-C-Anschluss: der GameSir G8 Galileo (Testsieger, ca. 68 €). Per Bluetooth für mehrere Plattformen: der abxylute S8 (ca. 46 €, inkl. Switch-2-Support, 4,3 Sterne).')]),
+         ('Welcher Universal-Controller ist der beste?','Mit USB-C-Anschluss: der GameSir G8 Galileo (unsere erste Wahl, ca. 68 €). Per Bluetooth für mehrere Plattformen: der abxylute S8 (ca. 46 €, inkl. Switch-2-Support, 4,3 Sterne).')]),
 }
 
 # ============================================================
-# Ausführung nur bei direktem Aufruf — die Funktionen oben sind
-# importierbar (sync_new_products.py nutzt card_html/hub_list/
-# itemlist_schema für driftfreies Nachrüsten neuer Produkte).
-# ACHTUNG: Dieses Skript ist NICHT idempotent (SEO-Text + Schemas
-# würden bei erneutem Lauf doppelt eingefügt) — nie zweimal laufen lassen.
+# Ausführung nur bei direktem Aufruf, die Funktionen oben sind
+# importierbar. Ein zweiter Lauf ändert nichts (idempotenzprobe.py).
 # ============================================================
 LT_MARKER = 'LONGTAIL'
 
@@ -253,26 +246,23 @@ if __name__ == '__main__':
               f"SCHREIBEN. Abgebrochen. Fuer einen lesenden Abgleich nimm "
               f"scripts/idempotenzprobe.py.", file=sys.stderr)
         sys.exit(2)
+    if OHNE_LAENGE:
+        sys.exit(f'FEHLER: Ohne Handylaenge im Datenkern: {", ".join(OHNE_LAENGE)}. Die Antwort auf dem Android-Hub nennt sie')
     for path, cfg in HUBS.items():
         f = f'{ROOT}/{path}'
         s = open(f, encoding='utf-8').read()
         lst = hub_list(cfg['platform'])
-        cards = ''.join(card_html(p, i == 0) for i, p in enumerate(lst))
-        count_label = f'{len(lst)} Modelle'
+        folge, listenseite = bestenliste(cfg['platform'])
+        # Kacheln, Sortierregel und die Karten nach Anschluss (anschluss.py). Die ItemList folgt den Karten.
+        cards = '\n' + anschluss.html(cfg['platform'], lst, folge, listenseite)
+        lst = [p for _art, g in anschluss.gruppen(lst, folge) for p in g]
 
         # 1) Statisches Pre-Rendering in den hubGrid
         s = setze_karten(s, 'hubGrid', cards)
-        # 2) Zähler statisch
-        # Bei jedem Lauf, nicht nur beim ersten: Bis zum 22.12.2026 suchte diese Zeile "Lädt …".
-        # Nach dem ersten Lauf stand das nirgends mehr, und der Zähler blieb für immer stehen.
-        s, n = re.subn(r'(<span class="hub-count" id="hubCount">)[^<]*(</span>)',
-                       lambda m: m.group(1) + count_label + m.group(2), s)
-        if n != 1:
-            raise SystemExit(f'FEHLER: Zähler hubCount {n}-mal in {path} statt einmal')
-        # 3) Meta-Description ersetzen
+        # 2) Meta-Description ersetzen (die Zahl der Modelle steht in der Sortierregel, anschluss.py)
         s = re.sub(r'(<meta name="description" content=")[^"]*(")',
                    r'\g<1>' + cfg['new_desc'] + r'\g<2>', s)
-        # 4) SEO-Text + FAQ vor dem "Alle Controller"-Backlink einfügen.
+        # 3) SEO-Text + FAQ vor dem "Alle Controller"-Backlink einfügen.
         # Marker-Idempotenz (P-11): erst den Block der Vorlaeufe entfernen, dann neu setzen.
         # Ohne das haengte jeder Lauf an — am 30.09. standen nach einem zweiten Lauf SEO-Text
         # und alle drei Schemas doppelt auf allen drei Haupt-Hubs, inklusive FAQPage. Das ist
@@ -284,7 +274,7 @@ if __name__ == '__main__':
             s = s.replace(anchor, insert + '\n' + anchor, 1)
         else:
             s = s.replace('</main>', insert + '\n</main>', 1)
-        # 5) Schema in <head>
+        # 4) Schema in <head>
         s = entferne_block(s, 'HUB-SCHEMA')
         schemas = [itemlist_schema(cfg['list_name'], DOMAIN + '/' + path.replace('index.html',''), lst),
                    bc_schema(cfg['crumbs']), faq_schema(cfg['faqs'])]
@@ -298,10 +288,15 @@ if __name__ == '__main__':
     # ============================================================
     f = f'{ROOT}/produkte/index.html'
     s = open(f, encoding='utf-8').read()
-    cards = ''.join(card_html(p) for p in items)
-    s = setze_karten(s, 'productGrid', cards)
-    s = s.replace('id="resultCount">Lädt …<', f'id="resultCount">{len(items)} Produkte<')
-    s = s.replace('id="resultCount"><', f'id="resultCount">{len(items)} Produkte<')
+    # Folge: Bestenliste, Sterne, dann Zubehoer in derselben Regel. produkte.js stellt sie mit "Empfehlung" wieder her.
+    folge = bestenliste('')[0]
+    sortiment = (produktkarte.reihenfolge([p for p in items if p['type'] == 'controller'], folge)
+                 + produktkarte.reihenfolge([p for p in items if p['type'] != 'controller']))
+    s = setze_karten(s, 'productGrid', '\n' + '\n'.join(
+        produktkarte.karte(p, schild=anschluss.schild(p, folge[:1])) for p in sortiment))
+    s, n = re.subn(r'(id="resultCount"[^>]*>)[^<]*', rf'\g<1>{len(items)} Produkte', s)
+    if n != 1:
+        raise SystemExit(f'FEHLER: Zähler resultCount {n}-mal in produkte/index.html statt einmal')
     open(f, 'w', encoding='utf-8').write(s)
     # Karten zaehlen, nicht Zeilen mit dem Praefix: grep -c 'class="pcard' traf auch
     # pcard-img, pcard-body und pcard-title und meldete 378 Karten fuer 42 Produkte.

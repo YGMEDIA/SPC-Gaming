@@ -53,7 +53,8 @@ from seitenbau import (absatz, anteil, check_units, die_mz, eur,  # noqa: E402
                        faq_block, faqpage_schema, gross, itemlist_schema, komma,
                        mz, mz_dativ, spanne, strip_tags, und_liste, vb, zw, zwn)
 from gen_bestenliste import vollname                         # noqa: E402
-from gen_hubs import _div_ende, card_html                    # noqa: E402
+from gen_hubs import _div_ende                               # noqa: E402
+from produktkarte import karte                               # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODUCTS = os.path.join(ROOT, 'assets', 'data', 'products.json')
@@ -83,7 +84,6 @@ CSS = (
     '.zub-table tr.is-weak td{background:var(--surface-2);color:var(--ink-dim)}\n'
     '.zub-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}\n'
     '.zub-note{color:var(--ink-soft);font-size:.9rem;margin-top:10px}\n'
-    '.zub-keine{background:var(--amber-bg);color:var(--amber)}\n'
     # Trigger: Balken "Wie dick darf dein Handy sein?" (22.12.2026)
     '.zub-dick{display:grid;gap:14px;margin:18px 0 12px;padding:18px 18px 16px;background:var(--surface);'
     'border:1px solid var(--line);border-radius:var(--radius-lg)}\n'
@@ -458,13 +458,6 @@ KARTEN_HINWEIS = ('<!-- Karten generiert von scripts/gen_zubehoer_sections.py, '
 
 # Was auf der Karte steht: das Merkmal, an dem sich das Passen entscheidet, und immer die Bewertung.
 # Hubs und /produkte/ zeigen die ersten drei Merkmale; bei acht der zehn Kühler- und Trigger-Karten fehlten so die Sterne.
-KARTEN_FELDER = {
-    'finger-sleeves': ('Material', 'Set', 'Bew.'),
-    'kuehler': ('Montage', 'Anschluss', 'Bew.'),
-    'trigger': ('Auslöser', 'Buttons', 'Trigger', 'Für', 'Bew.'),
-}
-
-
 def karten_reihenfolge(rows):
     """Kaufbar vor nicht kaufbar, dann Sterne, dann Zahl der Bewertungen.
 
@@ -475,17 +468,16 @@ def karten_reihenfolge(rows):
 
 
 def abzeichen(rows):
-    """{slug: Markup}. Alle drei Abzeichen folgen aus den Daten.
+    """{slug: Markup}. Beide Abzeichen folgen aus den Daten.
 
     "#1 Empfehlung" traegt das bestbewertete kaufbare Modell ab der §A6-Schwelle. "Preistipp" gibt es nur,
     wo eine Stueckzahl den Preis vergleichbar macht: das Set mit dem niedrigsten Preis je Huelse. Bei den
     Triggern waere es sonst der Aufsatz fuer 10 Euro gewesen, der zwei statt vier Ausloeser hat und nur ohne
-    Huelle haelt. "Keine Empfehlung" steht auf jedem Modell unter der Schwelle (§A6): Die Warnung stand bis
-    dahin nur im Text und in der Tabelle darunter, neben dem Kaufknopf nicht. Vorher stand auf zwei Karten
+    Huelle haelt. "Keine Empfehlung" setzt die Kartenvorlage selbst (produktkarte.py),
+    auf jeder Seite. Vorher stand auf zwei Karten
     "#1 Bestseller" und "Bestseller": Den Verkaufsrang belegt ein Abzug vom Juli fuer ein Set, fuer das andere
     nichts."""
-    aus = {r['slug']: '<span class="pcard-badge zub-keine">Keine Empfehlung</span>'
-           for r in rows if r['rating'] < pd.A6_SCHWELLE}
+    aus = {}
     gut = [r for r in karten_reihenfolge(rows) if r['stock'] == 'ja' and r['rating'] >= pd.A6_SCHWELLE]
     if not gut:
         return aus
@@ -502,12 +494,8 @@ def karten_setzen(html, rows, key, wo):
     if html.count(KARTEN_RASTER) != 1:
         raise SystemExit(f'FEHLER: {wo}: {html.count(KARTEN_RASTER)} Kartenraster statt genau eines')
     a = html.index(KARTEN_RASTER)
-    marken, felder = abzeichen(rows), KARTEN_FELDER[key]
-    for r in rows:
-        zahl = sum(k in felder for k, _v in r['specs'])
-        if zahl != 3:
-            raise SystemExit(f'FEHLER: {wo}: Karte {r["slug"]} zeigt {zahl} statt drei Merkmale ({felder})')
-    karten = ''.join(card_html(r['p'], featured=(i == 0), abzeichen=marken.get(r['slug'], ''), felder=felder)
+    marken = abzeichen(rows)
+    karten = ''.join('\n' + karte(r['p'], klasse='featured' if i == 0 else '', schild=marken.get(r['slug'], ''))
                      for i, r in enumerate(karten_reihenfolge(rows)))
     return (html[:a] + KARTEN_RASTER + '\n      ' + KARTEN_HINWEIS + karten + '\n    </div>'
             + html[_div_ende(html, a):])

@@ -90,6 +90,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 os.chdir(ROOT)
 
+import produktkarte
 from gen_hubs import esc                      # dieselbe Escaping-Regel wie die Hub-Karten
 from produktdaten import (A6_SCHWELLE, bewertung, detail_label, preis_zahl,
                           spec_paare, spec_wie, stock, stock_klasse, stock_label,
@@ -244,32 +245,6 @@ def haelt_kein_handy(p):
         if beleg not in f.read():
             sys.exit(f'FEHLER: {datei} belegt "{beleg}" nicht mehr, OHNE_HALT in gen_bestenliste.py pruefen')
     return True
-
-
-def faktenzeile(p):
-    """Die nachrechenbare Zeile unter dem Claim: Bewertung, Preis, Plattformen, Sticks.
-
-    Das ist der Kern von B6. Vorher stand auf diesen Seiten keine einzige Bewertung --
-    eine Rangfolge ohne die Zahl, an der man sie messen koennte. Jeder Teil kommt aus
-    products.json; fehlt ein Teil, faellt er weg statt geraten zu werden.
-    """
-    st, n = bewertung(p)
-    teile = []
-    if st is not None:
-        teile.append(f'<strong>{sterne_text(st)} Sterne</strong> aus '
-                     f'{anzahl_text(n)} Bewertungen')
-    # Der Preis steht BEWUSST nicht hier: Er steht zwei Zeilen tiefer in der price-row
-    # derselben Karte. Dieselbe Zahl zweimal auf einer Karte ist genau die Form, die in
-    # diesem Repo reihenweise auseinandergelaufen ist (sechs Renderstellen, 30.09.).
-    pl = plattformen(p)
-    if pl:
-        teile.append(', '.join(pl))
-    sa = stickart(p)
-    if sa:
-        teile.append(f'{sa}-Sticks')
-    if ist_kabelgebunden(p):
-        teile.append('kabelgebunden')
-    return ' · '.join(teile)
 
 
 def regeltext(liste_def, menge):
@@ -451,7 +426,10 @@ def ehrlichtext(liste_def, menge, erster):
 
 # --------------------------------------------------------------------------- Rendern
 def karte(p, nummer, label, badge_klasse, art_klasse, ebene='h3'):
-    """Eine Position. Markup wie bisher, Werte aus products.json, plus Faktenzeile.
+    """Eine Position: die Karte aus produktkarte.py, dazu Platz und Titel als Schild.
+
+    Bewertung mit Anzahl, Plattformen und Sticks standen hier in einer eigenen Faktenzeile. Seit dem
+    23.12.2026 traegt sie jede Karte im Haus, die Rangfolge bleibt also auf der Karte nachrechenbar (P-14).
 
     Der Preis wird als ROHSTRING aus `price` gerendert, nicht als Zahl aus
     `preis_zahl()`. Die erste Fassung schrieb `{preis_zahl(p)} €` und erzeugte damit
@@ -466,42 +444,10 @@ def karte(p, nummer, label, badge_klasse, art_klasse, ebene='h3'):
     steht eine h2 darueber). Fest verdrahtetes `h3` hat daraus auf drei Seiten einen
     Sprung h1 -> h3 gemacht.
     """
-    badge = (f'<span class="pcard-badge {badge_klasse}">#{nummer} {esc(label)}</span>'
-             if label else f'<span class="pcard-badge">#{nummer}</span>')
-    chips = ''.join(f'<span class="spec-tag"><span class="k">{esc(k)}</span> '
-                    f'{esc(v)}</span>'
-                    for k, v in _chips(p))
-    detail = (pfeld(p, 'detail') or '').rstrip('/') + '/'
-    img = pfeld(p, 'img')
-    return f'''<article class="pcard{art_klasse}">
-  <div class="pcard-img">{badge}<div class="product-icon">🎮</div></div>
-  <div class="pcard-body">
-    <div class="pcard-brand">{esc(pfeld(p, 'brand'))}</div><{ebene} class="pcard-name">\
-{esc(pfeld(p, 'name'))}</{ebene}>
-    <p class="pcard-claim">{esc(pfeld(p, 'claim'))}</p>
-    <p class="pcard-fakten">{faktenzeile(p)}</p>
-    <div class="pcard-specs">{chips}</div>
-    <div class="pcard-foot">
-      <div class="price-row"><span class="price">{esc(pfeld(p, 'price'))}</span>\
-<span class="{stock_klasse(p)}">{stock_label(p)}</span></div>
-      <div class="pcard-actions">
-        <a href="{esc(detail)}" class="btn-detail">{detail_label(detail)}</a>
-        <a class="btn-amazon" data-asin="{esc(pfeld(p, 'asin'))}" \
-data-product="{esc(pfeld(p, 'slug'))}" href="#" data-img="{esc(img)}">Kaufen →</a>
-      </div>
-    </div>
-  </div>
-</article>'''
+    schild = (f'<span class="pcard-badge{" " + badge_klasse if badge_klasse else ""}">#{nummer}'
+              f'{" " + esc(label) if label else ""}</span>')
+    return produktkarte.karte(p, ebene, art_klasse.strip(), schild)
 
-
-# Welche Spec-Chips eine Karte zeigt: die aus products.json, ohne `Bew.` (steht jetzt in
-# der Faktenzeile) und ohne Leerwerte. Die 14 ungedeckten Chips der Handfassung fallen
-# damit weg -- absichtlich, siehe UNGEDECKTE SPECS im Modul-Docstring.
-_CHIP_AUS = ('Bew.',)
-
-
-def _chips(p):
-    return [(k, v) for k, v in spec_paare(p) if k not in _CHIP_AUS and v.strip()][:3]
 
 
 def schema(liste_def, produkte):

@@ -42,8 +42,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dom_baum import baum
-from gen_hubs import card_html, esc, itemlist_schema
-from produktdaten import A6_SCHWELLE, bewertung, sterne_text
+from gen_hubs import esc, itemlist_schema
+from produktkarte import karte
+from produktdaten import A6_SCHWELLE, bewertung, sterne_text, stock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEITE = os.path.join(ROOT, 'controller-finder', 'index.html')
@@ -160,7 +161,8 @@ def block_bauen(bericht, produkte):
     # in products.json liess 150 andere Fehler feuern und diesen Satz still falsch stehen.
     alle_ctrl = [p for p in produkte if p.get('type') == 'controller']
     unter = [p for p in alle_ctrl if (bewertung(p)[0] or 0) < A6_SCHWELLE]
-    nie = len(alle_ctrl) - len(unter) - len(empfehlbar)
+    weg = [p for p in alle_ctrl if p not in unter and stock(p) != 'ja']
+    nie = len(alle_ctrl) - len(unter) - len(weg) - len(empfehlbar)
     if nie < 0:
         # `nie` ist eine Subtraktion auf einer Annahme: dass Pythons bewertung() und das
         # ratingOf() in finder.js jeden Controller gleich einsortieren. Heute messbar
@@ -193,8 +195,8 @@ def block_bauen(bericht, produkte):
             for s in slugs) or '—'
         tr.append(f'<tr>{zellen}<td data-label="Empfehlung">{tipps}</td></tr>')
 
-    karten = ''.join(card_html(nach_slug[s], featured=(i == 0))
-                     for i, s in enumerate(empfehlbar))
+    # finder.js baut keine Karten, es nimmt die drei passenden aus #finderKarten.
+    karten = ''.join('\n' + karte(nach_slug[s], 'h3') for s in empfehlbar)
 
     schema = itemlist_schema('Modelle, die der Controller-Finder empfiehlt', URL,
                              [nach_slug[s] for s in empfehlbar])
@@ -217,6 +219,9 @@ def block_bauen(bericht, produkte):
                         else f'{len(unter)} Modelle liegen')
                        + f' unter der Empfehlungsschwelle von '
                          f'{sterne_text(A6_SCHWELLE)} Sternen')
+    if weg:
+        # „weitere": Auch ein Modell unter der Schwelle kann es gerade nicht regulär geben. Hier zählen nur die anderen.
+        gruende.append(f'{len(weg)} {"weiteren" if len(weg) == 1 else "weitere"} gibt es gerade nicht regulär')
     erklaerung = (': ' + ', '.join(gruende) + '.') if gruende else '.'
 
     th = ''.join(f'<th scope="col">{esc(s)}</th>' for s in spalten)
@@ -233,7 +238,7 @@ def block_bauen(bericht, produkte):
   </div>
   <h2 style="font-size:24px;font-weight:800;margin:36px 0 6px;letter-spacing:-.01em">Diese {len(empfehlbar)} Modelle kann der Finder empfehlen</h2>
   <p style="font-size:15px;line-height:1.7;color:var(--ink-soft);margin-bottom:16px">Mit Preis, Verfügbarkeit und Bewertung, wie sie auch der Finder verwendet.</p>
-  <div class="grid-auto">{karten}
+  <div class="grid-auto" id="finderKarten">{karten}
   </div>
 </div>
 <style>.finder-tabelle{{width:100%;border-collapse:collapse;font-size:14px}}.finder-tabelle th,.finder-tabelle td{{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}}.finder-tabelle th{{font-weight:700;white-space:nowrap}}.finder-tabelle tbody tr:last-child td{{border-bottom:none}}.finder-tabelle td:last-child{{line-height:1.6}}@media (max-width:700px){{.finder-tabelle thead{{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0)}}.finder-tabelle tr{{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-bottom:10px}}.finder-tabelle td{{display:block;border:none;padding:4px 0}}.finder-tabelle td::before{{content:attr(data-label);display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:1px}}.finder-tabelle tbody tr:last-child td{{border-bottom:none}}}}</style>

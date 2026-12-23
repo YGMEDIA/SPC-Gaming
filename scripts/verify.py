@@ -1052,35 +1052,8 @@ for _f in pages:
                 f"abgeleitet waere \"{_soll}\" — "
                 f"'python3 scripts/sync_product_values.py' bzw. den Generator laufen lassen")
 
-# Die drei JS-Renderer fuehren die Regel zwangslaeufig ein zweites Mal (der Browser kann
-# kein Python importieren). Sie wird GEGEN die Python-Fassung geprueft, so wie A6_SCHWELLE.
-for _jf in ('assets/js/hub-render.js', 'assets/js/produkte.js', 'assets/js/finder.js'):
-    if not os.path.exists(_jf):
-        continue
-    _js = _ohne_kommentare(open(_jf, encoding='utf-8').read(), True)
-    if 'detailLabel' not in _js:
-        err(f"§B9: {_jf} rendert Produktkarten, kennt aber `detailLabel` nicht — die "
-            f"Beschriftung waere dort wieder fest verdrahtet")
-        continue
-    for _name, _wert in (('LABEL_TEST', _B9_T), ('LABEL_DATENBLATT', _B9_D)):
-        _mm = re.search(rf'{_name}\s*=\s*[\'"]([^\'"]*)[\'"]', _js)
-        if not _mm:
-            err(f"§B9: {_jf} nennt {_name} nicht")
-        elif _mm.group(1) != _wert:
-            err(f"§B9: {_jf} setzt {_name} auf \"{_mm.group(1)}\", produktdaten.py sagt "
-                f"\"{_wert}\" — zwei Fassungen derselben Regel")
-    if "startsWith('/produkte/')" not in _js and 'startsWith("/produkte/")' not in _js:
-        err(f"§B9: {_jf} leitet die Beschriftung nicht aus dem Ziel ab "
-            f"(kein startsWith('/produkte/'))")
-    # Die Funktion zu HABEN genuegt nicht, sie muss im Karten-Markup auch BENUTZT werden.
-    # Die erste Fassung dieses Gates prueft nur die Erwaehnung -- `detailLabel` stehen
-    # lassen und daneben "Mehr erfahren" fest verdrahten blieb still gruen, also genau
-    # der Zustand, den B9 beseitigt hat.
-    for _am in re.finditer(r'<a[^>]*class=\\?"btn-detail\\?"[^>]*>(.{0,80}?)</a>', _js, re.S):
-        if 'detailLabel' not in _am.group(1):
-            err(f"§B9: {_jf} schreibt die Beschriftung des Detail-Knopfs fest "
-                f"(\"{_am.group(1).strip()[:40]}\") statt sie mit detailLabel() aus dem "
-                f"Ziel abzuleiten")
+# Drei Skripte bauten selbst Karten und fuehrten die Regel deshalb ein zweites Mal. Seit dem 23.12.2026 baut keines mehr eine,
+# das prueft der Abschnitt "Eine Vorlage fuer die grosse Produktkarte".
 
 # main.js darf die Beschriftung NICHT zur Laufzeit ueberschreiben. Genau das hat sie
 # geloescht, und §A2 verlangt ohnehin, dass JS identisches Markup hydratisiert.
@@ -1313,7 +1286,7 @@ for _ld in _B6_LISTEN:
             f"Seite behauptet damit zwei Reihenfolgen-Begruendungen, und nur eine davon "
             f"wird gegen products.json gerechnet")
     # Reihenfolge: sichtbare Karten gegen ItemList
-    _karten = re.findall(r'data-product="([^"]+)"', _innen)
+    _karten = re.findall(r'<article\b[^>]*\bdata-product="([^"]+)"', _innen)   # der Knopf darin traegt den Slug auch
     # "Top N" im Titel, in den Social-Metas und in den Ueberschriften ist eine Zusage
     # ueber die Seite. Wer eine Position aus `LISTEN` nimmt, bricht sie -- und nichts hat
     # das gemerkt: Nach dem Entfernen standen viermal "Top 10" ueber neun Karten, alle
@@ -1339,6 +1312,15 @@ for _ld in _B6_LISTEN:
                 for m in re.findall(r'\bTop[\s-](\d+)\b', re.sub(r'<[^>]+>', ' ', _z))}:
         if int(_tm) != len(_karten):
             err(f"§A6: {_bf} verspricht \"Top {_tm}\", der BESTEN-Block fuehrt aber "
+                f"{len(_karten)} Positionen")
+    # Dieselbe Zusage in anderen Worten, in Beschreibung und Einleitung: "Die 5 besten Controller", "unsere zehn Favoriten".
+    _kopf = re.findall(r'<meta[^>]+="(?:og:|twitter:)?description"[^>]+content="([^"]*)"', _bt)
+    _kopf += re.findall(r'<p class="lead">(.*?)</p>', _bt, re.S)
+    _worte = dict(zip('drei vier fünf sechs sieben acht neun zehn elf zwölf'.split(), range(3, 13)))
+    for _tm in set(re.findall(r'(\w+)\s+(?:besten|Modelle|Favoriten)\b', _klartext(' ¶ '.join(_kopf)))):
+        _tz = int(_tm) if _tm.isdigit() else _worte.get(_tm.lower())
+        if _tz is not None and _tz != len(_karten):
+            err(f"§A6: {_bf} spricht in Beschreibung oder Einleitung von {_tm} Modellen, der BESTEN-Block fuehrt aber "
                 f"{len(_karten)} Positionen")
     _il = None
     for _sm in re.finditer(r'<script type="application/ld\+json">(.*?)</script>',
@@ -1803,13 +1785,19 @@ _n_reviews = len([p for p in items if (p.get('detail') or '').startswith('/contr
 # verteidigte also die falsche Zahl gegen Korrektur, wortlich Mechanismus 6 des Patterns,
 # das in diesem Paket neu geschrieben wurde. Abgeleitet wird jetzt so, wie der Finder
 # filtert: Typ UND Bewertung ueber der Schwelle.
+# DRITTER FEHLER an derselben Zahl (23.12.2026): Der Finder laesst jetzt auch weg, was es nicht regulaer gibt. Er vergleicht
+# seitdem 23 Modelle, und dieses Gate hielt auf zwei Seiten die 27 fest. Die Rechnung kennt den Lieferstatus jetzt, und unter
+# h) im Finder-Abschnitt wird sie am laufenden Finder nachgemessen: Der naechste Filter faellt dann auf.
 def _bew_wert(_p):
     _v = _spec_wie(_p, 'Bew')
     _m = re.match(r'([\d,.]+)', str(_v or ''))
     return float(_m.group(1).replace(',', '.')) if _m else None
 _n_alle_ctrl = len([p for p in items if p.get('type') == 'controller'])
-_n_controller = len([p for p in items if p.get('type') == 'controller'
-                     and (_bew_wert(p) or 0) >= A6_SCHWELLE])
+_n_unter = len([p for p in items if p.get('type') == 'controller'
+                and (_bew_wert(p) or 0) < A6_SCHWELLE])
+_n_weg = len([p for p in items if p.get('type') == 'controller'
+              and (_bew_wert(p) or 0) >= A6_SCHWELLE and p.get('stock') != 'ja'])
+_n_controller = _n_alle_ctrl - _n_unter - _n_weg
 # Die Zahl der Finder-Fragen wird an mehreren Stellen als Versprechen genannt. Am 01.10.
 # hat der B3-Lauf eine falsche Stelle korrigiert ("vier Fragen" in 404.html) und dabei
 # behauptet, eine bestimmte Zahl von Stellen sage korrekt "3 Fragen" (die Zahl ist nicht reproduzierbar, siehe unten) -- eine sagte "5 Fragen", und keine
@@ -2005,7 +1993,7 @@ else:
 # vergleicht nur die Schluessel, die es kennt. Geprueft wird deshalb die EIGENSCHAFT
 # gegen worksOn und nicht der Wortlaut: Wer "iPhone" oder "iOS" schreibt, muss 'ios'
 # fuehren, wer "Android" schreibt, 'android' -- und was fehlt, darf auch nicht dastehen.
-_PCHIP = re.compile(r'<span class="spec-tag"><span class="k">(Plat+form)</span>\s*([^<]*)'
+_PCHIP = re.compile(r'<span class="spec-tag"><span class="k">(Plat+form|L(?:ä|&auml;)uft mit)</span>\s*([^<]*)'
                     r'</span>', re.I)
 for _f in pages:
     _hp = open(_f, encoding='utf-8').read()
@@ -2613,6 +2601,9 @@ if os.path.exists(FINDER_JS):
                 if _b.get('karten_ohne_asin'):
                     err(f'§A3: {_b["karten_ohne_asin"]} der vom Finder erzeugten Karten '
                         f'tragen kein data-asin — aus ihnen entsteht kein Affiliate-Link')
+                if _b.get('karten_ersatz'):
+                    err(f'§A2: Zu {", ".join(_b["karten_ersatz"])} steht auf {_FINDER_SEITE} keine Karte im Abschnitt '
+                        f'#finderKarten — als Ergebnis kaeme nur ein Link. Fix: python3 scripts/gen_finder.py')
                 if _b.get('karten_ohne_text'):
                     err(f'§A5: {_b["karten_ohne_text"]} der vom Finder erzeugten Karten '
                         f'haben praktisch keinen sichtbaren Inhalt — der Leser sieht eine '
@@ -2746,6 +2737,17 @@ if os.path.exists(FINDER_JS):
                             f'Schwelle ist {A6_SCHWELLE} — nachgewiesen durch '
                             f'Ausfuehrung, nicht durch Quelltextlesen')
 
+                # h) Wie viele Controller er vergleicht, steht auf der Startseite und auf der Finder-Seite. Zweimal war die Zahl
+                # falsch, weil finder.js einen Filter bekam und dieses Gate den alten nachrechnete. Deshalb gemessen: immer so viele
+                # Controller auf einmal, wie er zeigt. Wen er vergleicht, der erscheint dann auf mindestens einem Weg.
+                _ctrl, _drin = [p for p in items if p.get('type') == 'controller'], set()
+                for _i in range(0, len(_ctrl) if _max else 0, _max or 1):
+                    _drin.update(_finder_lauf({'dom': _dom, 'produkte': _ctrl[_i:_i + _max]}).get('slugs') or [])
+                if len(_drin) != _n_controller:
+                    err(f'§A5: {FINDER_JS} vergleicht {len(_drin)} der {_n_alle_ctrl} Controller, verify.py rechnet mit {_n_controller}. '
+                        f'Ein Filter ist dazugekommen oder weggefallen: die Rechnung bei _n_controller und die Zahlen auf index.html und '
+                        f'{_fseite} nachziehen')
+
 # ENDE §A6 IM CONTROLLER-FINDER
 # ---------------------------------------------------------------------------------------
 
@@ -2771,8 +2773,8 @@ _ZAHL_PAARE = [(str(_n_produkte), 'Modelle im Sortiment'),
 #   behauptet Vollstaendigkeit ueber genau die Eigenschaft, die der Filter aufgegeben hat.
 #   Das Gate war an das Label gebunden und machte die ehrliche Fassung rot -- Mechanismus 6
 #   des eigenen Patterns, zum zweiten Mal an derselben Zahl.
-# Geprueft wird deshalb die Verhaeltnis-Aussage: N der M Controller, N = Pool ab Schwelle,
-# M = alle Controller. Damit ist die ehrliche Fassung die gruene.
+# Geprueft wird deshalb die Verhaeltnis-Aussage: N der M Controller, N = was der Finder vergleicht
+# (ab Schwelle und regulaer lieferbar), M = alle Controller. Damit ist die ehrliche Fassung die gruene.
 _POOL_SATZ = re.compile(r'(\d+)\s+der\s+(\d+)\s+Controller im Sortiment')
 # Der Begruendungssatz nennt, wie viele Modelle die Schwelle verfehlen. Die erste Fassung
 # sagte "Der eine, der fehlt" und war damit ungegatet: Sinkt ein zweites Modell unter 3,8,
@@ -2789,7 +2791,6 @@ _UNTER_SATZ = re.compile(r'(?:(\d+)\s+Modelle?\s+(?:liegt|liegen)'
 # ihm gleichgueltig, und das ist richtig: Sie traegt keine Zahl, die altern kann. Der
 # sechsundzwanzigste Bericht hat angemerkt, dass "Davon" zuerst auf die 27 liest -- jetzt
 # steht "Von den 28", und beides erfuellt dasselbe Muster.
-_n_unter = _n_alle_ctrl - _n_controller
 _unter_treffer = 0
 for _f in _zu_pruefen:
     for _m in _UNTER_SATZ.finditer(_klartext(open(_f, encoding='utf-8').read())):
@@ -2807,6 +2808,13 @@ if not _unter_treffer:
     err('§A5: der Satz zur Zahl der Modelle unter der Empfehlungsschwelle steht auf keiner '
         'Seite mehr — er begruendet die Luecke zwischen Pool und Sortiment und war in '
         'seiner ersten Fassung ("der eine, der fehlt") ungegatet')
+# Der zweite Grund, nur auf der Finder-Seite: Eine Uebersicht darf fuer ihre Auswahl eine andere Zahl nennen.
+_f = 'controller-finder/index.html'
+_weg_zahlen = re.findall(r'(\d+)\s+(?:weiteren?\s+)?(?:Modelle?\s+)?gibt\s+es\s+gerade\s+nicht\s+regulär',
+                         _klartext(open(_f, encoding='utf-8').read())) if os.path.exists(_f) else []
+if any(int(_z) != _n_weg for _z in _weg_zahlen) or (_n_weg and not _weg_zahlen):
+    err(f'§A5: {_f} nennt {" und ".join(_weg_zahlen) or "nirgends"} Modelle, die es gerade nicht regulär gibt, products.json ergibt '
+        f'{_n_weg} Controller ab {A6_SCHWELLE} Sternen, die der Finder deshalb weglaesst')
 _pool_treffer = 0
 for _f in _zu_pruefen:
     # Klartext, nicht rohes Markup: `<strong>27</strong> der 28` hat den richtigen Satz rot
@@ -2819,7 +2827,7 @@ for _f in _zu_pruefen:
         if (int(_m.group(1)), int(_m.group(2))) != (_n_controller, _n_alle_ctrl):
             err(f'§A5: {_f} sagt "{_m.group(1)} der {_m.group(2)} Controller im '
                 f'Sortiment", der Finder vergleicht {_n_controller} von {_n_alle_ctrl} '
-                f'(Typ controller, Bewertung ab {A6_SCHWELLE})')
+                f'(Typ controller, Bewertung ab {A6_SCHWELLE}, regulaer lieferbar)')
 if not _pool_treffer:
     err('§A5: die Verhaeltnis-Aussage zum Finder-Pool ("N der M Controller im Sortiment") '
         'steht nirgends mehr im Repo — sie war zweimal falsch und gehoert deshalb gegatet')
@@ -5114,12 +5122,11 @@ for _skript, _was in [('gen_favicon.py', 'Der Favicon-Satz'),
 # aktuellen Dateiinhalt passen.
 # Bis zum 30.09.2026 galt das NUR fuer main.js — eine Luecke derselben Bauart wie so viele
 # in dieser Session: die Regel war richtig, ihr Geltungsbereich zu eng. style.css
-# entscheidet, ob die Pflichtangaben lesbar sind, und finder.js / hub-render.js /
-# produkte.js rendern Preise und Produktkarten. Eine veraltete Fassung davon zeigt alte
-# Preise, also genau den Fehler, gegen den products.json als einzige Wahrheit gebaut ist.
+# entscheidet, ob die Pflichtangaben lesbar sind, finder.js und produkte.js entscheiden,
+# welche Produktkarten jemand sieht.
 import hashlib
 _ASSETS = ['assets/css/style.css', 'assets/js/main.js', 'assets/js/finder.js',
-           'assets/js/hub-render.js', 'assets/js/produkte.js']
+           'assets/js/produkte.js']
 _ASSET_HASH = {a: hashlib.sha256(open(a, 'rb').read()).hexdigest()[:8]
                for a in _ASSETS if os.path.exists(a)}
 for _a in _ASSETS:
@@ -5165,17 +5172,12 @@ for _p in items:
                 f"aus dem Amazon-Katalog der eigenen ASIN stammen, lokale Dateien sind "
                 f"nicht belegbar")
 
-# data-img und cta-photo muessen zum Produkt derselben Karte passen.
+# `data-img` war der Weg, auf dem main.js bis zum 23.12.2026 die Kartenfotos nachlud. Heute stehen sie im HTML, und das
+# Attribut liest niemand mehr: Wer es setzt, bekommt eine Karte ohne Foto.
 for _f in pages:
-    _h = open(_f, encoding='utf-8').read()
-    for _m in re.finditer(r'<[^>]*data-product="([^"]+)"[^>]*data-img="([^"]*)"[^>]*>'
-                          r'|<[^>]*data-img="([^"]*)"[^>]*data-product="([^"]+)"[^>]*>', _h):
-        _slug = _m.group(1) or _m.group(4)
-        _bild = _m.group(2) or _m.group(3)
-        _p = next((x for x in items if x.get('slug') == _slug), None)
-        if _p and _bild and _bild not in [_pfeld(_p, 'img')] + _pliste(_p, 'gallery'):
-            err(f"§A1: {_f} data-img fuer {_slug} zeigt auf ein Bild, das nicht zu diesem "
-                f"Produkt gehoert")
+    if re.search(r'\sdata-img\s*=', re.sub(r'<!--.*?-->', ' ', open(_f, encoding='utf-8').read(), flags=re.S)):
+        err(f"§A2: {_f} traegt data-img, das liest kein Skript mehr — das Foto gehoert als <img> ins HTML "
+            f"(scripts/fotokarte.py)")
 
 # width/height muessen das echte Seitenverhaeltnis treffen. Getippte Masse veralten still,
 # wenn die Bildquelle wechselt: am 30.09.2026 standen an vier Amazon-Bildern noch die Masse
@@ -5951,10 +5953,9 @@ if _hall:
 # falsch -- darunter der Backbone Pro, der mit "190 € · Verfügbar" bewarb, waehrend Amazon
 # "Derzeit nicht verfügbar" sagte UND die ASIN auf eine andere umleitete.
 #
-# Jetzt kommt sie aus `stock`. Dieses Gate haelt die drei Ausspielungen zusammen:
+# Jetzt kommt sie aus `stock`. Dieses Gate haelt die Ausspielungen zusammen:
 #   1 das Badge auf jeder Karte (ueber data-product im <article> aufgeloest)
 #   2 `offers.availability` im Product-Schema -- Google liest das Schema, nicht den Absatz
-#   3 die drei JS-Renderer, die kein Python importieren koennen (wie bei A6_SCHWELLE)
 # Was es NICHT prueft: ob `stock` selbst stimmt. Das ist eine Amazon-Lesung (§A5) und
 # steht im Beleg unter 03-research/raw/amazon/.
 _BADGE = re.compile(r'<span class="(in-stock|out-stock|used-stock)">([^<]*)</span>')
@@ -6209,34 +6210,6 @@ for _f in pages:
             err(f"§A5/§A4: {_f} fuehrt im Schema availability \"{_av.group(1)}\", zu "
                 f"stock={_pfeld(_p, 'stock')!r} gehoert "
                 f"\"{_STOCK_SCHEMA.get(_stock(_p))}\" — Google liest das Schema")
-
-# Die drei JS-Renderer fuehren die Tabelle zwangslaeufig ein zweites Mal (der Browser kann
-# kein Python importieren). Geprueft wird sie gegen die Python-Fassung, genau wie
-# A6_SCHWELLE und LABEL_TEST. Ohne diese Pruefung koennte die hydratisierte Karte etwas
-# anderes sagen als die statische -- derselbe Widerspruch, den §A2 fuer Produktnamen
-# schon einmal hatte.
-for _jf in sorted(glob.glob('assets/js/*.js')):
-    _js = open(_jf, encoding='utf-8').read()
-    if 'STOCK_LABEL' not in _js:
-        continue
-    for _schluessel, _label in _STOCK_LABEL.items():
-        if not re.search(re.escape(_schluessel) + r':\s*[\'"]' + re.escape(_label)
-                         + r'[\'"]', _js):
-            err(f"§A5: {_jf} fuehrt STOCK_LABEL ohne den Eintrag "
-                f"{_schluessel}: \"{_label}\" aus scripts/produktdaten.py — die "
-                f"hydratisierte Karte sagt dann etwas anderes als die statische")
-    for _schluessel, _klasse in _STOCK_KLASSE.items():
-        if not re.search(re.escape(_schluessel) + r':\s*[\'"]' + re.escape(_klasse)
-                         + r'[\'"]', _js):
-            err(f"§A5: {_jf} fuehrt STOCK_KLASSE ohne den Eintrag "
-                f"{_schluessel}: \"{_klasse}\" aus scripts/produktdaten.py")
-# Und umgekehrt: ein Renderer, der die Tabelle GAR NICHT fuehrt, behauptet wieder
-# hartkodiert. Die drei Kartenrenderer sind namentlich benannt, damit ein vierter nicht
-# stillschweigend durchlaeuft.
-for _jf in ('assets/js/finder.js', 'assets/js/hub-render.js', 'assets/js/produkte.js'):
-    if os.path.exists(_jf) and 'STOCK_LABEL' not in open(_jf, encoding='utf-8').read():
-        err(f"§A5: {_jf} rendert Produktkarten, fuehrt aber kein STOCK_LABEL — die "
-            f"Verfuegbarkeit darin ist wieder eine Behauptung ohne Datenkern")
 
 # Die Schwellen-Matrix auf /black-friday/ ist eine RECHNUNG, nicht ein Text: Die Seite
 # nennt ihre Regel selbst ("stark, wenn er rund 20 Prozent unter dem Regulärpreis liegt")
@@ -7797,6 +7770,75 @@ for _f in pages + ['llms.txt']:
             if _HAEUFIGST.search(_satz) and not re.search(r'\b[Ll]aut\s+(?:[„»"]?\w*[A-ZÄÖÜ]|[„»"]?(?:heise|t3n)\b|\w+\.[a-z]{2,}\b|(?:de[rmn]|diese[rmn]|eine[rmn]?|eigene[rmn]|mehrere[rn]|offizielle[rmn]|seine[rmn]?|ihre[rmn]?|unsere[rmn]?|zwei|drei|vier)\b)', _satz):
                 err(f'§A6: {_f} behauptet eine Haeufigkeit ohne Quelle: „{" ".join(_satz.split())[:110]}"')
 
+# ---------- §A1 + §A2 + §A6 · Eine Vorlage fuer die grosse Produktkarte (23.12.2026) ----------
+# Bis dahin gab es die Karte fuenfmal, dreimal davon in JavaScript. Das Foto kam ueberall erst mit JavaScript, die Bewertung fehlte
+# auf vielen Karten, und ein Modell mit 3,5 Sternen trug auf den Uebersichten den Knopf "Kaufen". Jetzt baut sie nur
+# scripts/produktkarte.py. Geprueft wird die fertige Seite, ohne die Vorlage zu fragen: Foto, Sterne mit Anzahl, "Laeuft mit", Warnung
+# unter 3,8, Knopf nach Lieferbarkeit (auf der Karte und an jedem anderen Link zu Amazon), die ItemList fuer Google gegen die Karten,
+# Gruppen und Folge auf den Uebersichten (anschluss.py), dass der Filter jede Art kennt und dass kein Skript wieder selbst Karten baut.
+# Gegen den Generator verglichen werden die Kacheln, Saetze und Schilder der Uebersichten und die Vollzaehligkeit von /produkte/.
+# Den Zeichenvergleich der Karten mit der Vorlage macht `sync_product_values.py --audit`.
+# WAS ES NICHT KANN: sehen, ob das Foto laedt, ob die Saetze in anschluss.py stimmen und ob Plus und Minus auf einer Karte wahr sind.
+# Eine Karte ohne die Klasse `pcard` erkennt es nicht als Karte.
+def _grosse_karten():
+    import anschluss as _an
+    import produktkarte as _pk
+    _nach = {_p['slug']: _p for _p in items if isinstance(_p, dict) and isinstance(_p.get('slug'), str)}
+    for _b in _an.datenkern_befunde(_nach.values()):
+        err(f'§A1: {_b}')
+    for _f in pages:
+        with open(_f, encoding='utf-8') as _datei:
+            _h = re.sub(r'<!--.*?-->', ' ', _datei.read(), flags=re.S)
+        for _b in [*_pk.karten_befunde(_f, _h, _nach), *_pk.knopf_befunde(_f, _h, _nach.values()), *_pk.listen_befunde(_f, _h, _nach),
+                   *_an.befunde(_f, _h, _nach)]:
+            err(f'Produktkarte: {_b}')
+        for _i, _skript in enumerate(re.findall(r'<script(?![^>]*ld\+json)[^>]*>(.*?)</script>', _h, re.S)):
+            for _b in _pk.skript_befunde(f'{_f}, Skript {_i + 1} in der Seite', _ohne_kommentare(_skript, True)):
+                err(f'§A2: {_b}')
+    # Kacheln, Saetze und Schilder der Uebersichten gegen den Generator (gen_hubs.py kennt kein --check): Eine Kachel "iPhone 14 und
+    # aelter", die zu USB-C springt, sieht sonst niemand. Dazu /produkte/: Seit kein Skript mehr Karten baut, fehlt ein Modell ohne
+    # Karte dort auch im Filter und in der Suche. SystemExit gehoert dazu, so meldet der Generator einen kaputten Datenkern.
+    try:
+        import gen_hubs as _gh
+        for _pl in ('ios', 'android', 'universal'):
+            _soll = _pk.glatt(_an.html(_pl, _gh.hub_list(_pl), *_gh.bestenliste(_pl)))
+            with open(f'controller/{_pl}/index.html', encoding='utf-8') as _datei:
+                if _soll not in _pk.glatt(_datei.read()):
+                    err(f"§A1: controller/{_pl}/index.html weicht vom Generator ab. Fix: 'python3 scripts/gen_hubs.py', die Ursache in scripts/anschluss.py beheben")
+        _ctrl, _rest = ([_p for _p in _nach.values() if (_p.get('type') == 'controller') == _c] for _c in (True, False))
+        _soll = [_p['slug'] for _p in [*_pk.reihenfolge(_ctrl, _gh.bestenliste('')[0]), *_pk.reihenfolge(_rest)]]
+        with open('produkte/index.html', encoding='utf-8') as _datei:
+            _da = [_s for _s, *_ in _pk.karten(re.sub(r'<!--.*?-->', ' ', _datei.read(), flags=re.S))]
+        if _da != _soll:
+            err(f"§A1: produkte/index.html zeigt nicht jedes Modell einmal in der Folge „Unsere Empfehlung“ "
+                f"({', '.join(sorted(set(_soll) ^ set(_da))) or 'Anzahl oder Folge'}). Fix: 'python3 scripts/gen_hubs.py'")
+    except (Exception, SystemExit) as _e:
+        err(f'§A1: Die Uebersichten lassen sich aus dem Datenkern nicht nachbauen. UNGEPRUEFT: Kacheln, Saetze, Schilder und Vollzaehligkeit '
+            f'({type(_e).__name__}: {_e})')
+    with open('controller-finder/index.html', encoding='utf-8') as _datei:
+        for _s in dict.fromkeys(_k[0] for _k in _pk.karten(re.sub(r'<!--.*?-->', ' ', _datei.read(), flags=re.S))):
+            _p = _nach.get(_s, {})
+            if _p.get('stock') != 'ja' or (_pk.bewertung(_p)[0] or 0) < 3.8:
+                err(f'§A6: Der Controller-Finder empfiehlt {_s}. Das Modell gibt es nicht regulaer, oder es liegt unter 3,8 Sternen '
+                    f'(assets/js/finder.js, danach python3 scripts/gen_finder.py)')
+    with open('assets/js/produkte.js', encoding='utf-8') as _datei:
+        for _b in _pk.filter_befunde(_ohne_kommentare(_datei.read(), True), _nach.values()):
+            err(f'§A1: {_b}')
+    # Der Filter blendet Karten mit `hidden` aus. Jede eigene display-Regel (.pcard ist flex) hebt das auf.
+    with open('assets/css/style.css', encoding='utf-8') as _datei:
+        if not re.search(r'(?:^|[}\s])\[hidden\]\s*\{\s*display\s*:\s*none\s*!important', re.sub(r'/\*.*?\*/', ' ', _datei.read(), flags=re.S)):
+            err('§A7: In style.css fehlt `[hidden] { display: none !important; }`. Der Filter auf /produkte/ blendet dann nichts mehr aus')
+    for _f in sorted(glob.glob('assets/js/*.js')):
+        with open(_f, encoding='utf-8') as _datei:
+            for _b in _pk.skript_befunde(_f, _ohne_kommentare(_datei.read(), True)):
+                err(f'§A2: {_b}')
+
+
+try:
+    _grosse_karten()
+except Exception as _e:                                       # pragma: no cover
+    err(f'Produktkarte: Die Pruefung brach ab. UNGEPRUEFT: Foto, Sterne, Warnung und Knopf auf den Karten ({type(_e).__name__}: {_e})')
+
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem
 # 09.07.2026: Die Regel fuer Links im Artikel wog mehr als .btn-primary. Drei Fragen an jede
@@ -7873,18 +7915,6 @@ def _foto_karten():
     import produktdaten as _pd
     from gen_vergleich import VERGLEICHE as _alle_duelle
     from hublinks import _rumpf as _du_rumpf, ist_stub as _ist_stub
-
-    # Die kleine Fassung der Fotos: main.js kann nicht importieren und fuehrt die Regel selbst.
-    _js = open('assets/js/main.js', encoding='utf-8').read()
-    _kante = re.search(r'const CARD_IMAGE_EDGE = (\d+);', _js)
-    _form = re.search(r'const m = /(.+?)/\.exec\(src', _js)
-    if not _kante or int(_kante.group(1)) != _pd.KARTENBILD_KANTE:
-        err(f"§A1: main.js und produktdaten.py nennen verschiedene Kantenlaengen fuer "
-            f"Kartenfotos ({_kante.group(1) if _kante else 'nicht gefunden'} gegen "
-            f"{_pd.KARTENBILD_KANTE})")
-    if not _form or _form.group(1).replace('\\/', '/') != _pd.KARTENBILD_FORM:
-        err("§A1: Das Muster fuer Kartenfotos in main.js (cardImage) und produktdaten.py "
-            "(KARTENBILD_FORM) ist nicht mehr dasselbe")
 
     _d = _du.lade()
     for _b in _d['befunde']:

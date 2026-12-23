@@ -58,8 +58,8 @@ A6_SCHWELLE = 3.8
 # damit genau die 35, die stimmten. Fuer den Leser mit JavaScript gab es die Unterscheidung
 # also nirgends; ohne JavaScript (und damit fuer KI-Crawler, §A2) auf 37 von 200 Karten.
 #
-# EINE Regel, hier. Die drei JS-Renderer koennen nicht importieren und fuehren eigene
-# Fassungen; verify.py prueft sie GEGEN diese, so wie bei A6_SCHWELLE.
+# EINE Regel, hier. Bis zum 23.12.2026 fuehrten drei Skripte im Browser eigene Fassungen. Seitdem baut keins
+# mehr Karten.
 LABEL_TEST = 'Zum Test'
 LABEL_DATENBLATT = 'Zum Kurzcheck'
 
@@ -233,10 +233,9 @@ def anzahl_text(wert):
     return f'{wert:,}'.replace(',', '.')
 
 
-# Die kleine Fassung eines Produktfotos, dieselbe Regel wie cardImage() in main.js: Der
-# Bildserver liefert jede Groesse ueber das Kuerzel im Dateinamen, aus `._SL1500_.jpg` wird
-# `._SL480_.jpg`. Was nicht genau diese Form hat, bleibt unveraendert. Zwei Fassungen, weil
-# main.js nicht importieren kann; verify.py haelt Muster und Kante beider zusammen.
+# Die kleine Fassung eines Produktfotos: Der Bildserver liefert jede Groesse ueber das Kuerzel
+# im Dateinamen, aus `._SL1500_.jpg` wird `._SL480_.jpg`. Was nicht genau diese Form hat,
+# bleibt unveraendert.
 KARTENBILD_KANTE = 480
 KARTENBILD_FORM = (r'^(https://m\.media-amazon\.com/images/I/[A-Za-z0-9+%-]+)\._(AC_)?SL(\d+)_'
                    r'\.(jpg|png|webp)$')

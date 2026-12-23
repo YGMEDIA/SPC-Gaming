@@ -302,7 +302,7 @@ def main():
                 continue
             arbeit = os.path.join(rumpf, name)
             shutil.copytree(ROOT, arbeit,
-                            ignore=shutil.ignore_patterns('.git', 'node_modules', 'brain',
+                            ignore=shutil.ignore_patterns('.git', 'node_modules',
                                                       'SPC-Gaming-Visuals',
                                                           '__pycache__'))
             vor = baumhash(arbeit)

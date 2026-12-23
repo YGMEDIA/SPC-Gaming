@@ -49,7 +49,7 @@ GitHub Pages (Repo YGMEDIA/SPC-Gaming, Domain via IONOS auf `smartphone-controll
 products.json (40 Produkte — DIE Wahrheit)
    ├── gen_pages.py  → /produkte/<slug>/   (27 Detailseiten, Kurzcheck-Format)
    ├── gen_hubs.py   → statische Karten in Hubs + /produkte/  (GEO-Pre-Render)
-   ├── hub-render.js / produkte.js / finder.js  → Hydration + Filter (identisches Markup!)
+   ├── produkte.js / finder.js  → filtern und sortieren die Karten der Seite (Karten baut nur scripts/produktkarte.py)
    └── main.js       → Header/Footer-Injection, Affiliate-Links aus data-asin, Consent, Tracking
 ```
 

@@ -220,6 +220,20 @@ Widerspruch.
 Dass die Backbone-Sticks Potentiometer sind, steht nirgends. Unsere Texte sagen jetzt, was
 belegt ist: Die Angabe fehlt, und wo sie fehlt, sind es meist Potentiometer.
 
+## Kabel nur für PC und Konsole · Mars Gaming MGP-BT2 und MGPX
+
+Nachgelesen am 23.12.2026 am Bild. Beide Modelle führen `Verb.: BT 5.0 / USB-C`. Am Handy gilt davon nur Bluetooth, deshalb
+das Feld `Am Handy: Bluetooth`.
+
+| Merkmal | Fundstelle |
+|---|---|
+| MGP-BT2: Bluetooth an PC, Switch, Switch 2, PS4, PS3, Android und iOS ab 13.0 | B0F3P8L1B8, S. 1, letzter Punkt |
+| MGP-BT2: Kabel an PC, Switch, Switch 2, PS4 und PS3 | B0F3P8L1B8, S. 1, letzter Punkt |
+| MGP-BT2: per Kabel nicht mit Android oder iOS ab 13.0 | B0F3P8L1B8, S. 1, Fußnote dazu |
+| MGPX: USB-C-Kabel für Konsolen und PC | B0D9HGJ1ZB, S. 1, vierter Punkt |
+
+Die Texterkennung las beim MGP-BT2 „PS5". Im Abzug steht „PS3".
+
 ## Razer Kishi V3 Pro, Nachtrag zur Hüllen-Tabelle · B0F2JGV9NK
 
 | Rezension | S. |

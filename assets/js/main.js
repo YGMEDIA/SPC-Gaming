@@ -76,19 +76,6 @@
 </svg>`;
 
   /* ---------- Header HTML ---------- */
-  // Kantenlaenge der Kartenbilder in Pixeln. 480 deckt 130 px Bildhoehe bis zur
-  // dreifachen Pixeldichte ab.
-  const CARD_IMAGE_EDGE = 480;
-
-  // Der Bildserver des Katalogs liefert jede Groesse ueber das Kuerzel im Dateinamen:
-  // `.../I/61WGrvXwEWL._SL1500_.jpg` wird zu `.../I/61WGrvXwEWL._SL480_.jpg`. Alles, was
-  // nicht genau diese Form hat, bleibt unveraendert.
-  function cardImage(src) {
-    const m = /^(https:\/\/m\.media-amazon\.com\/images\/I\/[A-Za-z0-9+%-]+)\._(AC_)?SL(\d+)_\.(jpg|png|webp)$/.exec(src || '');
-    if (!m || Number(m[3]) <= CARD_IMAGE_EDGE) return src;
-    return `${m[1]}._${m[2] || ''}SL${CARD_IMAGE_EDGE}_.${m[4]}`;
-  }
-
   function buildHeader(activePage) {
     const nav = [
       { href: '/produkte/', label: 'Alle Produkte', icon: '🛒' },
@@ -280,40 +267,6 @@
         }
       });
   
-      // Product images — render data-img as <img>, keep icon as fallback.
-      // Source priority: card's own data-img > any child element's data-img.
-      root.querySelectorAll('.pcard-img').forEach(imgBox => {
-        const card = imgBox.closest('.pcard') || imgBox.parentElement;
-        const src = imgBox.dataset.img ||
-                    card?.dataset.img ||
-                    card?.querySelector('[data-img]')?.dataset.img;
-        if (!src) return; // no image → leave the emoji icon in place
-        const iconEl = imgBox.querySelector('.product-icon');
-        const name = card?.querySelector('.pcard-name')?.textContent?.trim() || 'Produkt';
-        const img = document.createElement('img');
-        img.className = 'pcard-photo';
-        // Die Karte zeigt das Bild auf hoechstens 130 px Hoehe. products.json fuehrt die
-        // volle Aufloesung (1000 bis 1500 px); geladen wird die kleine Fassung desselben
-        // Bildes, die auch auf dichten Displays reicht.
-        const klein = cardImage(src);
-        img.src = klein;
-        img.alt = name;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        // Faellt die kleine Fassung aus, kommt das Original; faellt auch das aus, das Icon.
-        img.addEventListener('error', () => {
-          if (klein !== src && !img.dataset.full) {
-            img.dataset.full = '1';
-            img.src = src;
-            return;
-          }
-          img.remove();
-          if (iconEl) iconEl.style.display = '';
-        });
-        if (iconEl) iconEl.style.display = 'none';
-        imgBox.appendChild(img);
-      });
-  
       // Make whole product cards clickable.
       // Priority: internal review page (.btn-detail) > Amazon link as fallback.
       // The Amazon button keeps its own behaviour and is excluded from the card click.
@@ -340,17 +293,8 @@
             amazonLink.click();
           }
         });
-        // Keyboard accessibility: Enter/Space activates the card.
-        card.setAttribute('tabindex', '0');
-        card.setAttribute('role', 'link');
-        const label = card.querySelector('.pcard-name')?.textContent?.trim();
-        if (label) card.setAttribute('aria-label', label + ' – Details ansehen');
-        card.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            (detailLink || amazonLink).click ? (detailLink ? window.location.href = detailLink.getAttribute('href') : amazonLink.click()) : null;
-          }
-        });
+        // Tastatur und Vorlesen laufen ueber die zwei Links in der Karte. Bis zum 23.12.2026 trug die Karte selbst
+        // role="link" und fing Enter ab: Wer mit der Tastatur auf "Kaufen" stand, landete beim Test statt bei Amazon.
       });
   
   }

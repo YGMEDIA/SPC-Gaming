@@ -1,3 +1,19 @@
+## 23.12.2026 (Design): Eine Vorlage für jede große Produktkarte
+
+Protokoll: `05-protokoll/2026-12-23-design-grosse-produktkarten.md`.
+
+209 Karten auf 21 Seiten kommen jetzt aus `scripts/produktkarte.py`: Foto ohne JavaScript, Sterne mit Anzahl, bei Controllern „Läuft mit",
+Warnung unter 3,8. „Kaufen" steht nur, wo wir das Modell empfehlen und es regulär lieferbar ist, sonst „Zu Amazon", auch auf
+den Produktseiten. Die Übersichten iPhone, Android und Universal sind nach Anschluss sortiert, oben steht unsere erste Wahl
+mit Kaufknopf (`scripts/anschluss.py`).
+
+**Kein Skript im Browser baut mehr eine Karte.** `hub-render.js` und `sync_new_products.py` gibt es nicht mehr. Neue Karte von
+Hand: eine leere mit Slug, dann `sync_product_values.py` (P-1).
+
+**Nächster geplanter Schritt:** die Testseite zum Scuf Nomad ausbauen („scuf nomad test", 700 Suchen im Monat), danach ein Artikel
+„PS5 auf dem Handy spielen". Die drei Batterien (`besten_`, `finder_`, `links_batterie.py`) laufen nicht im Deploy: nach
+Änderungen an Bestenliste, Finder oder Links selbst starten.
+
 ## 23.12.2026 (Content): Controller mit dem Handy verbinden
 
 Protokoll: `05-protokoll/2026-12-23-content-controller-verbinden.md`. Beleg:
@@ -9,9 +25,6 @@ Bildschirmrand, das ist behoben.
 
 **Gate:** `scripts/konsolen.py` (Version je Controller), in `verify.py` dazu Sprungziele (§B5) und „am häufigsten" nur mit
 Quelle (§A6).
-
-**Nächster geplanter Schritt:** die großen Produktkarten auf Hubs und `/produkte/`: Foto ohne JavaScript, Bewertung und
-Warnung unter 3,8, Knopf bei vergriffenen Modellen. Dabei die FAQ-Sätze ohne Quelle auf den Übersichten Android und iPhone.
 
 ## 23.12.2026 (Content): Controller fürs Samsung Galaxy
 

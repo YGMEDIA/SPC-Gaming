@@ -40,6 +40,18 @@ GEN = 'scripts/gen_bestenliste.py'
 IPHONE = 'vergleich/beste-iphone-controller/index.html'
 JSON = 'assets/data/products.json'
 
+# Alles, was Werte aus products.json oder Plaetze aus gen_bestenliste.LISTEN auf eine Seite schreibt
+KETTE = ('gen_pages.py --regen', 'gen_longtail.py', 'gen_preisfrage.py', 'gen_vergleich.py', 'gen_brand_sections.py', 'sync_aehnliche.py',
+         'sync_duelle.py', 'gen_bestenliste.py', 'gen_tablet_hub.py', 'gen_mini_hub.py', 'gen_zubehoer_sections.py', 'gen_finder.py',
+         'sync_product_values.py', 'sync_artikelkarten.py', 'sync_hall_liste.py', 'gen_hubs.py', 'sync_kompat.py', 'sync_lesezeit.py',
+         'sync_positionierung.py', 'bump_asset_version.py')
+
+
+def _nachziehen(arbeit):
+    for schritt in KETTE:
+        subprocess.run([sys.executable, 'scripts/' + schritt.split()[0], *schritt.split()[1:]], cwd=arbeit,
+                       capture_output=True, text=True, timeout=300)
+
 
 def _block(h):
     a, b = h.index('<!-- BESTEN:START -->'), h.index('<!-- BESTEN:END -->')
@@ -94,25 +106,27 @@ def _tausche_erste_zwei_im_schema(h):
 
 # (Etikett, Datei, Mutation, Erwartung)
 FAELLE = [
+    # Ist schon die unveraenderte Kopie rot, sagt kein anderer Fall etwas aus
+    ('LEGITIM Nullprobe: unveraenderte Kopie', GESAMT, lambda h: h, 'GRUEN'),
     # ---- Defekte: MUESSEN rot werden -------------------------------------------------
     ('Preis einer Karte von Hand geaendert', GESAMT,
      lambda h: h.replace(f'<span class="price">{_erste_karte_preis(h)} €',
                          '<span class="price">99 €', 1), 'ROT'),
-    ('Bewertung in der Faktenzeile geaendert', GESAMT,
+    ('Bewertung in der Sternzeile geaendert', GESAMT,
      lambda h: h.replace(
-         f"{_dk('gamesir-g8-galileo', 'sterne')} Sterne</strong> aus "
+         f"<strong>{_dk('gamesir-g8-galileo', 'sterne')}</strong> <span>("
          f"{_dk('gamesir-g8-galileo', 'anzahl')}",
-         f"4,9 Sterne</strong> aus {_dk('gamesir-g8-galileo', 'anzahl')}", 1),
+         f"<strong>4,9</strong> <span>({_dk('gamesir-g8-galileo', 'anzahl')}", 1),
      'ROT'),
-    ('Anzahl in der Faktenzeile geaendert', GESAMT,
-     lambda h: h.replace(f"aus {_dk('gamesir-g8-galileo', 'anzahl')} Bewertungen",
-                         'aus 7.060 Bewertungen', 1), 'ROT'),
+    ('Anzahl in der Sternzeile geaendert', GESAMT,
+     lambda h: h.replace(f"({_dk('gamesir-g8-galileo', 'anzahl')} Bewertungen)",
+                         '(7.060 Bewertungen)', 1), 'ROT'),
     # Die erste Fassung ersetzte nur das OEFFNENDE Tag der zweiten Karte: Danach standen
     # 9 <article>-Oeffner gegen 10 Schliesser, und data-product blieb im Dokument. Der
     # Fall wurde rot, aber nicht an dem, was sein Etikett behauptet. Dieselbe Klasse, die
     # das Protokoll zu B5 als Lehre fuehrt.
     ('eine ganze Karte aus dem Block entfernt', GESAMT,
-     lambda h: h.replace(re.search(r'<article class="pcard">.*?</article>\n',
+     lambda h: h.replace(re.search(r'<article class="pcard" .*?</article>\n',
                                    _block(h), re.S).group(0), '', 1), 'ROT'),
     ('BESTEN-Block ganz entfernt', GESAMT,
      lambda h: h[:h.index('<!-- BESTEN:START -->')]
@@ -151,8 +165,8 @@ FAELLE = [
     ('unbekannter Slug in der Liste', GEN,
      lambda q: q.replace("('gamesir-x2s', '', '', ''),",
                          "('gibtsnicht', '', '', ''),"), 'ROT'),
-    ('Faktenzeile aus einer Karte entfernt', GESAMT,
-     lambda h: re.sub(r'<p class="pcard-fakten">.*?</p>\n', '', h, count=1), 'ROT'),
+    ('Sternzeile aus einer Karte entfernt', GESAMT,
+     lambda h: re.sub(r'<p class="pcard-sterne">.*?</p>\n', '', h, count=1), 'ROT'),
     ('Budget-Liste: Preis einer Karte geaendert', BUDGET,
      lambda h: h.replace('<span class="price">45 €', '<span class="price">44 €', 1),
      'ROT'),
@@ -163,12 +177,11 @@ FAELLE = [
      lambda h: re.sub(r'<div class="besten-ehrlich">.*?</div>', '', h, flags=re.S), 'ROT'),
 
     # ---- Legitim: MUSS gruen bleiben --------------------------------------------------
-    ('LEGITIM unveraendert', GESAMT, lambda h: h, 'GRUEN'),
     ('LEGITIM Reihenfolge redaktionell getauscht, neu generiert', GEN,
-     lambda q: q.replace("('razer-kishi-v3', 'Premium', 'badge-top', ''),\n"
-                         "            ('backbone-one-2', 'iOS-Klassiker', 'badge-top', ''),",
-                         "('backbone-one-2', 'iOS-Klassiker', 'badge-top', ''),\n"
-                         "            ('razer-kishi-v3', 'Premium', 'badge-top', ''),"),
+     lambda q: q.replace("('asus-rog-tessen', 'Mechanische Tasten', '', ''),\n"
+                         "            ('backbone-pro', 'Wireless', '', ''),",
+                         "('backbone-pro', 'Wireless', '', ''),\n"
+                         "            ('asus-rog-tessen', 'Mechanische Tasten', '', ''),"),
      'GRUEN_NACH_GENERATOR'),
     ('LEGITIM Badge umbenannt, neu generiert', GEN,
      lambda q: q.replace("'Preistipp', 'badge-budget'", "'Preis-Tipp', 'badge-budget'"),
@@ -182,8 +195,10 @@ FAELLE = [
     # existiert, ist keine Probe. Hier wird die Position entfernt UND die Zusage
     # mitgezogen, in allen vier Texten der Seite.
     ('LEGITIM Position entfernt, Top-N ueberall mitgezogen', GEN,
-     lambda q: q.replace("            ('gamesir-x2s', '', '', ''),\n", '')
+     lambda q: q.replace("            ('backbone-pro', 'Wireless', '', ''),\n", '')
      .replace("'topn': 10,", "'topn': 9,"), 'GRUEN_NACH_GENERATOR_UND_TEXT'),
+    ('Zahl der Favoriten in der Einleitung falsch', GESAMT,
+     lambda h: h.replace('unsere zehn Favoriten', 'unsere zwölf Favoriten', 1), 'ROT'),
     # Fehlalarm-Richtung des Top-N-Gates: Ein Querverweis auf die Schwesterseite traegt
     # deren Titel ("... Top 5") als LINKTEXT auf der Top-10-Seite. Die erste Fassung des
     # Gates machte das rot und haette damit B7 (interne Verlinkung) blockiert.
@@ -275,7 +290,7 @@ def main():
         for etikett, datei, mutation, soll in FAELLE:
             arbeit = os.path.join(rumpf, re.sub(r'\W+', '_', etikett)[:40])
             shutil.copytree(ROOT, arbeit,
-                            ignore=shutil.ignore_patterns('.git', 'node_modules', 'brain',
+                            ignore=shutil.ignore_patterns('.git', 'node_modules',
                                                       'SPC-Gaming-Visuals',
                                                           '__pycache__'))
             pfad = os.path.join(arbeit, datei)
@@ -289,7 +304,7 @@ def main():
                 continue
             # Eine Mutation, die nicht greift, prueft NICHTS -- und sah bisher aus wie
             # ein bestandener Fall. Dieselbe Falle wie bei den Finder-Proben (R17).
-            if nachher == vorher and soll != 'GRUEN':
+            if nachher == vorher and 'Nullprobe' not in etikett:
                 print(f'>>> {etikett}: Mutation hat nicht gegriffen (Datei unveraendert)')
                 ungegriffen += 1
                 shutil.rmtree(arbeit, ignore_errors=True)
@@ -309,10 +324,7 @@ def main():
                     falsch += 1
                     shutil.rmtree(arbeit, ignore_errors=True)
                     continue
-                subprocess.run([sys.executable, 'scripts/gen_bestenliste.py'], cwd=arbeit,
-                               capture_output=True, text=True, timeout=180)
-                subprocess.run([sys.executable, 'scripts/bump_asset_version.py'],
-                               cwd=arbeit, capture_output=True, text=True, timeout=180)
+                _nachziehen(arbeit)
                 erwartet = 'GRUEN'
 
             if soll == 'ROT_B6':
@@ -331,13 +343,12 @@ def main():
             if soll == 'GRUEN_NACH_GENERATOR_UND_TEXT':
                 # Zusaetzlich die vier Textstellen der Seite nachziehen, so wie ein
                 # Mensch es taete. Erst DANN muss alles gruen sein.
-                subprocess.run([sys.executable, 'scripts/gen_bestenliste.py'], cwd=arbeit,
-                               capture_output=True, text=True, timeout=180)
                 _f = os.path.join(arbeit, GESAMT)
                 _s = open(_f, encoding='utf-8').read().replace('Top 10', 'Top 9')
+                for _alt in ('zehn Modelle', 'zehn Favoriten'):
+                    _s = _s.replace(_alt, _alt.replace('zehn', 'neun'))
                 open(_f, 'w', encoding='utf-8').write(_s)
-                subprocess.run([sys.executable, 'scripts/bump_asset_version.py'],
-                               cwd=arbeit, capture_output=True, text=True, timeout=180)
+                _nachziehen(arbeit)
                 erwartet = 'GRUEN'
 
             if soll == 'GLEICHSTAND_DREI':
@@ -352,14 +363,7 @@ def main():
                 # Schema ratingValue "4.2"` rot -- ein Fall, der aus dem falschen Grund
                 # rot wird, beweist nichts (dieselbe Lehre wie ROT_B6, eine Runde spaeter
                 # in der anderen Richtung).
-                for _s in ('sync_product_values.py', 'gen_pages.py', 'gen_hubs.py',
-                           'gen_brand_sections.py', 'gen_preisfrage.py',
-                           'gen_longtail.py', 'gen_bestenliste.py', 'sync_kompat.py',
-                           'sync_lesezeit.py', 'bump_asset_version.py'):
-                    subprocess.run([sys.executable, 'scripts/' + _s]
-                                   + (['--regen'] if _s == 'gen_pages.py' else []),
-                                   cwd=arbeit, capture_output=True, text=True,
-                                   timeout=300)
+                _nachziehen(arbeit)
                 _ip = open(os.path.join(arbeit, IPHONE), encoding='utf-8').read()
                 _abs = re.search(r'<div class="besten-ehrlich">.*?</div>', _ip, re.S)
                 _txt = re.sub(r'<[^>]+>', ' ', _abs.group(0)) if _abs else ''
@@ -380,6 +384,9 @@ def main():
 
             art, wie = lauf(arbeit)
             ok = (art == erwartet)
+            if not ok and 'Nullprobe' in etikett:
+                print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
+                return 1
             if not ok:
                 falsch += 1
             if not kurz or not ok:

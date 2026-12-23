@@ -124,7 +124,7 @@ def build(item, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Datenblatt & Alternativen">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{og_img}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=b858d5dc">
+  <link rel="stylesheet" href="/assets/css/style.css?v=c3795e03">
   <style>
 .review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
@@ -350,7 +350,7 @@ def build(item, lesezeit):
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=861b6397"></script>
+<script src="/assets/js/main.js?v=9933385d"></script>
 </body></html>'''
 
 def build_fertig(item):

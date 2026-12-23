@@ -73,6 +73,8 @@ def _preisspanne(h):
 
 
 FAELLE = [
+    # Ist schon die unveraenderte Kopie rot, sagt kein anderer Fall etwas aus
+    ('LEGITIM Nullprobe: unveraenderte Kopie', None, None, 'GRUEN'),
     ('R18 Script-Tag entfernt', SEITE, lambda h: h.replace(_script_tag(h), ''), 'ROT'),
     ('R18 id=finder umbenannt', SEITE, lambda h: h.replace('id="finder"', 'id="ft"', 1), 'ROT'),
     ('R18 finderMatches umbenannt', SEITE,
@@ -119,9 +121,13 @@ FAELLE = [
      lambda j: j.replace("fetch('/assets/data/products.json')",
                          "fetch('/assets/data/longtail.json')"), 'ROT'),
     ('R21 Karte ohne Inhalt', JS,
-     lambda j: re.sub(r'return `\n        <article.*?</article>`;',
-                      'return `<article class="pcard" data-product="${esc(p.slug)}"></article>`;',
-                      j, flags=re.S), 'ROT'),
+     lambda j: re.sub(r'const html = da\.outerHTML\.replace\([^\n]*;',
+                      'const html = `<article class="pcard" data-product="${esc(p.slug)}"></article>`;',
+                      j), 'ROT'),
+    ('D6 Eine Karte fehlt im Vorrat der Seite', SEITE,
+     lambda h: re.sub(r'<article class="pcard[^"]*" data-product="gamesir-x5-lite".*?</article>', '', h, count=1, flags=re.S), 'ROT'),
+    ('D6 Vorrat umbenannt, der Finder findet keine Karte', SEITE,
+     lambda h: h.replace('id="finderKarten"', 'id="finderListe"', 1), 'ROT'),
     ('R21 CSS-Override am Ende', CSS,
      lambda c: c + '\n.finder-step.is-active { display: none; }\n', 'ROT'),
     ('R21 Seiten-style killt is-active', SEITE,
@@ -358,7 +364,6 @@ FAELLE = [
      lambda c: c + '\n.finder-result[id]{display:none}\n', 'GRUEN'),
     ('LEGITIM [class~=] verliert an Spezifitaet', CSS,
      lambda c: c + '\n[class~="finder-step"]{display:none}\n', 'GRUEN'),
-    ('LEGITIM unveraendert', None, None, 'GRUEN'),
     ('LEGITIM CSS auf #finder-Nachfahren', CSS,
      lambda c: c.replace('.finder-step, .finder-result { display: none; }',
                          '#finder .finder-step, #finder .finder-result { display: none; }')
@@ -379,9 +384,8 @@ FAELLE = [
     ('LEGITIM unbeteiligte Zusatzregel', CSS,
      lambda c: c + '\n.irgendwas-anderes{display:none}\n', 'GRUEN'),
     ('LEGITIM is-active konsistent umbenannt', None, None, 'GRUEN'),
-    ('LEGITIM Spec-Chip-slice auf 5', JS,
-     lambda j: j.replace('(p.specs || []).slice(0, 3)', '(p.specs || []).slice(0, 5)'),
-     'GRUEN'),
+    ('LEGITIM Schild des ersten Treffers heisst anders', JS,
+     lambda j: j.replace('>Bester Match<', '>Passt am besten<'), 'GRUEN'),
 ]
 
 
@@ -415,7 +419,7 @@ def main():
             # 02.10. eine Mutation als "unveraenderten Stand" lesen lassen.
             arbeit = os.path.join(rumpf, f'f{n}')
             shutil.copytree(ROOT, arbeit,
-                            ignore=shutil.ignore_patterns('.git', 'node_modules', 'brain',
+                            ignore=shutil.ignore_patterns('.git', 'node_modules',
                                                       'SPC-Gaming-Visuals',
                                                           '__pycache__'))
             if name == 'LEGITIM is-active konsistent umbenannt':
@@ -441,6 +445,10 @@ def main():
                    if 'FEHLER' in x and re.search(r'§A[1-8]|§B|§D', x)]
             print(f'{"ok " if ist == soll else ">>>"} {ist:7s} | {name:42s} | '
                   f'{len(rel):3d} | {(rel[0][7:76] if rel else "-")}')
+            ok = ist == soll
+            if not ok and 'Nullprobe' in name:
+                print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
+                return 1
             if ist != soll:
                 falsch.append(f'{name} (soll {soll}, ist {ist})')
             shutil.rmtree(arbeit, ignore_errors=True)
