@@ -4,7 +4,7 @@
 
 ZWEI AUFGABEN, EINE QUELLE:
 
-1. KLEINE FASSUNGEN. Jedes JPEG aus /assets/img/blog/, ratgeber/, hub/ und direkt aus
+1. KLEINE FASSUNGEN. Jedes JPEG aus /assets/img/blog/, ratgeber/, hub/, zeichnung/ und direkt aus
    /assets/img/, das in einer Karte oder unter einer Artikel-Ueberschrift steht, bekommt ein
    `<picture>` mit WebP-Fassungen davor. Anlass (22.12.2026): Die Blog-Uebersicht lud fuer 18
    Vorschaubilder von 150 px Hoehe 2,8 MB, 14 davon in 1.600 px Breite.
@@ -22,7 +22,7 @@ Aufruf:  python3 scripts/sync_bilder.py            schreibt
 
 Was die Pruefung meldet: ein eigenes Bild, das in keinem `<picture>` mit WebP-Fassung steht
 (gleich welche Endung und Schreibweise; SVG braucht keine), eine Fassung ueber der Grenze in
-MAX_KB (nur blog/, ratgeber/, hub/ und direkt in assets/img/, nicht home/), eine `name-480.webp`, die nicht 480 px breit ist, ein Bild in einem unbekannten
+MAX_KB (nur blog/, ratgeber/, hub/, zeichnung/ und direkt in assets/img/, nicht home/), eine `name-480.webp`, die nicht 480 px breit ist, ein Bild in einem unbekannten
 Rahmen, ein Seitenkopf ohne sein Foto, eine Datei, deren Endung nicht zum Inhalt passt
 (`hall-effect.jpg` war bis zum 22.12.2026 ein AVIF).
 WAS SIE NICHT KANN: sagen, ob ein Bild zum Thema der Seite passt oder die kleine Fassung
@@ -48,6 +48,9 @@ RAHMEN = {
     'article-thumb': '(max-width: 600px) 100vw, 400px',
     'article-hero-img': '(max-width: 800px) 100vw, 760px',
     'cat-bild': '(max-width: 860px) 50vw, 280px',
+    'magazin-bild': '(max-width: 900px) 100vw, 640px',          # Startseite, der grosse Beitrag
+    'magazin-klein': '(max-width: 560px) 116px, (max-width: 1000px) 50vw, 290px',
+    'emo-bild': '(max-width: 860px) 100vw, 520px',              # Startseite, blaues Band
 }
 KOPF_SIZES = '(max-width: 899px) 100vw, 420px'
 KOPF_BREITEN = (480, 800)          # mehr braucht der Rahmen nicht: 420 px, auf dem Handy flach
@@ -159,7 +162,7 @@ def quelle(basis, sizes, breiten=None):
 
 
 # ---------- 1 · Bilder in Karten und Artikeln ----------
-_BILD = r'<img\b[^>]*\bsrc="/assets/img/(?P<basis>(?:(?:blog|ratgeber|hub)/)?[^"/]+)\.jpg"[^>]*>'
+_BILD = r'<img\b[^>]*\bsrc="/assets/img/(?P<basis>(?:(?:blog|ratgeber|hub|zeichnung)/)?[^"/]+)\.jpg"[^>]*>'
 _FREMD = re.compile(r'(?:https?:)?//(?!(?:www\.)?smartphone-controller\.com(?![\w.-]))|data:', re.I)
 _IM_RAHMEN = re.compile(
     r'(?P<auf><(?:div|figure|span)\b[^>]*\bclass="(?:[^"]*\s)?(?P<art>' + '|'.join(RAHMEN) +
@@ -257,7 +260,7 @@ def pruefe_dateien():
         m = re.search(r'-(\d+)\.webp$', kurz)
         if m and echt and webp_breite(kopf) != int(m.group(1)):
             fehler.append(f'{kurz}: ist {webp_breite(kopf)} px breit, der Name sagt {m.group(1)}')
-        if m and int(m.group(1)) in MAX_KB and os.path.dirname(kurz).rsplit('/', 1)[-1] in ('blog', 'ratgeber', 'hub', 'img'):
+        if m and int(m.group(1)) in MAX_KB and os.path.dirname(kurz).rsplit('/', 1)[-1] in ('blog', 'ratgeber', 'hub', 'zeichnung', 'img'):
             kb = os.path.getsize(pfad) / 1024
             if kb > MAX_KB[int(m.group(1))]:
                 fehler.append(f'{kurz}: {kb:.0f} KB, erlaubt sind {MAX_KB[int(m.group(1))]} KB bei {m.group(1)} px')

@@ -477,8 +477,8 @@ def pins2(w):
          "Clip-Controller und Bluetooth-Gamepad im Vergleich.", "Antwort lesen", 76),
         ("de2-spiele", "blog/controller-mit-handy-verbinden.jpg", "Spiele-Liste",
          "Welche Handyspiele unterstützen einen Controller?",
-         "Die große Übersicht, samt den Ausnahmen, bei denen es trotz Versprechen "
-         "nicht läuft.", "Zur Liste", 70),
+         "Die große Übersicht, nach iPhone und Android getrennt. Mit den Spielen, "
+         "bei denen es offiziell nicht geht.", "Zur Liste", 70),
         ("de2-hall", "blog/hall-effect-vs-tmr.jpg", "Nachgezählt",
          f"{w['n_hall']} von {w['n_ctrl']} Controllern haben Hall-Effect-Sticks",
          f"Drift-Schutz gibt es ab {w['p_hall_billig']} Euro. Woran du ihn erkennst, "

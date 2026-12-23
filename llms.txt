@@ -29,8 +29,9 @@ Testsieger 2026: GameSir G8 Galileo (ca. 68 €, USB-C, Hall-Effect-Sticks, iPho
 
 - [GameSir oder Backbone? Marken-Vergleich](https://smartphone-controller.com/blog/gamesir-oder-backbone/): Technik fürs Geld vs. Gesamterlebnis
 - [Bester Controller für Call of Duty Mobile](https://smartphone-controller.com/blog/controller-fuer-call-of-duty-mobile/): welche fünf Activision offiziell unterstützt, wie du sie einschaltest und gegen wen du dann spielst
-- [Welche Spiele unterstützen Controller?](https://smartphone-controller.com/blog/welche-spiele-controller/)
-- [Cloud Gaming auf dem Smartphone](https://smartphone-controller.com/blog/cloud-gaming-smartphone/): Xbox GamePass, GeForce NOW, PS Remote Play
+- [GTA 6 auf dem Handy spielen](https://smartphone-controller.com/blog/gta-6-auf-dem-handy/): keine App, aber Remote Play von PS5 und Xbox Series X|S, mit Schritten und Controllern
+- [Welche Handyspiele unterstützen Controller?](https://smartphone-controller.com/blog/welche-spiele-controller/): Liste nach iPhone und Android getrennt, jede Angabe mit Quelle
+- [Cloud Gaming auf dem Handy](https://smartphone-controller.com/blog/cloud-gaming-smartphone/): Xbox Cloud Gaming, GeForce NOW, PS Remote Play und Xbox Remote Play mit Kosten, Tempo und Controller
 - [Controller für Tablet & iPad](https://smartphone-controller.com/blog/controller-fuer-tablet/): die zwei Wege zum Tablet-Gaming
 - [Sind günstige Handy-Controller gut?](https://smartphone-controller.com/blog/guenstige-handy-controller/): ehrliche Budget-Beratung ab 28 €
 - [Hall-Effect oder TMR?](https://smartphone-controller.com/blog/hall-effect-vs-tmr/): beide Anti-Drift-Techniken im Vergleich

@@ -812,7 +812,7 @@ ul, ol { list-style: none; }
 .kauf-fuss { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 6px; }
 .kauf-fuss b { font-size: 21px; font-weight: 800; white-space: nowrap; }
 .kauf-fuss .btn { white-space: nowrap; }
-.kauf-notiz { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+.kauf-notiz { margin: 10px 0 18px; font-size: 12.5px; color: var(--ink-soft); }
 .stimmen-liste { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
 .stimme {
   display: grid;
@@ -845,6 +845,100 @@ ul, ol { list-style: none; }
 }
 @media (max-width: 419px) { .stimme { grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 12px; } .stimme .duell-bild { --bild: 56px; padding: 4px; } }
 @media (prefers-reduced-motion: reduce) { .kauf-geraet:hover .karten-foto { transform: none; } }
+
+/* ---------- Anleitungen und Entscheidungen im Artikel (23.12.2026) ----------
+   .schritte      <ol>, nummerierte Karten
+   .menue-weg     <ol> darin: ein Weg durch die Einstellungen. .an ist, was du einschaltest
+   .pruef-liste   <ul>, eine Sache je Zeile, der fette Anfang nennt sie
+   .wahl-kacheln  Links auf Abschnitte derselben Seite: "Was hast du?", je Kachel eine Antwort
+   .strom         zwei Geraete und was zwischen ihnen hin und her geht, ohne Bewegung (§A7) */
+.schritte { counter-reset: schritt; display: grid; gap: 12px; margin: 16px 0 18px; padding: 0; list-style: none; }
+.schritte > li {
+  counter-increment: schritt;
+  position: relative;
+  margin: 0;
+  padding: 14px 16px 14px 58px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.schritte > li::before {
+  content: counter(schritt);
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.schritte strong, .pruef-liste strong { color: var(--ink); }
+.menue-weg { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; padding: 0; list-style: none; }
+.menue-weg > li { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.menue-weg > li > span { padding: 7px 12px; border-radius: 9px; background: var(--navy); color: #fff; }
+.menue-weg > .an > span { background: var(--good); }
+.menue-weg > li + li::before { content: "›"; font-size: 18px; color: var(--ink-soft); }
+.menue-weg > .an + .an::before { content: "+"; }
+.pruef-liste { display: grid; gap: 12px; margin: 14px 0 18px; padding: 0; list-style: none; }
+.pruef-liste > li { position: relative; margin: 0; padding-left: 30px; line-height: 1.65; color: var(--ink-soft); }
+.pruef-liste > li::before { content: "→"; position: absolute; left: 4px; top: 0; font-weight: 700; color: var(--blue); }
+
+.wahl-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 0; }
+.wahl-kacheln > a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.wahl-kacheln > a:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--blue-dim); }
+.wahl-kacheln svg { width: 72px; height: 60px; margin-bottom: 6px; }
+.wahl-kacheln strong { font-size: 16px; line-height: 1.3; }
+.wahl-kacheln span { font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+.wahl-kacheln b { margin-top: auto; padding-top: 8px; font-size: 14px; color: var(--blue); }
+@media (max-width: 560px) {
+  .wahl-kacheln { grid-template-columns: minmax(0, 1fr); }
+  .wahl-kacheln > a { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 12px 14px; text-align: left; }
+  .wahl-kacheln svg { grid-row: 1 / span 3; margin: 0; }
+  .wahl-kacheln b { padding-top: 2px; }
+}
+/* Die Kopfzeile klebt oben. Ohne den Abstand verschwindet die Überschrift darunter, wenn jemand auf eine Kachel tippt. */
+:where(main) h2[id] { scroll-margin-top: calc(var(--head-h) + 62px); }
+
+.strom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(76px, 1.1fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 10px;
+  margin: 16px 0 18px;
+  padding: 22px 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--navy), #143a63);
+  color: #fff;
+}
+.strom-ort { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.strom-ort svg { width: 100%; max-width: 132px; height: 76px; margin-bottom: 6px; }
+.strom-ort strong { font-size: 15.5px; line-height: 1.3; color: #fff; }
+.strom-ort span { font-size: 13.5px; line-height: 1.35; color: var(--blue-dim); }
+.strom-weg { display: grid; gap: 14px; padding-top: 8px; font-size: 13.5px; font-weight: 700; text-align: center; color: #fff; }
+.strom-weg span { display: block; }
+.strom-weg span::after { content: ""; display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: repeating-linear-gradient(90deg, #5fb0ff 0 10px, transparent 10px 18px); }
+.strom-weg span + span::after { background: repeating-linear-gradient(90deg, #ffb020 0 10px, transparent 10px 18px); }
 
 /* B10: Der Hinweis auf ein guenstigeres, besser bewertetes Geschwister derselben Marke.
    Blau statt rot: Das Produkt ist nicht schlecht, es gibt nur ein besseres Angebot. */
@@ -1728,6 +1822,11 @@ ul, ol { list-style: none; }
 :where(main) :where(.container[style*="760px"]) p { line-height: 1.7; margin-bottom: 14px; color: var(--ink); }
 :where(main) :where(.container[style*="760px"]) :is(ul, ol) { margin: 0 0 16px 22px; line-height: 1.7; }
 :where(main) :where(.container[style*="760px"]) li { margin-bottom: 7px; }
+/* Der Reset ganz oben nimmt jeder Liste ihre Zeichen. Im Fließtext fehlten sie damit auch: Zwei Anleitungen zum Koppeln
+   standen ohne Nummern da, und in den Quellen war nicht zu sehen, wo die nächste beginnt. */
+:where(main) :where(.container[style*="760px"]) ul:where(:not([class])) { list-style: disc; }
+:where(main) :where(.container[style*="760px"]) ol:where(:not([class])) { list-style: decimal; }
+:where(main) :where(.container[style*="760px"]) :is(ul, ol):where(:not([class])) > li::marker { color: var(--blue); font-weight: 700; }
 /* Links im Text erkennt man: blau und unterstrichen, nicht nur im Artikel. Blau allein reicht nicht,
    neben dem Grau der Texte ist der Unterschied für viele Augen zu klein. Bis zum 22.12.2026 sahen
    217 Links auf 58 Seiten aus wie der Text um sie herum. Links mit Klasse (Knöpfe, Karten)

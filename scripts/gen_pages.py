@@ -289,6 +289,14 @@ def build(prod, c, lesezeit):
         _u, _l = c['cta_link']
         cta_extra = f'<a class="btn btn-secondary" href="{esc(_u)}">{esc(_l)}</a>'
 
+    # Nennt der Text fremde Tests, stehen sie unten mit Link: quellen=[(Name, Adresse, Zusatz)] in gen_content.py (§A6).
+    # Ohne das Feld bleibt die Seite unveraendert.
+    quellen = ''
+    if c.get('quellen'):
+        quellen = '<h2>Quellen</h2>\n          <ul>' + ''.join(
+            f'<li><a href="{esc(_adr)}" target="_blank" rel="noopener">{esc(_name)}</a> ({esc(_zusatz)})</li>'
+            for _name, _adr, _zusatz in c['quellen']) + '</ul>\n\n          '
+
     # Massnahme B8 (Cialdini): Sternzahl UND Bewertungszahl sind zwei Signale, nicht eins.
     # Gemessen am 04.10.2026 stand der Wert in 26px/800 und die Anzahl in 11px im
     # SCHWAECHSTEN Farbton des Systems (--ink-dim) -- Faktor 2,4 in der Groesse und der
@@ -336,7 +344,7 @@ def build(prod, c, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Kurzcheck & Preis">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=6514feca">
+  <link rel="stylesheet" href="/assets/css/style.css?v=6850de86">
   <style>
 .review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
@@ -453,7 +461,7 @@ def build(prod, c, lesezeit):
 
           {faq_section}
 
-          {duell_links}{hub_links}
+          {quellen}{duell_links}{hub_links}
 
           <hr class="divider">
           {aehnlich}

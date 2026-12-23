@@ -707,7 +707,8 @@ nicht kann. Der zweite steht einmal je Produkt in `artikelkarten.PASST`, mit Fun
 Sterne stehen nie im Satz.
 **Das Schild** sagt, für wen die Karte ist („Für unterwegs", „Schritt 2: Finger Sleeves"). Haken und Kreuz nur, wenn es
 wertet.
-**Menge:** eine bis vier Karten. Mehr ist eine Bestenliste, und die gibt es schon.
+**Menge:** eine bis vier Karten. Mehr ist eine Bestenliste, und die gibt es schon. Ausnahme: Jede Karte beantwortet eine
+eigene Frage. Bei der Spieleliste sind es sechs, jede zeigt, was Käufer mit diesem Modell spielen.
 **Reihenfolge:** nach einem Merkmal, das im Artikel steht. Kein „Testsieger" ohne Test.
 **Jeder Artikel** hat Kaufkarten, oder in `artikelkarten.OHNE_KARTEN` steht, warum nicht.
 **Technik:** Auswahl, Schild und erster Satz in `artikelkarten.KARTEN`, alles andere aus `products.json`. Der Artikel
@@ -719,4 +720,4 @@ enthält nur zwei Kommentare als Platzhalter.
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.6 · 2026-12-22*
+*SPC Pattern-Katalog v6.7 · 2026-12-23*

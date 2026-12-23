@@ -26,8 +26,9 @@ WOHER WAS KOMMT
 
 WAS DAS NICHT KANN
   · Ob ein Satz stimmt, prueft hier fast niemand. Der Beleg gehoert nach brain/03-research/raw/.
-    Nur fehlende Einschraenkungen zum Handy (worksOn, Verb. in products.json) fallen auf. Zu Bluetooth kennt es nur
-    "koppelt ... Bluetooth" und "Bluetooth hat er nicht", dieselbe Aussage in anderen Worten nicht.
+    Nur fehlende Einschraenkungen zum Handy (worksOn, Verb. und iPhone in products.json) fallen auf. Bei einem
+    Geraet ohne Bluetooth faellt das Wort auf, sobald es anders als in "Bluetooth hat er nicht" vorkommt. Bei einem mit
+    Bluetooth fallen nur "Bluetooth hat er nicht", "kein Bluetooth" und "ohne Bluetooth" auf.
   · Ob ein besseres Geraet in den Artikel gehoert, merkt es nicht. Es meldet nur, wenn ein
     gezeigtes nicht mehr lieferbar ist oder unter 3,8 Sterne faellt.
 """
@@ -56,6 +57,7 @@ PASST = {
     'backbone-one-ps': 'Für ältere iPhones mit Lightning, bis zum iPhone 14. An Android und an neuere iPhones passt '
                        'er nicht.',
     'razer-kishi-v3': 'Passt an iPhone ab 15 und an Handys mit USB-C ab Android 14. Bluetooth hat er nicht.',
+    'easysmx-m15': 'Passt an iPhone ab 15 und Android mit USB-C. Der Hersteller rät, die Hülle vorher abzunehmen.',
     'abxylute-s8': 'Koppelt per Bluetooth und passt deshalb an Android und ans iPhone, auch an ältere mit Lightning. '
                    'Dein Handy lädt er beim Spielen nicht.',
     '8bitdo-ultimate-2c': 'Läuft am Kabel mit Android und Windows, nicht am iPhone. Eine Halterung fürs Handy hat er '
@@ -287,6 +289,53 @@ KARTEN = {
              'Zwei Auslöser, ohne Kopplung und ohne Akku.'),
         ],
     },
+    'blog/gta-6-auf-dem-handy/index.html': {
+        'ps5': [
+            ('backbone-one-ps', 'gut', 'Steht auf Sonys Liste',
+             'Mit den Tasten der PlayStation.'),
+            ('abxylute-s8', 'offen', 'Händler nennt PS Remote Play',
+             'Hat einen eigenen PlayStation-Modus. In einer Rezension aus den USA laufen PS5-Spiele damit auf dem Handy. '
+             'Welches Handy das war, wissen wir nicht.'),
+        ],
+        'xbox': [
+            ('gamesir-g8-galileo', 'gut', 'Xbox-Streaming läuft am iPhone',
+             'Ein Käufer nutzt ihn am iPhone 15 Pro Max für Xbox Cloud Gaming. Der Händler nennt auch Remote Play.'),
+            ('gamesir-x5-lite', 'gut', 'Vom Game Pass sofort erkannt',
+             'So berichtet es ein Käufer, sein Handy kennen wir nicht. Bei einem anderen gingen am iPhone die meisten Spiele nicht. '
+             'Der Händler nennt auch Remote Play.'),
+        ],
+    },
+    'blog/cloud-gaming-smartphone/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'gut', 'Läuft mit Xbox und GeForce NOW',
+             'So berichtet es ein Käufer mit iPhone 15 Pro Max.'),
+            ('gamesir-x5-lite', 'gut', 'Vom Game Pass sofort erkannt',
+             'So berichtet es ein Käufer, auch über Amazon Luna. Sein Handy kennen wir nicht. Bei einem anderen gingen am iPhone '
+             'die meisten Spiele nicht.'),
+            ('backbone-one-2', 'gut', 'NVIDIA nennt Backbone One',
+             'Der Name steht in der Liste für Android, die Generation nicht. Auch Xbox nennt Backbone.'),
+            ('abxylute-s8', 'offen', 'Händler nennt Game Pass und GeForce NOW',
+             'Unser Vorschlag für Handys ohne USB-C. Auch ein kleines Tablet bis 8,8 Zoll passt hinein.'),
+        ],
+    },
+    # Was Kaeufer mit dem Controller spielen, gelesen an den Abzuegen vom Juli 2026
+    'blog/welche-spiele-controller/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'gut', 'Fortnite',
+             'Ein Käufer spielt es direkt auf dem iPhone 15 Pro Max und lädt das Handy dabei.'),
+            ('razer-kishi-v3', 'gut', 'Fortnite und Call of Duty',
+             'Ein Käufer spielt beides am Galaxy S25 Ultra, dazu Where Winds Meet. Ein anderer spielt damit Roblox.'),
+            ('abxylute-s8', 'gut', 'Minecraft und Diablo Immortal',
+             'Minecraft läuft bei einem Käufer unter Android, Diablo Immortal bei einem anderen am iPhone 17.'),
+            ('easysmx-m15', 'gut', 'Genshin Impact und Wuthering Waves',
+             'Bei einem Käufer laufen beide im Xbox-Modus: zwei Sekunden Fn und X drücken. Welches Handy er nutzt, wissen wir nicht.'),
+            ('abxylute-m4-snapon', 'gut', 'Rainbow Six Mobile und Asphalt',
+             'Ein Käufer spielt beide am Google Pixel, er musste sich aber erst an die Tasten gewöhnen.'),
+            ('gamesir-x5-lite', 'geteilt', 'Mal gut, mal nicht',
+             'Bei einem Käufer wurde er in den installierten Apps sofort erkannt. Ein anderer schreibt, am iPhone '
+             'gingen die meisten Spiele nicht.'),
+        ],
+    },
 }
 
 
@@ -304,8 +353,6 @@ def _nur_kabel(p):
 
 # Jeder Artikel fuehrt zu Geraeten, die wir empfehlen. Wo das (noch) nicht geht, steht hier der Grund.
 OHNE_KARTEN = {
-    'blog/cloud-gaming-smartphone/index.html': 'erst die Angaben zu den Diensten mit offiziellen Quellen pruefen',
-    'blog/welche-spiele-controller/index.html': 'erst die Spieleliste mit offiziellen Quellen pruefen',
 }
 
 # Seite -> [(Satz, Block, gilt er fuer die Produkte dieses Blocks?)]. Steht der Satz nicht mehr im
@@ -322,6 +369,10 @@ UEBER_ALLE = {
         ('Alle vier nehmen dein iPhone zwischen die Griffe und stecken direkt am USB-C-Anschluss', 'kaufen',
          lambda k: len(k) == 4 and all(_nur_kabel(p) and 'ios' in liste(p, 'worksOn') for p in k)),
         ('Bluetooth hat keiner von ihnen', 'kaufen', lambda k: all(map(_nur_kabel, k)))],
+    'blog/hall-effect-erklaert/index.html': [
+        ('Drei der Hall-Modelle stehen hier', 'kaufen', lambda k: len(k) == 3 and all(map(_hall, k)))],
+    'blog/controller-verbindet-nicht/index.html': [
+        ('Nie wieder koppeln: Controller mit Stecker', 'kaufen', lambda k: all(map(_nur_kabel, k)))],
     'blog/geschenke-fuer-mobile-gamer/index.html': [
         ('Vier Geschenke für vier Fälle', 'kaufen', lambda k: len(k) == 4)],
     'blog/huellen-kompatibilitaet/index.html': [
@@ -336,6 +387,8 @@ UEBER_ALLE = {
         ('Unsere drei Empfehlungen', 'kaufen', lambda k: len(k) == 3)],
     'blog/handy-kuehler-sinnvoll/index.html': [
         ('Wir empfehlen nur einen', 'kaufen', lambda k: len(k) == 1)],
+    'blog/welche-spiele-controller/index.html': [
+        ('was Käufer mit diesen sechs Controllern spielen', 'kaufen', lambda k: len(k) == 6)],
     # Gelesen an den Vergleichstabellen in den Juli-Abzuegen, nur fuer diese drei: Ozkak AK28, AK77 und AK13
     'blog/trigger-erlaubt-pubg/index.html': [
         ('Die folgenden drei haben laut den Vergleichstabellen des Händlers kein Schnellfeuer', 'kaufen',
@@ -485,8 +538,7 @@ def handys(p, lesbar):
         aus.append('passt laut products.json nicht ans iPhone, die Kaufkarte sagt es nicht')
     if 'android' not in kann and not re.search(r'An Android[^.]*passt er nicht', lesbar):
         aus.append('passt laut products.json nicht an Android, die Kaufkarte sagt es nicht')
-    if 'ios' in kann and re.search(r'USB-C', verb) and not re.search(r'BT|Bluetooth', verb) \
-            and 'iPhone ab 15' not in lesbar:
+    if 'ios' in kann and (_nur_kabel(p) or _spez(p, 'iPhone') == '15+') and 'iPhone ab 15' not in lesbar:
         aus.append('steckt per USB-C, die Kaufkarte sagt nicht, dass er erst ans iPhone ab 15 passt')
     if 'Lightning' in verb and not re.search(r'Lightning[^.]*iPhone 14', lesbar):
         aus.append('steckt per Lightning, die Kaufkarte sagt nicht, dass er nur bis zum iPhone 14 passt')
@@ -495,7 +547,8 @@ def handys(p, lesbar):
         aus.append('koppelt per Bluetooth, die Kaufkarte sagt es nicht')
     if _nur_kabel(p) and 'Bluetooth hat er nicht' not in lesbar:
         aus.append('hat laut products.json kein Bluetooth, die Kaufkarte sagt es nicht')
-    if not funk and re.search(r'(?i)koppelt[^.]*Bluetooth', lesbar) or funk and 'Bluetooth hat er nicht' in lesbar:
+    if not funk and re.search(r'Bluetooth(?! hat er nicht)', lesbar) \
+            or funk and re.search(r'(?i)Bluetooth hat er nicht|(?:kein|ohne) Bluetooth', lesbar):
         aus.append(f'sagt auf der Kaufkarte zu Bluetooth das Gegenteil von products.json („{verb}")')
     return aus
 

@@ -5732,6 +5732,30 @@ VERBOTEN = [
      'die Rezension nennt L2 und R2 des Trust ganz normale Tasten, mehr nicht (Abzug S. 6)'),
     ('ist die Datenbasis noch dünn, aber unauffällig', 'scripts/gen_content.py',
      'die einzige deutsche Rezension zum MGP-BT2 im Abzug vergibt einen Stern, drei Tasten gingen nicht (Abzug S. 4)'),
+    ('nativ controller-kompatibel. Auf Android gibt es keine native Unterstützung', 'blog/welche-spiele-controller/index.html',
+     'Genshin Impact kennt Controller unter Android seit Version 5.5, Maerz 2025 (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('läuft auf dem iPhone direkt, auf Android über eine Mapping-App', 'blog/welche-spiele-controller/index.html',
+     'Genshin Impact kennt Controller unter Android seit Version 5.5, Maerz 2025 (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('auf iOS läuft es inzwischen wieder über Cloud-Dienste', 'blog/welche-spiele-controller/index.html',
+     'Fortnite gibt es am iPhone in der EU seit August 2024 als App im Epic Games Store (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('Auf dem iPhone spielst du es über Cloud-Dienste', 'blog/welche-spiele-controller/index.html',
+     'Fortnite gibt es am iPhone in der EU seit August 2024 als App im Epic Games Store (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('Kategorie „Controller-Unterstützung“', 'blog/welche-spiele-controller/index.html',
+     'Google Play kennzeichnet die Spiele mit dem Hinweis „Gamepad“ (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('PS Remote Play ist offiziell nur auf iOS', 'blog/cloud-gaming-smartphone/index.html',
+     'Sony bietet die App fuer iPhone und Android an (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('und der kompletten Konsolen-Bibliothek', 'index.html',
+     'kein Dienst hat alle Spiele, GTA 6 zum Beispiel gibt es aus der Cloud nicht am Handy (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('perfekt auf PS Remote Play abgestimmt', 'blog/gamesir-oder-backbone/index.html',
+     'Sony nennt sie fuer PS Remote Play, mehr ist nicht belegt (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('Perfekt für PS5 Remote Play', 'controller/ios/backbone-one-ps-review/index.html',
+     'Sony nennt sie fuer PS Remote Play, mehr ist nicht belegt (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('Hunderte, darunter Genshin Impact', 'scripts/gen_hubs.py',
+     'die Zahl ist nicht belegt (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('Zur Streaming-Verzögerung kommt die Bluetooth-Latenz dazu', 'scripts/gen_content.py',
+     'GameStar und GamingTrend bemerkten beim Scuf Nomad keine nennenswerte Verzoegerung (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('Bluetooth statt Kabel: spürbare Latenz', 'scripts/gen_content.py',
+     'GameStar und GamingTrend bemerkten beim Scuf Nomad keine nennenswerte Verzoegerung (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -6412,9 +6436,10 @@ for _f in pages + ['llms.txt']:
 # 4 · DAS FOTO IM ERSTEN BILDSCHIRM der Startseite laedt mit Vorrang.
 # 5 · ERZEUGTE FOTOS (§A7) sind im Bild als KI-generiert beschriftet und stehen nicht auf
 #     Produkt- und Testseiten. Als erzeugt gilt jede eigene Bilddatei aus Punkt 3, ausser .svg
-#     und den Orten aus _KEIN_ERZEUGTES: Logo, Produktbilder, Vorschaubild, Autorenbild und der
-#     gemischte Ordner ratgeber/, der damit ungeprueft bleibt. Ein eigenes Foto braucht einen
-#     eigenen Ordner in dieser Liste. Der aeltere Bestand ist unbeschriftet; das zu aendern,
+#     und den Orten aus _KEIN_ERZEUGTES: Logo, Produktbilder, Vorschaubild, Autorenbild, zeichnung/
+#     (gezeichnete Titelbilder, die niemand fuer ein Foto haelt) und der gemischte Ordner
+#     ratgeber/, der damit ungeprueft bleibt. Ein eigenes Foto braucht einen eigenen Ordner in
+#     dieser Liste. Ob in zeichnung/ wirklich nur Zeichnungen liegen, sieht das Gate nicht. Der aeltere Bestand ist unbeschriftet; das zu aendern,
 #     entscheidet Yasin (STATUS, Punkt 8). Ausgenommen sind genau die Motive aus _ALT_MOTIVE,
 #     auch in den Breiten aus _BREITEN und mit anderer Endung, auf den Seiten aus
 #     _ALT_OHNE_HINWEIS. Beide Listen duerfen nur kuerzer werden. WAS ES NICHT KANN: merken,
@@ -6496,17 +6521,16 @@ if _stil_regeln is not None:
 _SCROLL_EFFEKT = re.compile(r'(?i)\b(?:IntersectionObserver|(?:view|scroll|animation)-?timeline|'
                             r'(?:timeline|animation)-?trigger)\b')
 _KEIN_ERZEUGTES = tuple('/assets/img/' + _x for _x in (
-    'brand/', 'products/', 'products-real/', 'ratgeber/', 'og-default.', 'autor-'))
+    'brand/', 'products/', 'products-real/', 'ratgeber/', 'zeichnung/', 'og-default.', 'autor-'))
 _BREITEN = '480|640|800|1200'               # nur diese Zahlen am Namensende gelten als Breite
 _ALT_OHNE_HINWEIS = {'black-friday/index.html'} | {f'blog/{_a}/index.html' for _a in (
-    'cloud-gaming-smartphone controller-fuer-tablet controller-iphone-15-16-usb-c '
+    'controller-fuer-tablet controller-iphone-15-16-usb-c '
     'controller-mit-handy-verbinden controller-verbindet-nicht finger-sleeves-sinnvoll '
     'gamesir-oder-backbone geschenke-fuer-mobile-gamer guenstige-handy-controller '
     'hall-effect-vs-tmr handy-kuehler-sinnvoll huellen-kompatibilitaet mobile-gaming-setup '
-    'was-ist-ein-smartphone-controller was-kostet-ein-handy-controller '
-    'welche-spiele-controller').split()}
+    'was-ist-ein-smartphone-controller was-kostet-ein-handy-controller').split()}
 _ALT_MOTIVE = {f'/assets/img/{_a}' for _a in (
-    'black-friday hero/fortnite-controller hero/gaming-setup blog/controller-fuer-tablet '
+    'black-friday blog/controller-fuer-tablet '
     'blog/controller-iphone-15-16-usb-c blog/controller-mit-handy-verbinden '
     'blog/controller-verbindet-nicht blog/finger-sleeves-sinnvoll blog/gamesir-oder-backbone '
     'blog/geschenke-fuer-mobile-gamer blog/guenstige-handy-controller blog/hall-effect-vs-tmr '
@@ -7448,7 +7472,8 @@ _SR_SEITE = 'blog/trigger-erlaubt-pubg/index.html'
 _SR_QUELLEN = ('Competition_Rulebook_PUBGM_-_Version_1.7.0.pdf', 'PUBG_Mobile_EFC_Series_Season_1_Ruleset_(EN).pdf',
                '2025_PMNC_Qatar_Rulebook.pdf', 'esports.pubgmobile.kr/en/policy/terms/', 'callofduty.com/mobile/esports/rules',
                '86-what-kind-of-controllers-are-supported', '88-how-does-matchmaking-work',
-               'apps.apple.com/de/app/pubg-mobile/', 'apps.apple.com/de/app/call-of-duty-mobile/')
+               'apps.apple.com/de/app/pubg-mobile/', 'apps.apple.com/de/app/call-of-duty-mobile/',
+               'alphr.com/pubg-mobile-play-with-controller')
 
 
 def _spielregeln():
@@ -7519,20 +7544,122 @@ except Exception as _e:                                       # pragma: no cover
     err(f'§A1/§A6: scripts/artikelkarten.py brach ab, die Kaufkarten in den Artikeln sind UNGEPRUEFT: '
         f'{type(_e).__name__}: {_e}')
 
-# Wer Controller offiziell unterstuetzt, sagt Activision. Faellt ein Link weg, haengen die Aussagen im Artikel und auf den
-# Uebersichten in der Luft. Belege: brain/03-research/raw/spielregeln/2026-12-22-cod-mobile-controller.md.
-_COD_SEITE = 'blog/controller-fuer-call-of-duty-mobile/index.html'
-_COD_QUELLEN = ('86-what-kind-of-controllers-are-supported', '85-how-do-i-use-a-controller', '87-how-do-i-pair-my-controller',
-                '88-how-does-matchmaking-work', 'callofduty.com/mobile/esports/rules', 'warzone-mobile-service-changes',
-                'sonyinteractive.com/en/press-releases/2016/')
-if not os.path.exists(_COD_SEITE):
-    err(f'§A6: {_COD_SEITE} fehlt. Dort stehen die Quellen zu den Controllern fuer Call of Duty: Mobile')
-else:
-    with open(_COD_SEITE, encoding='utf-8', errors='replace') as _offen:
-        _ziele_cod = html.unescape(' '.join(re.findall(r'<a\b[^>]*\bhref="([^"]*)"', _offen.read())))
-    for _quelle in _COD_QUELLEN:
-        if _quelle not in _ziele_cod:
-            err(f'§A6: {_COD_SEITE} verlinkt die Quelle „{_quelle}" nicht mehr, die Aussagen dort stützen sich darauf')
+# Drei Artikel und die Seite zum Scuf Nomad leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, zwei Magazine.
+# Faellt ein Link weg, haengen die Aussagen dort und auf den Uebersichten in der Luft. Steht dieselbe Quelle zweimal auf der
+# Seite, im Text und unten bei den Quellen, faellt ein fehlender Link erst auf, wenn beide weg sind. Belege: brain/03-research/raw/spielregeln/2026-12-22-cod-mobile-controller.md
+# und brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md.
+_QUELLEN_JE_SEITE = {
+    'blog/controller-fuer-call-of-duty-mobile/index.html': (
+        '86-what-kind-of-controllers-are-supported', '85-how-do-i-use-a-controller', '87-how-do-i-pair-my-controller',
+        '88-how-does-matchmaking-work', 'callofduty.com/mobile/esports/rules', 'warzone-mobile-service-changes',
+        'sonyinteractive.com/en/press-releases/2016/'),
+    'blog/gta-6-auf-dem-handy/index.html': (
+        'playstation.com/de-de/games/grand-theft-auto-vi/', 'playstation.com/de-de/remote-play/',
+        'support/games/playstation-remote-play-on-mobile-devices/', 'apps.apple.com/de/app/ps-remote-play/',
+        'xbox.com/de-DE/consoles/remote-play', '2026/11/23/grand-theft-auto-vi-xbox-cloud-and-remote-play/',
+        'xbox.com/en-US/games/grand-theft-auto-vi', 'apps.apple.com/de/developer/id330049731',
+        'malwarebytes.com/blog/scams/2026/11/', 'support/games/ps4-remote-play-connection-troubleshooting/'),
+    'blog/cloud-gaming-smartphone/index.html': (
+        'xbox.com/de-DE/xbox-game-pass/compare', '2026/09/03/xbox-cloud-gaming-changes/',
+        '2025/12/19/getting-started-with-xbox-cloud-gaming/', 'stundenweise-spielen-Kosten-fuer-neue-Pakete',
+        'geforce-now/system-reqs.md', 'geforce-now/faq.md', 'playstation.com/de-de/ps-plus/',
+        'playstation.com/de-de/remote-play/', 'xbox.com/de-DE/cloud-gaming', 'xbox.com/de-DE/consoles/remote-play',
+        'support/games/ps4-remote-play-connection-troubleshooting/', 'xbox.com/en-US/xbox-on-mobile',
+        'nvidia.com/de-de/geforce-now/', 'support/games/playstation-remote-play-on-mobile-devices/',
+        '2026/04/21/xbox-game-pass-ultimate-preisupdate/'),
+    'produkte/scuf-nomad/index.html': (
+        'gamestar.de/artikel/scuf-nomad-test', 'gamingtrend.com/reviews/scuf-nomad-mobile-gaming-controller-review'),
+}
+for _seite, _quellen in _QUELLEN_JE_SEITE.items():
+    if not os.path.exists(_seite):
+        err(f'§A6: {_seite} fehlt. Dort stehen Quellen, auf die sich auch andere Seiten stuetzen')
+        continue
+    with open(_seite, encoding='utf-8', errors='replace') as _offen:
+        _ziele = html.unescape(' '.join(re.findall(
+            r'<a\b[^>]*\bhref="([^"]*)"', re.sub(r'<!--.*?-->', '', _offen.read(), flags=re.S))))
+    for _quelle in _quellen:
+        if _quelle not in _ziele:
+            err(f'§A6: {_seite} verlinkt die Quelle „{_quelle}" nicht mehr, die Aussagen dort stützen sich darauf')
+
+# ---------- §A6 · Welche Spiele laufen mit Controller (23.12.2026) ----------
+# Bis zum 23.12.2026 stand auf der Liste, Genshin Impact gehe unter Android nur mit Zusatz-App und Fortnite am iPhone nur
+# aus der Cloud. Beides stimmte seit Monaten nicht mehr, eine Quelle stand nicht dabei. Seitdem hat jedes Spiel eine
+# Angabe fuer iPhone, eine fuer Android und eine Quelle. Tabelle, Regel und Grenzen: scripts/spiele.py.
+try:
+    import spiele as _sp
+    for _befund in _sp.befunde():
+        err(f'§A6: {_befund}')
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A6: scripts/spiele.py brach ab, die Spieleliste ist UNGEPRUEFT: {type(_e).__name__}: {_e}')
+
+# Noch einmal am fertigen HTML und ohne spiele.py, sonst bestaetigt sich ein Fehler dort selbst.
+_SPIELE_SEITE = 'blog/welche-spiele-controller/index.html'
+_spiel_html = open(_SPIELE_SEITE, encoding='utf-8').read() if os.path.exists(_SPIELE_SEITE) else ''
+_spiel_karten = [_k for _u in re.findall(r'<ul class="spiele">(.*?)</ul>', _spiel_html, re.S)
+                 for _k in re.findall(r'<li\b.*?</li>', _u, re.S)]
+if not _spiel_karten:
+    err(f'§A6: {_SPIELE_SEITE} zeigt kein einziges Spiel, die Liste laesst sich nicht pruefen')
+for _k in _spiel_karten:
+    _wer = re.search(r'<h3>(.*?)</h3>', _k, re.S)
+    _wer = html.unescape(_wer.group(1)) if _wer else 'ein Spiel ohne Namen'
+    for _geraet in ('iPhone', 'Android'):
+        if not re.search(r'<span class="s-\w+">' + _geraet + r' <b>[^<]+</b></span>', _k):
+            err(f'§A6: {_SPIELE_SEITE}: {_wer} hat keine Angabe fuer {_geraet}')
+    if not re.search(r'<small>.*?<a\b[^>]*\bhref="https://(?!smartphone-controller\.com)[^"]+".*?</small>', _k, re.S):
+        err(f'§A6: {_SPIELE_SEITE}: {_wer} nennt keine fremde Quelle')
+
+# ---------- §A4 · Was im FAQ-Schema steht, steht auch auf der Seite (23.12.2026) ----------
+# Frage und Antwort stehen je Seite zweimal: sichtbar und im Schema fuer Google. Geprueft hat den Vergleich bis zum
+# 23.12.2026 niemand. Leerraum zaehlt nicht mit (&nbsp;, Umbrueche), Tags auch nicht. Was das nicht sieht: eine Antwort,
+# die per CSS verborgen ist, und sichtbare Fragen, die im Schema fehlen (die sind erlaubt).
+def _nackt(_t):
+    """Nur die Zeichen, die jemand liest: ohne Kommentare, Tags und Leerraum, Entities aufgeloest."""
+    _t = re.sub(r'<!--.*?-->|<(script|style|template|noscript)\b.*?</\1>', '', _t, flags=re.S | re.I)
+    return re.sub(r'\s+', '', html.unescape(re.sub(r'<[^>]+>', '', _t)))
+
+for _f in pages:
+    with open(_f, encoding='utf-8', errors='replace') as _offen:
+        _h = _offen.read()
+    _lesbar = None
+    for _sm in re.finditer(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', _h, re.S):
+        try:
+            _d = json.loads(_sm.group(1))
+        except ValueError:
+            continue                                          # kaputtes JSON meldet die Schema-Pruefung oben
+        for _obj in (_d.get('@graph', [_d]) if isinstance(_d, dict) else _d if isinstance(_d, list) else []):
+            if not isinstance(_obj, dict) or 'FAQPage' not in _typen_von(_obj):
+                continue
+            if _lesbar is None:
+                _lesbar = _nackt(re.sub(r'(?is)^.*?<body\b[^>]*>', '', _h))
+            _fragen = _obj.get('mainEntity')
+            _fragen = [_fragen] if isinstance(_fragen, dict) else _fragen if isinstance(_fragen, list) else []
+            if not _fragen:
+                err(f'§A4: {_f} hat ein FAQ-Schema ohne lesbare Fragen')
+            for _q in _fragen:
+                _q = _q if isinstance(_q, dict) else {}
+                _a = _q.get('acceptedAnswer')
+                for _art, _t in (('Frage', _q.get('name')), ('Antwort', _a.get('text') if isinstance(_a, dict) else None)):
+                    if not isinstance(_t, str) or not _nackt(_t):
+                        err(f'§A4: {_f}: im FAQ-Schema steht eine {_art} ohne Text')
+                    elif _nackt(_t) not in _lesbar:
+                        err(f'§A4: {_f}: die {_art} „{_t[:70]}" steht im FAQ-Schema, aber so nicht auf der Seite')
+
+# ---------- §A5 · Steht ein Tag unter der Ueberschrift, ist es der aus dem Schema (23.12.2026) ----------
+# Die uebrigen Artikel nennen dort den Datenstand der Preise. Unter einem Artikel zu GTA 6 stand damit "Stand Oktober
+# 2026", das Spiel kam im November heraus. Wo es auf den Tag der Recherche ankommt, steht deshalb der Tag.
+_MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split()
+for _f in pages:
+    with open(_f, encoding='utf-8', errors='replace') as _offen:
+        _h = _offen.read()
+    _zeile = re.search(r'class="article-byline"[^>]*>(.*?)</div>', _h, re.S)
+    _tag = _zeile and re.search(r'(\d{1,2})\.\s+(' + '|'.join(_MONATE) + r')\s+(\d{4})',
+                                html.unescape(re.sub(r'<[^>]+>', '', _zeile.group(1))))
+    if _tag:
+        _iso = f'{_tag.group(3)}-{_MONATE.index(_tag.group(2)) + 1:02d}-{int(_tag.group(1)):02d}'
+        _im_schema = re.findall(r'"dateModified":\s*"(\d{4}-\d{2}-\d{2})', _h)
+        if _im_schema != [_iso]:
+            err(f'§A5: {_f} nennt unter der Ueberschrift den {_tag.group(0)}, im Schema steht dateModified {_im_schema}. '
+                f'Beide auf den Tag der letzten Aenderung setzen')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem
