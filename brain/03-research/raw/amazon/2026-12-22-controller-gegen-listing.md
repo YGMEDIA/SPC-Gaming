@@ -54,7 +54,7 @@
 | abxylute M4 Snap-On | B0FWBYDF8Y | – (hält per Magnet) | S. 1 | 56 g | S. 3 und 4 |
 | Backbone One (2. Gen) | B0CTJ45GLG | – | nicht genannt | 138 g | nicht aus dem Abzug, siehe unten |
 | Razer Kishi V3 | B0F2JFWSJ5 | – | nicht genannt | 175 g | S. 4 |
-| Razer Kishi V3 Pro | B0F2JGV9NK | – (S. 4 nennt nur die Obergrenze 210 mm) | S. 4 | 266 g | S. 4 |
+| Razer Kishi V3 Pro | B0F2JGV9NK | bis 210 mm | S. 4, nur Obergrenze | 266 g | S. 4 |
 
 **Backbone One, 138 g:** Das Datenfeld des Listings nennt 300 g (S. 1). TechRadar nennt im
 Test der 2. Generation 138 g (https://www.techradar.com/gaming/backbone-one-2nd-gen-review), der

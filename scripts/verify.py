@@ -5766,6 +5766,8 @@ VERBOTEN = [
      'das Bild war erzeugt und zeigte einen Stick, den es so nicht gibt'),
     ('Im Blindtest merken die meisten Spieler', 'blog/hall-effect-vs-tmr/index.html',
      'einen Blindtest gab es nicht, auch kein fremder Test ist belegt (brain/03-research/raw/messwerte/2026-12-23-stick-drift-hall-tmr.md)'),
+    ('laufen Controller besonders rund', 'controller/android/index.html',
+     'mit Samsung DeX oder Game Booster, ohne Quelle. Belegt ist die Automatische Sperre (brain/03-research/raw/messwerte/2026-12-23-samsung-galaxy.md)'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -7328,7 +7330,7 @@ else:
 #
 # Je Produkt: ASIN des Abzugs, "android" wenn das Listing nur Android nennt, die Handylaenge und
 # das Gewicht, wie sie im Datenkern stehen muessen. None heisst: Der Abzug nennt keinen Wert,
-# den wir uebernehmen (nichts, einen Platzhalter, nur die Verpackung, nur eine Obergrenze), und der
+# den wir uebernehmen (nichts, einen Platzhalter, nur die Verpackung), und der
 # Datenkern darf dann auch nichts sagen.
 # WAS DIESES GATE NICHT KANN: pruefen, ob das Listing noch so lautet (Stand der Abzuege: Juli
 # 2026), und Produkte pruefen, die hier fehlen. Wer Laenge oder Gewicht nachtraegt, traegt den
@@ -7353,7 +7355,7 @@ _LISTING = {
     'abxylute-m4-snapon':     ('B0FWBYDF8Y', False, None, '56 g'),
     'backbone-one-2':         ('B0CTJ45GLG', False, None, '138 g'),
     'razer-kishi-v3':         ('B0F2JFWSJ5', False, None, '175 g'),
-    'razer-kishi-v3-pro':     ('B0F2JGV9NK', False, None, '266 g'),
+    'razer-kishi-v3-pro':     ('B0F2JGV9NK', False, 'bis 210 mm', '266 g'),
 }
 _LISTING_BELEG = 'brain/03-research/raw/amazon/2026-12-22-controller-gegen-listing.md'
 for _slug, (_asin, _nur_android, _laenge, _gewicht) in _LISTING.items():
@@ -7554,12 +7556,19 @@ except Exception as _e:                                       # pragma: no cover
     err(f'§A1/§A6: scripts/artikelkarten.py brach ab, die Kaufkarten in den Artikeln sind UNGEPRUEFT: '
         f'{type(_e).__name__}: {_e}')
 
-# Sieben Artikel und die Seite zum Scuf Nomad leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, Apple, iFixit, Magazine.
+# Neun Artikel und die Seite zum Scuf Nomad leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, Apple, Samsung, iFixit,
+# Magazine.
 # Faellt ein Link weg, haengen die Aussagen dort und auf den Uebersichten in der Luft. Steht dieselbe Quelle zweimal auf der
 # Seite, im Text und unten bei den Quellen, faellt ein fehlender Link erst auf, wenn beide weg sind. Belege: brain/03-research/raw/spielregeln/2026-12-22-cod-mobile-controller.md
 # und brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md, zu Sticks und Koppeln in
 # brain/03-research/raw/messwerte/. Die Messseiten von Gamepadla prueft scripts/verzoegerung.py.
 _QUELLEN_JE_SEITE = {
+    # Die 22 Samsung-Seiten mit den Massen prueft scripts/galaxy.py, hier steht der Rest (brain/03-research/raw/messwerte/2026-12-23-samsung-galaxy.md)
+    'blog/controller-samsung-galaxy/index.html': (
+        'schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/', 'support/answer/ANS10003429/', 'support/answer/ANS10003636/',
+        'galaxy-buds-konfigurieren-und-koppeln/', 'giga.de/tech/update-fuer-samsung-smartphones',
+        'androidcentral.com/phones/samsung-galaxy/color-me-shocked', 'support/hardware/pair-dualsense-controller-bluetooth/'),
+    'blog/controller-verbindet-nicht/index.html': ('schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/',),
     'blog/hall-effect-erklaert/index.html': (
         'ifixit.com/News/48944', 'ifixit.com/Wiki/Hall-Effect_Joysticks', 'ifixit.com/News/115707/',
         'ifixit.com/WIKI/DualSense_Controller_Stick_Drift', 'pcgames.de/Sony-Firma-15716/'),
@@ -7694,6 +7703,16 @@ for _modul, _was in (('verzoegerung', 'die Angaben zur Verzoegerung'), ('stickdr
             err(f'§A6: {_befund}')
     except Exception as _e:                                   # pragma: no cover
         err(f'§A6: scripts/{_modul}.py brach ab. UNGEPRUEFT: {_was} ({type(_e).__name__}: {_e})')
+
+# ---------- §A5 · Samsung Galaxy: Masse der Handys gegen Klemmweiten (23.12.2026) ----------
+# 49 Zeilen mit Massen sind von Hand abgeschrieben. Ein Zahlendreher faellt niemandem auf und schickt Leser zum falschen Controller.
+# Regeln, Falltabelle und was das Modul nicht sieht: scripts/galaxy.py. Belege: brain/03-research/raw/messwerte/2026-12-23-samsung-galaxy.md
+try:
+    import galaxy as _galaxy
+    for _befund in _galaxy.befunde():
+        err(f'§A5: {_befund}')
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A5: scripts/galaxy.py brach ab. UNGEPRUEFT: die Masse der Galaxy-Handys ({type(_e).__name__}: {_e})')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

@@ -336,6 +336,25 @@ KARTEN = {
              'gingen die meisten Spiele nicht.'),
         ],
     },
+    # Auf dem Schild steht das Handy aus der Rezension, gelesen an den Abzuegen vom Juli 2026
+    'blog/controller-samsung-galaxy/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'gut', 'Läuft am Galaxy A55',
+             'Unsere erste Wahl zum Einstecken. Laut der Rezension ließe er sich sogar noch weiter ausziehen.'),
+            ('gamesir-x5-lite', 'gut', 'Läuft am Galaxy S25',
+             'Einstecken und losspielen, heißt es in einer Rezension aus den USA. Auch mit großen Händen sei er bequem.'),
+            ('razer-kishi-v3', 'gut', 'Läuft am Galaxy S25 Ultra',
+             'Gespielt werden dort Fortnite, Call of Duty und Where Winds Meet.'),
+            ('trust-gxt-rgb', 'gut', 'S25 Ultra samt dicker Hülle',
+             'Mit Rugged Case bleibt sogar etwas Platz. In einer anderen Rezension passt ein S26 Ultra mit ESR-Hülle genau hinein.'),
+            ('8bitdo-ultimate-mobile', 'gut', 'Läuft am Galaxy S24 Ultra',
+             'Dort verbindet er sich schnell und ohne Aussetzer. Ein anderer Käufer spielt damit am Z Fold7, ob auf- oder '
+             'zugeklappt, wissen wir nicht.'),
+            ('abxylute-s8', 'gut', 'Im Einsatz am Galaxy Z Fold7',
+             'Geholt, um auf dem großen Bildschirm zu spielen. Die Rezension ist begeistert, den Controller gab es dafür '
+             'kostenlos.'),
+        ],
+    },
 }
 
 
@@ -389,6 +408,9 @@ UEBER_ALLE = {
         ('Wir empfehlen nur einen', 'kaufen', lambda k: len(k) == 1)],
     'blog/welche-spiele-controller/index.html': [
         ('was Käufer mit diesen sechs Controllern spielen', 'kaufen', lambda k: len(k) == 6)],
+    'blog/controller-samsung-galaxy/index.html': [
+        ('Sechs Controller, die laut Rezensionen an einem Galaxy laufen', 'kaufen',
+         lambda k: len(k) == 6 and all('android' in liste(p, 'worksOn') for p in k))],
     # Gelesen an den Vergleichstabellen in den Juli-Abzuegen, nur fuer diese drei: Ozkak AK28, AK77 und AK13
     'blog/trigger-erlaubt-pubg/index.html': [
         ('Die folgenden drei haben laut den Vergleichstabellen des Händlers kein Schnellfeuer', 'kaufen',

@@ -20,6 +20,7 @@ Geprüft wird (befunde(), aufgerufen von verify.py), ab 1 immer an der fertigen 
 Was das nicht sieht:
   * ob die Belegdatei Gamepadla richtig wiedergibt, und ob eine erlaubte Zahl beim richtigen Gerät steht
   * eine Zahl ohne Einheit dahinter („12 Millisekunden, im anderen Modus 54") und Behauptungen ohne Zahl („viel langsamer")
+  * bei 4 Werbung in anderen Worten („Mit Kabel ist Latenz kein Thema", „Die Latenz liegt bei null")
 
 Aufruf:
   python3 scripts/verzoegerung.py              druckt Befunde, Exit 1 bei Fehlern
@@ -148,13 +149,18 @@ _GRENZE = re.compile(r'</?(?:p|li|ul|ol|div|h[1-6]|tr|table|thead|tbody|caption|
 _LAG = r'(?:(?:input|eingabe|tasten)[-\s]?)?(?:lags?|latenz(?:en)?|verzögerung(?:en)?)\b'
 _FREI = r'\b(?:latenz|verzögerungs|lag)-?(?:frei|los)\w*'
 OHNE = re.compile(r'(?i)\b(?:ohne|kein\w*|null|zero)[\s-]+(?:(?!gr[oö]ß|hoh|höh|läng|lang|weiter|zusätzlich|ander)\w+e[nrsm]?\s+){0,2}' + _LAG + r'|' + _FREI +
-                  r'|\b' + _LAG + r'[^.,;:!?]{0,40}\b(?:gleich null|gibt es (?:\w+ ){0,3}nicht|entfällt|fällt weg|verschwindet)\b'
-                  r'|\b(?:entfällt|verschwindet)\b[^.,;:!?]{0,20}\b' + _LAG + r'|\b(?:spiel|reagier|steuer)\w*\b[^.,;:!?]{0,30}\bin echtzeit\b')
-_KEIN_UND = r'(?:(?!\b(?:und|aber|sondern)\b)[^.,;:!?])'
-EHRLICH = re.compile(r'(?i)\bkein\w*\s+(?:[\w-]+\s+)?(?:controller|gamepad|modell|gerät)\w*\b' + _KEIN_UND + r'*'
-                     r'|(?:\bohne\b|' + _FREI + r')' + _KEIN_UND + r'{0,60}\b(?:nicht|nie|niemals|kein\w*\s+(?:controller|gamepad|modell|gerät)\w*)\b'
-                     r'|\b(?:nicht|nie)\s+(?:(?:ganz|völlig|wirklich)\s+)*(?:ohne\b' + _KEIN_UND + r'*|' + _FREI + r')')
-_STIMME = re.compile(r'(?i)käufer|rezension|bericht|gamestar|gamingtrend|bemerkt|\blaut\s+[\w-]+|\bangeblich\b'
+                  r'|\b' + _LAG + r'[^.,;:!?]{0,40}\b(?:(?:gleich|praktisch|quasi|nahezu) null|gibt es (?:\w+ ){0,3}nicht|entfällt|fällt weg|verschwindet|geschichte|vergangenheit|gestern|passé)\b'
+                  r'|\b(?:entfällt|verschwindet)\b[^.,;:!?]{0,20}\b' + _LAG + r'|\b(?:spiel|reagier|steuer)\w*\b[^.,;:!?]{0,30}\bin echtzeit\b'
+                  r'|(?<!fast )\b(?:nie(?:mals)?(?:\s+(?:wieder|mehr))?|schluss mit)\s+' + _LAG)
+# Eine Verneinung endet vor „und", „aber", „sondern" und „so": „Kein Controller spielt so latenzfrei" ist ein Versprechen
+_KEIN_UND = r'(?:(?!\b(?:und|aber|sondern|so)\b)[^.,;:!?])'
+_KEIN_MODELL = r'\bkein\w*\s+(?!ander)(?:[\w-]+\s+)?(?:controller|gamepad|modell|gerät)\w*\b'
+_OHNE_LAG = r'(?:\bohne\b' + _KEIN_UND + r'{0,30}?' + _LAG + r'|' + _FREI + r')'
+EHRLICH = re.compile(r'(?i)' + _KEIN_MODELL + _KEIN_UND + r'*'
+                     r'|' + _OHNE_LAG + r'(?:\s+(?:controller|gamepad|modell|gerät)\w*)?\s+(?:ist|sind|geht|gibt|läuft|reagier\w*|spiel\w*|arbeitet)\b' + _KEIN_UND +
+                     r'{0,50}(?:\b(?:nicht|nie|niemals)\b(?!\s+(?:nur|bloß|allein|ausschließlich|selten|zuletzt|umsonst|mehr|wieder|zu|ohne)\b)|' + _KEIN_MODELL + r')'
+                     r'|\b(?:nicht|nie)\s+(?:(?:ganz|völlig|wirklich)\s+)*' + _OHNE_LAG)
+_STIMME = re.compile(r'(?i)käufer|rezension|bericht|gamestar|gamingtrend|\blaut\s+[\w-]+|\bangeblich\b'
                      r'|\b(?:hersteller|händler|angebot|marke|werbung|gamesir|razer|8bitdo|trust|scuf|abxylute|backbone)\w*\b[^.!?]*\b(?:wirbt|verspricht|nennt|schreibt|behauptet)\b')
 
 
@@ -224,7 +230,12 @@ FAELLE = (('<p>Eine USB-C-Verbindung überträgt Eingaben in rund einer Millisek
           ('<img alt="Controller ohne Input-Lag">', 1), ('<p>Am Kabel lief jedes Spiel ohne Input-Lag.</p>', 1),
           # … und diese ehrlichen Sätze waren rot
           ('<p>Kein Controller reagiert ohne Verzögerung.</p>', 0), ('<p>Einen latenzfreien Controller gibt es nicht.</p>', 0),
-          ('<p>Der Hersteller wirbt mit „verzögerungsfrei“, einen Messwert nennt er nicht.</p>', 0))
+          ('<p>Der Hersteller wirbt mit „verzögerungsfrei“, einen Messwert nennt er nicht.</p>', 0),
+          # 23.12.2026, zweiter Prüflauf: Werbesätze mit einer Verneinung darin
+          ('<p>Latenzfrei spielst du nicht nur zu Hause.</p>', 1), ('<p>Latenzfrei spielst du nicht bloß zu Hause.</p>', 1), ('<p>Latenzfrei ist er nicht zuletzt dank USB-C.</p>', 1), ('<p>Ohne Input-Lag verpasst du nie wieder einen Treffer.</p>', 1), ('<p>Nicht ohne Grund spielst du hier latenzfrei.</p>', 1),
+          ('<p>Kein Controller reagiert so verzögerungsfrei wie dieser.</p>', 1), ('<p>Kein anderer Controller ist latenzfrei.</p>', 1), ('<p>Am Kabel bemerkt man keine Verzögerung.</p>', 1),
+          ('<p>Nie wieder Input-Lag.</p>', 1), ('<p>Mit USB-C ist Input-Lag Geschichte.</p>', 1), ('<p>Mit Stecker ist die Latenz praktisch null.</p>', 1),
+          ('<p>Ganz ohne Verzögerung spielst du auch am Kabel nicht.</p>', 0), ('<p>Latenzfrei ist Bluetooth nie.</p>', 0))
 
 
 def befunde(wurzel='.'):

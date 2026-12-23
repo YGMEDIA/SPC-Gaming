@@ -51,6 +51,7 @@ RAHMEN = {
     'magazin-bild': '(max-width: 900px) 100vw, 640px',          # Startseite, der grosse Beitrag
     'magazin-klein': '(max-width: 560px) 116px, (max-width: 1000px) 50vw, 290px',
     'emo-bild': '(max-width: 860px) 100vw, 520px',              # Startseite, blaues Band
+    'streifen-bild': '(max-width: 700px) 100vw, 360px',         # Startseite, Streifen zum Samsung-Artikel
 }
 KOPF_SIZES = '(max-width: 899px) 100vw, 420px'
 KOPF_BREITEN = (480, 800)          # mehr braucht der Rahmen nicht: 420 px, auf dem Handy flach

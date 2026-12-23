@@ -1,3 +1,19 @@
+## 23.12.2026 (Content): Controller fürs Samsung Galaxy
+
+Protokoll: `05-protokoll/2026-12-23-content-samsung-galaxy.md`. Beleg:
+`03-research/raw/messwerte/2026-12-23-samsung-galaxy.md`.
+
+Neuer Artikel `/blog/controller-samsung-galaxy/`: Maße von 39 Galaxy-Handys, elf Klemmweiten als Balken, sechs Kaufkarten und
+die Automatische Sperre, nach der man schaut, wenn das Handy den Controller am Kabel nicht erkennt. Die Startseite führt mit
+einem Streifen unter den Kategorien dorthin.
+
+**Gate:** `scripts/galaxy.py`. Wer ein Modell ergänzt, trägt Maß und Samsung-Seite dort und in der Belegdatei ein und ruft
+`sync_galaxy.py` auf.
+
+**Nächster geplanter Schritt:** `/blog/controller-mit-handy-verbinden/` ganz neu schreiben, mit Quellen für Xbox und
+PlayStation. Danach die großen Produktkarten auf Hubs und `/produkte/` (Foto ohne JavaScript, Bewertung und Warnung unter
+3,8, Knopf bei vergriffenen Modellen).
+
 ## 23.12.2026 (Content): Verzögerung mit Messwerten, Stick-Drift ohne Versprechen
 
 Protokoll: `05-protokoll/2026-12-23-content-verzoegerung-stick-drift.md`. Belege:
@@ -9,10 +25,6 @@ Werbebilder von GameSir sind ersetzt.
 
 **Gate:** `scripts/verzoegerung.py` (Millisekunden nur aus einer belegten Messung), `scripts/stickdrift.py` (kein
 Versprechen über Drift) und `scripts/sync_hall_liste.py` (Liste, Anzahl und Einstiegspreis).
-
-**Nächster geplanter Schritt:** `/blog/controller-mit-handy-verbinden/` ganz neu schreiben, mit Quellen für Xbox und
-PlayStation. Danach die großen Produktkarten auf Hubs und `/produkte/` (Foto ohne JavaScript, Bewertung und Warnung unter
-3,8, Knopf bei vergriffenen Modellen) und der Artikel „Controller am Samsung Galaxy".
 
 ## 23.12.2026 (Content): GTA 6 auf dem Handy, Cloud Gaming und Spieleliste neu
 

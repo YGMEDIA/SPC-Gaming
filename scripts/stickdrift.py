@@ -16,9 +16,11 @@ Im Zweifel meldet es zu viel. Dann den Satz umstellen, oder die ehrliche Form in
 
 Was das nicht sieht:
   * Umschreibungen ohne das Wort Drift („hält ewig", „bleibt immer in der Mitte"). Gelesen werden dazu nur Verschleiß, Abnutzung und Abrieb
+  * Redensarten, die nicht in ABSOLUT stehen („Tschüss, Stick-Drift", „Damit ist Stick-Drift vom Tisch")
   * ein Versprechen, das der Text einer Quelle zuschreibt, die es gar nicht gibt
   * ob ein Modell wirklich Hall-Sticks hat, das prüft verify.py gegen products.json
   * ob eine Antwort auf eine Frage stimmt, wenn sie den Drift nicht noch einmal nennt („Ja, dauerhaft.")
+  * ein Versprechen, das den Drift nur „er" nennt oder im selben Satz steht wie die Aussage eines Händlers
 
 Aufruf: python3 scripts/stickdrift.py     druckt Befunde, Exit 1 bei Fehlern"""
 import glob
@@ -40,26 +42,30 @@ VERSPRECHEN = re.compile(
     r'|\bverschlei(?:ß|ss)en\s+(?:\w+\s+)?(?:nicht|nie|niemals)\b')
 # Zählt nur zusammen mit einem Drift-Wort im selben Teilsatz
 ABSOLUT = re.compile(
-    r'(?i)\b(?:nie|niemals|nicht|nichts|kein\w*|null|zero|dauerhaft\w*|endgültig\w*|lebenslang\w*|jahrelang\w*|für immer|immun|gefeit|geschützt|resistent'
-    r'|unempfindlich|unmöglich|ausgeschlossen|erledigt|vorbei|passé|ad[eé]|adieu|Schluss|Vergangenheit|Geschichte|von gestern|war gestern|garantiert\w*'
+    r'(?i)\b(?:nie|niemals|nicht|nichts|kein\w*|null|zero|dauerhaft\w*|endgültig\w*|lebenslang\w*|jahrelang\w*|für immer|immun(?:e[nmrs]?)?|gefeit|geschützt(?:e[nmrs]?)?|resistent(?:e[nms]?)?'
+    r'|unempfindlich|unanfällig\w*|unmöglich|ausgeschlossen|erledigt|vorbei|passé|ad[eé]|adieu|Schluss|Vergangenheit|Geschichte|von gestern|war gestern|war einmal|\w*-?Problem los|garantiert\w*'
     r'|(?:das|ein) Ende|frei von|sicher vor|ausschließ\w*)\b|\b0\s?%|\bvor ' + _DRIFT + r' (?:\w+ )?sicher\b'
     r'|\bschließ\w*\b[^.!?]*\baus\b|\b(?:ge)?lös(?:en|t|te|ung)\b(?![^.!?]*\baus\b)|\bbleib\w*\b[^.!?]*\baus\b'
     r'|\bohne\s+(?:(?:de[nrm]|das|ein\w*|\w+e[nrsm]?)\s+){0,3}' + _DRIFT)
-_KEIN_UND = r'(?:(?!\b(?:und|aber|sondern)\b)[^.,;:!?])'
-# Ehrliche Sätze, die ein absolutes Wort enthalten. Was hier passt, wird vor der Prüfung herausgenommen, der Rest des Satzes bleibt
+_KEIN_UND = r'(?:(?!\b(?:und|aber|sondern|so)\b)[^.,;:!?])'
+# Ein Vergleich im selben Teilsatz: „Vor Drift schützt kein Stick ganz" ist ehrlich, „… kein Stick unter 50 € besser" ist Werbung. Ein Einschub zählt mit
+_VERGLEICH = (r'[^.,;:!?–—]*(?:[,–—][^.,;:!?–—]*[,–—][^.,;:!?–—]*)?\b(?:so|wie|als|besser|sicherer|zuverlässiger|wirksamer|effektiver|stärker|länger'
+              r'|(?:ähnlich|gleich|genauso|ebenso|vergleichbar)\s+gut|(?:vergleichbar|ähnlich|zweit|weiter)e[nrsm]?)\b')
+# Ehrliche Sätze, die ein absolutes Wort enthalten. Was hier passt, wird vor der Prüfung herausgenommen, der Rest des Satzes bleibt. Vor „und"
+# und „so" ist Schluss: Dahinter kann das Versprechen stehen („Vom Drift berichtet niemand und die Sticks sind driftfrei")
 EHRLICH = re.compile(
     r'(?i)^dass\b[^.!?]*\b(?:belegt|beweist|garantiert|verspricht|zeigt)\s+(?:niemand|keiner|nichts)\b'
     r'|\b(?:wenn|falls|solange|sobald|ob)\b(?:(?!drift-?(?:frei|los|sicher|resistent))[^.,;:!?])*|\banti-?\s?drift[\w-]*'
-    r'|\b(?:' + _STAMM + r'|heil|hilf|lös|schließ|schütz)\w*\b' + _KEIN_UND + r'{0,50}?\bnicht\b(?:\s+(?:ganz|völlig|immer|dauerhaft|vollständig|aus))*'
+    r'|\b(?:' + _STAMM + r'|heil|hilf|lös|schließ|schütz)\w*\b' + _KEIN_UND + r'{0,50}?\bnicht\b(?!\s+nur\b)(?:\s+(?:ganz|völlig|immer|dauerhaft|vollständig|aus))*'
     r'|\b(?:nicht|nie|niemals)\s+(?:(?:ganz|völlig|gänzlich|wirklich|sicher|immer|dauerhaft|automatisch)\s+)*(?:zu\s+)?(?:ausgeschlossen|auszuschließen'
-    r'|ausschließen|unmöglich|verhinder\w*|vermeiden|beheben|behoben|beseitigen|garantiert|ohne\s+\w+|\w*-?(?:frei|los|sicher|resistent)|immun|gefeit|geschützt|(?:vor|gegen)\s+' + _DRIFT + r'\s+(?:sicher|immun|gefeit|geschützt))\b'
-    r'|\bausgeschlossen\s+(?:ist|sind|wäre)\b' + _KEIN_UND + r'{0,40}?\bnicht\b'
-    r'|\b(?:keine?|nicht)\b[^.,;:!?]{0,30}\bGarantien?\b|\bGarantien?\b[^.,;:!?]{0,80}\b(?:nicht|kein\w*|niemand)\b'
+    r'|ausschließen|unmöglich|verhinder\w*|vermeiden|beheben|behoben|beseitigen|garantiert|ohne\s+\w+|\w*-?(?:frei|los|sicher|resistent)|immun|unanfällig|gefeit|geschützt|(?:vor|gegen)\s+' + _DRIFT + r'\s+(?:sicher|immun|gefeit|geschützt))\b'
+    r'|\bausgeschlossen\s+(?:ist|sind|wäre)\b' + _KEIN_UND + r'{0,40}?\bnicht\b(?!\s+nur\b)'
+    r'|\b(?:keine?|nicht)\b' + _KEIN_UND + r'{0,30}\bGarantie(?:n|fall(?!\s+mehr\b))?\b|(?<!mit )\bGarantien?\b' + _KEIN_UND + r'{0,80}\b(?:nicht|kein\w*|niemand)\b'
     r'|\bnicht\s+(?:nur|immer|sofort|gleich|jede\w*|alle\w*|unbedingt|zwingend|automatisch|das einzige|der einzige)\b'
-    r'|\bnichts\b[^.,;:!?]*\bzu tun\b|\bhilf\w*\s+(?:nichts|kein\w*)\b[^.,;:!?]*|\b(?:kein\w*|ohne)\s+(?:\w+e[nrsm]?\s+)?drift-?schutz\w*'
-    r'|\bkein\w*\s+(?:[\w-]+\s+)?[\w-]*(?:stick|controller|gamepad|modell|sensor|technik|hersteller)\w*\b[^.,;:!?]*?(?:sicher|immun|gefeit|geschützt|resistent|driftfrei|frei von|ohne [\w-]*drift\w*)\b'
-    r'|\bkein\w*\s+(?:[\w-]+\s+)?(?:klage|beschwerde|hinweis|bericht|rezension|stimme)\w*\b[^.,;:!?]*?' + _DRIFT +
-    r'|\b(?:vo[nm]|über|zum?)\s+' + _DRIFT + r'\s+(?:berichtet|schreibt|klagt)\b[^.,;:!?]*'
+    r'|\bnichts\b[^.,;:!?]*\bzu tun\b|\bschützt\s+(?:nichts|niemand|kein\w*(?!\s+ander))\b(?!' + _VERGLEICH + r')|\bhilf\w*\s+(?:nichts|kein\w*)\b' + _KEIN_UND + r'*(?:\bund\s+(?:auch\s+)?kein\w*\s+(?!\w*drift)[\w-]+)?|\b(?:kein\w*|ohne)\s+(?:\w+e[nrsm]?\s+)?drift-?schutz\w*'
+    r'|\bkein\w*\s+(?!ander)(?:[\w-]+\s+)?[\w-]*(?:stick|controller|gamepad|modell|sensor|technik|hersteller)\w*\b' + _KEIN_UND + r'*?(?:sicher|immun|unanfällig|gefeit|geschützt|resistent|driftfrei|frei von|ohne [\w-]*drift\w*)\b'
+    r'|\bkein\w*\s+(?:[\w-]+\s+)?(?:klage|beschwerde|hinweis|bericht|rezension|stimme)\w*\b' + _KEIN_UND + r'*?' + _DRIFT +
+    r'|\b(?:vo[nm]|über|zum?)\s+' + _DRIFT + r'\s+(?:berichtet|schreibt|klagt)\b' + _KEIN_UND + r'*'
     r'|\b(?:beheb|behebt)\w*\b[^.,;:!?]{0,40}\b(?:manchmal|vielleicht|vorübergehend|eine Weile|nur kurz)\b')
 _SPRECHER = (r'(?:Hersteller|Händler|Anbieter|Marke|Angebot|Listing|Produktseite|Werbung|Verpackung|Rezension|Käufer)\w*'
              r'|Razer|GameSir|8BitDo|Backbone|abxylute|EasySMX|Scuf|Mars Gaming|GuliKit|iFixit|PC Games|Gameswelt|Asus|Turtle Beach|Trust|ShanWan|HELLCOOL|VITURE')
@@ -133,6 +139,13 @@ FAELLE = (
     ('<p>Drift lässt sich nie ganz ausschließen.</p>', 0), ('<p>Kein Stick ist vor Drift ganz sicher.</p>', 0), ('<p>Hall-Sticks sind nicht driftfrei.</p>', 0),
     ('<p>Hall-Sticks beugen Stick-Drift vor, Bluetooth hat er nicht.</p>', 0), ('<p>Gegen Drift hilft kein Update.</p>', 0), ('<p>Ohne Magnet driften Sticks früher.</p>', 0),
     ('<p>Hall-Sticks sind resistent gegen Stick-Drift.</p>', 1), ('<p>Kein Stick ist resistent gegen Drift.</p>', 0), ('<p>Zum Drift schreibt keine Rezension etwas.</p>', 0),
+    ('<p>Kein anderer Stick ist resistent gegen Drift.</p>', 1), ('<p>Kein Stick ist so driftfrei wie dieser.</p>', 1), ('<p>Gegen Drift resistente Sticks.</p>', 1),
+    ('<p>Vom Drift berichtet niemand und die Sticks sind driftfrei.</p>', 1), ('<p>Hall verhindert nicht nur Stick-Drift.</p>', 1), ('<p>Mit Garantie driften Hall-Sticks nicht.</p>', 1),
+    ('<p>TMR-Sticks sind unanfällig für Drift.</p>', 1), ('<p>Drift war einmal.</p>', 1), ('<p>Damit bist du das Drift-Problem los.</p>', 1), ('<p>Vor Drift schützt kein anderer Stick so gut.</p>', 1),
+    ('<p>Vor Drift schützt kein Stick so gut wie dieser.</p>', 1), ('<p>Vor Drift schützt nichts besser als Hall.</p>', 1), ('<p>Vor Drift schützt kein Controller in dieser Preisklasse besser.</p>', 1), ('<p>Vor Drift schützt kein Controller unter 50 € besser.</p>', 1), ('<p>Vor Drift schützt kein Stick, den wir kennen, wirksamer.</p>', 1),
+    ('<p>Vor Drift schützt kein Stick wie dieser.</p>', 1), ('<p>Vor Drift schützt kein Stick ganz, Hall-Sticks halten aber besser durch.</p>', 0), ('<p>Kein Garantiefall mehr wegen Drift.</p>', 1),
+    ('<p>Vor Drift schützt kein Stick zu hundert Prozent.</p>', 0), ('<p>Hall-Sticks sind nicht unanfällig für Drift.</p>', 0), ('<p>Stick-Drift ist kein Garantiefall, wenn der Controller gefallen ist.</p>', 0),
+    ('<p>Gegen Drift hilft kein Update und auch kein Neustart.</p>', 0), ('<p>Hall-Sticks sind resistenter gegen Drift als normale.</p>', 0), ('<p>Eine Garantie auf Sticks ohne Drift gibt niemand.</p>', 0),
     ('<p>Schmutz löst Stick-Drift aus.</p>', 0), ('<p>Wenn der Stick nicht driftet, brauchst du nichts zu tun.</p>', 0),
 )
 

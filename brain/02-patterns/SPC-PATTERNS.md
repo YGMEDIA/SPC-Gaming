@@ -686,8 +686,10 @@ Bei Kabel gegen Bluetooth sind es dieselben zwei Töne, Kabel blau.
 **Passt ein Gerät nicht ins Bild,** steht es trotzdem in der Grafik, und der Text sagt es.
 **Prüfung:** Das Skript liest die fertige Seite und rechnet aus den Prozentangaben zurück auf Grad und Minuten, bei der
 Verzögerung aus der Balkenlänge auf Millisekunden.
+**Von bis:** Hat ein Gerät eine Spanne (Klemmweite), beginnt der Balken nicht bei null. Was hineinpassen soll, liegt als
+heller Streifen dahinter, und die Spanne steht als Zahl daneben.
 **Vorlagen:** `scripts/messwerte.py`, Seiten `blog/handy-kuehler-sinnvoll` und `/zubehoer/handy-kuehler/`.
-`scripts/verzoegerung.py`, Seite `blog/usb-c-vs-bluetooth`.
+`scripts/verzoegerung.py`, Seite `blog/usb-c-vs-bluetooth`. `scripts/galaxy.py`, Seite `blog/controller-samsung-galaxy`.
 **Gesetze:** §A2, §A5, §A6.
 
 ## P-23 · Foto-Karten-Pattern [bewiesen 22.12.2026]
@@ -724,4 +726,4 @@ enthält nur zwei Kommentare als Platzhalter.
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.8 · 2026-12-23*
+*SPC Pattern-Katalog v6.9 · 2026-12-23*
