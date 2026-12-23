@@ -9,6 +9,8 @@
 5. Nach Push: Claude Code kann Actions-Status prüfen (gh run list); Stichprobe live wo möglich (Startseite, 1 neue Seite, smartphone-controller.com/brain/ → muss 404 sein) · bei neuen Seiten Sitemap in GSC neu einreichen (Yasin) · llms.txt erreichbar.
    **Scheitert „Deploy to GitHub Pages" mit „No artifacts named github-pages":** nicht den Schritt neu starten, das lädt das Paket ein zweites Mal hoch, und danach scheitert jeder
    Versuch an zwei gleichen Namen. Stattdessen ein frischer Lauf: `gh workflow run deploy.yml --ref main` (so geschehen am 23.12.2026).
+   **Warum es passiert:** GitHub sucht das Paket 0,4 bis 0,8 Sekunden nach dem Hochladen und findet es manchmal noch nicht. In 14 gelungenen Läufen war der Abstand genauso kurz, es ist
+   Glückssache. Der frische Lauf kann also auch scheitern, dann noch einer. Bei „Deployment failed, try again later" hat GitHub selbst abgebrochen, dort hilft dasselbe.
    **Erst wenn `git add` ohne Fehler durch ist, kommt der Commit.** Entfernte Dateien stehen nach `git rm` schon im Index. In der Liste für
    `--pathspec-from-file` lassen sie `git add` scheitern, und der Commit enthält dann nur sie (844baa2, am 23.12.2026).
 6. **IndexNow nach inhaltlichen Deploys:** `python3 scripts/indexnow_ping.py --all` (oder gezielt geänderte URLs) — meldet Bing & Co. die Änderungen sofort. Key-Datei liegt im Root, deployt automatisch mit.

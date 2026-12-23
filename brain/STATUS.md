@@ -5,6 +5,8 @@ Protokoll: `05-protokoll/2026-12-23-design-cookie-hinweis-und-xbox.md`.
 Beim ersten Besuch ist der Hinweis bei 375 × 660 Pixeln noch 32 statt 47 Prozent der Bildhöhe hoch, mit demselben Text. Im GTA-6-Artikel steht für die Xbox jetzt der Trust GXT 735G
 vorn, weil Xbox für Remote Play einen Bluetooth-Controller nennt.
 
+**Braucht Yasin:** Der Deploy ging erst im dritten Anlauf durch, weil GitHub das eben hochgeladene Paket nicht fand. Eine kurze Pause in `deploy.yml` könnte das beheben, steht in LOOP-STATE.
+
 **Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
 fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
 

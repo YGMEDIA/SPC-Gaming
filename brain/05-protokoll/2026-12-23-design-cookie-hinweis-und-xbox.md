@@ -56,6 +56,11 @@ Xbox und Digital Trends. Aus seinen Hinweisen stammen die Schwäche des Trust au
 **Nach seinem Lauf dazugekommen:** dieselbe Schwäche auf der Produktseite des Trust, wo sie ihm auch fehlte, das Wort „Käufer" auf der Karte und der Nachtrag zu Googles
 Testwerkzeug im Protokoll davor.
 
+## Deploy
+
+Live seit dem 23.12.2026, 18:13 Uhr, im dritten Anlauf. Alle Prüfungen waren jedes Mal grün. Zweimal fand GitHub das eben hochgeladene Paket nicht. Solange stand die Seite
+unverändert auf dem Stand davor. Fünf Seiten und `style.css` danach mit den Dateien verglichen, alle gleich. Ursache und Vorschlag stehen in `04-loops/deploy-loop.md` und in LOOP-STATE.
+
 ## Offen
 
 * Der Hinweis liegt am Handy weiter über „Jetzt Controller finden" und über der Leiste mit Preis und Kaufknopf, bis jemand gewählt hat.
