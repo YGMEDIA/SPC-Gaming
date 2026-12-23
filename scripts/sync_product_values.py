@@ -613,7 +613,7 @@ def sync_maschinenwerte(html, products):
 
 
 def sync_cta_verfuegbar(rel, html, products):
-    """Die Verfuegbarkeits-Zeile der Kaufleiste und den Knopf darunter gegen den Datenkern setzen.
+    """Die Verfuegbarkeits-Zeile der Kaufbox gegen den Datenkern setzen.
 
     `gen_pages.py` rendert sie seit dem 06.10.2026 aus `stock`; die 13 handgepflegten
     Review-Seiten tragen sie als Literal. Ohne diesen Schreiber waere das Gate daneben
@@ -628,16 +628,12 @@ def sync_cta_verfuegbar(rel, html, products):
     if 'cta-available' in html:
         neu_html = re.sub(r'<div class="cta-available[^"]*">[^<]*</div>', zeile, html)
     else:
-        # Drei handgepflegte Review-Seiten haben eine Kaufleiste OHNE diese Zeile
+        # Drei handgepflegte Review-Seiten hatten eine Kaufbox OHNE diese Zeile
         # (backbone-pro, gamesir-x3-pro, turtle-beach-atom) -- und das sind ausgerechnet
         # drei der sechs nicht kaufbaren Produkte. "Sagt nichts" ist hier schlechter als
         # "sagt die Wahrheit": Die Leiste nennt Preis und Kauf-Knopf, nur die Lage nicht.
         neu_html = re.sub(r'(<div class="cta-price">[^<]*</div>\n(\s*))',
                           lambda m: m.group(1) + zeile + '\n' + m.group(2), html, count=1)
-    # Der Knopf darunter: „Kaufen" nur, wenn es das Modell gibt und wir es empfehlen. „Preis auf Amazon prüfen" bleibt, das
-    # fordert niemanden zum Kauf auf.
-    neu_html = re.sub(rf'(<a class="btn btn-primary"[^>]*data-asin="{re.escape(p["asin"])}"[^>]*>)(?:Kaufen|Zu Amazon) →(</a>)',
-                      lambda m: m.group(1) + produktkarte.knopf(p) + m.group(2), neu_html)
     return (neu_html, 1) if neu_html != html else (html, 0)
 
 

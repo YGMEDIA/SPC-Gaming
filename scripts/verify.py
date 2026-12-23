@@ -3410,10 +3410,7 @@ for _f in pages:
               or re.search(r'content="([^"]*)"\s+(?:property|name)="' + re.escape(_feld) + r'"', _h))
         if _m:
             _stellen.append((_feld, _m.group(1)))
-    _c = (re.search(r'<img[^>]*class="cta-photo"[^>]*src="([^"]*)"', _h)
-          or re.search(r'<img[^>]*src="([^"]*)"[^>]*class="cta-photo"', _h))
-    if _c:
-        _stellen.append(('cta-photo', _c.group(1)))
+    # Das Foto der Kaufbox prueft kaufbox.befunde(): Es ist dasselbe Bild in kleinerer Groesse, die Adresse ist deshalb nicht dieselbe.
     for _feld, _wert in _stellen:
         if _wert != _pr['img']:
             err(f"§A1: {_f} gehoert zu {_pr['slug']}, {_feld} zeigt aber {_wert} statt "
@@ -6049,7 +6046,7 @@ for _f in pages:
 # System-Update verfuegbar ist", und ein Gate, das wahre Saetze rot macht, wird umgangen
 # (siehe die Verneinungs-Ausnahme im Hall-Gate). Gemessen wurde stattdessen der Bestand:
 # ueber alle 127 Seiten gibt es heute **0** positive Verfuegbarkeitsaussagen ueber eines
-# der 6 nicht kaufbaren Produkte. Geprueft sind Badge, Kaufleiste und Schema; der
+# der 6 nicht kaufbaren Produkte. Geprueft sind Badge, Kaufbox und Schema; der
 # Fliesstext bleibt Handarbeit, und das steht hier, damit niemand ihn fuer gedeckt haelt.
 
 # TITEL-QUELLEN einer Seite muessen dieselben Euro-Betraege nennen. <title>, og:title,
@@ -6128,21 +6125,21 @@ for _f in pages:
         continue
     _cms = list(re.finditer(r'<div class="cta-available([^"]*)">([^<]*)</div>', _h))
     if len(_cms) > 1:
-        err(f"§A5: {_f} fuehrt {len(_cms)} Verfuegbarkeits-Zeilen in der Kaufleiste — "
+        err(f"§A5: {_f} fuehrt {len(_cms)} Verfuegbarkeits-Zeilen in der Kaufbox — "
             f"eine Seite sagt ihre Lage einmal, und ein Gate, das nur die erste liest, "
             f"deckt die zweite")
     _cm = _cms[0] if _cms else None
     if not _cm:
-        err(f"§A5: {_f} hat eine Kaufleiste ohne Verfuegbarkeits-Zeile — Preis und "
+        err(f"§A5: {_f} hat eine Kaufbox ohne Verfuegbarkeits-Zeile — Preis und "
             f"Kauf-Knopf stehen da, die Lage nicht ("
             f"'python3 scripts/sync_product_values.py')")
         continue
     if _cm.group(2) != _STOCK_CTA.get(_stock(_p), ''):
-        err(f"§A5: {_f} Kaufleiste zeigt \"{_cm.group(2)}\", zu "
+        err(f"§A5: {_f} Kaufbox zeigt \"{_cm.group(2)}\", zu "
             f"stock={_pfeld(_p, 'stock')!r} gehoert "
             f"\"{_STOCK_CTA.get(_stock(_p), '')}\"")
     elif _cm.group(1).strip() != (_stock(_p) or 'nein'):
-        err(f"§A5: {_f} Kaufleiste traegt die Klasse \"{_cm.group(1).strip()}\", zu "
+        err(f"§A5: {_f} Kaufbox traegt die Klasse \"{_cm.group(1).strip()}\", zu "
             f"stock={_pfeld(_p, 'stock')!r} gehoert \"{_stock(_p)}\" — die Farbe sagt "
             f"dann etwas anderes als der Text")
 
@@ -7838,6 +7835,30 @@ try:
     _grosse_karten()
 except Exception as _e:                                       # pragma: no cover
     err(f'Produktkarte: Die Pruefung brach ab. UNGEPRUEFT: Foto, Sterne, Warnung und Knopf auf den Karten ({type(_e).__name__}: {_e})')
+
+# ---------- Preis und Knopf im ersten Bild jeder Produktseite (P-26, seit 23.12.2026) ----------
+# scripts/kaufbox.py baut Foto, Knoepfe und die Leiste fuers Handy. Geprueft wird die fertige Seite, ohne die Bausteine zu fragen: die
+# Reihenfolge in <main>, Preis und Bewertung aus products.json, wohin der Knopf fuehrt (§A6), der Aufbau nur an einer Stelle.
+try:
+    import kaufbox as _kb
+    from fotokarte import ziel as _kb_ziel
+    _kb_seiten = {_kb_ziel(_p).strip('/') + '/index.html': _p for _p in items}
+    for _x in json.load(open('assets/data/longtail.json', encoding='utf-8')):
+        _kb_seiten.setdefault(f'produkte/{_x["slug"]}/index.html', None)
+    for _f, _p in sorted(_kb_seiten.items()):
+        if not os.path.exists(_f):
+            err(f'P-26: {_f} fehlt, ist aber die Seite eines Modells aus dem Datenkern')
+            continue
+        for _b in _kb.befunde(_f, open(_f, encoding='utf-8').read(), _p, items):
+            err(f'P-26: {_b}')
+    for _b in _kb.stil_befunde(open('assets/css/style.css', encoding='utf-8').read()):
+        err(f'P-26: {_b}')
+    _rkb = _gate('sync_kaufbox.py', '--check')
+    if _rkb.returncode != 0:
+        err("P-26: Kaufbox oder Kaufleiste einer Testseite passt nicht zum Datenkern. Fix: 'python3 scripts/sync_kaufbox.py'. "
+            + ' '.join((_rkb.stdout + _rkb.stderr).split())[:200])
+except Exception as _e:
+    err(f'P-26: Die Pruefung der Kaufbox brach ab. UNGEPRUEFT: Preis und Knopf im ersten Bild der Produktseiten ({type(_e).__name__}: {_e})')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

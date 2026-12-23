@@ -14,7 +14,7 @@ Knöpfe. Eine zweite Vorlage gibt es nicht, auch nicht in JavaScript.
 
 ## P-2 · Detailseiten-Generator-Pattern
 **Wann:** Produktseiten ohne redaktionelles Voll-Review.
-**Form:** gen_content.py (CONTENT-Dict: verdict, 2 Absätze, pros/cons, 2 FAQs — individuell geschrieben, nie Template-Floskeln) + gen_pages.py (Kurzcheck-Layout: Breadcrumb, verdict-box, Specs mit sichtbarem Amazon-Rating, Stärken/Schwächen, FAQ, Related ×3, Sticky-CTA; Product+BreadcrumbList+FAQPage-Schema). Ehrlichkeits-Abstufung nach §A6.
+**Form:** gen_content.py (CONTENT-Dict: verdict, 2 Absätze, pros/cons, 2 FAQs — individuell geschrieben, nie Template-Floskeln) + gen_pages.py (Kurzcheck-Layout: Breadcrumb, verdict-box, Specs mit sichtbarem Amazon-Rating, Stärken/Schwächen, FAQ, Related ×3, Kaufbox und Leiste nach P-26; Product+BreadcrumbList+FAQPage-Schema). Ehrlichkeits-Abstufung nach §A6.
 **Vorlage:** /produkte/risoka-finger-sleeves/ (stark) · /produkte/marsgaming-mgpxpro/ (ehrliche Abwertung).
 **Gesetze:** §A1, §A4, §A6.
 
@@ -40,7 +40,7 @@ darunter Kacheln mit Zahl und Einstiegspreis, die zur Gruppe springen. Was es ni
 
 ## P-6 · Longtail-Datenblatt-Pattern [bewiesen 18.07.2026]
 **Wann:** Alt-/Budget-Modelle aus dem Longtail-Sheet, oft nicht (mehr) bei Amazon.de kaufbar.
-**Form:** gen_longtail.py + assets/data/longtail.json (getrennt von products.json, §A1): P-2-Template, aber Kaufbox → Verfügbarkeits-Box (ehrlich, kein Kauflink), Preiszeile → Status-Zeile, 2-3 kaufbare Alternativen als related-cards + "Beste Alternative"-CTA. Product-Schema NUR belegte Felder (kein Preis/Rating/Bild). Generator-Asserts: FAQ-Schema == sichtbarer Text, ≥2 kaufbare Links, Title ≤62.
+**Form:** gen_longtail.py + assets/data/longtail.json (getrennt von products.json, §A1): P-2-Template, aber Kaufbox → Hinweis, dass es das Modell nicht mehr regulär gibt, darunter Foto, Preis und Bewertung der besten Alternative mit Knopf auf deren Seite (P-26, kein Kauflink), Preiszeile → Status-Zeile, 2-3 kaufbare Alternativen als related-cards. Product-Schema NUR belegte Felder (kein Preis/Rating/Bild). Generator-Asserts: FAQ-Schema == sichtbarer Text, ≥2 kaufbare Links, Title ≤62.
 **Vorlage:** /produkte/8bitdo-lite-2/ (Top-Volumen) · /produkte/mocute-050/ (ehrliche Abratung).
 **Gesetze:** §A5, §A6, §B1, §B3.
 
@@ -116,7 +116,7 @@ Ausfall selbst ein Fehler, mit der letzten stderr-Zeile in der Meldung.
 **Sync-Werkzeuge ordnen über IDs zu, nie über Namen [30.09., teuer gelernt]:** `sync_kacheln` matchte über den Produktnamen und zerstörte vier redaktionelle Teaser, weil ein Label wie "G8 Galileo vs. Kishi V3" auf einen Produktnamen ENDET. Zuordnung gehört über den Slug (hier im href des umschließenden `<a>`), und die Ersetzung darf immer nur den Teil treffen, für den sie zuständig ist, nie `[^<]*` über die ganze Zelle. Zellen ohne den erwarteten Wert gar nicht anfassen. Nebenlehre: Mein Code-Kommentar behauptete, gegen Präfix-Kollisionen zu schützen (Kishi V3 in Kishi V3 Pro) — die echte Gefahr waren Suffixe. Ein Kommentar, der die falsche Gefahr benennt, ist schlimmer als keiner.
 **Dieselbe Information kann unter mehreren Labels stehen [30.09.]:** Die Technik-Tabelle führt Bewertungen als `Bewertung` (13x) UND `Amazon-Bewertung` (31x). Der Sync kannte nur eine Variante, 28 Zellen blieben veraltet und erzeugten 25 §A4-Verstöße. Wer eine Renderstelle erfasst, prüft per grep, ob sie nur eine Schreibweise hat.
 **Ein gekipptes Urteil ist keine Zahlenkorrektur [30.09.]:** Auf `vergleich/kishi-ultra-vs-g8-plus` hing die gesamte Argumentation am Preisvorsprung des G8 Plus, den es nach dem Vollabgleich nicht mehr gibt. Nur die Zahlen zu tauschen hätte eine Seite ergeben, die sich selbst widerspricht. Das Audit prüft jetzt, ob die winner-Markierung beim Preis noch zum günstigeren Produkt passt.
-**Produktdaten haben SECHS Renderstellen, nicht eine [30.09., vollständige Liste]:** (1) die Produktkarte `<article class="pcard">`, (2) der Hero-Lead `<p class="lead">` der Detailseite, (3) das Product-Schema, (4) die "Technische Daten"-Tabelle plus CTA-Kaufleiste derselben Seite, (5) die Empfehlungskacheln `rc-price` / `cat-count` auf fremden Seiten, (6) die Vergleichstabellen `vs-table` unter /vergleich/. Dazu als siebte Klasse die generierten Meta-Descriptions und die FAQPage-`text`-Felder. Jede Stelle wurde einzeln entdeckt, nachdem das Gate für die vorherige grün meldete. Wer ein Sync- oder Audit-Werkzeug baut, geht diese Liste durch, bevor er es für fertig hält.
+**Produktdaten haben SECHS Renderstellen, nicht eine [30.09., vollständige Liste]:** (1) die Produktkarte `<article class="pcard">`, (2) der Hero-Lead `<p class="lead">` der Detailseite, (3) das Product-Schema, (4) die "Technische Daten"-Tabelle, die Kaufbox und seit 23.12.2026 die Kaufleiste derselben Seite, (5) die Empfehlungskacheln `rc-price` / `cat-count` auf fremden Seiten, (6) die Vergleichstabellen `vs-table` unter /vergleich/. Dazu als siebte Klasse die generierten Meta-Descriptions und die FAQPage-`text`-Felder. Jede Stelle wurde einzeln entdeckt, nachdem das Gate für die vorherige grün meldete. Wer ein Sync- oder Audit-Werkzeug baut, geht diese Liste durch, bevor er es für fertig hält.
 **Produkte über das Feld `name` identifizieren, nie über den Slug [30.09.]:** Die Slugs sind historisch gewachsen und irreführend. `ozkak-mini-portable` heißt "L1R1 Trigger-Aufsatz" (2 Auslöser), `ozkak-trigger-l1r1` heißt "Mobile Controller 4-Trigger" (4 Auslöser). Wer beim Texten dem Slug folgt, vertauscht die Produkte, und genau das ist passiert.
 **Audit-Regexes gegen echtes Markup testen:** Zwei Lücken machten das Audit zunächst stumm — ein verschachteltes `<span>` im Preisfeld und ein `data-product`, das auf einer Seite erst im Kaufbutton steht. Ein Audit, das nichts findet, ist erst dann eine gute Nachricht, wenn es an einem künstlichen Fehler bewiesen wurde.
 **Vor "welche Renderstellen gibt es?" kommt "wer schreibt sie?" [30.09., die teuerste Lehre des Tages]:** Sechs Renderstellen unter ein Gate zu bringen und die gemeinsame QUELLE zu übersehen, verlegt den Fehler nur eine Ebene tiefer. Der Prosa-Text der 29 Detailseiten gehört `scripts/gen_content.py`, und dort speist ein einziges Feld (`verdict`) fünf Ziele: meta/og/twitter description, Schema-`description`, sichtbare Einordnungs-Box. Die Nachbarfelder `desc`/`pros`/`cons`/`faqs` liefern Fließtext, Stärken/Schwächen und FAQPage. Eine Korrektur am HTML war deshalb kein Fix: Der nächste `--regen` hätte sie restlos zurückgedreht, und nichts hätte es gemeldet. **Wo ein Generator die Quelle ist, gehört das Gate an den Generator, nicht an die Seite.**
@@ -741,8 +741,21 @@ zurück. Quelle im Text.
 **Vorlage:** `/blog/controller-mit-handy-verbinden/`, `scripts/konsolen.py`.
 **Gesetze:** §A2, §A6, §A7, §B5.
 
+## P-26 · Kaufbox-Pattern [bewiesen 23.12.2026]
+**Wann:** Jede Seite, die ein einzelnes Produkt zeigt, auch ein Altmodell.
+**Form:** `<main class="produkt">` mit genau vier Kindern: `.page-hero`, `.sticky-cta` (die Kaufbox), `.section` (der Inhalt), `.kauf-leiste`. Die Stile stehen nur in
+`style.css`, eine Seite ändert daran nichts.
+**Breit** steht die Box rechts neben Kopf und Text und läuft mit. **Schmal** steht sie mit Foto und Preis unter der Überschrift, und die Leiste mit dem Knopf bleibt
+vom ersten Bild an am unteren Rand. Zu sehen ist immer nur ein Hauptknopf. **Quer** (bis 430 px hoch) bleibt keine Leiste stehen, dort hat die Box ihren Knopf.
+**Ziel des Hauptknopfs:** zu Amazon nur ab 3,8 Sternen und regulär lieferbar. Sonst zu den ähnlichen Modellen, und die Leiste nennt den Grund. Beim Altmodell zur besten
+Alternative.
+**Messen am kleinen Bild:** Das erste Bild am Handy ist 660 Pixel hoch, nicht 812. Der Rest gehört der Adresszeile.
+**Prüfung:** `kaufbox.befunde()` für jede Seite, `stil_befunde()` für die Kaskade in `style.css`. Ob die Box wirklich im ersten Bild steht, misst nur ein Browser.
+**Vorlage:** `scripts/kaufbox.py`, `scripts/sync_kaufbox.py`.
+**Gesetze:** §A1, §A2, §A6, §A7, §C2.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v7.1 · 2026-12-23*
+*SPC Pattern-Katalog v7.2 · 2026-12-23*

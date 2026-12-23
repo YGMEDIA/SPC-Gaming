@@ -1,3 +1,18 @@
+## 23.12.2026 (Design): Preis und Kaufknopf im ersten Bild jeder Produktseite
+
+Protokoll: `05-protokoll/2026-12-23-design-kaufbox-oben.md`.
+
+Der Kaufknopf lag am Handy im Median 5.303 Pixel tief. Jetzt steht die Kaufbox direkt unter der Überschrift, am Rechner daneben, und
+am Handy bleibt eine Leiste mit Preis und Knopf am unteren Rand. Das gilt für alle 42 Modelle und die 10 Altmodelle. Wo wir vom
+Kauf abraten oder es das Modell nicht regulär gibt (10 Modelle), führt der Hauptknopf zu den ähnlichen Modellen, und die Leiste nennt statt
+des Preises den Grund.
+
+**Gate:** P-26, `scripts/kaufbox.py`. Wer an einer der 13 Testseiten arbeitet, lässt die vier Teile von `<main class="produkt">` stehen und
+ruft danach `sync_kaufbox.py` auf. Die Stile stehen nur in `style.css`.
+
+**Nächster geplanter Schritt:** die Testseite zum Scuf Nomad ausbauen („scuf nomad test", 700 Suchen im Monat), danach ein Artikel
+„PS5 auf dem Handy spielen".
+
 ## 23.12.2026 (Design): Eine Vorlage für jede große Produktkarte
 
 Protokoll: `05-protokoll/2026-12-23-design-grosse-produktkarten.md`.
@@ -10,8 +25,7 @@ mit Kaufknopf (`scripts/anschluss.py`).
 **Kein Skript im Browser baut mehr eine Karte.** `hub-render.js` und `sync_new_products.py` gibt es nicht mehr. Neue Karte von
 Hand: eine leere mit Slug, dann `sync_product_values.py` (P-1).
 
-**Nächster geplanter Schritt:** die Testseite zum Scuf Nomad ausbauen („scuf nomad test", 700 Suchen im Monat), danach ein Artikel
-„PS5 auf dem Handy spielen". Die drei Batterien (`besten_`, `finder_`, `links_batterie.py`) laufen nicht im Deploy: nach
+Die drei Batterien (`besten_`, `finder_`, `links_batterie.py`) laufen nicht im Deploy: nach
 Änderungen an Bestenliste, Finder oder Links selbst starten.
 
 ## 23.12.2026 (Content): Controller mit dem Handy verbinden

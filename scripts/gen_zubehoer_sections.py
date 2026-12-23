@@ -226,7 +226,7 @@ def zeile(p):
         'detail': pd.text(p, 'detail'),
         'preis': pd.preis_zahl(p),
         'rating': r,
-        'count': c,
+        'count': c or 0,          # ein neues Modell ohne Bewertung zaehlt 0
         'stock': pd.stock(p),
         'claim': pd.text(p, 'claim'),
         'specs': pd.spec_paare(p),
@@ -1003,7 +1003,8 @@ def allowed_numbers(rows, extra, gesamt):
     ok.add(str(gesamt))          # "keins der 42 Produkte" — Umfang des Sortiments
     for r in list(rows) + list(extra):
         ok.add(str(r['preis']))
-        ok.add(pd.sterne_text(r['rating']))
+        if r['rating'] is not None:          # der Backbone Pro steht hier als Fremdprodukt
+            ok.add(pd.sterne_text(r['rating']))
         ok.add(pd.anzahl_text(r['count']))
         ok.add(str(r['count']))
         for _k, v in r['specs']:

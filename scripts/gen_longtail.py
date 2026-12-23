@@ -13,7 +13,9 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 # B12: dieselbe Lesezeit-Regel wie sync_lesezeit.py und verify.py.
 from lesezeit import minuten as lesezeit_minuten  # noqa: E402
 from datenstand import MONAT as DATENSTAND_MONAT   # §A5, eine Quelle fuers ganze Repo
-from produktdaten import stock, stock_label          # §A5: Verfuegbarkeit nur aus dem Datenkern
+import kaufbox                                       # Foto und die Leiste fuers Handy
+from fotokarte import sterne                         # Bewertung wie auf jeder Karte
+from produktkarte import kaufbar                     # §A6: Ersatz ist nur, was lieferbar ist und 3,8 Sterne hat
 import aehnliche                                     # Karte mit Foto, eine Bauart fuer alle
 DOMAIN = 'https://smartphone-controller.com'
 
@@ -92,12 +94,18 @@ def build(item, lesezeit):
     # Runde vorher behoben wurde — die Reparatur hatte den Fehler nur zwei Zeilen
     # weiter geschoben. Gemeldet wird der leere Fall jetzt vom Gate in verify.py.
     # "Beste Alternative" ist nur, was es auch zu kaufen gibt.
-    top_alt = next((a for a in alts if stock(a) == 'ja'), None)
-    alt_button = (
-        f'<a class="btn btn-primary" href="{detail_url(top_alt)}">'
-        f'Beste Alternative: {esc(top_alt["name"])} →</a>'
-        if top_alt else
-        '<a class="btn btn-primary" href="/produkte/">Alle aktuellen Modelle →</a>')
+    top_alt = next((a for a in alts if kaufbar(a)), None)
+    if top_alt:
+        box = (f'      <div class="cta-weg">Nicht mehr regulär erhältlich, deshalb ohne Kaufknopf</div>\n'
+               f'      {kaufbox.foto(top_alt, voller_name(top_alt))}\n'
+               f'      <div class="cta-statt">Beste Alternative</div>\n      <div class="cta-name">{esc(voller_name(top_alt))}</div>\n'
+               f'      <div class="cta-price">{esc(top_alt["price"])}</div>\n      <div class="cta-sterne">{esc(sterne(top_alt))}</div>\n'
+               f'      <a class="btn btn-primary" href="{detail_url(top_alt)}" aria-label="{esc(voller_name(top_alt))} ansehen">Ansehen →</a>')
+        leiste = kaufbox.leiste_altmodell(top_alt)
+    else:
+        box = ('      <div class="cta-weg">Nicht mehr regulär erhältlich, deshalb ohne Kaufknopf</div>\n'
+               '      <a class="btn btn-primary" href="/produkte/">Alle aktuellen Modelle →</a>')
+        leiste = ''
 
     return f'''<!DOCTYPE html>
 <html lang="de">
@@ -124,9 +132,8 @@ def build(item, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Datenblatt & Alternativen">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{og_img}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=c3795e03">
+  <link rel="stylesheet" href="/assets/css/style.css?v=505fa0fe">
   <style>
-.review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
 .specs-table tr{{border-bottom:1px solid var(--line)}}
 .specs-table td{{padding:10px 12px;font-size:14px}}
@@ -138,15 +145,7 @@ def build(item, lesezeit):
 .verdict-box .vb-text{{font-size:15px;font-weight:700;color:var(--ink);line-height:1.5}}
 .avail-box{{background:#fbf4f2;border:1px solid #e8cfc8;border-radius:var(--radius-lg);padding:16px 20px;margin:20px 0;font-size:14px;line-height:1.6;color:#7a3a2c}}
 .avail-box strong{{display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}}
-.sticky-cta{{position:sticky;top:184px}}
-.cta-box{{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-md)}}
-.cta-box .cta-name{{font-weight:800;font-size:17px;text-align:center;margin-bottom:4px}}
-.cta-box .cta-brand{{text-align:center;font-size:12px;color:var(--ink-dim);margin-bottom:14px}}
-.cta-box .cta-avail{{text-align:center;font-size:12.5px;color:#a04434;font-weight:600;margin-bottom:14px;line-height:1.5}}
-.cta-box .btn{{width:100%;justify-content:center;margin-bottom:10px}}
-.cta-box .cta-note{{font-size:11px;color:var(--ink-dim);text-align:center;line-height:1.5}}
 .divider{{border:none;border-top:1px solid var(--line);margin:32px 0}}
-@media(max-width:920px){{.review-grid{{grid-template-columns:1fr}}.sticky-cta{{position:static}}}}
   </style>
 {schemas}
 </head>
@@ -173,7 +172,7 @@ def build(item, lesezeit):
 <a href="/marken/gamesir/" class="nav-link">GameSir ★<span class="nav-badge">Top-Marke</span></a>
 </div></nav>
 </header>
-<main>
+<main class="produkt">
   <section class="page-hero">
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep" aria-hidden="true">›</span><a href="/controller/">Controller</a><span class="sep" aria-hidden="true">›</span><span class="cur">{esc(full_name)}</span></nav>
@@ -184,10 +183,16 @@ def build(item, lesezeit):
     </div>
   </section>
 
+  <aside class="sticky-cta" aria-label="Verfügbarkeit und Alternativen">
+    <div class="cta-box">
+{box}
+      <a class="btn btn-secondary" href="/controller-finder/">Controller finden →</a>
+    </div>
+  </aside>
+
   <section class="section">
     <div class="container">
-      <div class="review-grid">
-        <div class="review-body">
+      <div class="review-body">
 
           <h2>Kurz-Einschätzung</h2>
           <div class="verdict-box">
@@ -213,20 +218,9 @@ def build(item, lesezeit):
           <h2>Häufige Fragen</h2>
           <div class="faq-list">{faq_html}</div>
         </div>
-
-        <aside class="sticky-cta" aria-label="Verfügbarkeit und Alternativen">
-          <div class="cta-box">
-            <div class="cta-name">{esc(full_name)}</div>
-            <div class="cta-brand">{esc(item['brand'])} · Altmodell</div>
-            <div class="cta-avail">Nicht mehr regulär erhältlich — wir verlinken deshalb keinen Kauf-Button.</div>
-            {alt_button}
-            <a class="btn btn-secondary" href="/controller-finder/">Controller finden →</a>
-            <p class="cta-note">Alternative führt zu unserem Test bzw. Kurzcheck mit aktuellem Preis.</p>
-          </div>
-        </aside>
-      </div>
     </div>
   </section>
+{leiste}
 </main>
 <footer class="site-footer" id="site-footer">
 <div class="foot-promo-bar">

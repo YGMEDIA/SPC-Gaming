@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Individuelle Inhalte für die Produkt-Detailseiten (Kurzcheck-Format).
 # verdict = 1-2 Sätze Kurzurteil | desc = 2 Absätze | pros/cons ehrlich | faqs 2-3
-# cta_link = (url, label) optional: zusätzlicher Button in der Kaufleiste
+# cta_link = (url, label) optional: zusätzlicher Button in der Kaufbox
 #
 # WICHTIG (§A1): Jede Zahl hier ist eine Kopie aus products.json und driftet, sobald sich
 # dort ein Preis oder eine Bewertung ändert. verdict/desc/pros/cons/faqs werden an fünf

@@ -168,7 +168,7 @@ def html_block(prod, items):
     karten = auswahl(prod, items)
     if not karten:
         return ''
-    return (f'<h2>{esc(ueberschrift(prod, karten))}</h2>\n'
+    return (f'<h2 id="aehnliche">{esc(ueberschrift(prod, karten))}</h2>\n'
             f'<p class="aehnlich-regel">{esc(regelsatz(prod, karten))}</p>\n'
             + karten_liste(karten))
 

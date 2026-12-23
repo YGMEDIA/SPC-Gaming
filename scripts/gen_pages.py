@@ -34,19 +34,6 @@ def voller_name(p):
     """
     return p['name'] if p['brand'].lower() in p['name'].lower() else f"{p['brand']} {p['name']}"
 
-def _sterne(wert, skala=5):
-    """Sterne-Glyphen, die zur genannten Skala passen.
-
-    Die alte Zeile war `'★' * round(wert) + '☆' * (5 - round(wert))` und galt still als
-    Fuenfer-Skala. Auf den vier handgepflegten Review-Seiten steht daneben ein
-    Redaktions-Score auf ZEHNER-Skala, und dort stand fuenfmal ★ -- fuer 8,5 von 10. Fuer
-    den Leser heisst fuenf von fuenf "perfekt". Die Glyphen werden deshalb aus dem
-    Verhaeltnis gerechnet, nie aus dem Rohwert.
-    """
-    voll = max(0, min(5, round(wert / skala * 5)))
-    return '★' * voll + '☆' * (5 - voll)
-
-
 def parse_rating(specs):
     for k, v in specs or []:
         if k == 'Bew.':
@@ -93,8 +80,8 @@ from guenstiger import html as guenstiger_html, block as guenstiger_block
 # nachzieht und verify.py prueft. Zweistufig gebaut (siehe `build_fertig`), weil
 # der Text erst steht, wenn die Seite gebaut ist.
 from lesezeit import minuten as lesezeit_minuten
-from produktdaten import STOCK_SCHEMA, STOCK_CTA, stock   # §A5, eine Quelle fuer Karte, Schema und Kaufleiste
-from produktkarte import knopf   # §A6, dieselbe Regel wie auf der Karte
+from produktdaten import STOCK_SCHEMA, STOCK_CTA, stock   # §A5, eine Quelle fuer Karte, Schema und Kaufbox
+import kaufbox   # §A6, Foto, Knöpfe und die Leiste fürs Handy
 from datenstand import MONAT as DATENSTAND_MONAT   # §A5, eine Quelle fuers ganze Repo
 
 
@@ -283,8 +270,8 @@ def build(prod, c, lesezeit):
 
     aehnlich = aehnliche.block(aehnliche.html_block(prod, items))
 
-    # cta_link=(url, label) im CONTENT-Dict: zusätzlicher Button in der Kaufleiste,
-    # z. B. zur passenden Vergleichsseite. Ohne das Feld bleibt die Leiste unverändert.
+    # cta_link=(url, label) im CONTENT-Dict: zusätzlicher Button in der Kaufbox,
+    # z. B. zur passenden Vergleichsseite. Ohne das Feld bleibt die Box unverändert.
     cta_extra = ''
     if c.get('cta_link'):
         _u, _l = c['cta_link']
@@ -297,28 +284,6 @@ def build(prod, c, lesezeit):
         quellen = '<h2>Quellen</h2>\n          <ul class="quellen-liste">' + ''.join(
             f'<li><a href="{esc(_adr)}" target="_blank" rel="noopener">{esc(_name)}</a> ({esc(_zusatz)})</li>'
             for _name, _adr, _zusatz in c['quellen']) + '</ul>\n\n          '
-
-    # Massnahme B8 (Cialdini): Sternzahl UND Bewertungszahl sind zwei Signale, nicht eins.
-    # Gemessen am 04.10.2026 stand der Wert in 26px/800 und die Anzahl in 11px im
-    # SCHWAECHSTEN Farbton des Systems (--ink-dim) -- Faktor 2,4 in der Groesse und der
-    # blasseste Ton, den es gibt. "4,8 Sterne" aus 12 Bewertungen und "4,4 Sterne" aus
-    # 3.147 sind sehr verschiedene Aussagen; wer die Anzahl zur Fussnote macht, zeigt nur
-    # Anzahl bekommt deshalb eine eigene Klasse `.rb-count` mit 13px statt 11px und
-    # --ink-soft statt --ink-dim, und sie wird ausgeschrieben ("566 Bewertungen",
-    # nicht "(566 Bew.)").
-    rating_badge = ''
-    if rating_val:
-        stars = _sterne(float(rating_val))
-        _cnt_de = f'{int(rating_cnt):,}'.replace(',', '.') if rating_cnt else ''
-        # Singular: "1 Bewertungen" waere ein neuer Grammatikfehler. Heute ist die
-        # kleinste Anzahl 16, aber eine Regel, die bei 1 falsch wird, ist falsch.
-        _bew_wort = 'Bewertung' if str(rating_cnt) == '1' else 'Bewertungen'
-        rating_badge = (
-            f'<div class="rating-badge">'
-            f'<div><div class="rb-num">{rating_val.replace(".", ",")}</div>'
-            f'<div class="rb-label">von 5</div></div>'
-            f'<div><div class="stars" aria-label="{rating_val.replace(chr(46), chr(44))} von 5 Sternen">{stars}</div>'
-            f'<div class="rb-count">{_cnt_de} {_bew_wort} bei Amazon</div></div></div>')
 
     return f'''<!DOCTYPE html>
 <html lang="de">
@@ -345,9 +310,8 @@ def build(prod, c, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Kurzcheck & Preis">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=c3795e03">
+  <link rel="stylesheet" href="/assets/css/style.css?v=505fa0fe">
   <style>
-.review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
 .specs-table tr{{border-bottom:1px solid var(--line)}}
 .specs-table td{{padding:10px 12px;font-size:14px}}
@@ -366,21 +330,6 @@ def build(prod, c, lesezeit):
 .note-warn{{background:var(--red-bg);border-left:4px solid var(--red);padding:16px 18px;border-radius:var(--radius);margin:22px 0;font-size:14px;line-height:1.6}}
 .note-info{{background:var(--blue-bg);border-left:4px solid var(--blue);padding:16px 18px;border-radius:var(--radius);margin:22px 0;font-size:14px;line-height:1.6}}
 .note-info a{{color:var(--blue);font-weight:600}}
-.sticky-cta{{position:sticky;top:184px}}
-.cta-box{{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-md)}}
-.cta-box .cta-name{{font-weight:800;font-size:17px;text-align:center;margin-bottom:4px}}
-.cta-box .cta-brand{{text-align:center;font-size:12px;color:var(--ink-dim);margin-bottom:14px}}
-.cta-box .cta-price{{font-size:26px;font-weight:800;text-align:center;color:var(--ink);margin-bottom:4px}}
-.cta-box .cta-available{{text-align:center;font-size:12px;color:#1d7a3a;font-weight:600;margin-bottom:14px}}
-.cta-box .cta-available.nein,.cta-box .cta-available.gebraucht,.cta-box .cta-available.drittanbieter{{color:var(--ink-dim)}}
-.cta-box .btn{{width:100%;justify-content:center;margin-bottom:10px}}
-.cta-box .cta-note{{font-size:11px;color:var(--ink-dim);text-align:center;line-height:1.5}}
-.cta-photo{{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:var(--radius);margin-bottom:14px;background:#fff}}
-.rating-badge{{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}}
-.rb-num{{font-size:26px;font-weight:800;line-height:1}}
-.rb-label{{font-size:11px;color:var(--ink-dim)}}
-.rb-count{{font-size:13px;color:var(--ink-soft);line-height:1.4;margin-top:2px}}
-.stars{{color:#f5a623;font-size:15px;letter-spacing:2px}}
 .gallery-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:16px 0}}
 .gallery-item{{margin:0;border:1px solid var(--line);border-radius:var(--radius-lg);background:#fff;padding:12px}}
 .gallery-item img{{width:100%;height:230px;object-fit:contain;display:block}}
@@ -388,7 +337,7 @@ def build(prod, c, lesezeit):
 .video-wrap video{{width:100%;max-height:480px;display:block;border-radius:var(--radius);background:#000}}
 .video-note{{font-size:12px;color:var(--ink-dim);margin-top:8px;text-align:center}}
 .divider{{border:none;border-top:1px solid var(--line);margin:32px 0}}
-@media(max-width:920px){{.review-grid{{grid-template-columns:1fr}}.sticky-cta{{position:static}}.pros-cons-grid{{grid-template-columns:1fr}}}}
+@media(max-width:920px){{.pros-cons-grid{{grid-template-columns:1fr}}}}
   </style>
 {schemas}
 </head>
@@ -415,7 +364,7 @@ def build(prod, c, lesezeit):
 <a href="/marken/gamesir/" class="nav-link">GameSir ★<span class="nav-badge">Top-Marke</span></a>
 </div></nav>
 </header>
-<main>
+<main class="produkt">
   <section class="page-hero">
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep" aria-hidden="true">›</span><a href="{typ_url}">{typ_label}</a><span class="sep" aria-hidden="true">›</span><span class="cur">{esc(prod['name'])}</span></nav>
@@ -426,10 +375,19 @@ def build(prod, c, lesezeit):
     </div>
   </section>
 
+  <aside class="sticky-cta" aria-label="Preis und Kauf">
+    <div class="cta-box" data-product="{esc(slug)}">
+      {kaufbox.foto(prod, alt_text(prod, full_name))}
+      <div class="cta-name">{esc(full_name)}</div>
+      <div class="cta-price">{esc(prod['price'] or 'Preis auf Amazon')}</div>
+      <div class="cta-available {stock(prod) or 'nein'}">{STOCK_CTA[stock(prod)]}</div>
+{kaufbox.unterteil(prod, bool(aehnlich), cta_extra)}
+    </div>
+  </aside>
+
   <section class="section">
     <div class="container">
-      <div class="review-grid">
-        <div class="review-body">
+      <div class="review-body">
 
           {kompat_html(prod, esc)}
 
@@ -467,24 +425,9 @@ def build(prod, c, lesezeit):
           <hr class="divider">
           {aehnlich}
         </div>
-
-        <aside class="sticky-cta" aria-label="Preis und Kauf">
-          <div class="cta-box" data-product="{esc(slug)}">
-            <img class="cta-photo" src="{esc(img)}" alt="{esc(alt_text(prod, full_name))}" loading="lazy" onerror="this.remove()">
-            <div class="cta-name">{esc(full_name)}</div>
-            <div class="cta-brand">{esc(prod['brand'])}</div>
-            <div class="cta-price">{esc(prod['price'] or 'Preis auf Amazon')}</div>
-            <div class="cta-available {stock(prod) or 'nein'}">{STOCK_CTA[stock(prod)]}</div>
-            <a class="btn btn-primary" data-asin="{esc(prod['asin'])}" data-product="{esc(slug)}" href="#">{knopf(prod)}</a>
-            {cta_extra}
-            <a class="btn btn-secondary" href="/produkte/">← Alle Produkte</a>
-            <p class="cta-note">Affiliate-Link · Preis auf Amazon.de prüfen · keine Zusatzkosten für dich</p>
-            {rating_badge}
-          </div>
-        </aside>
-      </div>
     </div>
   </section>
+{kaufbox.leiste(prod, bool(aehnlich))}
 </main>
 <footer class="site-footer" id="site-footer">
 <div class="foot-promo-bar">

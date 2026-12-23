@@ -83,7 +83,7 @@ STOCK_LABEL = {
 # Die CSS-Klasse traegt die Farbe: gruen nur, wenn es wirklich gruen ist.
 STOCK_KLASSE = {'ja': 'in-stock', 'nein': 'out-stock',
                 'gebraucht': 'used-stock', 'drittanbieter': 'used-stock'}
-# Die Kaufleiste auf jeder Produktseite ("✓ Auf Amazon verfügbar"). Sie stand als
+# Die Kaufbox auf jeder Produktseite ("✓ Auf Amazon verfügbar"). Sie stand als
 # Literal im Generator und war damit die 33-fache Ausnahme von der Regel, die das
 # Karten-Badge gerade bekommen hat: Auf drei Seiten behauptete sie Verfuegbarkeit,
 # waehrend das Schema derselben Seite OutOfStock fuehrte. Gefunden hat das der Pruefer,
@@ -241,13 +241,18 @@ KARTENBILD_FORM = (r'^(https://m\.media-amazon\.com/images/I/[A-Za-z0-9+%-]+)\._
                    r'\.(jpg|png|webp)$')
 
 
-def kartenbild(p):
-    """Adresse des Produktfotos in Kartengroesse, oder '' ohne Foto."""
+def bild_in(p, kante):
+    """Adresse des Produktfotos mit hoechstens `kante` Pixeln Kantenlaenge, oder '' ohne Foto."""
     bild = text(p, 'img')
     m = re.match(KARTENBILD_FORM, bild)
-    if not m or int(m.group(3)) <= KARTENBILD_KANTE:
+    if not m or int(m.group(3)) <= kante:
         return bild
-    return f'{m.group(1)}._{m.group(2) or ""}SL{KARTENBILD_KANTE}_.{m.group(4)}'
+    return f'{m.group(1)}._{m.group(2) or ""}SL{kante}_.{m.group(4)}'
+
+
+def kartenbild(p):
+    """Adresse des Produktfotos in Kartengroesse, oder '' ohne Foto."""
+    return bild_in(p, KARTENBILD_KANTE)
 
 
 # Felder, die ueberall als String gelesen werden. Der achtzehnte Pruefbericht hat fuenf

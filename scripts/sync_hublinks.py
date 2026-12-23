@@ -18,7 +18,6 @@ Aufruf:  python3 scripts/sync_hublinks.py
 import glob
 import json
 import os
-import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,46 +29,34 @@ from hublinks import (taxonomie_karte, hublinks_html, block, entferne, MARKER,
                       ist_stub)
 from produktdaten import text as pfeld
 
-# Der Block gehoert ans ENDE DER INHALTSSPALTE, nicht zwischen die Spalten. Meine erste
-# Fassung setzte ihn direkt vor `<aside` -- und damit als dritte Zelle in ein
-# zweispaltiges CSS-Grid (`.review-grid`). Im Browser stand er dann oben rechts in der
-# Seitenleiste neben dem Kurz-Urteil. Gefunden hat das die Sichtpruefung im Browser, kein
-# Gate: HTML und Linkziele waren die ganze Zeit korrekt.
+# Der Block gehoert ans ENDE DER INHALTSSPALTE. Meine erste Fassung setzte ihn direkt vor die Kaufbox, und im Browser stand er
+# dann oben rechts in der Seitenleiste neben dem Kurz-Urteil. Gefunden hat das die Sichtpruefung im Browser, kein Gate.
 #
-# Gemessen ueber alle 13 Review-Seiten: Beim `<aside` sind genau zwei <div> offen
-# (`container`, `review-grid`), die Inhaltsspalte ist also bereits geschlossen. Ihr
-# schliessendes `</div>` steht unmittelbar davor -- auf 9 Seiten direkt, auf 4 mit einem
-# HTML-Kommentar dazwischen ("<!-- Sticky CTA Sidebar -->"). Deshalb wird rueckwaerts
-# ueber Leerraum UND Kommentare gelaufen, statt ein Muster zu raten.
-ANKER = '<aside'
+# Seit dem 23.12.2026 steht die Kaufbox VOR dem Inhalt (kaufbox.py), und hinter ihm folgt nur noch die Kaufleiste fuers Handy. Von ihr aus
+# rueckwaerts schliessen Inhalt, .container und .review-body. Der Block steht vor dem letzten der drei.
+ANKER = '<!-- KAUFLEISTE:START -->'
+
+
+def _vor(s, i, schluss):
+    """Index VOR `schluss`, wenn es direkt vor Stelle i steht, sonst None. Leerraum und Kommentare zaehlen nicht."""
+    while True:
+        rest = s[:i].rstrip()
+        if rest.endswith('-->') and '<!--' in rest:
+            i = rest.rindex('<!--')
+            continue
+        return len(rest) - len(schluss) if rest.endswith(schluss) else None
 
 
 def einfuegepunkt(s):
-    """Index VOR dem </div>, das die Inhaltsspalte schliesst, oder None.
-
-    Gezaehlt wird auf dem Text OHNE Kommentare und auf Element-Starts (`<aside\\b`). Die
-    erste Fassung zaehlte `'<aside'` im Rohtext -- ein HTML-Kommentar, der das Wort
-    erwaehnt, machte die Pruefung rot, und zwar mit einer Meldung, die in die falsche
-    Richtung zeigte ("davor kein </div>", obwohl es da war). Der Kommentar zwei Zeilen
-    weiter oben erklaert, dass rueckwaerts UEBER Kommentare gelaufen wird; die Zaehlung
-    hat genau diese Vorsorge zunichte gemacht.
-    """
-    ohne_k = re.sub(r'<!--.*?-->', lambda m: ' ' * len(m.group(0)), s, flags=re.S)
-    treffer = [m.start() for m in re.finditer(r'<aside\b', ohne_k)]
-    if len(treffer) != 1:
+    """Index VOR dem </div>, das die Inhaltsspalte schliesst, oder None."""
+    if s.count(ANKER) != 1:
         return None
-    i = treffer[0]
-    while True:
-        rest = s[:i].rstrip()
-        if rest.endswith('-->'):
-            j = rest.rfind('<!--')
-            if j < 0:
-                return None
-            i = j
-            continue
-        if not rest.endswith('</div>'):
+    i = s.index(ANKER)
+    for schluss in ('</section>', '</div>', '</div>'):
+        i = _vor(s, i, schluss)
+        if i is None:
             return None
-        return len(rest) - len('</div>')
+    return i
 
 
 def zielseiten():
@@ -107,12 +94,8 @@ def main():
         ohne = entferne(s)
         stelle = einfuegepunkt(ohne)
         if stelle is None:
-            _n = len(re.findall(r'<aside\b',
-                                re.sub(r'<!--.*?-->', ' ', ohne, flags=re.S)))
-            befunde.append(
-                f'{f}: das Ende der Inhaltsspalte ist nicht bestimmbar — '
-                + (f'`<aside>` kommt {_n}x vor, erwartet genau 1'
-                   if _n != 1 else 'davor steht kein `</div>`'))
+            befunde.append(f'{f}: das Ende der Inhaltsspalte ist nicht bestimmbar. Die Kaufleiste steht {ohne.count(ANKER)}x auf der Seite, '
+                           f'erwartet genau 1, direkt davor </div></div></section>')
             continue
         neu = ohne[:stelle] + block(inhalt) + '\n' + ohne[stelle:]
         if neu != s:

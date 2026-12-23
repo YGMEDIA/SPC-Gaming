@@ -203,13 +203,13 @@ def _bild(adresse):
 
 
 def de(x, stellen):
-    return f'{x:.{stellen}f}'.replace('.', ',')
+    return 'keine' if x is None else f'{x:.{stellen}f}'.replace('.', ',')
 
 
 # ------------------------------------------------------------------------------------------------ Vergleiche in Handtexten
 def _spitze(teile, wert, slug, hoch=True):
-    """`slug` steht allein ganz oben (oder unten). Ein Gleichstand zählt nicht als Spitze."""
-    reihe = sorted(teile, key=wert, reverse=hoch)
+    """`slug` steht allein ganz oben (oder unten). Ein Gleichstand zählt nicht als Spitze, ein Modell ohne Wert zählt nicht mit."""
+    reihe = sorted((t for t in teile if wert(t) is not None), key=wert, reverse=hoch)
     return len(reihe) > 1 and reihe[0].slug == slug and wert(reihe[0]) != wert(reihe[1])
 
 
@@ -251,7 +251,7 @@ def vergleiche(d):
         (seite('magnet-peltier-cooler'), 'Der günstigste Kühler bei uns',
          _spitze(kue, lambda t: t.preis, 'magnet-peltier-cooler', hoch=False)),
         (seite('magnet-peltier-cooler'), 'mit 4,2 Sternen deutlich besser bewertet',
-         d['black-shark-funcooler'].sterne == 4.2 and d['magnet-peltier-cooler'].sterne <= 3.8),
+         d['black-shark-funcooler'].sterne == 4.2 and (d['magnet-peltier-cooler'].sterne or 5) <= 3.8),
         (seite('black-shark-funcooler'), 'der beste Wert unter unseren Kühlern',
          _spitze(kue, lambda t: t.sterne, 'black-shark-funcooler')),
         (seite('razer-phone-cooler'), 'der schwächste Wert unter unseren Kühlern',
@@ -352,7 +352,7 @@ def karten_fehler(datei, seite, gruppe, nach_seite):
     karten = list(raster.alle('article', 'pcard')) if raster else []
     ist = [k.attr.get('data-product') for k in karten]
     soll = sorted((t for t in nach_seite.values() if t.gruppe == gruppe),
-                  key=lambda t: (not t.da, -t.sterne, -t.anzahl, t.slug))
+                  key=lambda t: (not t.da, -(t.sterne or 0), -t.anzahl, t.slug))
     if ist != [t.slug for t in soll]:
         return [f'{datei} zeigt die Karten {ist}, nach Verfügbarkeit, Sternen und Anzahl wäre es '
                 f'{[t.slug for t in soll]}']

@@ -42,7 +42,7 @@ JSON = 'assets/data/products.json'
 
 # Alles, was Werte aus products.json oder Plaetze aus gen_bestenliste.LISTEN auf eine Seite schreibt
 KETTE = ('gen_pages.py --regen', 'gen_longtail.py', 'gen_preisfrage.py', 'gen_vergleich.py', 'gen_brand_sections.py', 'sync_aehnliche.py',
-         'sync_duelle.py', 'gen_bestenliste.py', 'gen_tablet_hub.py', 'gen_mini_hub.py', 'gen_zubehoer_sections.py', 'gen_finder.py',
+         'sync_duelle.py', 'sync_kaufbox.py', 'gen_bestenliste.py', 'gen_tablet_hub.py', 'gen_mini_hub.py', 'gen_zubehoer_sections.py', 'gen_finder.py',
          'sync_product_values.py', 'sync_artikelkarten.py', 'sync_hall_liste.py', 'gen_hubs.py', 'sync_kompat.py', 'sync_lesezeit.py',
          'sync_positionierung.py', 'bump_asset_version.py')
 

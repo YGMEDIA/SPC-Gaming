@@ -412,18 +412,6 @@ ul, ol { list-style: none; }
 .pcard-clickable { cursor: pointer; }
 .pcard-clickable .pcard-name { transition: color .15s; }
 .pcard-clickable:hover .pcard-name { color: var(--blue); }
-/* Large product image on review detail pages (inside .cta-box) */
-.cta-photo {
-  display: block;
-  width: 100%;
-  max-height: 260px;
-  object-fit: contain;
-  margin: 0 auto 16px;
-  background: linear-gradient(160deg, #f7fafe, #eef3f9);
-  border-radius: var(--radius);
-  padding: 18px;
-  mix-blend-mode: multiply;
-}
 .pcard-img {
   background: linear-gradient(160deg, #f7fafe, #eef3f9);
   padding: 20px;
@@ -1018,15 +1006,6 @@ ul, ol { list-style: none; }
 .in-stock, .out-stock, .used-stock { font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
 .in-stock, .out-stock, .used-stock { color: var(--good); }
 .in-stock::before, .out-stock::before, .used-stock::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); display: block; }
-/* §A5: Die Verfuegbarkeits-Zeile der Kaufleiste, GLOBAL. Der Kommentar hier behauptete
-   zuerst, die Grundregel stehe in den Seiten-<style>-Bloecken der Review-Seiten -- das
-   galt fuer 4 von 13. Die neun uebrigen haben die Zeile am 06.10.2026 vom Sync bekommen
-   und standen ohne jede Regel da: 16px statt 12px, Gewicht 400 statt 600, linksbuendig
-   und in Textfarbe statt Gruen. Gemessen im Browser, gefunden vom Pruefer. Die Basis
-   steht deshalb hier; die Seiten-Bloecke und der Generator duerfen sie ueberschreiben,
-   tun es aber mit denselben Werten. */
-.cta-available { text-align: center; font-size: 12px; color: var(--good); font-weight: 700; margin-bottom: 14px; }
-.cta-available.nein, .cta-available.gebraucht, .cta-available.drittanbieter { color: var(--ink-dim); }
 /* §A5: Die Farbe sagt dasselbe wie der Text. Ein grauer Punkt an "Nicht verfügbar" waere
    leiser als die Aussage. Grau statt rot, weil es keine Warnung ist, sondern eine
    Sortimentslage: Das Produkt ist gut, nur gerade nicht zu haben. */
@@ -1804,6 +1783,115 @@ main > .hub-faq { margin-bottom: 64px; }
   .stat-num { font-size: 24px; }
   .stat-cap { font-size: 11px; line-height: 1.35; }
 }
+
+/* ============================================================
+   Produktseite: Preis und Knopf im ersten Bild (P-26, scripts/kaufbox.py)
+   <main class="produkt"> hat vier Kinder: .page-hero, .sticky-cta (die Kaufbox), .section (der Inhalt) und .kauf-leiste.
+   Breit steht die Box rechts neben Kopf und Text und laeuft mit, die Leiste gibt es dort nicht. Schmal steht die Box mit
+   Foto und Preis unter der Ueberschrift, und die Leiste mit dem Knopf bleibt vom ersten Bild an am unteren Rand.
+   ============================================================ */
+.cta-box {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.cta-photo { display: block; width: 100%; aspect-ratio: 16 / 10; margin-bottom: 14px; border-radius: var(--radius); background: #fff; object-fit: contain; }
+.cta-photo.breit { object-fit: cover; }
+.cta-name { font-size: 17px; font-weight: 800; line-height: 1.3; color: var(--ink); }
+.cta-price { margin-top: 2px; font-size: 28px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; color: var(--ink); }
+.cta-available { margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--good); }
+.cta-available.nein, .cta-available.gebraucht, .cta-available.drittanbieter { color: var(--ink-soft); }
+.cta-box .btn { width: 100%; margin-bottom: 8px; }
+.cta-box .btn-primary { padding: 14px 20px; font-size: 16px; }
+.cta-note { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-dim); }
+.cta-weg { margin-bottom: 14px; padding: 9px 12px; border-radius: var(--radius); background: var(--amber-bg); font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--amber); }
+.cta-statt { font-size: 12.5px; font-weight: 700; color: var(--blue); }
+.cta-sterne { margin-bottom: 12px; font-size: 13.5px; color: var(--ink-soft); }
+.rating-badge { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rb-num { font-size: 26px; font-weight: 800; line-height: 1; color: var(--ink); }
+.rb-label { font-size: 12px; color: var(--ink-dim); }
+.rb-count { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+.stars { font-size: 15px; letter-spacing: 2px; color: #f5a623; }
+.kauf-leiste { display: none; }
+
+@media (min-width: 921px) {
+  main.produkt {
+    --box: clamp(290px, 27vw, 340px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--max-w)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  main.produkt > .page-hero { grid-area: 1 / 1 / 2 / -1; }
+  main.produkt > .section { grid-area: 2 / 1 / 3 / -1; }
+  main.produkt > * > .container { padding-right: calc(var(--box) + 60px); }
+  main.produkt > .sticky-cta {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
+    justify-self: end;
+    position: sticky;
+    top: calc(var(--head-h) + 62px);
+    z-index: 2;
+    width: var(--box);
+    margin: 30px 20px 56px 0;
+  }
+}
+/* Die Box klebt unter dem Kopf. Was dort unter den Rand ragt, sieht man erst am Ende der Seite. In einem niedrigen Fenster (Notebook,
+   200 Prozent Zoom) wird das Foto deshalb erst flacher, dann faellt es weg. Ein breites Handy quer ist auch dafuer zu flach, dort
+   rollt die Box mit. */
+@media (min-width: 921px) and (max-height: 690px) { main.produkt .cta-photo { aspect-ratio: 16 / 5; object-fit: contain; } }
+@media (min-width: 921px) and (max-height: 630px) { main.produkt .cta-photo { display: none; } }
+@media (min-width: 921px) and (max-height: 430px) { main.produkt > .sticky-cta { position: static; } }
+
+@media (max-width: 920px) {
+  main.produkt .page-hero { padding: 24px 0 22px; border-bottom: 0; }
+  main.produkt > .sticky-cta { max-width: 560px; margin: 0 auto; padding: 0 20px; }
+  main.produkt > .section { padding: 30px 0 32px; }
+  main.produkt .cta-box { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 14px; }
+  main.produkt .cta-box > * { grid-column: 1 / -1; }
+  /* Der Name steht direkt darueber als Ueberschrift, beim Altmodell nicht */
+  main.produkt .cta-box > .cta-photo + .cta-name { display: none; }
+  main.produkt .cta-box > .cta-price { grid-column: 1; margin-top: 0; }
+  main.produkt .cta-box > .cta-available { grid-column: 2; margin-bottom: 0; text-align: right; }
+  main.produkt .cta-box > .btn { margin: 12px 0 0; }
+  main.produkt .cta-box > .cta-note { margin-top: 8px; }
+  main.produkt .cta-box > .rating-badge { margin-top: 10px; padding-top: 10px; }
+  .kauf-leiste {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px max(20px, calc(50% - 300px)) max(9px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 -8px 22px rgba(11, 37, 64, .13);
+  }
+  .kl-foto { display: grid; flex: 0 0 48px; place-items: center; height: 48px; overflow: hidden; border-radius: 10px; background: #fff; font-size: 26px; }
+  .kl-foto .karten-foto { width: 100%; height: 100%; object-fit: contain; }
+  .kl-text { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.35; color: var(--ink-soft); }
+  .kl-text strong { font-size: 15.5px; color: var(--ink); }
+  .kl-text .kl-preis { font-size: 18px; }
+  .kl-text small { display: block; font-size: 12px; color: var(--ink-dim); }
+  .kauf-leiste .btn { padding: 12px 18px; white-space: nowrap; }
+  /* Wer mit der Tastatur springt, soll den Fokus nicht hinter der Leiste verlieren */
+  html:has(.kauf-leiste) { scroll-padding-bottom: 84px; }
+}
+/* Auf dem Tablet steht das Foto neben Preis und Bewertung */
+@media (min-width: 600px) and (max-width: 920px) {
+  main.produkt > .sticky-cta { max-width: none; }
+  main.produkt .cta-box { display: flow-root; padding: 18px; }
+  main.produkt .cta-box > .cta-photo { float: left; width: 46%; margin: 0 22px 0 0; }
+  main.produkt .cta-box > .cta-available { margin: 2px 0 10px; text-align: left; }
+  main.produkt .cta-box > .btn { display: flex; width: auto; }
+}
+@media (max-width: 350px) { .kl-foto { display: none; } }
+/* Der Hauptknopf der Box steht schmal in der Leiste, zweimal nebeneinander braucht ihn niemand. Quer gehalten ist das
+   Handy zu flach fuer eine Leiste, die stehen bleibt: Dann hat die Box ihren Knopf wieder. */
+@media (max-width: 920px) and (min-height: 431px) { main.produkt:has(> .kauf-leiste) .cta-box > .btn-primary { display: none; } }
+@media (max-width: 920px) and (max-height: 430px) { .kauf-leiste { position: static; } }
 
 /* ============================================================
    Cookie-Consent-Banner
