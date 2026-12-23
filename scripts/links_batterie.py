@@ -98,6 +98,16 @@ def _b10_preis(h):
     return m.group(1)
 
 
+def _im_abschnitt(h, einschub):
+    """Setzt etwas in den Fliesstext einer Testseite, vor die erste Zwischenueberschrift.
+
+    Bis zum 23.12.2026 stand es vor </main>. Seit der Kaufbox hat <main> dort genau vier Kinder (P-26), und jeder
+    Fall wurde daran rot: die richtigen zu Unrecht, die falschen aus einem anderen Grund, als sie behaupten.
+    """
+    i = h.index('<h2', h.index('<main'))
+    return h[:i] + einschub + '\n' + h[i:]
+
+
 _KRITERIEN = '<h2 style="margin-top:24px">Unsere Bewertungskriterien</h2>'
 
 
@@ -119,7 +129,7 @@ FAELLE = [
     ('ein Hub-Link im Block von Hand geloescht', REVIEW,
      lambda h: h.replace('<a href="/marken/gamesir/">', '<span>', 1), 'ROT'),
     ('Hub-Link auf ein falsches Ziel umgebogen', REVIEW,
-     lambda h: h.replace('href="/marken/gamesir/"', 'href="/marken/razer/"', 1), 'ROT'),
+     lambda h: h.replace('<a href="/marken/gamesir/">', '<a href="/marken/razer/">', 1), 'ROT'),
     ('Block aus <main> heraus in den Footer verschoben', REVIEW,
      lambda h: h.replace('<!-- HUBLINKS:START -->', '</main><!-- HUBLINKS:START -->', 1),
      'ROT'),
@@ -212,8 +222,7 @@ FAELLE = [
                           r'(\d[\d.]*)', r'<strong>\1</strong>', m.group(2), count=1) + m.group(3),
                       h, count=1, flags=re.S), 'GRUEN'),
     ('LEGITIM Badge in einem HTML-Kommentar', REDAKTION,
-     lambda h: h.replace('</main>', '<!-- <div class="rating-badge">'
-                         '<div class="rb-num">9,9</div></div> --></main>', 1), 'GRUEN'),
+     lambda h: _im_abschnitt(h, '<!-- <div class="rating-badge"><div class="rb-num">9,9</div></div> -->'), 'GRUEN'),
     ('LEGITIM rb-label "von 10 Punkten", Sterne stimmen', REDAKTION,
      lambda h: h.replace('<div class="rb-label">von 10</div>',
                          '<div class="rb-label">von 10 Punkten</div>', 1), 'GRUEN'),
@@ -224,9 +233,9 @@ FAELLE = [
     # Am GENERATOR, nicht an der Seite: Eine generierte Seite von Hand zu aendern ist
     # korrekterweise eine Divergenz (§A1). Die erste Fassung dieses Falls editierte die
     # Seite und wurde deshalb am Generator-Abgleich rot -- aus dem richtigen Grund, aber
-    # nicht an dem, was das Etikett behauptet.
-    ('LEGITIM Formulierung der Anzahl im Generator geaendert', 'scripts/gen_pages.py',
-     lambda q: q.replace('{_bew_wort} bei Amazon', '{_bew_wort} auf Amazon.de', 1),
+    # nicht an dem, was das Etikett behauptet. Die Zeile baut seit dem 23.12.2026 kaufbox.py.
+    ('LEGITIM Formulierung der Anzahl im Generator geaendert', 'scripts/kaufbox.py',
+     lambda q: q.replace(' bei Amazon</div></div></div>', ' auf Amazon.de</div></div></div>', 1),
      'GRUEN_NACH_SYNC'),
 
     # --- B9: Autoritaetssignal am Entscheidungspunkt ------------------------------------
@@ -325,7 +334,7 @@ FAELLE = [
                          'Guenstiger: irgendwas 1 € 5,0 Sterne</div>\n'
                          '<!-- GUENSTIGER:END -->\n</main>', 1), 'ROT'),
     ('LEGITIM zusaetzlicher Absatz auf einer B10-Seite', KISHIPRO,
-     lambda h: h.replace('</main>', '<p>Nachtrag: Preis geprueft.</p></main>', 1), 'GRUEN'),
+     lambda h: _im_abschnitt(h, '<p>Nachtrag: Preis geprueft.</p>'), 'GRUEN_NACH_LESEZEIT'),
 
     # --- B11: die echte Alternative heisst Amazon und Video ----------------------------
     ('B11-Block auf der Startseite entfernt', START,
@@ -454,10 +463,9 @@ FAELLE = [
      lambda h: re.sub(r' · \d+ Min\. Lesezeit', '', h, count=1), 'ROT'),
     # Alterungsprobe (P-13 Mechanismus 3): Text verlaengern, ohne eine Zahl anzufassen.
     ('Text verlaengert, Lesezeit bleibt stehen', KISHIPRO,
-     lambda h: h.replace('</main>', '<p>' + ('Nachtrag zum Test mit vielen Woertern. ' * 120)
-                         + '</p></main>', 1), 'ROT'),
+     lambda h: _im_abschnitt(h, '<p>' + 'Nachtrag zum Test mit vielen Woertern. ' * 120 + '</p>'), 'ROT'),
     ('LEGITIM Absatz neben der Byline', KISHIPRO,
-     lambda h: h.replace('</main>', '<p>Nachtrag.</p></main>', 1), 'GRUEN'),
+     lambda h: _im_abschnitt(h, '<p>Nachtrag.</p>'), 'GRUEN_NACH_LESEZEIT'),
 
     # --- §A1: eine Bewertung hinter einem Produktlink gehoert diesem Produkt ----------
     # Gefunden beim Nachmessen des X2s-Retro-Winkels: "X2s (3,8)" auf marken/gamesir,
@@ -466,16 +474,13 @@ FAELLE = [
     ('Bewertung hinter einem Produktlink verfaelscht', 'marken/gamesir/index.html',
      lambda h: h.replace('>X2s</a> (3,9)', '>X2s</a> (3,8)', 1), 'ROT'),
     ('falsche Bewertung hinter einem Produktlink im Fliesstext', KISHIPRO,
-     lambda h: h.replace('</main>', '<p>Der <a href="/controller/universal/'
-                         'gamesir-x5-lite-review/">X5 Lite</a> (4,7) ist die '
-                         'Alternative.</p></main>', 1), 'ROT'),
+     lambda h: _im_abschnitt(h, '<p>Der <a href="/controller/universal/gamesir-x5-lite-review/">X5 Lite</a> (4,7) ist die '
+                                'Alternative.</p>'), 'ROT_NACH_LESEZEIT'),
     ('LEGITIM richtige Bewertung hinter einem Produktlink', KISHIPRO,
-     lambda h: h.replace('</main>', '<p>Der <a href="/controller/universal/'
-                         'gamesir-x5-lite-review/">X5 Lite</a> (4,2) ist die '
-                         'Alternative.</p></main>', 1), 'GRUEN'),
+     lambda h: _im_abschnitt(h, '<p>Der <a href="/controller/universal/gamesir-x5-lite-review/">X5 Lite</a> (4,2) ist die '
+                                'Alternative.</p>'), 'GRUEN_NACH_LESEZEIT'),
     ('LEGITIM Zahl in Klammern ohne Produktlink davor', KISHIPRO,
-     lambda h: h.replace('</main>', '<p>Der Markt liegt im Schnitt bei (4,1).</p></main>',
-                         1), 'GRUEN'),
+     lambda h: _im_abschnitt(h, '<p>Der Markt liegt im Schnitt bei (4,1).</p>'), 'GRUEN_NACH_LESEZEIT'),
 
     # --- S1-Zitier-Pass: die Direktantwort auf der staerksten Inhaltsseite -------------
     ('Hall-Zahl in der Direktantwort verfaelscht', 'blog/hall-effect-erklaert/index.html',
@@ -659,6 +664,11 @@ def main():
                                cwd=arbeit, capture_output=True, text=True, timeout=300)
                 erwartet = 'ROT' if soll == 'ROT_NACH_BUMP' else 'GRUEN'
 
+            if soll in ('ROT_NACH_LESEZEIT', 'GRUEN_NACH_LESEZEIT'):
+                # Ein Satz mehr kann die Lesezeit um eine Minute heben. Dann entscheidet dieses Gate, nicht das gemeinte.
+                subprocess.run([sys.executable, 'scripts/sync_lesezeit.py'], cwd=arbeit, capture_output=True, text=True, timeout=300)
+                erwartet = soll.split('_')[0]
+
             if soll == 'LABEL_GLEICH':
                 for s in ('sync_hublinks.py', 'sync_guenstiger.py', 'gen_pages.py', 'bump_asset_version.py'):
                     subprocess.run([sys.executable, 'scripts/' + s]
@@ -696,13 +706,8 @@ def main():
                 # Kachelzahlen der Startseite ("iPhone Controller: 24 Modelle"), und ein
                 # Fall, der an einem NICHT nachgezogenen Nachbarn rot wird, prueft nicht
                 # das, wofuer er geschrieben ist.
-                for s in ('sync_product_values.py', 'gen_hubs.py',
-                          'gen_pages.py', 'gen_brand_sections.py', 'gen_bestenliste.py',
-                          'gen_preisfrage.py', 'gen_longtail.py', 'sync_kompat.py',
-                          'sync_lesezeit.py', 'sync_hublinks.py', 'sync_guenstiger.py', 'bump_asset_version.py'):
-                    subprocess.run([sys.executable, 'scripts/' + s]
-                                   + (['--regen'] if s == 'gen_pages.py' else []),
-                                   cwd=arbeit, capture_output=True, text=True, timeout=300)
+                # Bis zum 23.12.2026 standen hier 12 von 26 Skripten.
+                subprocess.run([sys.executable, 'scripts/nachziehen.py'], cwd=arbeit, capture_output=True, text=True, timeout=600)
                 erwartet = 'GRUEN'
 
             art, wie = lauf(arbeit)

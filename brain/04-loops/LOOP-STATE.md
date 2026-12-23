@@ -2,7 +2,7 @@
 
 > Zentrale Zustandsdatei aller Loops. JEDER Lauf liest sie zuerst; erledigte Arbeit wird nie wiederholt (Loop-Regel 3). Max. 3 Versuche pro Item, dann → blockiert (Regel 4). Menschen-Gates → "braucht Yasin" (Regel 5).
 
-**Letzte Aktualisierung:** 2026-12-21 (content-loop: fünf unbelegte Gewichte entfernt, Gewichts-Gate neu; amazon.de für Claude in Chrome gesperrt, deshalb wieder Screenshots). Davor: 2026-10-06 (**preis-loop: Vollabgleich über alle 42 Produkte gelaufen**, selbst bei Amazon gelesen. Datenstand Oktober 2026. Vierzehn prüfbare Gates plus das neue Black-Friday-Schwellen-Gate, alle exit 0. Neu im Werkzeugkasten: `scripts/preiswelle.py`, `scripts/datenstand.py`, `sync_schemas()` und `sync_maschinenwerte()` in `sync_product_values.py`)
+**Letzte Aktualisierung:** 2026-12-23 (die Einträge stehen unter „Erledigt"). Davor: 2026-12-21 (content-loop: fünf unbelegte Gewichte entfernt, Gewichts-Gate neu; amazon.de für Claude in Chrome gesperrt, deshalb wieder Screenshots). Davor: 2026-10-06 (**preis-loop: Vollabgleich über alle 42 Produkte gelaufen**, selbst bei Amazon gelesen. Datenstand Oktober 2026. Vierzehn prüfbare Gates plus das neue Black-Friday-Schwellen-Gate, alle exit 0. Neu im Werkzeugkasten: `scripts/preiswelle.py`, `scripts/datenstand.py`, `sync_schemas()` und `sync_maschinenwerte()` in `sync_product_values.py`)
 
 > **AKTIVE LEITPLANKE (differenziert seit Lauf 4, 15.08.):** Meta-Freeze NUR noch für die 10 Impressions-Träger aus raw/gsc/2026-08-15.md (Startseite, hall-effect-erklaert, Hubs ios/android/mini, gamesir-oder-backbone, g8-galileo-review, marken/8bitdo+gamesir, universal-Hub). Alle übrigen Seiten: Optimierung frei (nichts zu verlieren bei Position 56). **Ausnahme 23.12.2026:** Beim Hall-Artikel ist die Beschreibung geändert, weil sie „verhindern Stick-Drift dauerhaft" versprach. Falsches geht vor Sperre (§A6), der Titel blieb.
 
@@ -51,6 +51,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-23 | dev | **`scripts/nachziehen.py`:** alle Skripte nach einer Preisänderung in einem Befehl, mit Gate §A1. Protokoll `2026-12-23-dev-nachziehen.md`. |
 | 2026-12-23 | design | **Empfehlung vorab** in 17 Artikeln, Startseite mit den Produkten zuerst und drei Duellen, vier Karten auf `/zubehoer/`, Gate und Muster P-28. Protokoll `2026-12-23-design-empfehlung-vorab.md`. |
 | 2026-12-23 | content | **Razer Kishi Ultra: was sieben Tests sagen**, zweite Seite nach P-27, mit Zeichnung im gleichen Maßstab. Protokoll `2026-12-23-content-kishi-ultra-testlage.md`. |
 | 2026-12-23 | content-loop | **PS5 auf dem Handy spielen**, `/blog/ps5-auf-dem-handy-spielen/`: Einrichtung, Controller, Portal, mit Gate `scripts/remoteplay.py`. Protokoll `2026-12-23-content-ps5-auf-dem-handy.md`. |

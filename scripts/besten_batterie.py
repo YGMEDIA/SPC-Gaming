@@ -40,17 +40,10 @@ GEN = 'scripts/gen_bestenliste.py'
 IPHONE = 'vergleich/beste-iphone-controller/index.html'
 JSON = 'assets/data/products.json'
 
-# Alles, was Werte aus products.json oder Plaetze aus gen_bestenliste.LISTEN auf eine Seite schreibt
-KETTE = ('gen_pages.py --regen', 'gen_longtail.py', 'gen_preisfrage.py', 'gen_vergleich.py', 'gen_brand_sections.py', 'sync_aehnliche.py',
-         'sync_duelle.py', 'sync_kaufbox.py', 'gen_bestenliste.py', 'gen_tablet_hub.py', 'gen_mini_hub.py', 'gen_zubehoer_sections.py', 'gen_finder.py',
-         'sync_product_values.py', 'sync_artikelkarten.py', 'sync_hall_liste.py', 'gen_hubs.py', 'sync_kompat.py', 'sync_lesezeit.py',
-         'sync_positionierung.py', 'bump_asset_version.py')
-
 
 def _nachziehen(arbeit):
-    for schritt in KETTE:
-        subprocess.run([sys.executable, 'scripts/' + schritt.split()[0], *schritt.split()[1:]], cwd=arbeit,
-                       capture_output=True, text=True, timeout=300)
+    """Alles, was Werte aus products.json oder Plaetze aus gen_bestenliste.LISTEN auf eine Seite schreibt."""
+    subprocess.run([sys.executable, 'scripts/nachziehen.py'], cwd=arbeit, capture_output=True, text=True, timeout=600)
 
 
 def _block(h):

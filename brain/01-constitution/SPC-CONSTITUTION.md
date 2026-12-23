@@ -148,7 +148,7 @@ Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung s
 - **Keine Permission-Prompts (seit 18.07.2026):** settings.json genehmigt alle Werkzeuge autonom (bypassPermissions); harte technische Ausnahmen bleiben `rm -rf` und `sudo` (deny). Die inhaltlichen Menschen-Gates aus dieser Constitution gelten unabhängig davon auf Verhaltensebene weiter.
 - **Kontext-Schnitt (seit 18.07.2026):** Claude Code überwacht sein Kontextfenster selbst. Bei absehbarer Erschöpfung wird KEINE neue Baustelle mehr geöffnet: das laufende Teilstück wird fertiggestellt (verify grün, Commit + Push, STATUS/Protokoll/LOOP-STATE aktuell), der Folgeschritt präzise in STATUS hinterlegt, dann sauberer Session-Schnitt. Kein halbfertiges Feature, kein uncommitteter Stand über Session-Grenzen.
 - **str_replace mit vollem Kontext**, mehrzeilige HTML-Blöcke nie per sed. Sitemap-Änderungen immer mit XML-Validierung.
-- **Komplett-Läufe der Generatoren** nach products.json-Änderungen (gen_pages → gen_hubs → verify), nie Teilstände committen.
+- **Komplett-Läufe der Generatoren** nach products.json-Änderungen (`scripts/nachziehen.py`, Ablauf in P-17, dann `verify.py`), nie Teilstände committen.
 - **Rückfluss:** Neues Muster oder neue Lehre → Patterns/Constitution ergänzen, im Änderungslog datieren.
 
 ---
@@ -164,6 +164,7 @@ Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung s
 ## Änderungslog
 | Datum | Änderung |
 |---|---|
+| 2026-12-23 | v1.29: §D: Nach einer Änderung an products.json läuft `scripts/nachziehen.py`. Anlass: Hier standen zwei von 26 Skripten. |
 | 2026-12-23 | v1.28: §A6: Ließ sich ein fremder Test nur zum Teil lesen, sagt die Seite es, unter Gate. Anlass: Der Test von TechRadar zum Kishi Ultra brach bei uns ab. |
 | 2026-12-23 | v1.27: §A6: Welcher Controller mit PS Remote Play geht, steht nur mit Quelle da, unter Gate. Anlass: Sony nennt einen unserer 28 Controller, zehn bewerben Händler damit, und unter Android fallen zwei aus und zwei brauchen einen Umweg. |
 | 2026-12-23 | v1.26: §A6: **Fremde Tests zählen wir, wir geben sie nicht als eigene aus**, unter Gate. Anlass: „scuf nomad test" wird 700-mal im Monat gesucht, den Nomad hatten wir nie. |

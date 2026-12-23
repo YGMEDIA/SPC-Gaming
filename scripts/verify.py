@@ -7924,6 +7924,15 @@ try:
 except (Exception, SystemExit) as _e:                                       # pragma: no cover
     err(f'§A6: scripts/remoteplay.py brach ab. UNGEPRUEFT: die Controller an PS Remote Play ({type(_e).__name__}: {_e})')
 
+# ---------- §A1 · Nach einer Preisänderung läuft jedes Skript mit (23.12.2026) ----------
+# Fehlt eines in der Reihenfolge, steht auf seinen Seiten weiter der alte Preis. Liste, Ausnahmen und Grenzen: scripts/nachziehen.py
+try:
+    import nachziehen as _nachziehen
+    for _befund in _nachziehen.befunde():
+        err(f'§A1: {_befund}')
+except (Exception, SystemExit) as _e:                                       # pragma: no cover
+    err(f'§A1: scripts/nachziehen.py brach ab. UNGEPRUEFT: ob nach einer Preisänderung alle Skripte mitlaufen ({type(_e).__name__}: {_e})')
+
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem
 # 09.07.2026: Die Regel fuer Links im Artikel wog mehr als .btn-primary. Drei Fragen an jede

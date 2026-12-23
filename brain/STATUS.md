@@ -1,3 +1,13 @@
+## 23.12.2026 (Dev): Alle Seiten nachziehen, ein Befehl statt 26
+
+Protokoll: `05-protokoll/2026-12-23-dev-nachziehen.md`.
+
+`python3 scripts/nachziehen.py` lässt alle Skripte laufen, die nach einer Änderung an `products.json` oder am Datenstand dran sind. Danach `preiswelle.py`, noch einmal `nachziehen.py`, dann `verify.py` (P-17).
+**Gate §A1:** Ein neues Skript `gen_…`, `sync_…` oder `bump_…` gehört in `nachziehen.KETTE` oder mit Grund in `NICHT`.
+
+**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
+fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
+
 ## 23.12.2026 (Design): Empfehlung vorab, Startseite und Zubehör mit Produkten weiter oben
 
 Protokoll: `05-protokoll/2026-12-23-design-empfehlung-vorab.md`.
@@ -8,9 +18,6 @@ In 17 Artikeln stehen unter der Direkt-Antwort jetzt ein bis drei Geräte mit Fo
 
 **Gate P-28:** Vor dem ersten Kaufknopf eines Artikels stehen höchstens 320 Wörter, auf der Startseite und auf `/zubehoer/` höchstens 200. Ein neuer Artikel braucht
 einen Eintrag in `artikelkarten.VORAB` oder mit Grund in `OHNE_VORAB`.
-
-**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
-fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
 
 ## 23.12.2026 (Content): Razer Kishi Ultra, was sieben Tests sagen
 
@@ -1285,7 +1292,7 @@ Jetzt steht ein abgeleiteter Hinweis VOR dem Kurz-Urteil (dieselbe Stelle wie de
 
 1. **Title-Rückbau-Experiment `controller-verbindet-nicht` neu spezifizieren, bevor es läuft.** In `04-loops/gsc-loop.md` liegt es als nächster Schritt nach dem Freeze: Der Title wurde in content-loop Lauf 2 von "5 Lösungen die helfen" auf "Meist in 2 Min. gelöst" geändert (Commit 1b92526, Baseline 0 Klicks / 47 Impressionen), seither ist die Seite unsichtbar. Die Seite steht **nicht** auf der Freeze-Liste, das Experiment ist also nicht blockiert. **Aber der Rückbau-Kandidat passt nach B5 nicht mehr:** Die Seite behandelt jetzt nicht mehr nur fünf Kopplungs-Ursachen, sondern vier Symptomklassen; "5 Lösungen die helfen" wäre eine falsche Beschreibung. Vor dem Experiment also entscheiden, ob zurückgebaut oder ein dritter Title gegen die alte Baseline getestet wird. **Nicht im selben Commit wie ein Content-Ausbau** — sonst ist die Ursache wieder nicht zuordenbar, genau die Lehre aus Lauf 3. Hinweis zur Sauberkeit: Die Description dieser Seite wurde am 01.10. mit dem Ausbau angepasst (der alte Text versprach nur eine von fünf Ursachen). Bei 0 Impressionen im aktuellen Zeitraum ist dabei nichts zu verlieren, es gehört aber in die Bewertung des Experiments.
 2. **gsc-loop Lauf 8**, sobald Yasins Paket kommt (~Mitte Oktober; Checkliste Lauf 8 steht in `04-loops/gsc-loop.md`). Schwerpunkt: hält die Erholung (41,8 → ?), greifen die Q4-Seiten ("geschenk"/"black friday"-Queries), und **zeigen die Marken-Seiten nach der Offensive vom 30.09. mehr Impressionen auf Marken-Queries?** Konkret zu beobachten: `razer controller`, `razer controller android`, `backbone android`, `gamesir vs backbone`, `8bitdo controller`, dazu die Seitenzeilen `marken/razer` (Basis 11 Impr./28T), `marken/gamesir`, `marken/8bitdo`, `marken/backbone`.
-3. **preis-loop Voll-Abgleich** — überfällig, Datenstand 21.07.; braucht Yasins Screenshots (§A5). Neu zu beachten: Nach jeder products.json-Änderung `python3 scripts/gen_brand_sections.py` laufen lassen, sonst wird verify rot (die Marken-Hubs tragen jetzt Preise und Bewertungen im Fließtext).
+3. **preis-loop Voll-Abgleich** — überfällig, Datenstand 21.07.; braucht Yasins Screenshots (§A5). Neu zu beachten: Nach jeder products.json-Änderung `python3 scripts/nachziehen.py` laufen lassen, sonst wird verify rot (die Marken-Hubs tragen jetzt Preise und Bewertungen im Fließtext).
 **Leitplanke: Meta-Freeze** — gültig ist die differenzierte Fassung in `04-loops/LOOP-STATE.md` Zeile 7 (seit Lauf 4, 15.08.): gesperrt sind **nur die 10 Impressions-Träger** aus `raw/gsc/2026-08-15.md` (Startseite, hall-effect-erklaert, Hubs ios/android/mini, gamesir-oder-backbone, g8-galileo-review, marken/8bitdo+gamesir, universal-Hub). Alle übrigen Seiten: Optimierung frei. Bauen und Content-Ausbau überall ja. Q4-Seiten ohnehin ausgenommen (neu, ohne Historie).
 *Korrektur 01.10.:* Hier stand bis dahin die alte undifferenzierte Fassung ("keine Änderungen an Seiten mit Impressionen"), die seit dem 15.08. überholt war. Bei B5 hätte sie mich dazu gebracht, eine erlaubte und sachlich nötige Description-Korrektur zurückzunehmen. Zwei Leitplanken-Texte im Brain, einer davon veraltet und strenger: Ab jetzt steht die Leitplanke an genau einem Ort, hier nur der Verweis.
 Longtail-Batches 2–5 bleiben geparkt. Nach jedem Paket: verify grün, Commit+Push, indexnow_ping, STATUS/LOOP-STATE/Protokoll.

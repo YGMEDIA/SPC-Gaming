@@ -336,11 +336,11 @@ Ausfall selbst ein Fehler, mit der letzten stderr-Zeile in der Meldung.
 **Regel: Eine Welle hat sechs Ebenen, und sie werden in dieser Reihenfolge abgearbeitet.** Wer eine überspringt, hinterlässt eine Seite, die sich selbst widerspricht.
 
 1. **Datenkern.** `price`, `Bew.`-Spec, `stock`. Preise auf ganze Euro, vorhandener Präfix (`ca.`/`ab`) bleibt.
-2. **Datenstand.** EINE Zeile in `scripts/datenstand.py`. Alles andere importiert; `assets/js/main.js` trägt den Trust-Strip und wird vom Gate mitgelesen.
-3. **Generatoren.** `gen_pages --regen`, `gen_longtail`, `gen_hubs`, `gen_bestenliste`, `gen_brand_sections`, `gen_preisfrage`. Danach `sync_header`, `sync_footer`, `sync_product_values`.
-4. **Schemas und Maschinenwerte.** `sync_product_values.py` schreibt `offers.price`, `availability`, `ratingValue`, `reviewCount` und `data-price`. Diese Ebene hat am 06.10. **21 falsche Werte** getragen, von denen keiner sichtbar war.
-5. **Prosa.** `scripts/preiswelle.py`. Danach die Generatoren **noch einmal**, weil `gen_content.py` zur Prosa gehört und die /produkte/-Seiten daraus gebaut werden.
-6. **Abgeleitete Zahlen von Hand.** Differenzen, Prozente, Spannen, Schwellen. Siehe unten.
+2. **Datenstand.** `MONAT` und `TAG` in `scripts/datenstand.py`, dazu von Hand der Monat im Trust-Strip von `assets/js/main.js`. In die Kopfzeile jeder Seite bringt ihn Schritt 3. Wo er sonst von Hand im Text steht, nennt `verify.py`.
+3. **Generatoren.** `python3 scripts/nachziehen.py` lässt alle laufen, die nach einer Änderung an `products.json` oder am Datenstand dran sind. Die Reihenfolge steht nur dort (seit 23.12.2026).
+4. **Schemas und Maschinenwerte.** Läuft in Schritt 3 mit: `sync_product_values.py` schreibt `offers.price`, `availability`, `ratingValue`, `reviewCount` und `data-price`. **Ausnahme:** Neun Testseiten nennen `ratingValue` zweimal, im `aggregateRating` und im `review`. Dort bleiben beide Werte stehen, `verify.py` nennt die Seite, und beide werden von Hand nachgetragen. Diese Ebene hat am 06.10. **21 falsche Werte** getragen, von denen keiner sichtbar war.
+5. **Prosa.** `scripts/preiswelle.py`. Danach `nachziehen.py` **noch einmal**, weil `gen_content.py` zur Prosa gehört und die /produkte/-Seiten daraus gebaut werden.
+6. **Abgeleitete Zahlen von Hand.** Differenzen, Prozente, Spannen, Schwellen. Siehe unten. Danach `nachziehen.py` und `verify.py` **noch einmal**: Ein Skript, das etwas meldet, schreibt manchmal gar nichts (`gen_vergleich.py`: „0 geschrieben").
 
 **Pflicht-Mechanismus 1 · Prosa wird zugeordnet, nicht ersetzt.** Ein globales Suchen-und-Ersetzen auf einem Preis ist verboten. Gemessen am 06.10.: **10 der 30 geänderten Werte waren gleichzeitig der AKTUELLE Wert eines anderen Produkts** (der alte Preis des Ultimate 2C ist heute der des MGP-BT2), und `preiswelle.py` hat **159 Fundstellen korrekt abgelehnt**, die ein Replace zerstört hätte. Zugeordnet wird mit drei Regeln, in dieser Reihenfolge:
 - der nächste Produktname **davor** (bis 140 Zeichen) — `audit_prosa.naechstes_produkt()`
