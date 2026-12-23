@@ -65,6 +65,8 @@ unverändert auf dem Stand davor. Fünf Seiten und `style.css` danach mit den Da
 
 * Der Hinweis liegt am Handy weiter über „Jetzt Controller finden" und über der Leiste mit Preis und Kaufknopf, bis jemand gewählt hat.
 * Ein Gate gibt es dafür nicht. Wie hoch der Hinweis ist, weiß erst ein Browser.
+* **Zwei Pin-Vorlagen passten nicht mehr zu ihren Seiten** (Spieleliste und Pannenhilfe, beide am 23.12. neu geschrieben). In `gen_pins.py` sind sie nachgezogen. Die Pins auf
+  Pinterest sagen noch das Alte, sie zu tauschen braucht Yasins Ja (LOOP-STATE).
 
 ## Gelernt
 

@@ -477,7 +477,7 @@ def pins2(w):
          "Clip-Controller und Bluetooth-Gamepad im Vergleich.", "Antwort lesen", 76),
         ("de2-spiele", "blog/controller-mit-handy-verbinden.jpg", "Spiele-Liste",
          "Welche Handyspiele unterstützen einen Controller?",
-         "Die große Übersicht, nach iPhone und Android getrennt. Mit den Spielen, "
+         "Die große Übersicht, zu jedem Spiel iPhone und Android. Mit den Spielen, "
          "bei denen es offiziell nicht geht.", "Zur Liste", 70),
         ("de2-hall", "blog/hall-effect-vs-tmr.jpg", "Nachgezählt",
          f"{w['n_hall']} von {w['n_ctrl']} Controllern haben Hall-Effect-Sticks",
@@ -485,8 +485,8 @@ def pins2(w):
          "und wann er dir nichts bringt.", "Erklärung lesen", 74),
         ("de2-verbindet", "blog/controller-verbindet-nicht.jpg", "Problemlösung",
          "Controller verbindet sich nicht mit dem Handy?",
-         "Die häufigsten Ursachen der Reihe nach, von der Hülle bis zum falschen "
-         "Bluetooth-Modus.", "Zur Lösung", 72),
+         "Fünf Ursachen der Reihe nach, von Bluetooth bis zur Hülle. Dazu vier "
+         "Sonderfälle.", "Zur Lösung", 72),
         ("de2-preis", "blog/guenstige-handy-controller.jpg", "Preise 2026",
          "Was kostet ein guter Handy-Controller?",
          f"Die {w['n_ctrl']} Controller im Sortiment kosten zwischen "
