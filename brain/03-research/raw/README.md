@@ -11,5 +11,5 @@ Regeln: lesen ja, überschreiben NIE (Leseregel Framework 7.5). Interpretationen
 - `amazon/` — was Yasins Amazon-Abzüge belegen, je Produkt mit Seite im PDF
 - `messwerte/` — was fremde Tests gemessen haben: Handy-Kühler, Verzögerung von Controllern, Stick-Drift, dazu die Maße der Galaxy-Handys von Samsung und wie Konsolen-Controller ans Handy kommen (22. und 23.12.2026)
 - `spielregeln/` — was Regelwerke und Herausgeber zu Triggern und Controllern sagen (22.12.2026)
-- `spiele/` — GTA 6 am Handy, Streaming-Dienste, welche Spiele Controller verstehen (23.12.2026)
+- `spiele/` — GTA 6 am Handy, Streaming-Dienste, PS Remote Play mit unseren Controllern, welche Spiele Controller verstehen (23.12.2026)
 Quelle aller Keyword-Dateien: Keyword-Master_SmartphoneController_v3_VERIFIZIERT.xlsx (Google Planner DE, Juni 2026). Die xlsx selbst bleibt bei Yasin.

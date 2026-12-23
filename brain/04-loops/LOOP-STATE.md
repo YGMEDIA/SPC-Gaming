@@ -15,6 +15,7 @@
 | content-loop | **Neue Galaxy-Modelle nachtragen:** Erscheint ein Galaxy, Maß und Samsung-Seite in `scripts/galaxy.py` und in die Belegdatei, dann `sync_galaxy.py`. Die Zahl „39 Galaxy-Handys" steht auf mehreren Seiten, das Gate nennt sie. | geplant, März 2027 |
 | content-loop | **Konsolen-Controller am Handy einmal im Jahr nachsehen:** Sony, Apple und Nintendo ändern Tasten und Mindestversionen mit Updates. Zuerst die Belegdatei, dann `scripts/konsolen.py`. | geplant, Dezember 2027 |
 | content-loop | **Spielregeln einmal im Jahr nachsehen:** Die Aussagen zu PUBG Mobile und CoD Mobile stehen auf dem Stand vom 22.12.2026. Links und Fundstellen in `03-research/raw/spielregeln/`. | geplant, Dezember 2027 |
+| content-loop | **PS Remote Play nachsehen:** Sonys Liste der Controller, die Mindestversionen und der Preis des PlayStation Portal auf `/blog/ps5-auf-dem-handy-spielen/`. Zuerst die Belegdatei in `03-research/raw/spiele/`, dann `scripts/remoteplay.py`. | geplant, März 2027 |
 | content-loop | **Streaming-Dienste nachsehen:** Preise und Stunden bei Xbox Cloud Gaming und GeForce NOW auf `/blog/cloud-gaming-smartphone/`. Sie haben sich 2026 mehrmals geändert. Links in `03-research/raw/spiele/`. | geplant, Februar 2027 |
 | content-loop | **GTA 6 aus der Cloud am Handy:** Nennen Xbox oder Sony das Handy, stimmt `/blog/gta-6-auf-dem-handy/` an mehreren Stellen nicht mehr. Welche, steht am Ende der Belegdatei in `03-research/raw/spiele/`. | einmal im Monat nachsehen |
 | content-loop | **Testseite zum Scuf Nomad:** „scuf nomad test" hat laut Keyword-Liste 700 Suchen im Monat. Tests von GameStar und GamingTrend liegen vor (`03-research/raw/spiele/`). | offen |
@@ -48,6 +49,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-23 | content-loop | **PS5 auf dem Handy spielen**, `/blog/ps5-auf-dem-handy-spielen/`: Einrichtung, Controller, Portal, mit Gate `scripts/remoteplay.py`. Protokoll `2026-12-23-content-ps5-auf-dem-handy.md`. |
 | 2026-12-23 | content | **Scuf Nomad: was zehn Tests sagen**, gezählt mit Namen und Link, Gate §A6, Muster P-27. Protokoll `2026-12-23-content-scuf-nomad-testlage.md`. |
 | 2026-12-23 | site | **Preis und Kaufknopf im ersten Bild** auf 42 Produktseiten und 10 Altmodellen, mit Leiste am Handy und Gate P-26. Protokoll `2026-12-23-design-kaufbox-oben.md`. |
 | 2026-12-23 | site | **Eine Vorlage für jede große Produktkarte:** Foto, Sterne, Warnung unter 3,8 und Knopf nach Lieferstatus auf 209 Karten, drei Übersichten nach Anschluss sortiert. Damit auch erledigt: die Zubehör-Karten ohne Warnung. Protokoll `2026-12-23-design-grosse-produktkarten.md`. |
@@ -126,7 +128,7 @@
 |---|---|---|---|
 | preis-loop | ~~Screenshot-Verifizierung 9 offene ASINs~~ | **entfallen 06.10.:** Seit dem 30.09. lese ich die Produktseiten selbst in Chrome (Yasins Anweisung), die Screenshot-Warteschlange ist damit hinfällig. Alle 42 ASINs sind am 06.10. verifiziert. | — |
 | preis-loop | ~~Voll-Abgleich August~~ | **nachgeholt:** Vollabgleich am 30.09. und erneut am 06.10. gelaufen. Nächster fällig ~Anfang November. | — |
-| preis-loop | HELLCOOL-Variantenfrage (welche Variante ist B0F4JPSWDT?) | Listing ist seit 06.10. „Derzeit nicht verfügbar", kein Buybox-Preis — am Listing nicht entscheidbar. Wartet darauf, dass es wieder kaufbar ist. | 2 |
+| preis-loop | HELLCOOL-Variantenfrage (welche Variante ist B0F4JPSWDT?) | Die Fassung ist geklärt: Im Abzug vom Juli ist unter dieser ASIN die mit Xbox-Tasten ausgewählt (`2026-12-22-juli-abzuege-teil-2.md`). Offen ist nur der Preis, seit 06.10. steht dort „Derzeit nicht verfügbar". | 2 |
 
 ## Braucht Yasin
 | Loop/Quelle | Item |

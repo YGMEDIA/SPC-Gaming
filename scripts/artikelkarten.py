@@ -48,6 +48,8 @@ NOTIZ = 'Affiliate-Links · keine Zusatzkosten für dich'
 
 # Produkt -> an welche Handys es passt und was es nicht kann. Haengt an jeder Kaufkarte.
 PASST = {
+    'scuf-nomad': 'Nur fürs iPhone. Er koppelt per Bluetooth, und viele Hüllen dürfen dranbleiben. '
+                  'An Android passt er nicht.',
     'gamesir-g8-galileo': 'Passt an iPhone ab 15 und Android mit USB-C. Bluetooth hat er nicht, und eine dicke Hülle '
                           'muss ab.',
     'gamesir-x5-lite': 'Passt an iPhone ab 15 und Android mit USB-C. Bluetooth hat er nicht, Vibration laut einer '
@@ -148,7 +150,7 @@ KARTEN = {
              'Der kleine GameSir, ebenfalls mit Hall-Sticks.'),
             ('backbone-one-2', 'wahl', 'Für App und Design',
              'Aus der kostenlosen Backbone-App startest du Spiele und Streaming-Dienste an einem Ort.'),
-            ('backbone-one-ps', 'wahl', 'Für PS5 Remote Play',
+            ('backbone-one-ps', 'wahl', 'Für PS5 Remote Play, laut Sony',
              'Mit den Tasten der PlayStation.'),
         ],
     },
@@ -314,6 +316,20 @@ KARTEN = {
              'Der Händler nennt auch Remote Play.'),
         ],
     },
+    # Auf dem Schild steht, fuer welches Handy, und wer sagt, dass es mit PS Remote Play geht. scripts/remoteplay.py prueft es gegen WISSEN
+    'blog/ps5-auf-dem-handy-spielen/index.html': {
+        'kaufen': [
+            ('backbone-one-2', 'gut', 'iPhone, laut TechRadar',
+             'Unter Android nimm ihn dafür nicht: Dort geht laut TechRadar nur die PlayStation Edition. Ob TechRadar die 2. Generation meint, steht dort nicht.'),
+            ('backbone-one-ps', 'gut', 'iPhone bis 14, steht auf Sonys Liste',
+             'Mit den Tasten der PlayStation.'),
+            ('abxylute-s8', 'offen', 'Android und iPhone, sagt der Händler',
+             'Hat einen eigenen PlayStation-Modus. In einer Rezension aus den USA laufen PS5-Spiele damit auf dem Handy. '
+             'Welches Handy das war, wissen wir nicht.'),
+            ('scuf-nomad', 'gut', 'iPhone, laut GamingBible',
+             'Im Test war das iPhone per Remote Play mit der PS5 verbunden. Ein PS5-Spiel nennt der Test nicht.'),
+        ],
+    },
     'blog/cloud-gaming-smartphone/index.html': {
         'kaufen': [
             ('gamesir-g8-galileo', 'gut', 'Läuft mit Xbox und GeForce NOW',
@@ -417,6 +433,8 @@ UEBER_ALLE = {
         ('Wir empfehlen nur einen', 'kaufen', lambda k: len(k) == 1)],
     'blog/welche-spiele-controller/index.html': [
         ('was Käufer mit diesen sechs Controllern spielen', 'kaufen', lambda k: len(k) == 6)],
+    'blog/ps5-auf-dem-handy-spielen/index.html': [
+        ('Diese vier würden wir ausprobieren', 'kaufen', lambda k: len(k) == 4)],
     'blog/controller-samsung-galaxy/index.html': [
         ('Sechs Controller, die laut Rezensionen an einem Galaxy laufen', 'kaufen',
          lambda k: len(k) == 6 and all('android' in liste(p, 'worksOn') for p in k))],

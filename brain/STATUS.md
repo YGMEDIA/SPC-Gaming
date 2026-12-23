@@ -1,3 +1,15 @@
+## 23.12.2026 (Content): PS5 auf dem Handy spielen
+
+Protokoll: `05-protokoll/2026-12-23-content-ps5-auf-dem-handy.md`. Beleg: `03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md`.
+
+`/blog/ps5-auf-dem-handy-spielen/` zeigt die Einrichtung in vier Bildern, welcher Controller am iPhone und an Android mitmacht und ob sich ein PlayStation Portal
+lohnt. Für jeden unserer 28 Controller steht da, was bekannt ist und wer es sagt, auch wenn es nichts ist.
+
+**Gate §A6:** `scripts/remoteplay.py`. Auf jeder Seite gilt: Wer einen Controller mit PS Remote Play zusammen nennt, sagt, woher er das weiß.
+
+**Nächster geplanter Schritt:** die Testlage (P-27) für den Razer Kishi Ultra, sieben fremde Tests sind gelesen. Danach der abxylute S8, der EasySMX M15 und
+der 8BitDo Ultimate Mobile. Auf den meisten Produktseiten fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
+
 ## 23.12.2026 (Content): Scuf Nomad, was zehn Tests sagen
 
 Protokoll: `05-protokoll/2026-12-23-content-scuf-nomad-testlage.md`.
@@ -7,8 +19,6 @@ Punktreihen, Namen, Links und einer eigenen Zeichnung. Dass wir ihn selbst nicht
 
 **Wiederverwendbar:** `scripts/testlage.py` (P-27). Für ein weiteres Modell reichen eine Belegdatei und ein Eintrag. Kandidaten sind die 14 Controller, die nur einen
 Kurzcheck haben.
-
-**Nächster geplanter Schritt:** ein Artikel „PS5 auf dem Handy spielen", danach die Testlage für weitere Modelle, zu denen es mindestens drei fremde Tests gibt.
 
 ## 23.12.2026 (Design): Preis und Kaufknopf im ersten Bild jeder Produktseite
 

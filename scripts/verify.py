@@ -7534,13 +7534,23 @@ except Exception as _e:                                       # pragma: no cover
     err(f'§A1/§A6: scripts/artikelkarten.py brach ab, die Kaufkarten in den Artikeln sind UNGEPRUEFT: '
         f'{type(_e).__name__}: {_e}')
 
-# Neun Artikel und die Seite zum Scuf Nomad leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, Apple, Samsung, iFixit,
+# Zehn Artikel und die Seite zum Scuf Nomad leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, Apple, Samsung, iFixit,
 # Magazine.
 # Faellt ein Link weg, haengen die Aussagen dort und auf den Uebersichten in der Luft. Steht dieselbe Quelle zweimal auf der
 # Seite, im Text und unten bei den Quellen, faellt ein fehlender Link erst auf, wenn beide weg sind. Belege: brain/03-research/raw/spielregeln/2026-12-22-cod-mobile-controller.md
 # und brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md, zu Sticks und Koppeln in
 # brain/03-research/raw/messwerte/. Die Messseiten von Gamepadla prueft scripts/verzoegerung.py.
 _QUELLEN_JE_SEITE = {
+    # brain/03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md
+    'blog/ps5-auf-dem-handy-spielen/index.html': (
+        'support/games/playstation-remote-play-on-mobile-devices/', 'playstation.com/de-de/remote-play/', 'ps4-remote-play-connection-troubleshooting/',
+        'accessories/playstation-portal-remote-player/', 'backbone-one-playstation-edition-iphone/', 'app/ps-remote-play/id1436192460',
+        'support/hardware/backbone-one-playstation-android/', 'support/hardware/dualsense-edge-other-devices/', 'playstation.com/de-de/ps-plus/',
+        'giga.de/games/ps-portal-ohne-eine-ps5', 'pcgames.de/PlayStation-Portal-Hardware-280051/', 'engadget.com/2323793/', 'playstationlifestyle.net/?p=903678',
+        'gamereactor.eu/razer-kishi-ultra-1382623/',
+        'videogamer.com/tech/we-made-our-own-playstation-portal', 'techradar.com/ps5/playstation-portal-vs-backbone-one',
+        'backbone-one-playstation-edition-im-test', 'insider.razer.com/razer-support-45/', 'gamingbible.com/reviews/scuf-nomad-controller-review',
+        'streamingdv.github.io/pxplay', 'pushsquare.com/news/2023/03/', 'gizmodo.com/backbone-neo-review', 'Neuer-PlayStation-Mobile-Controller'),
     # Die 22 Samsung-Seiten mit den Massen prueft scripts/galaxy.py, hier steht der Rest (brain/03-research/raw/messwerte/2026-12-23-samsung-galaxy.md)
     'blog/controller-samsung-galaxy/index.html': (
         'schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/', 'support/answer/ANS10003429/', 'support/answer/ANS10003636/',
@@ -7873,6 +7883,16 @@ try:
         err(f'§A6: {_b}')
 except Exception as _e:
     err(f'§A6: Die Pruefung der Testlage brach ab. UNGEPRUEFT: Zahlen und Namen aus fremden Tests ({type(_e).__name__}: {_e})')
+
+# ---------- §A6 · PS Remote Play: welcher Controller mitmacht (23.12.2026) ----------
+# Sony nennt vier Controller, Haendler werben mit vielen, und unter Android gehen mehrere nicht. Wer hier „geht" schreibt, braucht eine Quelle,
+# sonst kauft jemand den falschen. Regeln, Falltabelle und was das Modul nicht sieht: scripts/remoteplay.py. Belege: brain/03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md
+try:
+    import remoteplay as _remoteplay
+    for _befund in _remoteplay.befunde():
+        err(f'§A6: {_befund}')
+except (Exception, SystemExit) as _e:                                       # pragma: no cover
+    err(f'§A6: scripts/remoteplay.py brach ab. UNGEPRUEFT: die Controller an PS Remote Play ({type(_e).__name__}: {_e})')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem
