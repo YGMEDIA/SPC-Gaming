@@ -10,7 +10,9 @@ Neues Modell eintragen:
   2. Eintrag in TESTLAGEN, Texte in gen_content.py, Kaufkarten in artikelkarten.KARTEN.
   3. `python3 scripts/gen_pages.py --regen <slug>`
 
-Regeln (§A6): Mindestens drei Tests. Gezählt wird, wer einen Punkt nennt. Wer ihn nicht nennt, hat ihn nicht bestritten, das steht dabei. Kein Satz
+Regeln (§A6): Mindestens drei Tests. Gezählt wird, wer einen Punkt nennt. Wer ihn nicht nennt, hat ihn nicht bestritten, das steht dabei. Ließ sich ein Test
+nur zum Teil lesen, steht sein Kürzel unter `teilweise` und in der Belegdatei hinter „Nur zum Teil gelesen:", und die Seite sagt es zweimal: unter der Liste der Tests und dort, wo
+sie den leeren Punkt erklärt. Kein Satz
 klingt nach einem eigenen Test. Fremde Noten stehen nie im Schema, die gehören den anderen.
 
 Geprüft wird (befunde(), aufgerufen von verify.py) an der fertigen Seite: Zahl der vollen Punkte, „8 von 10" und Namen gegen die Tabelle in der
@@ -106,6 +108,74 @@ TESTLAGEN = {
             'schluss': 'Auf Android ist beim Nomad also kein Verlass. Nimm dort einen Controller, der dafür gemacht ist.',
         },
     },
+    'razer-kishi-ultra': {
+        'beleg': '2026-12-23-razer-kishi-ultra-tests.md',
+        'zeitraum': 'Die Tests sind von April bis Dezember 2024.',
+        'teilweise': 'TR',
+        'tests': {
+            'MW': ('Macwelt', 'https://www.macwelt.de/article/2318113/razer-kishi-ultra-test.html', '10. Dezember 2024', 'deutsch',
+                   '5 von 5 Sternen, nach einem Update von 4,5 angehoben. Lohnt sich vor allem fürs iPad mini.'),
+            'PT': ('Pocket Tactics', 'https://www.pockettactics.com/razer-kishi-ultra-review', '16. Mai 2024', 'englisch',
+                   '9 von 10 Punkten. Sehr bequem, aber etwas sperrig und damals teuer.'),
+            'TR': ('TechRadar', 'https://www.techradar.com/gaming/razer-kishi-ultra-review', '12. Mai 2024', 'englisch',
+                   'Für TechRadar damals der beste Handy-Controller am Markt, aber teuer.'),
+            'GR': ('Gamereactor', 'https://www.gamereactor.eu/razer-kishi-ultra-1382623/', '25. April 2024', 'englisch',
+                   'Keine Note. Das Richtige, wenn du von der Konsole oder aus der Cloud streamst.'),
+            'PL': ('PlayStation LifeStyle', 'https://www.playstationlifestyle.net/?p=903678', '19. April 2024', 'englisch', 'Keine Note, viel Lob.'),
+            'GI': ('Gizmodo', 'https://gizmodo.com/razer-kishi-ultra-review-tablets-smartphones-gaming-1851417852', '18. April 2024', 'englisch',
+                   '4 von 5 Sternen. Der beste Weg, aus einem Falt-Handy eine Konsole zu machen.'),
+            'SN': ('Shacknews', 'https://shacknews.com/article/139513/razer-kishi-ultra-review-score', '18. April 2024', 'englisch', '8 von 10 Punkten.'),
+        },
+        'gestellt': ('PL', 'SN'),
+        'fuer_wen': 'Er passt zu dir, wenn du meist zu Hause spielst, am Handy oder am iPad mini, und Griffe wie bei einem Konsolen-Controller magst. '
+                    'Suchst du etwas Leichtes für unterwegs oder Sticks mit Magnetsensoren, schau dir diese drei an.',
+        'dafuer': [
+            ('Lädt das Handy beim Spielen', 'MW TR PT GI SN PL GR'),
+            ('Nimmt auch ein iPad mini auf', 'MW TR PT GI SN PL GR'),
+            ('Liegt bequem in der Hand', 'MW TR PT SN GR'),
+            ('Kopfhörerbuchse', 'MW TR PT GI PL'),
+            ('Tasten frei belegbar', 'MW TR GI SN PL'),
+            ('Das Handy darf in der Hülle bleiben', 'MW PT GI SN'),
+        ],
+        'dagegen': [
+            ('Sperrig oder schwer', 'MW TR PT GI GR'),
+            ('Kein Bluetooth, nur USB-C', 'MW TR PL'),
+            ('Teuer zum Preis von damals', 'MW TR PT'),
+            ('Kein eigener Akku, der Strom kommt vom Handy', 'SN PL GR'),
+            ('Beim Streamen hakte es', 'GI SN'),
+            ('Vibriert nicht am iPhone', 'MW TR'),
+        ],
+        'zeichnung': [
+            ('razer-kishi-ultra-tablet', 'Zeichnung des Razer Kishi Ultra mit iPad mini. 1: große Griffe links und rechts. 2: Das Tablet steckt quer dazwischen '
+                                         'und ist höher als die Griffe.'),
+            ('razer-kishi-ultra-handy', 'Zeichnung des Razer Kishi Ultra mit Handy im gleichen Maßstab. 3: Zusatztasten oben. 4: Kopfhörerbuchse unten links. '
+                                        '5: USB-C-Buchse unten rechts.'),
+        ],
+        'zeichnung_notiz': 'Eigene Zeichnung nach dem Produktfoto. iPad mini und Handy sind im gleichen Maßstab gezeichnet.',
+        'stellen': [
+            ('Griffe wie bei einem Konsolen-Controller.', 'Fünf Tests finden sie bequem. Bei Gizmodo wurden nach rund 40 Minuten die Handgelenke müde.'),
+            ('Ein iPad mini passt quer dazwischen.', 'Laut Macwelt nur ohne Hülle und mit den beiliegenden Einsätzen, sonst drückt der Controller auf die Tasten am '
+                                                     'Rand. Gizmodo und Shacknews schreiben dagegen, es passe auch mit Hülle.'),
+            ('Oben sitzt auf jeder Seite eine Zusatztaste.', 'Was sie tut, legst du in der App Razer Nexus fest.'),
+            ('Die Kopfhörerbuchse sitzt unten links.', 'Hier steckst du ein Headset mit Kabel ein.'),
+            ('USB-C unten rechts lädt das Handy beim Spielen.', 'Am iPad mini waren bei Macwelt die Stecker vieler Kabel etwas zu lang dafür.'),
+        ],
+        'streit': {
+            'titel': 'Stört das Klicken der Tasten?',
+            'vorweg': 'Sechs Magazine beschreiben die Tasten, und sie sind sich nicht einig: Dreien gefallen sie, zwei haben am Klicken etwas auszusetzen, '
+                      'eines legt sich nicht fest.',
+            'faelle': [
+                ('geteilt', 'Macwelt', 'Das Feedback ist großartig, aber sie klicken sehr laut, und das nervt auf Dauer.'),
+                ('geteilt', 'Pocket Tactics', 'Die Schultertasten sind großartig. A, B, X und Y fühlen sich etwas zu sehr nach Plastik an, und ihr Klicken gefällt dort nicht '
+                                              'besonders.'),
+                ('geteilt', 'Shacknews', 'Sie klicken mechanisch wie bei Razers Wolverine-Controllern. Ob das stört, steht nicht da.'),
+                ('gut', 'TechRadar', 'Sie reagieren schnell und klicken angenehm.'),
+                ('gut', 'Gizmodo', 'Das Klicken des Steuerkreuzes gefällt.'),
+                ('gut', 'Gamereactor', 'Die Tasten fühlen sich mechanisch an, das Steuerkreuz ist genau.'),
+            ],
+            'schluss': 'Schläft neben dir jemand, wiegt das Urteil von Macwelt schwerer als die anderen fünf.',
+        },
+    },
 }
 
 
@@ -173,7 +243,7 @@ def zeichnung(slug):
                        for datei, alt in t['zeichnung'])
     stellen = '\n'.join(f'<li><strong>{esc(a)}</strong> {esc(b)}</li>' for a, b in t['stellen'])
     return (f'<div class="bild-paar nummeriert">\n{bilder}\n</div>\n<ol class="nummern-liste">\n{stellen}\n</ol>\n'
-            f'<p class="bild-hinweis">Eigene Zeichnung nach dem Produktfoto, nicht maßstabsgetreu.</p>')
+            f'<p class="bild-hinweis">{esc(t.get("zeichnung_notiz", "Eigene Zeichnung nach dem Produktfoto, nicht maßstabsgetreu."))}</p>')
 
 
 def streit(slug):
@@ -183,6 +253,11 @@ def streit(slug):
     return (f'<h2>{esc(s["titel"])}</h2>\n<p>{satz(s["vorweg"])}</p>\n<ul class="tl-faelle">\n{faelle}\n</ul>\n<p>{satz(s["schluss"])}</p>')
 
 
+def _teilweise(t):
+    """Die Namen der Tests, die sich nur zum Teil lesen ließen."""
+    return esc(_aufzaehlung([t['tests'][k][0] for k in kuerzel(t['teilweise'])]))
+
+
 def tabelle(slug):
     """Jeder Test mit Link, Tag und Urteil."""
     t = TESTLAGEN[slug]
@@ -190,7 +265,8 @@ def tabelle(slug):
                        for name, adr, tag, sprache, urteil in t['tests'].values())
     gestellt = _aufzaehlung([t['tests'][k][0] for k in t.get('gestellt', ())] or [''])
     gestellt = f' Bei {esc(gestellt)} hat der Hersteller das Gerät gestellt, das steht dort dabei.' if gestellt else ''
-    return f'<ul class="tl-tests">\n{zeilen}\n</ul>\n<p class="tl-notiz">{esc(t["zeitraum"])}{gestellt}</p>'
+    halb = f' Den Test von {_teilweise(t)} konnten wir nur zum Teil lesen.' if t.get('teilweise') else ''
+    return f'<ul class="tl-tests">\n{zeilen}\n</ul>\n<p class="tl-notiz">{esc(t["zeitraum"])}{gestellt}{halb}</p>'
 
 
 def abschnitte(slug, name, karten):
@@ -198,9 +274,10 @@ def abschnitte(slug, name, karten):
     Zeichnung und Streitpunkt sind freiwillig, nicht jedes Modell braucht sie."""
     t = TESTLAGEN[slug]
     n = zahl(len(t['tests']))
+    halb = f' Bei {_teilweise(t)} kann er auch heißen: Es steht in dem Teil, den wir nicht lesen konnten.' if t.get('teilweise') else ''
     teile = [f'<h2>Das schreiben {n} Tests über den {esc(name)}</h2>\n'
              f'<p>Wir hatten ihn nicht in der Hand. Stattdessen haben wir {n} Tests gelesen und gezählt, wie viele denselben Punkt nennen. '
-             f'Ein leerer Punkt heißt: Dieser Test schreibt nichts dazu oder sieht es anders.</p>\n{zaehlung(slug)}',
+             f'Ein leerer Punkt heißt: Dieser Test schreibt nichts dazu oder sieht es anders.{halb}</p>\n{zaehlung(slug)}',
              f'<h2>So urteilen die {n}</h2>\n{tabelle(slug)}']
     if t.get('zeichnung'):
         teile.append(f'<h2>{zahl(len(t["stellen"]), True)} Stellen, die du kennen solltest</h2>\n{zeichnung(slug)}')
@@ -278,11 +355,27 @@ def seiten_fehler(datei, html, beleg):
             if not da:
                 yield f'{datei}: Beim Test von {name} stimmt {was} nicht mit der Belegdatei überein ({tag}, {urteil[:40].strip()})'
     notiz = _text((re.search(r'<p class="tl-notiz">(.*?)</p>', haupt, re.S) or ['', ''])[1])
+    vom_hersteller = (re.search(r'\bBei ([^.]*?) hat der Hersteller das Gerät gestellt', notiz) or ['', ''])[1]
     for name, _, _, urteil in tests.values():
-        if ('gestellt' in urteil) != (name in notiz):
+        if ('gestellt' in urteil) != (name in vom_hersteller):
             yield f'{datei}: Ob {name} das Gerät vom Hersteller hatte, steht auf der Seite anders als in der Belegdatei'
     if len(zeilen) != gesamt:
         yield f'{datei}: Die Liste zeigt {len(zeilen)} Tests, in der Belegdatei stehen {gesamt}'
+    halb = re.search(r'^Nur zum Teil gelesen: ([A-Z, ]+)$', beleg, re.M)
+    halb = halb.group(1).split(', ') if halb else []
+    for k in halb:
+        if k not in tests:
+            yield f'{datei}: „Nur zum Teil gelesen" nennt in der Belegdatei das Kürzel {k}, ein solcher Test steht dort nicht'
+    halb = [tests[k][0] for k in halb if k in tests]
+    gesagt = re.search(r'Test von ([^.]*?) konnten wir nur zum Teil lesen', notiz)
+    if sorted(re.split(r', | und ', gesagt.group(1)) if gesagt else []) != sorted(halb):
+        yield (f'{datei}: Laut Belegdatei haben wir {", ".join(halb) or "jeden Test ganz"} {"nur zum Teil " if halb else ""}gelesen, '
+               f'unter der Liste steht „{gesagt.group(0) if gesagt else "nichts davon"}"')
+    davor = _text((re.search(r'<p>((?:(?!</p>).)*)</p>\s*<div class="testlage">', haupt, re.S) or ['', ''])[1])
+    erklaert = re.search(r'\bBei ([^.]*?) kann er auch heißen: Es steht in dem Teil, den wir nicht lesen konnten', davor)
+    if sorted(re.split(r', | und ', erklaert.group(1)) if erklaert else []) != sorted(halb):
+        yield (f'{datei}: Über der Zählung muss stehen, bei welchen Tests ein leerer Punkt auch heißen kann, dass wir die Stelle nicht lesen konnten '
+               f'({", ".join(halb) or "bei keinem"}). Dort steht „{erklaert.group(0) if erklaert else "nichts davon"}"')
     yield from _zahlen_im_text(datei, ohne, haupt, gesamt, {len(x) for x in soll.values()})
     yield from _ehrlich(datei, ohne, haupt)
 
@@ -342,12 +435,13 @@ def _ehrlich(datei, html, haupt):
         yield f'{datei}: Im Schema steht eine Note aus einem fremden Test. Die gehört dem, der getestet hat'
 
 
-UEBERSICHTEN = ('controller/ios/index.html', 'controller/android/index.html', 'controller/universal/index.html')
+UEBERSICHTEN = {'controller/ios/index.html': 'gen_hubs.py', 'controller/android/index.html': 'gen_hubs.py', 'controller/universal/index.html': 'gen_hubs.py',
+                'controller/tablet/index.html': 'gen_tablet_hub.py'}
 
 
 def _wege(stand):
     """In jeder Übersicht, in der das Modell steht, führt eine Zeile zu den fremden Tests."""
-    for datei in UEBERSICHTEN:
+    for datei, skript in UEBERSICHTEN.items():
         pfad = os.path.join(ROOT, datei)
         if not os.path.exists(pfad):
             continue
@@ -356,7 +450,7 @@ def _wege(stand):
         zeilen = re.findall(r'<p class="hub-test">(.*?)</p>', roh, re.S)
         for name, m in stand.items():
             if f'data-asin="{m["asin"]}"' in roh and not any(f'href="{m["ziel"]}"' in z for z in zeilen):
-                yield f'{datei}: Der {name} steht hier, aber ohne den Weg zu den {zahl(m["gesamt"])} Tests. Fix: python3 scripts/gen_hubs.py'
+                yield f'{datei}: Der {name} steht hier, aber ohne den Weg zu den {zahl(m["gesamt"])} Tests. Fix: python3 scripts/{skript}'
 
 
 # „Das sagen zehn Magazine", „Zehn Tests haben wir gelesen", „(zehn Tests)": Hier ist die Zahl alle, nicht die eines gezählten Punkts
@@ -411,6 +505,10 @@ def befunde():
             fremd = [k for k in kuerzel(wer) if k not in t['tests']]
             if fremd or len(set(kuerzel(wer))) != len(kuerzel(wer)):
                 yield f'testlage.py: {slug}, „{punkt}": {", ".join(fremd) or "ein Kürzel steht doppelt"}'
+        for feld, wer in (('gestellt', t.get('gestellt', ())), ('teilweise', kuerzel(t.get('teilweise', '')))):
+            for k in wer:
+                if k not in t['tests']:
+                    yield f'testlage.py: {slug}, `{feld}`: Einen Test mit dem Kürzel {k} gibt es dort nicht'
         datei, pfad = text(p, 'detail').strip('/') + '/index.html', os.path.join(ROOT, 'brain/03-research/raw/messwerte', t['beleg'])
         if not os.path.exists(pfad) or not os.path.exists(os.path.join(ROOT, datei)):
             yield f'testlage.py: {slug}: Belegdatei oder Seite fehlt'

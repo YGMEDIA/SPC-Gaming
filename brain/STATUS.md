@@ -1,3 +1,15 @@
+## 23.12.2026 (Content): Razer Kishi Ultra, was sieben Tests sagen
+
+Protokoll: `05-protokoll/2026-12-23-content-kishi-ultra-testlage.md`.
+
+Zweite Seite nach P-27. `/produkte/razer-kishi-ultra/` zählt zwölf Punkte aus sieben Magazinen, zeigt den Controller mit iPad mini und mit Handy im gleichen Maßstab und
+nennt drei Alternativen. In den Übersichten für iPhone, Android, Universal und Tablet führt eine Zeile dorthin.
+
+**Gate §A6 erweitert:** Ließ sich ein Test nur zum Teil lesen, steht das in der Belegdatei und auf der Seite.
+
+**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
+fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
+
 ## 23.12.2026 (Content): PS5 auf dem Handy spielen
 
 Protokoll: `05-protokoll/2026-12-23-content-ps5-auf-dem-handy.md`. Beleg: `03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md`.
@@ -6,9 +18,6 @@ Protokoll: `05-protokoll/2026-12-23-content-ps5-auf-dem-handy.md`. Beleg: `03-re
 lohnt. Für jeden unserer 28 Controller steht da, was bekannt ist und wer es sagt, auch wenn es nichts ist.
 
 **Gate §A6:** `scripts/remoteplay.py`. Auf jeder Seite gilt: Wer einen Controller mit PS Remote Play zusammen nennt, sagt, woher er das weiß.
-
-**Nächster geplanter Schritt:** die Testlage (P-27) für den Razer Kishi Ultra, sieben fremde Tests sind gelesen. Danach der abxylute S8, der EasySMX M15 und
-der 8BitDo Ultimate Mobile. Auf den meisten Produktseiten fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
 
 ## 23.12.2026 (Content): Scuf Nomad, was zehn Tests sagen
 

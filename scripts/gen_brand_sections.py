@@ -35,6 +35,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import testlage                                                 # noqa: E402
 from gen_tablet_hub import GROESSE                              # noqa: E402
 
 PRODUCTS = os.path.join(ROOT, 'assets', 'data', 'products.json')
@@ -263,7 +264,8 @@ def erfahrung_text(s, allst, L):
             f'{L.rating("razer-kishi-v3-pro")}. Der Mehrpreis kauft Ausstattung und kostet '
             f'Zufriedenheit. Am '
             f'schwächsten schneidet unter den Controllern der {L.link("razer-kishi-ultra")} mit '
-            f'{L.rating("razer-kishi-ultra")} Sternen ab.</p>\n'
+            f'{L.rating("razer-kishi-ultra")} Sternen ab. In den Magazinen kommt er besser weg: '
+            f'<a href="{L._by_slug["razer-kishi-ultra"]["detail"]}">{testlage.zahl(len(testlage.TESTLAGEN["razer-kishi-ultra"]["tests"]), True)} Tests haben wir gelesen und gezählt</a>.</p>\n'
             f'<p><strong>Was wir nicht empfehlen:</strong> Das schwächste Razer-Produkt bei uns ist '
             f'kein Controller, sondern der {L.link("razer-phone-cooler")} mit '
             f'{L.rating("razer-phone-cooler")} von 5 Sternen. Er kostet '

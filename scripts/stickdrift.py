@@ -14,11 +14,15 @@ ohne, dauerhaft, Schluss, schließt aus …) oder wenn VERSPRECHEN passt. Erlaub
     „Hall-Sticks versprechen Spielen ohne Drift" zählt nicht dazu, ein Stick ist kein Sprecher.
 Im Zweifel meldet es zu viel. Dann den Satz umstellen, oder die ehrliche Form in EHRLICH und in FAELLE eintragen.
 
+Hat ein Controller laut products.json weder Hall- noch TMR-Sticks, darf auf seiner eigenen Seite auch kein Satz behaupten, dass sie es hätten oder dass sie vor Drift
+schützen (ohne_magnet()). Erlaubt sind dort eine Frage, eine Verneinung und ein Satz, der ein anderes Modell nennt. Der Kishi Ultra hat Hall-Sensoren,
+aber nur in den Triggern.
+
 Was das nicht sieht:
   * Umschreibungen ohne das Wort Drift („hält ewig", „bleibt immer in der Mitte"). Gelesen werden dazu nur Verschleiß, Abnutzung und Abrieb
   * Redensarten, die nicht in ABSOLUT stehen („Tschüss, Stick-Drift", „Damit ist Stick-Drift vom Tisch")
   * ein Versprechen, das der Text einer Quelle zuschreibt, die es gar nicht gibt
-  * ob ein Modell wirklich Hall-Sticks hat, das prüft verify.py gegen products.json
+  * ob ein Modell wirklich Hall-Sticks hat, wenn der Satz auf einer anderen Seite steht als auf seiner eigenen
   * ob eine Antwort auf eine Frage stimmt, wenn sie den Drift nicht noch einmal nennt („Ja, dauerhaft.")
   * ein Versprechen, das den Drift nur „er" nennt oder im selben Satz steht wie die Aussage eines Händlers
 
@@ -29,6 +33,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from produktdaten import spec, text as feld          # noqa: E402
 
 _DRIFT = r'[\w-]*drift[\w-]*'
 _STAMM = 'verhinder|vermeide|vermied|stopp|beseitig|eliminier|beheb|behob|besieg|verbann|unterbind|unterbunden'
@@ -118,6 +125,38 @@ def seiten_fehler(datei, seite):
             for satz in dict.fromkeys(saetze(seite)) if verspricht(satz)]
 
 
+SCHUTZ = re.compile(r'(?i)\b(?:(?:vor)?(?:ge)?beug|(?:ge)?schütz|bewahr|hilf|helf|verringer|reduzier|minder|senk|spar)\w*|\b(?:gegen|vor|weniger|selten\w*|kaum|sicher\w*)\b|\w*schutz\b')
+_MAGNET = re.compile(r'\bHall\b|\bTMR\b|\b[Mm]agnet')
+_NEIN = re.compile(r'(?i)\b(?:nicht|kein\w*|ohne|nie|niemals|fehl\w*|weder|nur|statt)\b')
+_WUNSCH = re.compile(r'(?:Suchst|Willst|Brauchst|Möchtest) du\b|Wer\b|Wenn\b|Falls\b')
+# Diese Blöcke handeln von anderen Modellen
+_ANDERE = re.compile(r'<!-- (ARTIKELKARTEN:\w+|AEHNLICHE|DUELLE|HUBLINKS|GUENSTIGER):START.*?<!-- \1:END', re.S)
+
+
+def ohne_magnet(datei, seite, andere):
+    """Die Seite eines Controllers ohne Hall- und TMR-Sticks. `andere`: Namen der übrigen Modelle, ein Satz über eins davon ist hier erlaubt."""
+    aus, vorher = [], ''
+    for satz in saetze(_ANDERE.sub(' ', seite)):
+        satz, vorher = (vorher + ' ' + satz if vorher.endswith(' (ca.') or vorher.endswith(' ca.') else satz), satz
+        if satz.endswith('?') or _NEIN.search(satz) or _WUNSCH.match(satz) or any(name in satz for name in andere):
+            continue
+        if re.search(_DRIFT, satz, re.I) and SCHUTZ.search(satz):
+            aus.append(f'{datei}: Die Sticks haben laut products.json weder Hall noch TMR, der Satz verspricht trotzdem Schutz vor Drift: „{satz[:150]}"')
+        elif _MAGNET.search(satz) and re.search(r'(?i)stick', satz):
+            aus.append(f'{datei}: Die Sticks haben laut products.json weder Hall noch TMR, der Satz sagt etwas anderes: „{satz[:150]}"')
+    return list(dict.fromkeys(aus))
+
+
+FAELLE_OHNE_MAGNET = (
+    ('<p>Gegen Stick-Drift schützen ihn die Hall-Sensoren in den Triggern.</p>', 1), ('<p>Die Hall-Trigger beugen Stick-Drift vor.</p>', 1),
+    ('<li>Hall-Sensoren in den Triggern: gut gegen Drift</li>', 1), ('<p>Damit driften die Sticks seltener.</p>', 1), ('<p>Der Drift-Schutz überzeugt.</p>', 1),
+    ('<p>Die Sticks arbeiten mit Hall-Sensoren.</p>', 1), ('<li>✓ Hall-Effect-Sticks</li>', 1), ('<p>In den Sticks stecken TMR-Sensoren.</p>', 1), ('<p>Er hat Sticks mit Magnet.</p>', 1),
+    ('<p>Der Drift-Schutz gilt nicht für die Sticks.</p>', 0), ('<p>Nur die Trigger arbeiten mit Hall, die Sticks sind TPSiV.</p>', 0),
+    ('<p>Die Hall-Sticks des G8 Galileo beugen Drift vor.</p>', 0), ('<p>Der G8 Galileo (ca. 68 €) hat dazu Hall-Effect-Sticks.</p>', 0),
+    ('<p>Hat er Hall-Sticks?</p>', 0), ('<p>Suchst du Sticks mit Magnetsensoren, schau dir diese drei an.</p>', 0), ('<p>Zu Drift schreibt Macwelt etwas.</p>', 0),
+    ('<!-- ARTIKELKARTEN:kaufen:START (x) --><p>Auch er hat Hall-Sticks.</p><!-- ARTIKELKARTEN:kaufen:ENDE -->', 0),
+)
+
 FAELLE = (
     ('<p>Die Sticks sind driftfrei.</p>', 1), ('<p>Hall-Sticks driften nicht.</p>', 1), ('<p>Hall-Sticks driften praktisch nie.</p>', 1),
     ('<p>Hall-Effect verhindert <strong>Stick-Drift</strong> dauerhaft.</p>', 1), ('<p>Drift ist damit kein Thema mehr.</p>', 1),
@@ -153,12 +192,22 @@ FAELLE = (
 def befunde(wurzel='.'):
     aus = [f'Falltabelle: „{f}" ergibt {len(seiten_fehler("x", f))} statt {n}. Die Regeln in stickdrift.py lesen nicht mehr richtig'
            for f, n in FAELLE if len(seiten_fehler('x', f)) != n]
+    aus += [f'Falltabelle: „{f}" ergibt {len(ohne_magnet("x", f, ("G8 Galileo",)))} statt {n}. Die Regel für Controller ohne Magnet-Sticks liest nicht mehr richtig'
+            for f, n in FAELLE_OHNE_MAGNET if len(ohne_magnet('x', f, ('G8 Galileo',))) != n]
     dateien = [d for d in sorted(glob.glob('**/*.html', root_dir=wurzel, recursive=True)) if not d.startswith(('brain/', 'SPC-Gaming-Visuals/'))]
     if not dateien:
         return aus + ['Keine einzige Seite gefunden, die Sätze über Stick-Drift sind ungeprüft']
     for datei in dateien + [d for d in ('llms.txt',) if os.path.exists(os.path.join(wurzel, d))]:
         with open(os.path.join(wurzel, datei), encoding='utf-8') as f:
             aus += seiten_fehler(datei, f.read())
+    with open(os.path.join(wurzel, 'assets/data/products.json'), encoding='utf-8') as f:
+        controller = [p for p in json.load(f) if isinstance(p, dict) and feld(p, 'type') == 'controller']
+    for p in controller:
+        datei = feld(p, 'detail').strip('/') + '/index.html'
+        if re.search(r'Hall|TMR', spec(p, 'Sticks') or '') or not os.path.exists(os.path.join(wurzel, datei)):
+            continue
+        with open(os.path.join(wurzel, datei), encoding='utf-8') as f:
+            aus += ohne_magnet(datei, f.read(), [n for n in (feld(q, 'name') for q in controller if q is not p) if n and n not in feld(p, 'name')])
     return aus
 
 

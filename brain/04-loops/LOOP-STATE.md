@@ -18,9 +18,8 @@
 | content-loop | **PS Remote Play nachsehen:** Sonys Liste der Controller, die Mindestversionen und der Preis des PlayStation Portal auf `/blog/ps5-auf-dem-handy-spielen/`. Zuerst die Belegdatei in `03-research/raw/spiele/`, dann `scripts/remoteplay.py`. | geplant, März 2027 |
 | content-loop | **Streaming-Dienste nachsehen:** Preise und Stunden bei Xbox Cloud Gaming und GeForce NOW auf `/blog/cloud-gaming-smartphone/`. Sie haben sich 2026 mehrmals geändert. Links in `03-research/raw/spiele/`. | geplant, Februar 2027 |
 | content-loop | **GTA 6 aus der Cloud am Handy:** Nennen Xbox oder Sony das Handy, stimmt `/blog/gta-6-auf-dem-handy/` an mehreren Stellen nicht mehr. Welche, steht am Ende der Belegdatei in `03-research/raw/spiele/`. | einmal im Monat nachsehen |
-| content-loop | **Testseite zum Scuf Nomad:** „scuf nomad test" hat laut Keyword-Liste 700 Suchen im Monat. Tests von GameStar und GamingTrend liegen vor (`03-research/raw/spiele/`). | offen |
 | kanal | **Pinterest-Pin zu PUBG-Triggern austauschen:** Er sagt „kein Bann droht". Der Text in `gen_pins.py` ist berichtigt. | braucht Yasins Ja |
-| content-loop | **Razer Kishi Ultra ohne Abzug:** Dass Hall-Sensoren nur in den Triggern sitzen, steht auf `marken/gamesir`, `marken/razer`, `produkte/razer-kishi-ultra` und `vergleich/kishi-ultra-vs-g8-plus`, belegt ist es nicht. | offen, braucht einen Abzug |
+| content-loop | **Razer Kishi Ultra ohne Abzug:** Dass Hall-Sensoren nur in den Triggern sitzen, steht auf `marken/gamesir`, `marken/razer`, `produkte/razer-kishi-ultra` und `vergleich/kishi-ultra-vs-g8-plus`. Seit dem 23.12.2026 steht auf der Produktseite TechRadar als Quelle dabei, ein Abzug von Amazon fehlt weiter. | offen, braucht einen Abzug |
 | site | **Reste aus der Design-Prüfung (22.12.):** Schmucksterne und „›" sind blass (2,1:1 und 1,1:1, tragen keinen Text), im Kasten „Passend dazu" 22 px Luft über der Überschrift, „ca. 1.199 €" für das ROG Phone 9 Pro auf `/gaming-phones/` hat keine Quelle. | offen, klein |
 | site | **`gen_vergleich.neue_seite()` schreibt Asset-Pfade ohne `?v=`** (Prüflauf 21.12.): Eine neu angelegte Duell-Seite ist erst nach `bump_asset_version.py` baumgleich. Die Version gleich beim Anlegen setzen. | offen, nicht blockierend |
 | site | **Gedankenstrich in 73 Seitentiteln** (Prüflauf 21.12.): §D verbietet ihn in Copy, die `<title>` tragen ihn noch. Eigener Durchgang mit Gate, weil sich jeder Titel in der Google-Anzeige ändert. | offen |
@@ -49,6 +48,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-23 | content | **Razer Kishi Ultra: was sieben Tests sagen**, zweite Seite nach P-27, mit Zeichnung im gleichen Maßstab. Protokoll `2026-12-23-content-kishi-ultra-testlage.md`. |
 | 2026-12-23 | content-loop | **PS5 auf dem Handy spielen**, `/blog/ps5-auf-dem-handy-spielen/`: Einrichtung, Controller, Portal, mit Gate `scripts/remoteplay.py`. Protokoll `2026-12-23-content-ps5-auf-dem-handy.md`. |
 | 2026-12-23 | content | **Scuf Nomad: was zehn Tests sagen**, gezählt mit Namen und Link, Gate §A6, Muster P-27. Protokoll `2026-12-23-content-scuf-nomad-testlage.md`. |
 | 2026-12-23 | site | **Preis und Kaufknopf im ersten Bild** auf 42 Produktseiten und 10 Altmodellen, mit Leiste am Handy und Gate P-26. Protokoll `2026-12-23-design-kaufbox-oben.md`. |

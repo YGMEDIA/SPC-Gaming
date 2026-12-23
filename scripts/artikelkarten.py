@@ -54,6 +54,7 @@ PASST = {
                           'muss ab.',
     'gamesir-x5-lite': 'Passt an iPhone ab 15 und Android mit USB-C. Bluetooth hat er nicht, Vibration laut einer '
                        'Rezension auch nicht.',
+    'gamesir-g8-plus': 'Passt an iPhone ab 15 und Android mit USB-C. Bluetooth hat er nicht, und ein Leichtgewicht ist er auch nicht.',
     'backbone-one-2': 'Passt an iPhone ab 15 und an Android mit USB-C. Bluetooth hat er nicht, und Hall-Sticks nennt '
                       'das Angebot nicht.',
     'backbone-one-ps': 'Für ältere iPhones mit Lightning, bis zum iPhone 14. An Android und an neuere iPhones passt '
@@ -89,7 +90,14 @@ PASST = {
 
 # Seite -> Block -> [(slug, Art des Schilds, Schild, warum in diesem Artikel)]
 KARTEN = {
-    # Produktseite, gebaut von gen_pages.py mit testlage.py
+    # Produktseiten, gebaut von gen_pages.py mit testlage.py
+    'produkte/razer-kishi-ultra/index.html': {
+        'kaufen': [
+            ('razer-kishi-v3', 'wahl', 'Leichter, nur fürs Handy', 'In den Sticks stecken TMR-Sensoren, und das Handy lädt auch hier beim Spielen.'),
+            ('gamesir-g8-plus', 'wahl', 'Hall auch in den Sticks', 'Er nimmt ebenfalls ein iPad mini auf und hat eine Kopfhörerbuchse.'),
+            ('gamesir-x5-lite', 'wahl', 'Klein und günstig', 'Auch er hat Hall-Sticks, und sein Angebot nennt das iPad mini 6 und 7.'),
+        ],
+    },
     'produkte/scuf-nomad/index.html': {
         'kaufen': [
             ('gamesir-g8-galileo', 'wahl', 'Lädt das Handy beim Spielen',

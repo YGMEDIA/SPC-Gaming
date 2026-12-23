@@ -114,6 +114,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import produktdaten as pd                                       # noqa: E402
+import testlage                                                 # noqa: E402
 from seitenbau import (absatz, anteil, beleg_umgebung,  # noqa: E402
                        check_units, eur, faq_block,
                        faqpage_schema, gross, itemlist_schema, mz,
@@ -131,7 +132,7 @@ CSS_END = '<!-- TAB-CSS:END -->'
 
 CSS = (
     CSS_START + '\n<style>\n'
-    '.tab-ext p{color:var(--ink-soft);line-height:1.7;margin-bottom:14px}\n'
+    ':where(.tab-ext) p{color:var(--ink-soft);line-height:1.7;margin-bottom:14px}\n'
     '.tab-ext h3{margin-top:26px;margin-bottom:6px}\n'
     '.tab-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}\n'
     '.tab-table th,.tab-table td{padding:11px 13px;border:1px solid var(--line);text-align:left}\n'
@@ -142,7 +143,7 @@ CSS = (
     '</style>\n' + CSS_END
 )
 
-GLOBAL_KLASSEN = {'section', 'container', 'faq-list', 'faq-item', 'faq-a'}
+GLOBAL_KLASSEN = {'section', 'container', 'faq-list', 'faq-item', 'faq-a', 'hub-test'}
 
 FREIE_ZAHLEN = {'5'}        # "von 5 Sternen"
 
@@ -507,6 +508,7 @@ def tabelle(rows):
         '    <p class="tab-note">Gelistet sind die Controller, die unser Datenkern '
         'ausdrücklich als tablet-tauglich führt. Preise und Bewertungen stammen aus '
         'unserem letzten Amazon-Abgleich.</p>\n'
+        + ''.join(f'    {testlage.hinweis(r["p"]).strip()}\n' for r in rows if testlage.hinweis(r['p']))
     )
 
 

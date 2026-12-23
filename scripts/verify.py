@@ -5878,6 +5878,10 @@ _behauptung(_gs_usb == {'gamesir-x5-lite', 'gamesir-g8-galileo', 'gamesir-g8-plu
 _tab = {p['slug'] for p in items if 'tablet' in _pliste(p, 'worksOn')}
 _behauptung({'gamesir-x5-lite', 'gamesir-g8-plus'} <= _tab and 'razer-kishi-v3' not in _tab,
             'die Tablet-Zuordnung im Razer- oder GameSir-Text passt nicht mehr zu worksOn')
+# „Günstiger als G8 Plus und Kishi V3" steht auf der Seite zum Kishi Ultra. preiswelle.py zieht die drei Preise nach, das Wort nicht
+_ku, _g8p, _v3 = (next((p for p in items if p.get('slug') == _s), {}) for _s in ('razer-kishi-ultra', 'gamesir-g8-plus', 'razer-kishi-v3'))
+_behauptung(0 < _preis(_ku) < min(_preis(_g8p), _preis(_v3)),
+            'der Razer Kishi Ultra ist nicht mehr guenstiger als G8 Plus und Kishi V3, das steht so auf seiner Seite (scripts/gen_content.py)')
 # Titel und Description von blog/guenstige-handy-controller nennen den Einstiegspreis
 # fuer Hall-Effect-Sticks. Er stand dort bei 20 EUR, als der Ultimate 2C noch so viel
 # kostete, und wurde beim Abgleich stumm falsch.
@@ -7534,13 +7538,18 @@ except Exception as _e:                                       # pragma: no cover
     err(f'§A1/§A6: scripts/artikelkarten.py brach ab, die Kaufkarten in den Artikeln sind UNGEPRUEFT: '
         f'{type(_e).__name__}: {_e}')
 
-# Zehn Artikel und die Seite zum Scuf Nomad leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, Apple, Samsung, iFixit,
+# Zehn Artikel und die Seiten zum Scuf Nomad und zum Kishi Ultra leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, Apple, Samsung, iFixit,
 # Magazine.
 # Faellt ein Link weg, haengen die Aussagen dort und auf den Uebersichten in der Luft. Steht dieselbe Quelle zweimal auf der
 # Seite, im Text und unten bei den Quellen, faellt ein fehlender Link erst auf, wenn beide weg sind. Belege: brain/03-research/raw/spielregeln/2026-12-22-cod-mobile-controller.md
 # und brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md, zu Sticks und Koppeln in
 # brain/03-research/raw/messwerte/. Die Messseiten von Gamepadla prueft scripts/verzoegerung.py.
 _QUELLEN_JE_SEITE = {
+    # brain/03-research/raw/messwerte/2026-12-23-razer-kishi-ultra-tests.md
+    'produkte/razer-kishi-ultra/index.html': (
+        'macwelt.de/article/2318113/', 'pockettactics.com/razer-kishi-ultra-review', 'techradar.com/gaming/razer-kishi-ultra-review',
+        'gamereactor.eu/razer-kishi-ultra-1382623/', 'playstationlifestyle.net/?p=903678', 'gizmodo.com/razer-kishi-ultra-review',
+        'shacknews.com/article/139513/'),
     # brain/03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md
     'blog/ps5-auf-dem-handy-spielen/index.html': (
         'support/games/playstation-remote-play-on-mobile-devices/', 'playstation.com/de-de/remote-play/', 'ps4-remote-play-connection-troubleshooting/',

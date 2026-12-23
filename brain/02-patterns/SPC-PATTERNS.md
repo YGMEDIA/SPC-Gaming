@@ -761,13 +761,14 @@ eigenen Worten. Wo die Tests sich widersprechen, je Fall eine Zeile mit ✓, ± 
 **Vorgehen:** Tests lesen, Belegdatei unter `03-research/raw/messwerte/` mit der Tabelle „Auf der Seite gezählt", Eintrag in `testlage.TESTLAGEN`, Kaufkarten in
 `artikelkarten.KARTEN`, `gen_pages.py --regen`. **Jede Zeile zweimal am Wortlaut lesen:** Gezählt wird, was dasteht, nicht, was man über das Gerät weiß.
 Beim zweiten Mal jeden Test gegen alle Punkte lesen, sonst fällt nicht auf, wer fehlt.
-**Regeln:** Der leere Punkt ist erklärt. Kein Bild aus den Tests, keine Zitate über einen Halbsatz. Zeichnungen sind selbst gemacht.
+**Regeln:** Der leere Punkt ist erklärt. Kein Bild aus den Tests, keine Zitate über einen Halbsatz. Zeichnungen sind selbst gemacht. Ein Test, der sich nur zum Teil
+lesen ließ, zählt nur, wo er den Punkt nennt, und steht unter `teilweise`. Ein Urteil über den Preis nennt den Preis von damals.
 **Prüfung:** `testlage.befunde()` in `verify.py`, rechnet an der fertigen Seite gegen die Belegdatei. Zahlen auf anderen Seiten prüft es mit.
-**Vorlage:** `scripts/testlage.py`, `/produkte/scuf-nomad/`.
+**Vorlage:** `scripts/testlage.py`, `/produkte/scuf-nomad/`, `/produkte/razer-kishi-ultra/`.
 **Gesetze:** §A2, §A4, §A6, §C3.
 
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v7.3 · 2026-12-23*
+*SPC Pattern-Katalog v7.4 · 2026-12-23*
