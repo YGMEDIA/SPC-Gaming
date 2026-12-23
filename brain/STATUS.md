@@ -1,3 +1,18 @@
+## 22.12.2026 (Content): Kaufkarten in 17 weiteren Artikeln
+
+Protokoll: `05-protokoll/2026-12-22-content-kaufkarten-in-artikeln.md`. Beleg:
+`03-research/raw/amazon/2026-12-22-kaufkarten-belege.md`.
+
+18 der 20 Artikel zeigen jetzt die passenden Geräte mit Foto, Preis und Kaufknopf, dazu ein Satz, an welche Handys sie
+passen und was sie nicht können. Der Satz steht einmal je Produkt in `artikelkarten.PASST`.
+
+**Gate:** Jeder Artikel hat Kaufkarten, oder in `artikelkarten.OHNE_KARTEN` steht der Grund. Wer einen neuen Artikel
+schreibt, braucht also einen Eintrag.
+
+**Nächster geplanter Schritt:** `/blog/cloud-gaming-smartphone/` und `/blog/welche-spiele-controller/` mit offiziellen
+Quellen prüfen, dann Kaufkarten dazu. Danach die großen Produktkarten auf Hubs und `/produkte/` (Foto ohne JavaScript,
+Bewertung und Warnung unter 3,8, Knopf bei vergriffenen Modellen) und der Artikel „Controller am Samsung Galaxy".
+
 ## 22.12.2026 (Content): Kaufberatung Call of Duty: Mobile, mit Kaufkarten
 
 Protokoll: `05-protokoll/2026-12-22-content-cod-mobile.md`. Beleg:
@@ -9,10 +24,6 @@ dahin ein Kaufknopf.
 
 **Gate:** in `verify.py`. Karten im Artikel kommen aus `scripts/artikelkarten.py`, gesetzt von
 `sync_artikelkarten.py`. Wer eine Karte ergänzt, trägt zuerst die Fundstelle in eine Belegdatei ein.
-
-**Nächster geplanter Schritt:** Kaufkarten in die übrigen 19 Artikel. Danach die großen Produktkarten auf Hubs und
-`/produkte/` (Foto ohne JavaScript, Bewertung und Warnung unter 3,8, Knopf bei vergriffenen Modellen) und der Artikel
-„Controller am Samsung Galaxy".
 
 ## 22.12.2026 (Design): Duelle und ähnliche Modelle mit Foto
 

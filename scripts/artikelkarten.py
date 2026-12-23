@@ -7,21 +7,27 @@ WAS GEMESSEN WURDE (22.12.2026)
   Geraet daraus kaufen wollte, musste erst auf die Produktseite und von dort zu Amazon. Ein
   Foto aus einem Angebot zeigte nur einer der 19.
 
-ZWEI BLOECKE
-  "kaufen"   Was wir empfehlen, mit Kaufknopf. Nur ab 3,8 Sternen und nur, was regulaer
-             lieferbar ist (§A6). Der Satz nennt die Bedingung: fuer wen es passt und was
-             das Geraet nicht kann.
+ZWEI ARTEN VON BLOECKEN
+  Kaufkarten Was wir empfehlen, mit Kaufknopf. Nur ab 3,8 Sternen und nur, was regulaer
+             lieferbar ist (§A6). Jeder Block, der nicht "stimmen" heisst.
   "stimmen"  Was einzelne Kaeufer mit einem Geraet erleben, ohne Kaufknopf. Hier duerfen
              auch Geraete stehen, von denen wir abraten. Unter 3,8 Sternen steht das dann
              dabei, von allein.
 
+ZWEI SAETZE AUF JEDER KAUFKARTE
+  1. Warum das Geraet in diesem Artikel steht. Steht in KARTEN und darf leer sein.
+  2. An welche Handys es passt und was es nicht kann. Steht in PASST, einmal je Produkt, und
+     haengt sich an jede Karte von allein. Ein Produkt ohne Eintrag bekommt keine Kaufkarte.
+
 WOHER WAS KOMMT
   Foto, Name, Preis, Bewertung und Lieferstatus kommen aus products.json (fotokarte.py).
-  Welche Produkte wo stehen, das Schild und der Satz stehen in KARTEN. Im Artikel selbst
+  Welche Produkte wo stehen, das Schild und der erste Satz stehen in KARTEN. Im Artikel selbst
   stehen nur zwei Kommentare als Platzhalter, alles dazwischen setzt sync_artikelkarten.py.
 
 WAS DAS NICHT KANN
-  · Ob ein Satz stimmt, prueft hier niemand. Der Beleg gehoert nach brain/03-research/raw/.
+  · Ob ein Satz stimmt, prueft hier fast niemand. Der Beleg gehoert nach brain/03-research/raw/.
+    Nur fehlende Einschraenkungen zum Handy (worksOn, Verb. in products.json) fallen auf. Zu Bluetooth kennt es nur
+    "koppelt ... Bluetooth" und "Bluetooth hat er nicht", dieselbe Aussage in anderen Worten nicht.
   · Ob ein besseres Geraet in den Artikel gehoert, merkt es nicht. Es meldet nur, wenn ein
     gezeigtes nicht mehr lieferbar ist oder unter 3,8 Sterne faellt.
 """
@@ -32,28 +38,61 @@ import os
 import re
 
 from fotokarte import esc, foto, preis, satz, sterne, voller_name, ziel
-from produktdaten import A6_SCHWELLE, bewertung, stock, stock_label, text
+from produktdaten import A6_SCHWELLE, bewertung, liste, spec_paare, stock, stock_label, text
 
-# Schild -> Zeichen davor. Die Farbe allein traegt die Aussage nie.
-ZEICHEN = {'gut': '✓', 'offen': '?', 'geteilt': '±', 'schlecht': '✗'}
+# Schild -> Zeichen davor. Die Farbe allein traegt die Aussage nie. "wahl" wertet nicht, es sagt
+# nur, fuer wen die Karte ist, und braucht deshalb kein Zeichen.
+ZEICHEN = {'gut': '✓', 'offen': '?', 'geteilt': '±', 'schlecht': '✗', 'wahl': ''}
 NOTIZ = 'Affiliate-Links · keine Zusatzkosten für dich'
 
-# Seite -> Block -> [(slug, Art des Schilds, Schild, Satz)]
+# Produkt -> an welche Handys es passt und was es nicht kann. Haengt an jeder Kaufkarte.
+PASST = {
+    'gamesir-g8-galileo': 'Passt an iPhone ab 15 und Android mit USB-C. Bluetooth hat er nicht, und eine dicke Hülle '
+                          'muss ab.',
+    'gamesir-x5-lite': 'Passt an iPhone ab 15 und Android mit USB-C. Bluetooth hat er nicht, Vibration laut einer '
+                       'Rezension auch nicht.',
+    'backbone-one-2': 'Passt an iPhone ab 15 und an Android mit USB-C. Bluetooth hat er nicht, und Hall-Sticks nennt '
+                      'das Angebot nicht.',
+    'backbone-one-ps': 'Für ältere iPhones mit Lightning, bis zum iPhone 14. An Android und an neuere iPhones passt '
+                       'er nicht.',
+    'razer-kishi-v3': 'Passt an iPhone ab 15 und an Handys mit USB-C ab Android 14. Bluetooth hat er nicht.',
+    'abxylute-s8': 'Koppelt per Bluetooth und passt deshalb an Android und ans iPhone, auch an ältere mit Lightning. '
+                   'Dein Handy lädt er beim Spielen nicht.',
+    '8bitdo-ultimate-2c': 'Läuft am Kabel mit Android und Windows, nicht am iPhone. Eine Halterung fürs Handy hat er '
+                          'nicht.',
+    '8bitdo-ultimate-mobile': 'Nur für Android-Handys von 100 bis 170 mm Länge, nicht fürs iPhone. Koppelt per '
+                              'Bluetooth.',
+    'marsgaming-mgp-bt2': 'Koppelt per Bluetooth mit iPhone und Android. Hall-Sticks nennt das Angebot nicht, und in '
+                          'einer Rezension aus Deutschland gingen drei Tasten nicht.',
+    'trust-gxt-rgb': 'Koppelt per Bluetooth mit iPhone und Android. L2 und R2 sind laut einer Rezension einfache '
+                     'Tasten, das stört in Rennspielen.',
+    'abxylute-m4-snapon': 'Koppelt per Bluetooth mit iPhone und Android, an faltbare Handys passt er nicht. Gebaut für '
+                          'Retro-Spiele, in 3D-Spielen fehlt den Sticks laut einer Rezension die Genauigkeit.',
+    'risoka-finger-sleeves': 'Zehn Stück in einer Größe. Am Anfang sitzen sie laut einer Rezension sehr eng.',
+    'wllhyf-sleeves': 'Zehn Stück in einer Größe. In einer Rezension aus den USA waren sie nach mehreren Einsätzen '
+                      'verschlissen.',
+    'ouligay-sleeves': '30 Stück in einer Größe. Einer Rezension sind sie zu klein, laut einer anderen passen sie an '
+                       'alle Finger.',
+    'ozkak-trigger-l1r1': 'Passt an Handys von 5 bis 13 mm Dicke, die Hülle zählt mit. Fürs iPad ist er nicht '
+                          'gedacht.',
+    'ozkak-trigger-set': 'Passt an Handys von 69 bis 90 mm Breite, die samt Hülle unter 12 mm dick sind. Er wiegt '
+                         '350 g.',
+    'ozkak-mini-portable': 'Passt nur an Handys ohne Hülle, 5 bis 9 mm dick.',
+    'black-shark-funcooler': 'Hält nur per Magnet: Dein Handy braucht MagSafe, einen Magnetring oder einen '
+                             'Magnetaufkleber. Er braucht Strom aus einem Netzteil oder einer Powerbank, und das '
+                             'USB-C-Kabel dafür liegt nicht bei.',
+}
+
+# Seite -> Block -> [(slug, Art des Schilds, Schild, warum in diesem Artikel)]
 KARTEN = {
     'blog/controller-fuer-call-of-duty-mobile/index.html': {
         'kaufen': [
             ('backbone-one-2', 'gut', 'Auf der offiziellen Liste',
-             'Unsere erste Wahl für Call of Duty: Mobile. Passt an iPhone ab 15 und an Android mit USB-C. '
-             'Bluetooth hat er nicht, und Hall-Sticks nennt das Angebot nicht.'),
-            ('backbone-one-ps', 'gut', 'Auf der offiziellen Liste',
-             'Für ältere iPhones mit Lightning, bis zum iPhone 14. An Android und an neuere iPhones passt '
-             'er nicht.'),
+             'Unsere erste Wahl für Call of Duty: Mobile.'),
+            ('backbone-one-ps', 'gut', 'Auf der offiziellen Liste', ''),
             ('gamesir-g8-galileo', 'offen', 'Händler nennt CoD Mobile',
-             'Wenn dir driftfreie Hall-Sticks und belegbare Rücktasten wichtiger sind als die Liste. Passt an '
-             'iPhone ab 15 und Android mit USB-C. Eine dicke Hülle muss ab.'),
-            ('abxylute-s8', 'offen', 'Händler nennt CoD Mobile',
-             'Koppelt per Bluetooth und passt deshalb an Android und ans iPhone, auch an ältere mit Lightning. '
-             'Dein Handy lädt er beim Spielen nicht.'),
+             'Wenn dir driftfreie Hall-Sticks und belegbare Rücktasten wichtiger sind als die Liste.'),
+            ('abxylute-s8', 'offen', 'Händler nennt CoD Mobile', ''),
         ],
         'stimmen': [
             ('razer-kishi-v3', 'gut', 'Läuft bei einem Käufer',
@@ -70,6 +109,237 @@ KARTEN = {
              'CoD Mobile und PUBG Mobile gingen gar nicht oder sehr schlecht, Minecraft dagegen gut.'),
         ],
     },
+    'blog/hall-effect-erklaert/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
+            ('gamesir-x5-lite', 'wahl', 'Zum kleinen Preis',
+             'Hall-Sticks im Teleskop-Format, und dein Handy lädt beim Spielen weiter.'),
+            ('8bitdo-ultimate-2c', 'wahl', 'Fürs Sofa und den PC',
+             'Ein klassisches Gamepad mit Hall-Sticks.'),
+        ],
+    },
+    'blog/hall-effect-vs-tmr/index.html': {
+        'kaufen': [
+            ('razer-kishi-v3', 'wahl', 'Mit TMR-Sticks',
+             'Dazu Hall-Effect in den Triggern und zwei belegbare Rücktasten.'),
+            ('gamesir-g8-galileo', 'wahl', 'Mit Hall-Sticks',
+             'Unsere erste Wahl, mit belegbaren Rücktasten und Klinke fürs Headset.'),
+            ('gamesir-x5-lite', 'wahl', 'Hall-Sticks, kleiner Preis',
+             'Klemmt ums Handy, und es lädt beim Spielen weiter.'),
+        ],
+    },
+    'blog/gamesir-oder-backbone/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'wahl', 'Mehr Technik fürs Geld',
+             'Unsere erste Wahl: Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
+            ('gamesir-x5-lite', 'wahl', 'Zum kleinen Preis',
+             'Der kleine GameSir, ebenfalls mit Hall-Sticks.'),
+            ('backbone-one-2', 'wahl', 'Für App und Design',
+             'Aus der kostenlosen Backbone-App startest du Spiele und Streaming-Dienste an einem Ort.'),
+            ('backbone-one-ps', 'wahl', 'Für PS5 Remote Play',
+             'Mit den Tasten der PlayStation.'),
+        ],
+    },
+    'blog/guenstige-handy-controller/index.html': {
+        'kaufen': [
+            ('8bitdo-ultimate-2c', 'wahl', 'Fürs Sofa und den PC',
+             'Ein klassisches Gamepad mit Hall-Sticks.'),
+            ('gamesir-x5-lite', 'wahl', 'Für unterwegs',
+             'Klemmt ums Handy, ohne Funkverzögerung und mit Hall-Sticks.'),
+            ('8bitdo-ultimate-mobile', 'wahl', 'Kabellos an Android',
+             'Hall-Sticks und Hall-Trigger, zwei Rücktasten, Turbo und Makros.'),
+        ],
+    },
+    'blog/controller-iphone-15-16-usb-c/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
+            ('backbone-one-2', 'wahl', 'Mit Backbone-App',
+             'Aus der kostenlosen App startest du Spiele und Streaming-Dienste an einem Ort. Zusatzfunktionen kosten '
+             'ein Abo.'),
+            ('razer-kishi-v3', 'wahl', 'Mit TMR-Sticks',
+             'Läuft laut Razer mit den meisten gängigen Hüllen und hat zwei belegbare Rücktasten.'),
+            ('gamesir-x5-lite', 'wahl', 'Zum kleinen Preis',
+             'Hall-Sticks im Teleskop-Format, und dein iPhone lädt beim Spielen weiter.'),
+        ],
+    },
+    'blog/controller-fuer-tablet/index.html': {
+        'klammer': [
+            ('gamesir-x5-lite', 'wahl', 'Kleine Tablets am USB-C',
+             'Hält Geräte bis 213 mm, das Angebot nennt auch das iPad mini 6 und 7.'),
+            ('abxylute-s8', 'wahl', 'Bis 8,8 Zoll, kabellos',
+             'Hält Geräte bis 216 mm und hat Hall-Sticks.'),
+        ],
+        'gamepad': [
+            ('marsgaming-mgp-bt2', 'wahl', 'Für große Tablets',
+             'Ein klassisches Gamepad. Den Ständer fürs Tablet brauchst du selbst, und Tablets nennt das Angebot '
+             'nicht.'),
+        ],
+    },
+    'blog/usb-c-vs-bluetooth/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'wahl', 'USB-C: erste Wahl',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
+            ('gamesir-x5-lite', 'wahl', 'USB-C: kleiner Preis',
+             'Hall-Sticks im Teleskop-Format, und dein Handy lädt beim Spielen weiter.'),
+            ('abxylute-s8', 'wahl', 'Bluetooth: iPhone und Android',
+             'Mit Hall-Sticks, auch für kleine Tablets bis 8,8 Zoll.'),
+            ('8bitdo-ultimate-mobile', 'wahl', 'Bluetooth: nur Android',
+             'Hall-Sticks und Hall-Trigger, dazu zwei Rücktasten.'),
+        ],
+    },
+    'blog/was-ist-ein-smartphone-controller/index.html': {
+        'kaufen': [
+            ('gamesir-x5-lite', 'wahl', 'Zum kleinen Preis',
+             'Anstecken und losspielen, mit driftfreien Hall-Sticks.'),
+            ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
+            ('abxylute-s8', 'wahl', 'Kabellos',
+             'Nimmt dein Handy zwischen die Griffe und hat Hall-Sticks.'),
+        ],
+    },
+    'blog/mobile-gaming-setup/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'wahl', 'Schritt 1: Controller',
+             'Unsere erste Wahl, mit Hall-Sticks und belegbaren Rücktasten.'),
+            ('wllhyf-sleeves', 'wahl', 'Schritt 2: Finger Sleeves',
+             'Für alles, was du weiter auf dem Touchscreen spielst.'),
+            ('ozkak-trigger-l1r1', 'wahl', 'Schritt 3: Trigger',
+             'Vier Auslöser zum Aufstecken, für Shooter auf dem Touchscreen.'),
+            ('black-shark-funcooler', 'wahl', 'Schritt 4: Kühler',
+             'Nur wenn dein Handy beim Spielen heiß wird und ruckelt.'),
+        ],
+    },
+    'blog/geschenke-fuer-mobile-gamer/index.html': {
+        'kaufen': [
+            ('risoka-finger-sleeves', 'wahl', 'Zum Wichteln',
+             'Gegen schwitzige Daumen beim Spielen auf dem Touchscreen.'),
+            ('gamesir-x5-lite', 'wahl', 'Handy mit USB-C',
+             'Hall-Sticks im Teleskop-Format.'),
+            ('abxylute-s8', 'wahl', 'Handy unbekannt', ''),
+            ('gamesir-g8-galileo', 'wahl', 'Das große Geschenk',
+             'Unsere erste Wahl, mit Hall-Sticks und belegbaren Rücktasten.'),
+        ],
+    },
+    'blog/was-kostet-ein-handy-controller/index.html': {
+        'kaufen': [
+            ('8bitdo-ultimate-2c', 'wahl', 'Fürs Sofa und den PC',
+             'Ein klassisches Gamepad mit Hall-Sticks.'),
+            ('gamesir-x5-lite', 'wahl', 'Für unterwegs',
+             'Klemmt ums Handy, mit Hall-Sticks.'),
+            ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
+        ],
+    },
+    'blog/huellen-kompatibilitaet/index.html': {
+        'kaufen': [
+            ('razer-kishi-v3', 'wahl', 'Für gängige Hüllen',
+             'Laut Razer gehen die meisten. In einer Rezension passte eine Hülle aber gar nicht.'),
+            ('trust-gxt-rgb', 'wahl', 'Auch mit dicker Hülle',
+             'In einer Rezension passte ein Galaxy S25 Ultra samt Rugged Case.'),
+            ('abxylute-m4-snapon', 'wahl', 'Mit MagSafe-Hülle',
+             'Hält per Magnet. Ohne MagSafe klebst du den beiliegenden Ring auf Handy oder Hülle.'),
+            ('marsgaming-mgp-bt2', 'wahl', 'Handy in der Halterung',
+             'Kein Stecker muss durch die Hülle. Die Halterung fasst Handys bis 7 Zoll.'),
+        ],
+    },
+    'blog/controller-mit-handy-verbinden/index.html': {
+        'kaufen': [
+            ('gamesir-x5-lite', 'wahl', 'Stecken statt koppeln',
+             'Zum kleinen Preis, mit Hall-Sticks.'),
+            ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
+            ('abxylute-s8', 'wahl', 'Auch fürs ältere iPhone', ''),
+        ],
+    },
+    'blog/controller-verbindet-nicht/index.html': {
+        'kaufen': [
+            ('gamesir-x5-lite', 'wahl', 'Zum kleinen Preis',
+             'Hall-Sticks im Teleskop-Format, und dein Handy lädt beim Spielen weiter.'),
+            ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
+        ],
+    },
+    'blog/finger-sleeves-sinnvoll/index.html': {
+        'kaufen': [
+            ('risoka-finger-sleeves', 'wahl', 'Unsere erste Wahl',
+             'Am besten bewertet unter unseren Sets.'),
+            ('wllhyf-sleeves', 'wahl', 'Zum Ausprobieren',
+             'Eine Rezension lobt, dass sie fest sitzen und die Form behalten.'),
+            ('ouligay-sleeves', 'wahl', 'Viele zum Wechseln',
+             'Zwei Rezensionen loben, wie lange sie halten.'),
+        ],
+    },
+    'blog/handy-kuehler-sinnvoll/index.html': {
+        'kaufen': [
+            ('black-shark-funcooler', 'wahl', 'Der einzige, den wir empfehlen',
+             'Kühlt mit einem Peltier-Element.'),
+        ],
+    },
+    'blog/trigger-erlaubt-pubg/index.html': {
+        'kaufen': [
+            ('ozkak-trigger-l1r1', 'wahl', 'Bis 13 mm samt Hülle',
+             'Vier Auslöser an zwei Klemmen.'),
+            ('ozkak-trigger-set', 'wahl', 'Mit Lüfter und Powerbank',
+             'Ein Griff mit vier Auslösern, der dein Handy beim Spielen lädt.'),
+            ('ozkak-mini-portable', 'wahl', 'Kleiner Einstieg',
+             'Zwei Auslöser, ohne Kopplung und ohne Akku.'),
+        ],
+    },
+}
+
+
+def _spez(p, anfang):
+    return ' '.join(v for k, v in spec_paare(p) if k.startswith(anfang))
+
+
+def _hall(p):
+    return 'Hall' in _spez(p, 'Stick')
+
+
+def _nur_kabel(p):
+    return 'USB-C' in _spez(p, 'Verb') and not re.search(r'BT|Bluetooth', _spez(p, 'Verb'))
+
+
+# Jeder Artikel fuehrt zu Geraeten, die wir empfehlen. Wo das (noch) nicht geht, steht hier der Grund.
+OHNE_KARTEN = {
+    'blog/cloud-gaming-smartphone/index.html': 'erst die Angaben zu den Diensten mit offiziellen Quellen pruefen',
+    'blog/welche-spiele-controller/index.html': 'erst die Spieleliste mit offiziellen Quellen pruefen',
+}
+
+# Seite -> [(Satz, Block, gilt er fuer die Produkte dieses Blocks?)]. Steht der Satz nicht mehr im
+# Artikel, muss auch die Zeile hier weg.
+UEBER_ALLE = {
+    'blog/guenstige-handy-controller/index.html': [
+        ('Alle drei haben driftfreie Hall-Sticks', 'kaufen', lambda k: len(k) == 3 and all(map(_hall, k)))],
+    'blog/usb-c-vs-bluetooth/index.html': [
+        ('Zwei stecken am USB-C-Anschluss, zwei koppeln per Bluetooth', 'kaufen',
+         lambda k: [_nur_kabel(p) for p in k] == [True, True, False, False]
+         and all('Bluetooth' in _spez(p, 'Verb') for p in k[2:])),
+        ('Alle vier haben driftfreie Hall-Sticks', 'kaufen', lambda k: len(k) == 4 and all(map(_hall, k)))],
+    'blog/controller-iphone-15-16-usb-c/index.html': [
+        ('Alle vier nehmen dein iPhone zwischen die Griffe und stecken direkt am USB-C-Anschluss', 'kaufen',
+         lambda k: len(k) == 4 and all(_nur_kabel(p) and 'ios' in liste(p, 'worksOn') for p in k)),
+        ('Bluetooth hat keiner von ihnen', 'kaufen', lambda k: all(map(_nur_kabel, k)))],
+    'blog/geschenke-fuer-mobile-gamer/index.html': [
+        ('Vier Geschenke für vier Fälle', 'kaufen', lambda k: len(k) == 4)],
+    'blog/huellen-kompatibilitaet/index.html': [
+        ('Vier Modelle, wenn die Hülle dranbleiben soll', 'kaufen', lambda k: len(k) == 4)],
+    'blog/mobile-gaming-setup/index.html': [
+        ('Alle vier Teile auf einen Blick', 'kaufen', lambda k: len(k) == 4)],
+    'blog/was-ist-ein-smartphone-controller/index.html': [
+        ('Drei Modelle für den Anfang', 'kaufen', lambda k: len(k) == 3)],
+    'blog/was-kostet-ein-handy-controller/index.html': [
+        ('Drei Modelle, die wir empfehlen', 'kaufen', lambda k: len(k) == 3)],
+    'blog/finger-sleeves-sinnvoll/index.html': [
+        ('Unsere drei Empfehlungen', 'kaufen', lambda k: len(k) == 3)],
+    'blog/handy-kuehler-sinnvoll/index.html': [
+        ('Wir empfehlen nur einen', 'kaufen', lambda k: len(k) == 1)],
+    # Gelesen an den Vergleichstabellen in den Juli-Abzuegen, nur fuer diese drei: Ozkak AK28, AK77 und AK13
+    'blog/trigger-erlaubt-pubg/index.html': [
+        ('Die folgenden drei haben laut den Vergleichstabellen des Händlers kein Schnellfeuer', 'kaufen',
+         lambda k: sorted(text(p, 'asin') for p in k) == ['B07ZQ9G7ZX', 'B086JPTLDD', 'B0BGR4DGSQ'])],
 }
 
 
@@ -79,7 +349,12 @@ def marken(name):
 
 
 def _schild(art, wort):
-    return f'<span class="karten-schild {art}">{ZEICHEN[art]} {esc(wort)}</span>'
+    return f'<span class="karten-schild {art}">{(ZEICHEN[art] + " " + esc(wort)).strip()}</span>'
+
+
+def kaufsatz(slug, warum):
+    """Der Satz auf der Kaufkarte: warum hier, dann woran es passt und was es nicht kann."""
+    return f'{warum} {PASST[slug]}'.strip()
 
 
 def karte_kaufen(p, art, wort, warum):
@@ -89,7 +364,7 @@ def karte_kaufen(p, art, wort, warum):
             f'<span class="duell-bild" aria-hidden="true">{foto(p)}</span>'
             f'<span class="kauf-name">{esc(voller_name(p))}</span></a>\n'
             f'<span class="kauf-wertung">{esc(sterne(p))}</span>\n'
-            f'<p class="kauf-satz">{satz(warum)}</p>\n'
+            f'<p class="kauf-satz">{satz(kaufsatz(text(p, "slug"), warum))}</p>\n'
             f'<div class="kauf-fuss"><b>{satz(text(p, "price"))}</b>'
             f'<a class="btn btn-primary" data-asin="{esc(text(p, "asin"))}" '
             f'data-product="{esc(text(p, "slug"))}" href="#">Kaufen →</a></div></div>')
@@ -111,7 +386,8 @@ def inhalt(name, karten, by):
     if name == 'stimmen':
         return ('<ul class="stimmen-liste">\n'
                 + '\n'.join(karte_stimme(by[slug], *rest) for slug, *rest in karten) + '\n</ul>')
-    return ('<div class="kauf-liste">\n'
+    klasse = {1: 'kauf-liste eine', 3: 'kauf-liste drei'}.get(len(karten), 'kauf-liste')
+    return (f'<div class="{klasse}">\n'
             + '\n'.join(karte_kaufen(by[slug], *rest) for slug, *rest in karten)
             + f'\n</div>\n<p class="kauf-notiz">{NOTIZ}</p>')
 
@@ -129,6 +405,11 @@ def setze(s, bloecke, by):
         if fehlend:
             befunde.append(f'"{name}" nennt {", ".join(fehlend)}, das Produkt gibt es nicht')
             continue
+        ohne = [slug for slug, *_ in karten if name != 'stimmen' and slug not in PASST]
+        if ohne:
+            befunde.append(f'{", ".join(ohne)} steht mit Kaufknopf im Artikel, in artikelkarten.PASST fehlt '
+                           f'aber, an welche Handys es passt und was es nicht kann')
+            continue
         if any(art not in ZEICHEN for _, art, *_ in karten):       # regelbruch() nennt, welche
             continue
         i, j = s.index(start) + len(start), s.index(ende)
@@ -136,15 +417,24 @@ def setze(s, bloecke, by):
     return s, befunde
 
 
+# Preis und Sterne stehen schon auf der Karte, aus dem Datenkern. Im Satz wuerden sie altern.
+ZAHL_IM_SATZ = re.compile(r'\d\s*(?:€|Euro|Stern(?:en?)?\b)|\d,\d von 5')
+
+
 def regelbruch(name, karten, by):
-    """§A6: Was wir zum Kauf empfehlen, hat 3,8 Sterne und ist lieferbar."""
+    """§A6: Was wir zum Kauf empfehlen, hat 3,8 Sterne, ist lieferbar und sagt, woran es passt."""
     aus = []
-    for slug, art, *_ in karten:
+    slugs = [slug for slug, *_ in karten]
+    aus += [f'{slug} steht zweimal im Block "{name}"' for slug in sorted(set(slugs)) if slugs.count(slug) > 1]
+    for slug, art, *rest in karten:
         if art not in ZEICHEN:
             aus.append(f'{slug}: die Schildart "{art}" gibt es nicht')
         p = by.get(slug)
-        if p is None or name != 'kaufen':
+        if p is None or name == 'stimmen':
             continue
+        if ZAHL_IM_SATZ.search(' '.join([*rest, PASST.get(slug, '')])):
+            aus.append(f'{slug}: Preis oder Sterne stehen im Schild oder Satz der Kaufkarte. Sie kommen aus '
+                       f'products.json und stehen schon darunter')
         wert, _ = bewertung(p)
         if wert is None or wert < A6_SCHWELLE:
             aus.append(f'{slug} hat {wert} Sterne und steht mit Kaufknopf im Artikel. Unter '
@@ -155,6 +445,25 @@ def regelbruch(name, karten, by):
     return aus
 
 
+def ueber_alle(seite, s, by):
+    """Stimmt, was der Artikel ueber alle Karten eines Blocks sagt? Und wer ist "Unsere erste Wahl"?"""
+    aus = []
+    lesbar = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s)))
+    for behauptung, name, gilt in UEBER_ALLE.get(seite, []):
+        karten = [by[slug] for slug, *_ in KARTEN.get(seite, {}).get(name, []) if slug in by]
+        if behauptung not in lesbar:
+            aus.append(f'„{behauptung}" steht nicht mehr im Artikel, die Zeile in artikelkarten.UEBER_ALLE auch entfernen')
+        elif not gilt(karten):
+            aus.append(f'„{behauptung}" stimmt laut products.json nicht fuer die Karten im Block "{name}"')
+    for name, karten in KARTEN.get(seite, {}).items():
+        for slug, _, schild, *_ in karten:
+            p = by.get(slug)
+            if (p is not None and text(p, 'type') == 'controller' and re.search(r'(?i)\berste Wahl$|testsieger', schild)
+                    and not text(p, 'claim').startswith('Unser Testsieger')):
+                aus.append(f'{slug} heisst im Artikel „{schild}", unser Testsieger laut products.json ist ein anderer')
+    return aus
+
+
 def lade():
     with open('assets/data/products.json', encoding='utf-8') as f:
         return {text(p, 'slug'): p for p in json.load(f) if isinstance(p, dict)}
@@ -162,6 +471,33 @@ def lade():
 
 def ohne_bloecke(s):
     return re.sub(r'<!-- ARTIKELKARTEN:\w+:START.*?<!-- ARTIKELKARTEN:\w+:ENDE -->', ' ', s, flags=re.S)
+
+
+def handys(p, lesbar):
+    """Sagt die Kaufkarte ueber die Handys dasselbe wie der Datenkern? Nur Controller."""
+    if text(p, 'type') != 'controller':
+        return []
+    lesbar = lesbar.replace(voller_name(p), ' ')      # „abxylute S8 Bluetooth Controller" ist noch keine Aussage
+    kann = liste(p, 'worksOn')
+    verb = _spez(p, 'Verb')
+    aus = []
+    if 'ios' not in kann and not re.search(r'nicht (?:am|fürs|ans) iPhone', lesbar):
+        aus.append('passt laut products.json nicht ans iPhone, die Kaufkarte sagt es nicht')
+    if 'android' not in kann and not re.search(r'An Android[^.]*passt er nicht', lesbar):
+        aus.append('passt laut products.json nicht an Android, die Kaufkarte sagt es nicht')
+    if 'ios' in kann and re.search(r'USB-C', verb) and not re.search(r'BT|Bluetooth', verb) \
+            and 'iPhone ab 15' not in lesbar:
+        aus.append('steckt per USB-C, die Kaufkarte sagt nicht, dass er erst ans iPhone ab 15 passt')
+    if 'Lightning' in verb and not re.search(r'Lightning[^.]*iPhone 14', lesbar):
+        aus.append('steckt per Lightning, die Kaufkarte sagt nicht, dass er nur bis zum iPhone 14 passt')
+    funk = re.search(r'BT|Bluetooth', verb)
+    if funk and 'USB-C' not in verb and 'Bluetooth' not in lesbar:
+        aus.append('koppelt per Bluetooth, die Kaufkarte sagt es nicht')
+    if _nur_kabel(p) and 'Bluetooth hat er nicht' not in lesbar:
+        aus.append('hat laut products.json kein Bluetooth, die Kaufkarte sagt es nicht')
+    if not funk and re.search(r'(?i)koppelt[^.]*Bluetooth', lesbar) or funk and 'Bluetooth hat er nicht' in lesbar:
+        aus.append(f'sagt auf der Kaufkarte zu Bluetooth das Gegenteil von products.json („{verb}")')
+    return aus
 
 
 KAUFKARTE = re.compile(r'<div class="kauf-karte">.*?</div></div>', re.S)
@@ -201,6 +537,7 @@ def eigenschaften(seite, s, by):
                                f'hat die ASIN {text(p, "asin")}')
                 if stock(p) != 'ja' or wert is None or wert < A6_SCHWELLE:
                     aus.append(f'{slug} steht mit Kaufknopf im Artikel (Bestand „{stock(p)}", {wert} Sterne)')
+                aus += [f'{slug} {x}' for x in handys(p, lesbar)]
                 continue
             if knoepfe:
                 aus.append(f'die Kaeuferstimme zu {slug} traegt einen Kaufknopf')
@@ -208,8 +545,10 @@ def eigenschaften(seite, s, by):
                 aus.append(f'{slug} hat {wert} Sterne, die Kaeuferstimme sagt nicht, dass wir es nicht empfehlen')
             if stock(p) != 'ja' and stock_label(p).lower() not in lesbar.lower():
                 aus.append(f'{slug} ist nicht regulaer lieferbar, die Kaeuferstimme sagt es nicht')
-    if KAUFKARTE.search(s) and not re.search(r'<p class="kauf-notiz">[^<]*Affiliate', s):
-        aus.append('unter den Kaufkarten fehlt der Hinweis auf die Affiliate-Links (§C2)')
+    for block in re.split(r'<!-- ARTIKELKARTEN:(?=\w+:START)', s)[1:]:
+        name, block = block.split(':', 1)[0], block.split(':ENDE -->')[0]
+        if KAUFKARTE.search(block) and not re.search(r'<p class="kauf-notiz">[^<]*Affiliate', block):
+            aus.append(f'unter den Kaufkarten im Block "{name}" fehlt der Hinweis auf die Affiliate-Links (§C2)')
     return aus
 
 
@@ -230,9 +569,22 @@ def befunde(by=None):
                        f'Fix: python3 scripts/sync_artikelkarten.py')
         for name, karten in bloecke.items():
             aus += [f'{seite}: {x}' for x in regelbruch(name, karten, by)]
-        aus += [f'{seite}: {x}' for x in eigenschaften(seite, s, by)]
+        aus += [f'{seite}: {x}' for x in eigenschaften(seite, s, by) + ueber_alle(seite, s, by)]
+    for seite in sorted(set(UEBER_ALLE) - set(KARTEN)):
+        aus.append(f'{seite} steht in artikelkarten.UEBER_ALLE, hat aber keine Karten')
+    for seite in sorted(OHNE_KARTEN):
+        if seite in KARTEN:
+            aus.append(f'{seite} hat Kaufkarten, die Zeile in artikelkarten.OHNE_KARTEN muss weg')
+        if not str(OHNE_KARTEN[seite]).strip():
+            aus.append(f'{seite} steht ohne Grund in artikelkarten.OHNE_KARTEN')
+        if not os.path.exists(seite):
+            aus.append(f'{seite} steht in artikelkarten.OHNE_KARTEN, die Seite gibt es nicht')
     for seite in sorted(glob.glob('blog/**/index.html', recursive=True)):
         seite = seite.replace(os.sep, '/')
+        if seite != 'blog/index.html' and seite not in OHNE_KARTEN and not any(
+                name != 'stimmen' and karten for name, karten in KARTEN.get(seite, {}).items()):
+            aus.append(f'{seite}: Der Artikel fuehrt zu keinem Geraet. Kaufkarten in artikelkarten.KARTEN eintragen, '
+                       f'oder den Grund in OHNE_KARTEN')
         with open(seite, encoding='utf-8') as f:
             s = f.read()
         for name in sorted(set(re.findall(r'<!-- ARTIKELKARTEN:(\w+):', s))):

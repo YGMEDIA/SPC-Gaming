@@ -37,6 +37,8 @@ import re
 import sys
 from html.parser import HTMLParser
 
+from produktdaten import spec_paare
+
 BELEG = 'brain/03-research/raw/amazon/2026-12-22-zubehoer-gegen-listing.md'
 SCHWELLE = 3.8          # §A6
 ERSATZ_AB = 4.0         # so gut muss der Ersatz im Warnkasten sein
@@ -156,7 +158,8 @@ def baum(quelle):
 
 # ------------------------------------------------------------------------------------------------ Datenkern lesen
 class Teil:
-    """Ein Produkt aus products.json, so weit diese Prüfung es braucht. Eigene Lesart, kein produktdaten.py."""
+    """Ein Produkt aus products.json, so weit diese Prüfung es braucht. Eigene Lesart, nur die Merkmale kommen über
+    spec_paare aus produktdaten.py."""
 
     def __init__(self, p):
         self.slug, self.asin, self.art = p['slug'], p['asin'], p['type']
@@ -164,7 +167,7 @@ class Teil:
         name = p['name']
         self.name = name if p['brand'].lower() in name.lower() else f"{p['brand']} {name}"
         self.marke = p['brand']
-        self.specs = {k: str(v) for k, v in p['specs']}
+        self.specs = dict(spec_paare(p))
         m = re.search(r'(\d,\d) \(([\d.]+)\)', self.specs.get('Bew.', ''))
         self.sterne = float(m.group(1).replace(',', '.')) if m else None
         self.anzahl = int(m.group(2).replace('.', '')) if m else 0
@@ -282,6 +285,11 @@ def vergleiche(d):
          ein_kuehler),
         ('blog/geschenke-fuer-mobile-gamer/index.html', 'Den Backbone Pro führen wir derzeit als nicht verfügbar',
          not d['backbone-pro'].da),
+        ('blog/gamesir-oder-backbone/index.html', 'Den Backbone Pro (190 €) führen wir derzeit als nicht verfügbar',
+         not d['backbone-pro'].da and p('backbone-pro') == 190),
+        ('blog/handy-kuehler-sinnvoll/index.html', 'Der einzige, den wir empfehlen', ein_kuehler),
+        ('blog/finger-sleeves-sinnvoll/index.html', 'Am besten bewertet unter unseren Sets',
+         _spitze(sl, lambda t: t.sterne, 'risoka-finger-sleeves')),
     ]
 
 

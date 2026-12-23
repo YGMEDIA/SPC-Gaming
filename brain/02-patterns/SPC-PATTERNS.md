@@ -700,17 +700,23 @@ dort gehört die Begründung zur Seite.
 
 ## P-24 · Kaufkarten-im-Artikel-Pattern [bewiesen 22.12.2026]
 **Wann:** Ein Artikel empfiehlt Geräte oder erzählt, was Käufer mit ihnen erleben.
-**Zwei Blöcke:** `kaufen` mit Kaufknopf, nur ab 3,8 Sternen und lieferbar. `stimmen` ohne Knopf, dort stehen auch Geräte,
+**Zwei Arten:** Kaufkarten mit Knopf, nur ab 3,8 Sternen und lieferbar. `stimmen` ohne Knopf, dort stehen auch Geräte,
 von denen wir abraten.
-**Der Satz auf der Karte** nennt, für wen das Gerät passt, und mindestens eine Sache, die es nicht kann.
-**Reihenfolge:** nach einem Merkmal, das im Artikel steht (hier: offizielle Liste zuerst). Kein „Testsieger" ohne Test.
-**Technik:** Auswahl, Schild und Satz in `artikelkarten.KARTEN`, alles andere aus `products.json`. Der Artikel enthält nur
-zwei Kommentare als Platzhalter.
-**Vorlage:** `/blog/controller-fuer-call-of-duty-mobile/`.
+**Zwei Sätze auf der Kaufkarte:** warum das Gerät in diesem Artikel steht, dann an welche Handys es passt und was es
+nicht kann. Der zweite steht einmal je Produkt in `artikelkarten.PASST`, mit Fundstelle in der Belegdatei. Preis und
+Sterne stehen nie im Satz.
+**Das Schild** sagt, für wen die Karte ist („Für unterwegs", „Schritt 2: Finger Sleeves"). Haken und Kreuz nur, wenn es
+wertet.
+**Menge:** eine bis vier Karten. Mehr ist eine Bestenliste, und die gibt es schon.
+**Reihenfolge:** nach einem Merkmal, das im Artikel steht. Kein „Testsieger" ohne Test.
+**Jeder Artikel** hat Kaufkarten, oder in `artikelkarten.OHNE_KARTEN` steht, warum nicht.
+**Technik:** Auswahl, Schild und erster Satz in `artikelkarten.KARTEN`, alles andere aus `products.json`. Der Artikel
+enthält nur zwei Kommentare als Platzhalter.
+**Vorlage:** `/blog/controller-fuer-call-of-duty-mobile/` (beide Arten), `/blog/guenstige-handy-controller/` (drei Karten).
 **Gesetze:** §A1, §A2, §A6, §C2.
 
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.5 · 2026-12-22*
+*SPC Pattern-Katalog v6.6 · 2026-12-22*

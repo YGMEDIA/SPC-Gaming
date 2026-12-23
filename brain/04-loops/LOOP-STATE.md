@@ -46,6 +46,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-22 | content-loop | **Kaufkarten in 17 weiteren Artikeln.** Offen: Cloud-Gaming und Spieleliste, erst Faktencheck. Protokoll `2026-12-22-content-kaufkarten-in-artikeln.md`. |
 | 2026-12-22 | content-loop | **Kaufberatung Call of Duty: Mobile**, `/blog/controller-fuer-call-of-duty-mobile/`, der erste Artikel mit Kaufkarten. Protokoll `2026-12-22-content-cod-mobile.md`. |
 | 2026-12-22 | site | **Duelle und ähnliche Modelle mit Foto.** Jede Produktseite und jeder Marken-Hub verlinkt seine Duelle (vorher 8 von 14 und 5 von 12), `/vergleich/` mit Fotos, Sieger und Urteil, eine Regel für „Ähnliche Modelle". Protokoll `2026-12-22-design-duelle-mit-foto.md`. |
 | 2026-12-22 | content-loop | **Handy-Kühler mit Messwerten.** Ratgeber neu mit sechs fremden Tests, Kacheln auf der Übersicht, X3 Pro und X3 berichtigt, Gate `scripts/messwerte.py`. Protokoll `2026-12-22-content-kuehler-messwerte.md`. |

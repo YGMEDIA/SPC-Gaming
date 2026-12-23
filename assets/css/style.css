@@ -768,8 +768,9 @@ ul, ol { list-style: none; }
 }
 
 /* ---------- Produktkarten im Artikel (artikelkarten.py, 22.12.2026) ----------
-   "kaufen": Schild, Foto, Name, Bewertung, Satz, Preis und Knopf. Preis und Knopf stehen unten
-   auf einer Linie, egal wie lang der Satz ist.
+   Kaufkarten: Schild, Foto, Name, Bewertung, Satz, Preis und Knopf. Preis und Knopf stehen unten
+   auf einer Linie, egal wie lang der Satz ist. Drei Karten stehen am Rechner nebeneinander, eine
+   einzelne liegt quer. Auf dem Handy steht das Foto neben dem Namen, das spart bei vier Karten rund 300 Pixel.
    "stimmen": was einzelne Kaeufer erleben, als Liste ohne Knopf. */
 .karten-schild {
   display: inline-block;
@@ -784,6 +785,7 @@ ul, ol { list-style: none; }
 .karten-schild.offen { background: var(--blue-bg); color: var(--navy); }
 .karten-schild.geteilt { background: var(--amber-bg); color: var(--amber); }
 .karten-schild.schlecht { background: var(--red-bg); color: #991b1b; }
+.karten-schild.wahl { background: var(--blue-bg); color: var(--navy); }
 .kauf-liste { display: grid; gap: 16px; margin: 20px 0 0; }
 .kauf-karte {
   display: flex;
@@ -828,7 +830,19 @@ ul, ol { list-style: none; }
 .stimme-kopf a { font-weight: 700; font-size: 15.5px; }
 .stimme .stimme-satz { margin: 5px 0 3px; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
 .stimme small { font-size: 12.5px; color: var(--ink-soft); }
-@media (min-width: 640px) { .kauf-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 640px) {
+  .kauf-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kauf-liste.eine { grid-template-columns: minmax(0, 1fr); }
+  .kauf-liste.eine .kauf-karte { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 8px 22px; }
+  .kauf-liste.eine .kauf-karte > * { grid-column: 2; }
+  .kauf-liste.eine .kauf-karte .kauf-geraet { grid-column: 1; grid-row: 1 / span 4; }
+  .kauf-liste.eine .karten-schild { justify-self: start; }
+}
+@media (min-width: 760px) { .kauf-liste.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .kauf-geraet { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 14px; }
+  .kauf-geraet .duell-bild { --bild: 88px; margin: 0; padding: 8px; }
+}
 @media (max-width: 419px) { .stimme { grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 12px; } .stimme .duell-bild { --bild: 56px; padding: 4px; } }
 @media (prefers-reduced-motion: reduce) { .kauf-geraet:hover .karten-foto { transform: none; } }
 

@@ -37,8 +37,8 @@ URL = 'https://smartphone-controller.com/blog/was-kostet-ein-handy-controller/'
 from datenstand import MONAT as DATENSTAND, ISO as DATENSTAND_ISO   # §A5, nicht hier zweitfuehren
 
 # Letzte Aenderung am Text dieser Seite, die nicht aus einem Preisabgleich kam
-# (Tablet-Uebersicht und Oberklasse-Absatz neu gefasst).
-TEXT_GEAENDERT = '2026-12-22'
+# (Kaufkarten eingesetzt).
+TEXT_GEAENDERT = '2026-12-23'
 
 
 def esc(s):
@@ -265,7 +265,7 @@ def baue(lesezeit=4):
   <meta name="twitter:title" content="{esc(voll_titel)}">
   <meta name="twitter:description" content="{esc(beschreibung)}">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
-  <link rel="stylesheet" href="/assets/css/style.css?v=a951e167">
+  <link rel="stylesheet" href="/assets/css/style.css?v=6514feca">
   <style>
 .pr-tabelle{{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}}
 .pr-tabelle th,.pr-tabelle td{{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
@@ -342,6 +342,10 @@ def baue(lesezeit=4):
     <h2>Wo mehr Geld nichts bringt</h2>
     <p>Der am besten bewertete Controller in unserem Sortiment ist der {link(best)} für {preis(best)} €: {de(best_stern)} Sterne aus {de(best_anz)} Bewertungen. Das teuerste Modell, der {link(teuerster)}, kostet {preis(teuerster)} € und kommt auf {de(teuer_stern)} Sterne aus {de(teuer_anz)} Bewertungen.</p>
     <p>Das heißt nicht, dass der teure Controller schlecht wäre. Es heißt, dass der Preis allein nichts über die Zufriedenheit aussagt. Ob billige Geräte wirklich taugen, haben wir getrennt untersucht: <a href="/blog/guenstige-handy-controller/">Sind günstige Handy-Controller gut?</a> Wer direkt eine Auswahl will, findet sie in den <a href="/vergleich/beste-budget-controller/">besten Budget-Controllern</a>.</p>
+
+    <h2>Drei Modelle, die wir empfehlen</h2>
+    <!-- ARTIKELKARTEN:kaufen:START (scripts/artikelkarten.py) -->
+    <!-- ARTIKELKARTEN:kaufen:ENDE -->
 
     <h2>Was das Zubehör kostet</h2>
     <table class="pr-tabelle">
@@ -502,7 +506,15 @@ def baue_fertig():
     Gezaehlt wird mit lesezeit.minuten, also mit genau der Regel, die sync_lesezeit.py
     nachzieht und verify.py prueft. Mit einer eigenen Formulierung derselben Regel wuerden
     Generator und Sync sich bei jedem Lauf gegenseitig ueberschreiben."""
-    roh = baue()
+    # Die Kaufkarten setzt artikelkarten.py ein, hier wie in jedem Artikel. Sie zaehlen zur Lesezeit.
+    import artikelkarten as ak
+
+    def mit_karten(s):
+        s, fehler = ak.setze(s, ak.KARTEN[ZIEL], ak.lade())
+        if fehler:
+            raise SystemExit(f'FEHLER: {ZIEL}: ' + '; '.join(fehler))
+        return s
+    roh = mit_karten(baue())
     m = lesezeit_minuten(roh)
     if m is None:
         # Ohne <main> im Rumpf gaebe lesezeit_minuten None zurueck, und die Seite trueg
@@ -512,7 +524,7 @@ def baue_fertig():
                          'die Lesezeit laesst sich nicht bestimmen')
     # Kleine Bildfassungen setzt scripts/sync_bilder.py ein, hier wie auf jeder Seite.
     from sync_bilder import bilder
-    return bilder(baue(m), ZIEL)
+    return bilder(mit_karten(baue(m)), ZIEL)
 
 
 def main():

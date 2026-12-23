@@ -5724,6 +5724,14 @@ VERBOTEN = [
      'gelesen haben wir die koreanische Ausgabe, das steht dabei (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
     ('KRAFTON zählt in seinen Nutzungsbedingungen', 'scripts/gen_content.py',
      'gelesen haben wir die koreanische Ausgabe, das steht dabei (brain/03-research/raw/spielregeln/2026-12-22-pubg-und-cod-mobile.md)'),
+    ('ist speziell für die iPhone-15/16/17-Serie gemacht', 'blog/controller-iphone-15-16-usb-c/index.html',
+     'der Backbone One (2. Gen) passt auch an Android mit USB-C (products.json, worksOn)'),
+    ('Controller-Klasse ohne Fehlkauf-Risiko', 'blog/geschenke-fuer-mobile-gamer/index.html',
+     'der 8BitDo Ultimate 2C aus dieser Klasse läuft nicht am iPhone'),
+    ('einfache Tasten ohne Weg', 'scripts/gen_content.py',
+     'die Rezension nennt L2 und R2 des Trust ganz normale Tasten, mehr nicht (Abzug S. 6)'),
+    ('ist die Datenbasis noch dünn, aber unauffällig', 'scripts/gen_content.py',
+     'die einzige deutsche Rezension zum MGP-BT2 im Abzug vergibt einen Stern, drei Tasten gingen nicht (Abzug S. 4)'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -6732,7 +6740,7 @@ if os.path.exists(_ratgeber):
     _soll_n = sum(1 for p in items
                   if p.get('type') == 'controller' and 'tablet' in (p.get('worksOn') or [])
                   and any(k.lower().startswith('stick') and re.search(r'(?i)hall|tmr', v)
-                          for k, v in (p.get('specs') or [])))
+                          for k, v in _spec_paare(p)))
     _rt = _klartext(open(_ratgeber, encoding='utf-8').read())
     _treffer = re.findall(r'Tablet-Freigabe verbinde[nt] bei uns (?:genau )?(\w+) Modelle?', _rt)
     if not _treffer:
@@ -7501,7 +7509,8 @@ except Exception as _e:                                       # pragma: no cover
 # ---------- §A1/§A6 · Produktkarten in Artikeln (22.12.2026) ----------
 # In keinem der 19 Artikel stand ein Kaufknopf. Seitdem setzt sync_artikelkarten.py Karten mit Foto, Preis und Knopf in den
 # Text. Geprueft wird an der fertigen Seite: Preis, Bewertung und ASIN wie im Datenkern, zum Kauf empfohlen nur ab 3,8
-# Sternen und lieferbar, kein Knopf von Hand. Tabelle und Grenzen: scripts/artikelkarten.py.
+# Sternen und lieferbar, kein Knopf von Hand. Jeder Artikel hat Karten oder einen Grund, warum nicht. Fehlt auf der
+# Karte eine Einschraenkung zum Handy (worksOn, Verb.), wird es rot. Tabelle und Grenzen: scripts/artikelkarten.py.
 try:
     import artikelkarten as _ak
     for _befund in _ak.befunde():
