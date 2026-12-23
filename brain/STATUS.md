@@ -1,14 +1,22 @@
+## 23.12.2026 (Design): Cookie-Hinweis am Handy kleiner, GTA 6 mit Bluetooth-Controller
+
+Protokoll: `05-protokoll/2026-12-23-design-cookie-hinweis-und-xbox.md`.
+
+Beim ersten Besuch ist der Hinweis bei 375 × 660 Pixeln noch 32 statt 47 Prozent der Bildhöhe hoch, mit demselben Text. Im GTA-6-Artikel steht für die Xbox jetzt der Trust GXT 735G
+vorn, weil Xbox für Remote Play einen Bluetooth-Controller nennt.
+
+**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
+fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
+
 ## 23.12.2026 (SEO): Testseiten mit Vor- und Nachteilen im Schema
 
 Protokoll: `05-protokoll/2026-12-23-seo-schema-testseiten.md`.
 
 Alle 13 Testseiten nennen Suchmaschinen jetzt Preis, Verfügbarkeit, Vor- und Nachteile und wer getestet hat. Vorher gaben neun die Sterne von Amazon als unsere Note aus, und bei sechs
 fehlte der Preis. `scripts/sync_testschema.py` baut es, **Gate §A4** in `scripts/testschema.py`.
+Googles Testwerkzeug nimmt es an, drei Seiten nach dem Deploy geprüft.
 
 **Braucht Yasin:** Die Sterne von Amazon im Schema aller 42 Produktseiten. Google will dort keine Bewertungen anderer Websites. Steht in LOOP-STATE.
-
-**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
-fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
 
 ## 23.12.2026 (Dev): Alle Seiten nachziehen, ein Befehl statt 26
 

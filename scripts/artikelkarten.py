@@ -325,11 +325,11 @@ KARTEN = {
              'Welches Handy das war, wissen wir nicht.'),
         ],
         'xbox': [
+            ('trust-gxt-rgb', 'offen', 'Händler nennt Remote Play der Xbox',
+             'Ein Käufer nutzt ihn am iPhone 16 für Xbox Cloud Gaming. Das ist ein anderer Weg als Remote Play. Bei einem anderen '
+             'Käufer ging er in manchen Android-Spielen nicht.'),
             ('gamesir-g8-galileo', 'offen', 'Händler nennt Remote Play',
-             'Ein Käufer nutzt ihn am iPhone 15 Pro Max für Xbox Cloud Gaming. Das ist ein anderer Weg als Remote Play.'),
-            ('gamesir-x5-lite', 'offen', 'Händler nennt Remote Play',
-             'Beim Xbox Game Pass wurde er laut einem Käufer sofort erkannt. Sein Handy kennen wir nicht. Bei einem anderen gingen am iPhone '
-             'die meisten Spiele nicht.'),
+             'Ein Käufer nutzt ihn am iPhone 15 Pro Max für Xbox Cloud Gaming. Auch das ist ein anderer Weg.'),
         ],
     },
     # Auf dem Schild steht, fuer welches Handy, und wer sagt, dass es mit PS Remote Play geht. scripts/remoteplay.py prueft es gegen WISSEN
@@ -527,7 +527,7 @@ VORAB = {
     'blog/finger-sleeves-sinnvoll/index.html': ('Zwei Sets, die wir empfehlen', ['risoka-finger-sleeves', 'wllhyf-sleeves']),
     'blog/gamesir-oder-backbone/index.html': ('Unsere Empfehlung', ['gamesir-g8-galileo', 'backbone-one-2']),
     'blog/gta-6-auf-dem-handy/index.html': ('Zum Streamen von der Konsole', [
-        ('backbone-one-ps', {'schild': 'PS5: steht auf Sonys Liste'}), ('gamesir-g8-galileo', {'schild': 'Xbox: Händler nennt „Remote Play“'})]),
+        ('backbone-one-ps', {'schild': 'PS5: steht auf Sonys Liste'}), ('trust-gxt-rgb', {'schild': 'Xbox: Händler nennt Remote Play'})]),
     'blog/hall-effect-erklaert/index.html': ('Controller mit Hall-Sticks', ['gamesir-g8-galileo', 'gamesir-x5-lite']),
     'blog/hall-effect-vs-tmr/index.html': ('Von jeder Technik einer', ['razer-kishi-v3', 'gamesir-g8-galileo']),
     'blog/handy-kuehler-sinnvoll/index.html': ('Wenn du kühlen willst', ['black-shark-funcooler']),

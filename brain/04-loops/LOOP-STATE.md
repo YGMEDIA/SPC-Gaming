@@ -12,7 +12,6 @@
 |---|---|---|
 | site | **Sterne von Amazon im Schema:** Google schreibt in den Richtlinien zu Rezensions-Snippets, man solle keine Bewertungen anderer Websites übernehmen. Unsere 42 Produktseiten tun es unter `aggregateRating`. Empfehlung: herausnehmen, sichtbar auf der Seite bleiben sie. Protokoll `2026-12-23-seo-schema-testseiten.md`. | braucht Yasins Ja |
 | site | **Kaufknöpfe auf `/black-friday/`, `/gaming-phones/` und `/vergleich/`:** Dort steht heute keiner. Auf `/vergleich/` führen die Karten zu Duellen mit Knopf, dort ist es am wenigsten dringend. | offen |
-| site | **Cookie-Hinweis am Handy kürzer:** Er ist bei 375 × 660 Pixeln 307 hoch, fast die Hälfte des Bildes, und liegt beim ersten Besuch über dem Knopf im Hero. Text und Wahl müssen bleiben (§C), nur die Form darf kleiner werden. | offen |
 | site | **Wirkt die Empfehlung vorab?** `affiliate_click` in GA4 je Seite, die vier Wochen vor und nach dem 23.12.2026. | geplant, Ende Januar 2027 |
 | site | **Black Friday ist am 26.11.2027.** Anfang November 2027 entscheiden, ob wir Tagespreise erfassen. Nur ankündigen, wenn es feststeht. | geplant, Anfang November 2027 |
 | site | **12 ältere erzeugte Bilder ohne Beschriftung** (§A7, gezählt 23.12.): die Köpfe von elf Artikeln und die Black-Friday-Seite. Unter `/blog/` steht seit dem 22.12. ein Hinweis unter dem Raster. Die zwei mit fremden Marken (`hero/gaming-setup`, `hero/fortnite-controller`) sind seit dem 23.12. nirgends mehr eingebunden, ihre Dateien liegen noch in `assets/img/hero/`. Die Listen stehen als `_ALT_MOTIVE` und `_ALT_OHNE_HINWEIS` in `verify.py`. Nicht darin: `ratgeber/trigger-pubg.jpg` (Startseite, Blog, Trigger-Artikel), sieht erzeugt aus, Herkunft nicht dokumentiert. | braucht Yasins Entscheidung (STATUS, Punkt 8) |
@@ -52,6 +51,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-23 | design | **Cookie-Hinweis am Handy** 25 bis 34 Prozent niedriger, dazu der Trust GXT 735G für die Xbox im GTA-6-Artikel. Protokoll `2026-12-23-design-cookie-hinweis-und-xbox.md`. |
 | 2026-12-23 | site | **Schema der 13 Testseiten** aus einer Hand, mit Vor- und Nachteilen, Preis und ohne fremde Note, Gate §A4. Protokoll `2026-12-23-seo-schema-testseiten.md`. |
 | 2026-12-23 | dev | **`scripts/nachziehen.py`:** alle Skripte nach einer Preisänderung in einem Befehl, mit Gate §A1. Protokoll `2026-12-23-dev-nachziehen.md`. |
 | 2026-12-23 | design | **Empfehlung vorab** in 17 Artikeln, Startseite mit den Produkten zuerst und drei Duellen, vier Karten auf `/zubehoer/`, Gate und Muster P-28. Protokoll `2026-12-23-design-empfehlung-vorab.md`. |

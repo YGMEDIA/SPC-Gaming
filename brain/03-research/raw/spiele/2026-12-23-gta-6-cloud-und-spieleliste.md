@@ -37,8 +37,9 @@ Seiten waren nicht lesbar.
 | [Xbox Remote Play](https://www.xbox.com/de-DE/consoles/remote-play) | Series X und S oder One, die Spiele sind auf der Konsole installiert. Android ab 6.0, iOS ab 15.1, im Browser. 5-GHz-WLAN oder 10 Mbit/s mobil. Unterstützter Bluetooth-Controller, Touch möglich. Einige Spiele und der Online-Mehrspieler können den Game Pass brauchen. Kein Preis genannt. Die Konsole muss an sein oder im „Instant-On-Modus" warten, das steht dort nur für die Xbox One |
 | [Digital Trends](https://www.digitaltrends.com/gaming/how-to-use-remote-play-xbox-series-x/) | aktualisiert am 13.05.2022, gelesen am 23.12.2026. Remote Play an der Series X über die Xbox-App: Der Controller braucht Bluetooth, außer man nimmt so etwas wie den Razer Kishi, der gehe auch |
 
-**Zum Anstecken an der Xbox:** Auf den Abzügen von G8 Galileo und X5 Lite steht „Remote Play" nur im Text des Händlers, in keiner Rezension. Die Käufer schreiben vom Xbox
-Cloud Gaming und vom Xbox Game Pass, also vom Spielen aus der Cloud.
+**Remote Play mit der Xbox:** Nur beim Trust GXT 735G nennt der Händler dazu die Xbox. Bei G8 Galileo und X5 Lite steht im Text des Händlers „Remote Play" ohne Konsole. Beim X5 Lite
+zeigt ein Bild auf S. 2 die App mit den Zeichen von PlayStation und Xbox, eine Erklärung fehlt. In den Rezensionen steht es, soweit die Abzüge sie zeigen, bei keinem der drei.
+Bluetooth hat nur der Trust. Die Käufer schreiben vom Xbox Cloud Gaming und vom Xbox Game Pass, also vom Spielen aus der Cloud.
 
 ## Streaming-Dienste
 
@@ -99,7 +100,10 @@ Feld ist also kein Nein.**
 | Gerät | Stelle | Was dort steht |
 |---|---|---|
 | GameSir G8 Plus | S. 5, Deutschland, 11.04.2026, 4 Sterne, Android-Tablet | PS Remote Play geht am Android nicht direkt. Mit dem Umweg erscheinen bei jedem Tastendruck die Touch-Tasten |
-| Trust GXT 735G | S. 7 | PS Remote Play gehe nur am iPhone |
+| Trust GXT 735G | S. 1 | Händler nennt „Remote Play von PlayStation und Xbox" und Bluetooth 5.0 |
+| | S. 5, Deutschland, 07.09.2025, iPhone 16 | Xbox Cloud Gaming mit dem Game Pass Ultimate |
+| | S. 6, Deutschland, 20.03.2026 | L2 und R2 sind einfache Tasten, für Rennspiele weniger geeignet |
+| | S. 6 und 7, Deutschland, 11.05.2026 | In manchen Android-Spielen geht er nicht, ein Xbox-Controller über Bluetooth dort schon. PS Remote Play gehe nur am iPhone |
 | abxylute S8 | S. 1 | Eigene Betriebsarten, darunter PlayStation. Handys und kleine Tablets bis 8,8 Zoll |
 | | S. 3 und 4 | Händler nennt PS Remote Play und Cloud Gaming |
 | | S. 6, Deutschland, 29.01.2026 | Minecraft unter Android |
@@ -113,8 +117,9 @@ Feld ist also kein Nein.**
 | Razer Kishi V3 | S. 6, Großbritannien, 04.06.2026, Galaxy S25 Ultra | Fortnite, Call of Duty, Where Winds Meet |
 | | S. 6, Deutschland, 4 Sterne | Roblox |
 
-Drei Rezensionen sind auf dem Abzug abgeschnitten („Mehr erfahren"): die zum S8 aus den USA, die zum X5 Lite vom 21.10.2025
-und die zum M15. Ob dort ein Handy genannt wird, ist deshalb offen. Auf den Karten steht „wissen wir nicht".
+Mehrere Rezensionen sind auf dem Abzug abgeschnitten („Mehr erfahren"), auch die zum Trust vom 07.09.2025. Bei dreien ist deshalb
+offen, ob dort ein Handy genannt wird: die zum S8 aus den USA, die zum X5 Lite vom 21.10.2025 und die zum M15. Auf den Karten steht
+„wissen wir nicht".
 
 ## Scuf Nomad: zwei Tests
 

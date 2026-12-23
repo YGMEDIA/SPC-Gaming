@@ -60,8 +60,9 @@ im Schema. Ein unlesbarer Preis und ein fehlender Bestand werden mit Seite und G
   Websites übernehmen. Unsere 42 Produktseiten tragen sie unter `aggregateRating`. Stehen lassen riskiert eine Maßnahme von Google, herausnehmen kostet mögliche
   Sterne in der Suche. Empfehlung: herausnehmen. Auf der Seite selbst bleiben sie, dort steht „bei Amazon" dabei.
 * **Eine Rezension ohne Note und ohne Datum:** Googles Seite zu Rezensions-Snippets führt die Note als Pflichtangabe. Fehlen darf sie laut derselben Seite, wenn Autor
-  und Datum dastehen, und unsere Testseiten nennen kein Datum. Googles Beispiel für Vor- und Nachteile hat beides nicht. Was gilt, zeigt das Testwerkzeug gleich nach
-  dem Deploy.
+  und Datum dastehen, und unsere Testseiten nennen kein Datum. Googles Beispiel für Vor- und Nachteile hat beides nicht. **Nachtrag vom selben Tag, nach dem
+  Deploy:** Googles Testwerkzeug nimmt es an. G8 Plus, G8 Galileo und Turtle Beach Atom haben je fünf gültige Elemente und keinen Fehler, vorher waren es fünf, vier und vier.
+  Beim G8 Plus stehen der Tester und alle elf Punkte in den erkannten Werten.
 * **Ob Google die Vor- und Nachteile zeigt,** entscheidet Google.
 
 ## Gelernt
