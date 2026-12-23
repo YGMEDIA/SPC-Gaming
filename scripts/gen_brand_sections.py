@@ -425,8 +425,8 @@ def plattform_text(s, L):
 
     # Backbone
     return (
-        '<p>Bei Backbone ist die Plattformfrage die häufigste Fehlkaufquelle, weil zwei ähnlich '
-        'aussehende Modelle unterschiedliche Stecker haben.</p>\n'
+        '<p>Bei Backbone kaufst du leicht das falsche Modell: Zwei sehen sich ähnlich, haben aber '
+        'verschiedene Stecker.</p>\n'
         '<ul class="check-list">\n'
         '  <li><strong>iPhone ab 15 und Android:</strong> '
         '<a href="/controller/ios/backbone-one-2-review/">Backbone One 2. Gen</a> und '

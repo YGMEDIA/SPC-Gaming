@@ -40,7 +40,8 @@ Testsieger 2026: GameSir G8 Galileo (ca. 68 €, USB-C, Hall-Effect-Sticks, iPho
 - [USB-C oder Bluetooth](https://smartphone-controller.com/blog/usb-c-vs-bluetooth/): welcher Weg zu welchem Handy passt, mit Messwerten zur Verzögerung
 - [Sind Trigger bei PUBG erlaubt?](https://smartphone-controller.com/blog/trigger-erlaubt-pubg/)
 - [Handy-Controller mit Hülle](https://smartphone-controller.com/blog/huellen-kompatibilitaet/): Modell für Modell, Herstellerangaben und Erfahrungen von Käufern
-- [Controller verbindet sich nicht: 5 Ursachen und 4 weitere Störungsbilder](https://smartphone-controller.com/blog/controller-verbindet-nicht/)
+- [Controller mit dem Handy verbinden](https://smartphone-controller.com/blog/controller-mit-handy-verbinden/): Tasten und Mindestversionen für PS5, PS4, Xbox, Switch Pro und Joy-Con, dazu der Weg zurück an die Konsole
+- [Controller verbindet nicht: 5 Ursachen und 4 Sonderfälle](https://smartphone-controller.com/blog/controller-verbindet-nicht/)
 
 ## Hinweise
 

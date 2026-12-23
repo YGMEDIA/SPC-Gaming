@@ -429,7 +429,7 @@ FAELLE = [
      lambda h: re.sub(r'<div class="article-byline">[^<]*Lesezeit</div>', '', h, count=1),
      'ROT'),
     ('LEGITIM Sekundenangabe ohne Finder-Bezug', 'blog/controller-verbindet-nicht/index.html',
-     lambda h: h.replace('etwa 5 Sekunden', 'etwa 7 Sekunden', 1), 'GRUEN'),
+     lambda h: h.replace('mindestens fünf Sekunden', 'mindestens sieben Sekunden'), 'GRUEN'),
     # Die Formen, an denen die erste Fassung des Gates gescheitert ist: Umformulierung
     # statt Zahlendreher, und eine ZUSAETZLICHE Zusage neben der gepflegten.
     ('Finder-Zusage umformuliert statt verfaelscht', START,

@@ -722,8 +722,20 @@ enthält nur zwei Kommentare als Platzhalter.
 **Vorlage:** `/blog/controller-fuer-call-of-duty-mobile/` (beide Arten), `/blog/guenstige-handy-controller/` (drei Karten).
 **Gesetze:** §A1, §A2, §A6, §C2.
 
+## P-25 · Such-dir-deins-Pattern [bewiesen 23.12.2026]
+**Wann:** Eine Anleitung gilt für viele Geräte, und jeder Mensch hat nur eins davon.
+**Form:** Oben Kacheln mit Bild und Name. Auf der Kachel steht schon die Antwort: geht, geht nicht, ab welcher Version. Der
+Tipp springt zum Abschnitt (`#id`), ohne JavaScript.
+**Der Abschnitt:** Voraussetzungen als kurze Zeile, ein Bild mit markierter Taste, höchstens vier Schritte, dann der Weg
+zurück. Quelle im Text.
+**Auch was nicht geht, bekommt eine Kachel.** Danach wird gesucht, und die ehrliche Antwort ist kurz.
+**Bilder:** eigene Zeichnung ohne Logo, einmal als `<symbol>` in der Seite, für Kachel und Anleitung dieselbe.
+**Prüfung:** Zahlen auf Kachel und Abschnitt gegen die Belegdatei, jedes Sprungziel, jede Vorlage.
+**Vorlage:** `/blog/controller-mit-handy-verbinden/`, `scripts/konsolen.py`.
+**Gesetze:** §A2, §A6, §A7, §B5.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.9 · 2026-12-23*
+*SPC Pattern-Katalog v7.0 · 2026-12-23*

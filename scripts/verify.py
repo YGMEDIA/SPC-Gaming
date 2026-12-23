@@ -4178,8 +4178,8 @@ if os.path.exists('blog/index.html'):
 # Umbau von `_text_und_metas` (JSON-LD-Werte dazu) ergaben drei Messungen drei Ergebnisse.
 # Wie viele Stellen es sind, zaehlt das Gate selbst; eine getippte Zahl daneben ist genau
 # das, was dieses Gate verhindern soll. Der Title traegt KEINE
-# Abschnittszahl (er sagt "Meist in 2 Min. geloest"), die erste Fassung dieses
-# Kommentars hat ihn falsch mitgezaehlt. Fuenf Proben des Pruefers blieben gruen,
+# Abschnittszahl, die erste Fassung dieses Kommentars hat ihn falsch mitgezaehlt.
+# Seit dem 23.12.2026 heissen die weiteren Stoerungsbilder auf der Seite "Sonderfaelle". Fuenf Proben des Pruefers blieben gruen,
 # darunter der Regelfall redaktioneller Arbeit: ein h2 zu h3 heruntergestuft, der Abschnitt
 # also weg, die Zahlen unveraendert.
 # Abgeleitet wird aus der Struktur: Die Ursachen sind als "<h2>1." bis "<h2>N." numeriert,
@@ -4224,7 +4224,7 @@ if os.path.exists(_ART):
         _URS = re.compile(r'(\d+|fünf|vier|sechs|sieben|acht|neun|drei|zwei)\s+'
                           r'(?:häufigsten\s+)?Ursachen')
         _WEI = re.compile(r'(\d+|fünf|vier|sechs|sieben|acht|neun|drei|zwei)\s+'
-                          r'weitere[nr]?\s+Störungsbilder')
+                          r'(?:weitere[nr]?\s+Störungsbilder|Sonderfällen?)')
         _u_treffer = _w_treffer = 0
         for _f in _zu_pruefen:
             # Klartext plus Metas: Die Abschnittszahlen stehen auch in den
@@ -4233,7 +4233,7 @@ if os.path.exists(_ART):
             _fh = _text_und_metas(_roh_f)
             _sicht = _klartext(_roh_f)
             for _mu, _soll, _was, _zz in ((_URS, _n_ursachen, 'Ursachen', 'u'),
-                                          (_WEI, _n_weitere, 'weitere Störungsbilder', 'w')):
+                                          (_WEI, _n_weitere, 'Sonderfälle', 'w')):
                 for _m in _mu.finditer(_fh):
                     # Fuer den Anker zaehlen nur SEITEN: Repoweit gezaehlt deckte eine
                     # Kopie in llms.txt oder einem Generator das Verschwinden von der
@@ -4258,7 +4258,7 @@ if os.path.exists(_ART):
             err(f'§A1: die Zahl der Ursachen steht nirgends mehr sichtbar auf einer '
                 f'Seite — sie ist aus {_ART} ableitbar und gehoert dorthin zurueck')
         if not _w_treffer:
-            err(f'§A1: die Zahl der weiteren Stoerungsbilder steht nirgends mehr '
+            err(f'§A1: die Zahl der Sonderfaelle steht nirgends mehr '
                 f'sichtbar auf einer Seite — sie ist aus {_ART} ableitbar')
         # Namensverweise auf Abschnitte muessen auf vorhandene h2 zeigen. Vorher standen
         # hier vier NUMMERN-Verweise ("Punkt 4 oben", "derselbe Punkt wie in Ursache 5"):
@@ -5768,6 +5768,14 @@ VERBOTEN = [
      'einen Blindtest gab es nicht, auch kein fremder Test ist belegt (brain/03-research/raw/messwerte/2026-12-23-stick-drift-hall-tmr.md)'),
     ('laufen Controller besonders rund', 'controller/android/index.html',
      'mit Samsung DeX oder Game Booster, ohne Quelle. Belegt ist die Automatische Sperre (brain/03-research/raw/messwerte/2026-12-23-samsung-galaxy.md)'),
+    ('merken sich meist nur eine aktive Verbindung', 'blog/controller-verbindet-nicht/index.html',
+     'der DualSense merkt sich vier Geraete (brain/03-research/raw/messwerte/2026-12-23-konsolen-controller-am-handy.md)'),
+    ('gelten Android 10 bis 12 und iOS 14.5 als Mindestvoraussetzung', 'blog/controller-verbindet-nicht/index.html',
+     'je Controller ist eine andere Version belegt (brain/03-research/raw/messwerte/2026-12-23-konsolen-controller-am-handy.md)'),
+    ('ein schwacher Akku meldet sich oft zuerst durch Aussetzer', 'blog/controller-verbindet-nicht/index.html',
+     'dafuer gibt es keine Quelle'),
+    ('Ein aktives VPN kann die Gerätesuche', 'blog/controller-verbindet-nicht/index.html',
+     'dafuer gibt es keine Quelle'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -6536,15 +6544,13 @@ _KEIN_ERZEUGTES = tuple('/assets/img/' + _x for _x in (
     'brand/', 'products/', 'products-real/', 'ratgeber/', 'zeichnung/', 'og-default.', 'autor-'))
 _BREITEN = '480|640|800|1200'               # nur diese Zahlen am Namensende gelten als Breite
 _ALT_OHNE_HINWEIS = {'black-friday/index.html'} | {f'blog/{_a}/index.html' for _a in (
-    'controller-fuer-tablet controller-iphone-15-16-usb-c '
-    'controller-mit-handy-verbinden controller-verbindet-nicht finger-sleeves-sinnvoll '
+    'controller-fuer-tablet controller-iphone-15-16-usb-c finger-sleeves-sinnvoll '
     'gamesir-oder-backbone geschenke-fuer-mobile-gamer guenstige-handy-controller '
     'handy-kuehler-sinnvoll huellen-kompatibilitaet mobile-gaming-setup '
     'was-ist-ein-smartphone-controller was-kostet-ein-handy-controller').split()}
 _ALT_MOTIVE = {f'/assets/img/{_a}' for _a in (
     'black-friday blog/controller-fuer-tablet '
-    'blog/controller-iphone-15-16-usb-c blog/controller-mit-handy-verbinden '
-    'blog/controller-verbindet-nicht blog/finger-sleeves-sinnvoll blog/gamesir-oder-backbone '
+    'blog/controller-iphone-15-16-usb-c blog/finger-sleeves-sinnvoll blog/gamesir-oder-backbone '
     'blog/geschenke-fuer-mobile-gamer blog/guenstige-handy-controller '
     'blog/handy-kuehler-sinnvoll blog/huellen-kompatibilitaet blog/mobile-gaming-setup '
     'blog/was-ist-ein-smartphone-controller blog/was-kostet-ein-handy-controller').split()}
@@ -7568,7 +7574,15 @@ _QUELLEN_JE_SEITE = {
         'schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/', 'support/answer/ANS10003429/', 'support/answer/ANS10003636/',
         'galaxy-buds-konfigurieren-und-koppeln/', 'giga.de/tech/update-fuer-samsung-smartphones',
         'androidcentral.com/phones/samsung-galaxy/color-me-shocked', 'support/hardware/pair-dualsense-controller-bluetooth/'),
-    'blog/controller-verbindet-nicht/index.html': ('schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/',),
+    # Beide Hilfe-Artikel: brain/03-research/raw/messwerte/2026-12-23-konsolen-controller-am-handy.md
+    'blog/controller-verbindet-nicht/index.html': (
+        'schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/', 'support/hardware/pair-dualsense-controller-bluetooth/',
+        'support/hardware/ps4-pair-dualshock-4-wireless-with-sony-xperia-and-android/', 'support/hardware/troubleshoot-dualsense/',
+        'support/hardware/troubleshoot-dualshock-4/', 'support.apple.com/de-de/111099', 'support.apple.com/de-de/102319',
+        'support.apple.com/de-de/111806', 'support.apple.com/de-de/109065', 'support.google.com/android/answer/9769184',
+        'support.google.com/android/answer/7680439', 'asus.com/support/FAQ/1054330', 'esports.pubgmobile.kr/en/policy/terms/',
+        'androidpolice.com/how-to-use-nintendo-switch-pro-controller', 'game-controller-smartphone-android-198195',
+        'macrumors.com/how-to/pair-nintendo-joy-con', 'behebe-bluetooth-verbindungsprobleme-samsung-galaxy-smartphone-tablet/'),
     'blog/hall-effect-erklaert/index.html': (
         'ifixit.com/News/48944', 'ifixit.com/Wiki/Hall-Effect_Joysticks', 'ifixit.com/News/115707/',
         'ifixit.com/WIKI/DualSense_Controller_Stick_Drift', 'pcgames.de/Sony-Firma-15716/'),
@@ -7577,8 +7591,22 @@ _QUELLEN_JE_SEITE = {
         'gameswelt.de/gaming-controller/special/tmr-und-hall-effekt'),
     'blog/usb-c-vs-bluetooth/index.html': ('geforce-now/system-reqs.md', '8bitdo.com/apple/'),
     'blog/controller-mit-handy-verbinden/index.html': (
-        'support/hardware/pair-dualsense-controller-bluetooth/', 'support.apple.com/en-us/111100', 'support.apple.com/en-us/111101',
-        'gamepadla.com/sony-dualsense.html', 'blog.playstation.com/2025/07/23/new-ps5-system-update-beta-previews-dualsense'),
+        'support/hardware/pair-dualsense-controller-bluetooth/', 'support/hardware/ps4-pair-dualshock-4-wireless-with-sony-xperia-and-android/',
+        'support/hardware/troubleshoot-dualsense/', 'support/hardware/troubleshoot-dualshock-4/', 'blog.de.playstation.com/2019/11/01/',
+        'blog.playstation.com/2025/07/23/new-ps5-system-update-beta-previews-dualsense', 'support.apple.com/de-de/111099',
+        'support.apple.com/de-de/111100', 'support.apple.com/de-de/111101', 'support.google.com/android/answer/17149243',
+        'support/answer/ANS10003429/', 'galaxy-buds-konfigurieren-und-koppeln/', 'news.xbox.com/en-us/2021/09/08/', 'howtogeek.com/707503/',
+        'ifixit.com/Device/Xbox_One_Wireless_Controller_Model_1708', 'wikipedia.org/wiki/Xbox_Wireless_Controller', 'bgr.com/2252463/',
+        'bgr.com/2147924/', 'giga.de/apps/android/tipps/android-xbox-one-xbox-360-controller-verbinden-so-gehts/',
+        'switch-pro-controller-und-joy-cons-am-pc-smartphone-nutzen-so-gehts/', 'ps3-controller-unter-android-verwenden-anleitung/',
+        'androidpolice.com/how-to-use-nintendo-switch-pro-controller', 'macrumors.com/how-to/pair-nintendo-joy-con',
+        'game-controller-smartphone-android-198195', 'Nintendo-Switch-Pro-Controller-synchronisieren-1497998',
+        'Synchronisieren-von-Joy-Con-Controllern-1497997', 'Switch-2-synchronisiert-werden-2908898', 'zum-Joy-Con-2-2892693',
+        'gamepadla.com/sony-dualsense.html', 'support.google.com/android/answer/9769184', 'support.apple.com/de-de/102319',
+        'asus.com/support/FAQ/1054330', 'gizmodo.com/nintendo-switch-tips-1851401203/', 'androidauthority.com/android-17-controller-remapping',
+        'nintendo-switch-pro-controller-mit-android-handy-verbinden-82078',
+        'ps5-controller-dualsense-mit-android-ios-handy-tablet-verbinden,3417515',
+        'behebe-bluetooth-verbindungsprobleme-samsung-galaxy-smartphone-tablet/'),
     'blog/controller-fuer-call-of-duty-mobile/index.html': (
         '86-what-kind-of-controllers-are-supported', '85-how-do-i-use-a-controller', '87-how-do-i-pair-my-controller',
         '88-how-does-matchmaking-work', 'callofduty.com/mobile/esports/rules', 'warzone-mobile-service-changes',
@@ -7713,6 +7741,61 @@ try:
         err(f'§A5: {_befund}')
 except Exception as _e:                                       # pragma: no cover
     err(f'§A5: scripts/galaxy.py brach ab. UNGEPRUEFT: die Masse der Galaxy-Handys ({type(_e).__name__}: {_e})')
+
+# ---------- §A6 · Konsolen-Controller am Handy (23.12.2026) ----------
+# „Als Faustregel gelten Android 10 bis 12 und iOS 14.5": Belegt ist je Controller eine andere Zahl. Regeln, Falltabelle und was das
+# Modul nicht sieht: scripts/konsolen.py. Belege: brain/03-research/raw/messwerte/2026-12-23-konsolen-controller-am-handy.md
+try:
+    import konsolen as _konsolen
+    for _befund in _konsolen.befunde():
+        err(f'§A6: {_befund}')
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A6: scripts/konsolen.py brach ab. UNGEPRUEFT: ab welcher Version ein Controller laeuft ({type(_e).__name__}: {_e})')
+
+# ---------- §B5 · Sprungziele (23.12.2026) ----------
+# Zwei Hilfe-Artikel fuehren ueber Kacheln zum richtigen Abschnitt. Fehlt dort die id, tut der Klick nichts, und niemand merkt es. Geprueft
+# wird jeder Link mit # auf unsere eigenen Seiten. Kaufknoepfe tragen nur "#" und zaehlen nicht. WAS ES NICHT SIEHT: ob der Abschnitt passt.
+from urllib.parse import unquote as _unquote, urlsplit as _urlsplit
+_marken = {}
+def _lies_marken(_ziel):
+    if _ziel not in _marken:
+        try:
+            with open(_ziel, encoding='utf-8', errors='replace') as _offen:
+                _marken[_ziel] = re.findall(r'(?<![\w-])id\s*=\s*["\']([^"\']+)["\']', re.sub(
+                    r'<!--.*?-->|<(script|style|template)\b.*?</\1>', ' ', _offen.read(), flags=re.S))
+        except OSError:
+            _marken[_ziel] = None
+    return _marken[_ziel]
+for _f in pages:
+    with open(_f, encoding='utf-8', errors='replace') as _offen:
+        _roh = re.sub(r'<!--.*?-->|<(script|style)\b.*?</\1>', ' ', _offen.read(), flags=re.S)
+    for _link in sorted(set(re.findall(r'<a\b[^>]*\bhref\s*=\s*["\']([^"\']*#[^"\']+)["\']', _roh))):
+        try:
+            _u = _urlsplit(html.unescape(_link))
+        except ValueError:
+            continue
+        if _u.scheme not in ('', 'http', 'https') or _u.netloc not in ('', 'smartphone-controller.com', 'www.smartphone-controller.com'):
+            continue
+        _ziel = os.path.normpath(_u.path.lstrip('/') if _u.path.startswith('/') else os.path.join(os.path.dirname(_f), _u.path)) if _u.path else _f
+        if _u.path and not _ziel.endswith('.html'):
+            _ziel = os.path.normpath(os.path.join(_ziel, 'index.html'))
+        _da = _lies_marken(_ziel)
+        if _da is None or _da.count(_unquote(_u.fragment)) != 1:
+            err(f'§B5: {_f}: Der Link {_link} springt ins Leere, '
+                + (f'{_ziel} gibt es nicht' if _da is None else f'die id steht {_da.count(_unquote(_u.fragment))}-mal in {_ziel}'))
+
+# ---------- §A6 · „Am haeufigsten" ist eine Zahl (23.12.2026) ----------
+# „Die haeufigste Ursache", „in den allermeisten Faellen kein Defekt": Das stand auf sechs Seiten, gezaehlt hatte es niemand. Erlaubt ist es nur
+# mit „laut" im selben Satz. Dasselbe gilt fuer „die Mehrheit", „praktisch jeder" und „in 9 von 10 Faellen". WAS ES NICHT SIEHT: „meist", „oft",
+# „haeufig" und jede andere Umschreibung.
+_HAEUFIGST = re.compile(r'\b(?:am\s+)?häufigste[nmrs]?\b|\ballermeisten\b|\b(?:fast|praktisch|so\s+gut\s+wie)\s+(?:immer|jede[nmrs]?)\b|\bmehrheit\b'
+                        r'|\bhauptursachen?\b|\bin\s+(?:den\s+meisten|\w+\s+von\s+(?:zehn|hundert|\d+))\s+Fällen\b|\b\d+\s*(?:%|Prozent)\s+(?:der|aller)\s+(?:Fehler|Fälle|Probleme|Defekte|Ausfälle)\b|\b(?:Ursache|Fehler|Grund)\s+(?:Nummer|Nr\.?)\s*(?:1|eins)\b', re.I)
+for _f in pages + ['llms.txt']:
+    with open(_f, encoding='utf-8', errors='replace') as _offen:
+        for _satz in re.split(r'(?<=[.!?])(?<!Nr\.)\s+|¶|\n', _text_und_metas(_offen.read())):
+            # „Der Lüfter ist laut, das ist der häufigste Mangel" nennt keine Quelle, „laut iFixit" schon
+            if _HAEUFIGST.search(_satz) and not re.search(r'\b[Ll]aut\s+(?:[„»"]?\w*[A-ZÄÖÜ]|[„»"]?(?:heise|t3n)\b|\w+\.[a-z]{2,}\b|(?:de[rmn]|diese[rmn]|eine[rmn]?|eigene[rmn]|mehrere[rn]|offizielle[rmn]|seine[rmn]?|ihre[rmn]?|unsere[rmn]?|zwei|drei|vier)\b)', _satz):
+                err(f'§A6: {_f} behauptet eine Haeufigkeit ohne Quelle: „{" ".join(_satz.split())[:110]}"')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

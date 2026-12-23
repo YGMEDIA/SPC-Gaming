@@ -1615,6 +1615,11 @@ ul, ol { list-style: none; }
 /* Hub-Seiten: dynamische Produktzahl */
 .hub-toolbar { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 16px; }
 .hub-count { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+/* Ratgebertext und Fragen unter den Produktkarten. Auf zwei Übersichten stehen sie direkt in <main> statt in einem .container
+   und brauchen ihren eigenen Rand (Android und Universal, seit 23.12.2026) */
+.hub-seo, .hub-faq { max-width: 820px; margin: 48px auto 0; }
+main > .hub-seo, main > .hub-faq { width: calc(100% - 40px); }
+main > .hub-faq { margin-bottom: 64px; }
 
 /* ============================================================
    Startseite: Emotions-Abschnitt, Feature-Grid, Trust-Zahlen
