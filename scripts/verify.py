@@ -5756,6 +5756,16 @@ VERBOTEN = [
      'GameStar und GamingTrend bemerkten beim Scuf Nomad keine nennenswerte Verzoegerung (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
     ('Bluetooth statt Kabel: spürbare Latenz', 'scripts/gen_content.py',
      'GameStar und GamingTrend bemerkten beim Scuf Nomad keine nennenswerte Verzoegerung (brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md)'),
+    ('in rund einer Millisekunde', 'blog/usb-c-vs-bluetooth/index.html',
+     'das war der Takt der Abfrage, nicht die Verzoegerung (brain/03-research/raw/messwerte/2026-12-23-latenz-kabel-bluetooth.md)'),
+    ('merkt sich immer nur eine Bluetooth-Verbindung', 'blog/controller-mit-handy-verbinden/index.html',
+     'Sony nennt vier Plaetze (brain/03-research/raw/messwerte/2026-12-23-latenz-kabel-bluetooth.md)'),
+    ('Ein Kabel reduziert die Eingabeverzögerung', 'blog/controller-mit-handy-verbinden/index.html',
+     'beim DualSense hat Gamepadla am Kabel 11 und per Bluetooth 6 ms gemessen (brain/03-research/raw/messwerte/2026-12-23-latenz-kabel-bluetooth.md)'),
+    ('Makroaufnahme zweier zerlegter Analogstick-Module', 'blog/hall-effect-vs-tmr/index.html',
+     'das Bild war erzeugt und zeigte einen Stick, den es so nicht gibt'),
+    ('Im Blindtest merken die meisten Spieler', 'blog/hall-effect-vs-tmr/index.html',
+     'einen Blindtest gab es nicht, auch kein fremder Test ist belegt (brain/03-research/raw/messwerte/2026-12-23-stick-drift-hall-tmr.md)'),
 ]
 # REPOWEIT statt pro Datei. Die Bindung an EINE Datei hat am 30.09. vier Befunde
 # überleben lassen: Dieselbe widerlegte Aussage über den Ultimate 2C stand unverändert
@@ -6527,13 +6537,13 @@ _ALT_OHNE_HINWEIS = {'black-friday/index.html'} | {f'blog/{_a}/index.html' for _
     'controller-fuer-tablet controller-iphone-15-16-usb-c '
     'controller-mit-handy-verbinden controller-verbindet-nicht finger-sleeves-sinnvoll '
     'gamesir-oder-backbone geschenke-fuer-mobile-gamer guenstige-handy-controller '
-    'hall-effect-vs-tmr handy-kuehler-sinnvoll huellen-kompatibilitaet mobile-gaming-setup '
+    'handy-kuehler-sinnvoll huellen-kompatibilitaet mobile-gaming-setup '
     'was-ist-ein-smartphone-controller was-kostet-ein-handy-controller').split()}
 _ALT_MOTIVE = {f'/assets/img/{_a}' for _a in (
     'black-friday blog/controller-fuer-tablet '
     'blog/controller-iphone-15-16-usb-c blog/controller-mit-handy-verbinden '
     'blog/controller-verbindet-nicht blog/finger-sleeves-sinnvoll blog/gamesir-oder-backbone '
-    'blog/geschenke-fuer-mobile-gamer blog/guenstige-handy-controller blog/hall-effect-vs-tmr '
+    'blog/geschenke-fuer-mobile-gamer blog/guenstige-handy-controller '
     'blog/handy-kuehler-sinnvoll blog/huellen-kompatibilitaet blog/mobile-gaming-setup '
     'blog/was-ist-ein-smartphone-controller blog/was-kostet-ein-handy-controller').split()}
 _BILD_TAG = re.compile(r'<(?:img|source)\b(?:"[^"]*"|' + r"'[^']*'" + r'|[^>"' + r"'])*>", re.I)
@@ -6768,12 +6778,12 @@ if os.path.exists(_ratgeber):
     _rt = _klartext(open(_ratgeber, encoding='utf-8').read())
     _treffer = re.findall(r'Tablet-Freigabe verbinde[nt] bei uns (?:genau )?(\w+) Modelle?', _rt)
     if not _treffer:
-        err(f"§A1: {_ratgeber} nennt die Zahl der Modelle mit driftfreien Sticks und "
+        err(f"§A1: {_ratgeber} nennt die Zahl der Modelle mit Hall- oder TMR-Sticks und "
             f"Tablet-Freigabe nicht mehr in der bekannten Form — das Gate dazu liefe "
             f"sonst leer. Satz wiederherstellen oder das Gate anpassen")
     for _w in _treffer:
         if _zahlwort.get(_w) != _soll_n:
-            err(f"§A1: {_ratgeber} schreibt \"{_w} Modelle\" mit driftfreien Sticks und "
+            err(f"§A1: {_ratgeber} schreibt \"{_w} Modelle\" mit Hall- oder TMR-Sticks und "
                 f"Tablet-Freigabe, products.json ergibt {_soll_n}")
 
 # "In unserer Tablet-Uebersicht ist der abxylute S8 bei Amazon am besten bewertet"
@@ -7544,11 +7554,22 @@ except Exception as _e:                                       # pragma: no cover
     err(f'§A1/§A6: scripts/artikelkarten.py brach ab, die Kaufkarten in den Artikeln sind UNGEPRUEFT: '
         f'{type(_e).__name__}: {_e}')
 
-# Drei Artikel und die Seite zum Scuf Nomad leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, zwei Magazine.
+# Sieben Artikel und die Seite zum Scuf Nomad leben von fremden Angaben: Activision, Sony, Microsoft, NVIDIA, Apple, iFixit, Magazine.
 # Faellt ein Link weg, haengen die Aussagen dort und auf den Uebersichten in der Luft. Steht dieselbe Quelle zweimal auf der
 # Seite, im Text und unten bei den Quellen, faellt ein fehlender Link erst auf, wenn beide weg sind. Belege: brain/03-research/raw/spielregeln/2026-12-22-cod-mobile-controller.md
-# und brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md.
+# und brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md, zu Sticks und Koppeln in
+# brain/03-research/raw/messwerte/. Die Messseiten von Gamepadla prueft scripts/verzoegerung.py.
 _QUELLEN_JE_SEITE = {
+    'blog/hall-effect-erklaert/index.html': (
+        'ifixit.com/News/48944', 'ifixit.com/Wiki/Hall-Effect_Joysticks', 'ifixit.com/News/115707/',
+        'ifixit.com/WIKI/DualSense_Controller_Stick_Drift', 'pcgames.de/Sony-Firma-15716/'),
+    'blog/hall-effect-vs-tmr/index.html': (
+        'ifixit.com/News/115707/', 'ifixit.com/Wiki/Hall-Effect_Joysticks', 'ifixit.com/News/48944',
+        'gameswelt.de/gaming-controller/special/tmr-und-hall-effekt'),
+    'blog/usb-c-vs-bluetooth/index.html': ('geforce-now/system-reqs.md', '8bitdo.com/apple/'),
+    'blog/controller-mit-handy-verbinden/index.html': (
+        'support/hardware/pair-dualsense-controller-bluetooth/', 'support.apple.com/en-us/111100', 'support.apple.com/en-us/111101',
+        'gamepadla.com/sony-dualsense.html', 'blog.playstation.com/2025/07/23/new-ps5-system-update-beta-previews-dualsense'),
     'blog/controller-fuer-call-of-duty-mobile/index.html': (
         '86-what-kind-of-controllers-are-supported', '85-how-do-i-use-a-controller', '87-how-do-i-pair-my-controller',
         '88-how-does-matchmaking-work', 'callofduty.com/mobile/esports/rules', 'warzone-mobile-service-changes',
@@ -7660,6 +7681,19 @@ for _f in pages:
         if _im_schema != [_iso]:
             err(f'§A5: {_f} nennt unter der Ueberschrift den {_tag.group(0)}, im Schema steht dateModified {_im_schema}. '
                 f'Beide auf den Tag der letzten Aenderung setzen')
+
+# ---------- §A6 · Verzögerung, Stick-Drift, Hall-Liste (23.12.2026) ----------
+# „Rund eine Millisekunde am Kabel, 8 bis 15 per Bluetooth" stand ohne Quelle auf der Site, verwechselt mit der Abfragerate.
+# „Driftfrei" und „verhindert Drift dauerhaft" stand auf 50 Seiten, belegt ist nur, dass der Magnet vorbeugt.
+# Regeln, Falltabellen und was sie nicht sehen: scripts/verzoegerung.py, scripts/stickdrift.py, scripts/sync_hall_liste.py.
+# Belege: brain/03-research/raw/messwerte/
+for _modul, _was in (('verzoegerung', 'die Angaben zur Verzoegerung'), ('stickdrift', 'die Saetze ueber Stick-Drift'),
+                     ('sync_hall_liste', 'die Liste der Hall-Controller')):
+    try:
+        for _befund in __import__(_modul).befunde():
+            err(f'§A6: {_befund}')
+    except Exception as _e:                                   # pragma: no cover
+        err(f'§A6: scripts/{_modul}.py brach ab. UNGEPRUEFT: {_was} ({type(_e).__name__}: {_e})')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

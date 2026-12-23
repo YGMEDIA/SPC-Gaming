@@ -35,8 +35,8 @@ Testsieger 2026: GameSir G8 Galileo (ca. 68 €, USB-C, Hall-Effect-Sticks, iPho
 - [Controller für Tablet & iPad](https://smartphone-controller.com/blog/controller-fuer-tablet/): die zwei Wege zum Tablet-Gaming
 - [Sind günstige Handy-Controller gut?](https://smartphone-controller.com/blog/guenstige-handy-controller/): ehrliche Budget-Beratung ab 28 €
 - [Hall-Effect oder TMR?](https://smartphone-controller.com/blog/hall-effect-vs-tmr/): beide Anti-Drift-Techniken im Vergleich
-- [Hall-Effect-Sticks erklärt](https://smartphone-controller.com/blog/hall-effect-erklaert/)
-- [USB-C vs. Bluetooth](https://smartphone-controller.com/blog/usb-c-vs-bluetooth/): Latenz-Vergleich
+- [Hall-Effect-Sticks erklärt](https://smartphone-controller.com/blog/hall-effect-erklaert/): warum Sticks driften, alle Handy-Controller mit Hall oder TMR nach Handy sortiert
+- [USB-C oder Bluetooth](https://smartphone-controller.com/blog/usb-c-vs-bluetooth/): welcher Weg zu welchem Handy passt, mit Messwerten zur Verzögerung
 - [Sind Trigger bei PUBG erlaubt?](https://smartphone-controller.com/blog/trigger-erlaubt-pubg/)
 - [Handy-Controller mit Hülle](https://smartphone-controller.com/blog/huellen-kompatibilitaet/): Modell für Modell, Herstellerangaben und Erfahrungen von Käufern
 - [Controller verbindet sich nicht: 5 Ursachen und 4 weitere Störungsbilder](https://smartphone-controller.com/blog/controller-verbindet-nicht/)

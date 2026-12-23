@@ -575,8 +575,8 @@ def pins4(w):
 
         ("de4-usbc", "pins/usb-c-stecker.jpg", "Anschluss",
          "USB-C oder Bluetooth?",
-         "USB-C hat weniger Verzögerung und lädt das Handy mit. Bluetooth ist "
-         "flexibler. Wann welcher der bessere ist.",
+         "USB-C ist meist etwas schneller und lädt oft das Handy mit. Bluetooth "
+         "passt auch an ältere iPhones. Wann welcher der bessere ist.",
          "Vergleich lesen", 80, ""),
 
         ("de4-mini", "pins/mini-gamepad-hand.jpg", "Unterwegs",

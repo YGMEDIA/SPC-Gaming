@@ -4,15 +4,15 @@
 
 **Letzte Aktualisierung:** 2026-12-21 (content-loop: fünf unbelegte Gewichte entfernt, Gewichts-Gate neu; amazon.de für Claude in Chrome gesperrt, deshalb wieder Screenshots). Davor: 2026-10-06 (**preis-loop: Vollabgleich über alle 42 Produkte gelaufen**, selbst bei Amazon gelesen. Datenstand Oktober 2026. Vierzehn prüfbare Gates plus das neue Black-Friday-Schwellen-Gate, alle exit 0. Neu im Werkzeugkasten: `scripts/preiswelle.py`, `scripts/datenstand.py`, `sync_schemas()` und `sync_maschinenwerte()` in `sync_product_values.py`)
 
-> **AKTIVE LEITPLANKE (differenziert seit Lauf 4, 15.08.):** Meta-Freeze NUR noch für die 10 Impressions-Träger aus raw/gsc/2026-08-15.md (Startseite, hall-effect-erklaert, Hubs ios/android/mini, gamesir-oder-backbone, g8-galileo-review, marken/8bitdo+gamesir, universal-Hub). Alle übrigen Seiten: Optimierung frei (nichts zu verlieren bei Position 56).
+> **AKTIVE LEITPLANKE (differenziert seit Lauf 4, 15.08.):** Meta-Freeze NUR noch für die 10 Impressions-Träger aus raw/gsc/2026-08-15.md (Startseite, hall-effect-erklaert, Hubs ios/android/mini, gamesir-oder-backbone, g8-galileo-review, marken/8bitdo+gamesir, universal-Hub). Alle übrigen Seiten: Optimierung frei (nichts zu verlieren bei Position 56). **Ausnahme 23.12.2026:** Beim Hall-Artikel ist die Beschreibung geändert, weil sie „verhindern Stick-Drift dauerhaft" versprach. Falsches geht vor Sperre (§A6), der Titel blieb.
 
 
 ## Warteschlangen
 | Loop | Item | Stand |
 |---|---|---|
 | site | **Black Friday ist am 26.11.2027.** Anfang November 2027 entscheiden, ob wir Tagespreise erfassen. Nur ankündigen, wenn es feststeht. | geplant, Anfang November 2027 |
-| site | **15 ältere erzeugte Bilder ohne Beschriftung** (§A7, gezählt 23.12.): die Köpfe von 14 Artikeln und die Black-Friday-Seite. Unter `/blog/` steht seit dem 22.12. ein Hinweis unter dem Raster. Die zwei mit fremden Marken (`hero/gaming-setup`, `hero/fortnite-controller`) sind seit dem 23.12. nirgends mehr eingebunden, ihre Dateien liegen noch in `assets/img/hero/`. Die Listen stehen als `_ALT_MOTIVE` und `_ALT_OHNE_HINWEIS` in `verify.py`. Nicht darin: `ratgeber/trigger-pubg.jpg` (Startseite, Blog, Trigger-Artikel), sieht erzeugt aus, Herkunft nicht dokumentiert. | braucht Yasins Entscheidung (STATUS, Punkt 8) |
-| site | **Zwei Bilder in `assets/img/ratgeber/` sind Werbebilder von GameSir** (`hall-effect.jpg`, `usb-c-vs-bluetooth.jpg`, gesehen 22.12.), sie stehen unter `/blog/` und in zwei Artikeln. §C3 schließt Pressebilder aus. Durch eigene oder beschriftete Symbolbilder ersetzen. | offen |
+| site | **14 ältere erzeugte Bilder ohne Beschriftung** (§A7, gezählt 23.12.): die Köpfe von 13 Artikeln und die Black-Friday-Seite. Unter `/blog/` steht seit dem 22.12. ein Hinweis unter dem Raster. Die zwei mit fremden Marken (`hero/gaming-setup`, `hero/fortnite-controller`) sind seit dem 23.12. nirgends mehr eingebunden, ihre Dateien liegen noch in `assets/img/hero/`. Die Listen stehen als `_ALT_MOTIVE` und `_ALT_OHNE_HINWEIS` in `verify.py`. Nicht darin: `ratgeber/trigger-pubg.jpg` (Startseite, Blog, Trigger-Artikel), sieht erzeugt aus, Herkunft nicht dokumentiert. | braucht Yasins Entscheidung (STATUS, Punkt 8) |
+| content-loop | **`/blog/controller-mit-handy-verbinden/` neu schreiben:** Der Teil zum DualSense folgt seit dem 23.12. Sonys Anleitung, der Teil zu den Xbox-Controllern hat noch keine Quelle. Apples Seite 111101 beschreibt nur Bluetooth. | offen |
 | content-loop | **Spielregeln einmal im Jahr nachsehen:** Die Aussagen zu PUBG Mobile und CoD Mobile stehen auf dem Stand vom 22.12.2026. Links und Fundstellen in `03-research/raw/spielregeln/`. | geplant, Dezember 2027 |
 | content-loop | **Streaming-Dienste nachsehen:** Preise und Stunden bei Xbox Cloud Gaming und GeForce NOW auf `/blog/cloud-gaming-smartphone/`. Sie haben sich 2026 mehrmals geändert. Links in `03-research/raw/spiele/`. | geplant, Februar 2027 |
 | content-loop | **GTA 6 aus der Cloud am Handy:** Nennen Xbox oder Sony das Handy, stimmt `/blog/gta-6-auf-dem-handy/` an mehreren Stellen nicht mehr. Welche, steht am Ende der Belegdatei in `03-research/raw/spiele/`. | einmal im Monat nachsehen |
@@ -48,6 +48,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-23 | content-loop | **Verzögerung und Stick-Drift belegt:** drei Artikel neu, 149 zu starke Sätze auf 50 Seiten berichtigt, drei Gates. Damit auch erledigt: die zwei Werbebilder von GameSir (`ratgeber/hall-effect.jpg`, `ratgeber/usb-c-vs-bluetooth.jpg`) sind nirgends mehr eingebunden. Protokoll `2026-12-23-content-verzoegerung-stick-drift.md`. |
 | 2026-12-23 | content-loop | **GTA 6 auf dem Handy (neu), Cloud Gaming und Spieleliste neu geschrieben,** Startseite mit Magazin-Block. Damit auch erledigt: `blog/welche-spiele-controller` nachprüfen. Protokoll `2026-12-23-content-gta-6-cloud-spieleliste.md`. |
 | 2026-12-22 | content-loop | **Kaufkarten in 17 weiteren Artikeln.** Offen: Cloud-Gaming und Spieleliste, erst Faktencheck. Protokoll `2026-12-22-content-kaufkarten-in-artikeln.md`. |
 | 2026-12-22 | content-loop | **Kaufberatung Call of Duty: Mobile**, `/blog/controller-fuer-call-of-duty-mobile/`, der erste Artikel mit Kaufkarten. Protokoll `2026-12-22-content-cod-mobile.md`. |

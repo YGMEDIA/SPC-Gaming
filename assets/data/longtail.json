@@ -57,7 +57,7 @@
     "claim": "Der Teleskop-Klassiker von GameSir in drei Varianten (Bluetooth, USB-C, Lightning). Vorgänger des aktuellen X2s.",
     "verdict": "Der GameSir X2 war einer der Controller, die die Teleskop-Bauform populär gemacht haben: Handy einspannen, loszocken. Technisch ist er von seinen Nachfolgern aber klar überholt, die Membran-Tasten und Standard-Sticks kommen nicht an die aktuelle X2s- und G8-Generation heran.",
     "desc": [
-      "Den X2 gab es in drei Varianten: als Bluetooth-Version mit eigenem Akku, als USB-C-Version für Android und später als Lightning-Version fürs iPhone. Das Handy wird zwischen die Griffhälften gespannt, die USB-C-Variante spielt praktisch latenzfrei. Die Verarbeitung war für die damalige Preisklasse ordentlich, aber die Sticks nutzen klassische Potentiometer, die mit der Zeit driften können, und die Tasten sind Membran statt Mikroschalter.",
+      "Den X2 gab es in drei Varianten: als Bluetooth-Version mit eigenem Akku, als USB-C-Version für Android und später als Lightning-Version fürs iPhone. Das Handy wird zwischen die Griffhälften gespannt, die USB-C-Variante steckst du direkt an. Die Verarbeitung war für die damalige Preisklasse ordentlich, aber die Sticks nutzen klassische Potentiometer, die mit der Zeit driften können, und die Tasten sind Membran statt Mikroschalter.",
       "Heute ist der X2 vor allem als Suchbegriff relevant, nicht mehr als Kauf: GameSir hat die Linie mit dem X2s direkt fortgeführt, jetzt mit Hall-Effect-Sticks. Unser ausführlicher Test des GameSir X2s zeigt, was sich getan hat. Wer mehr Budget hat, springt gleich zum G8 Galileo mit Hall-Effect-Sticks."
     ],
     "specs": [
@@ -230,7 +230,7 @@
     "alternatives": ["razer-kishi-v3", "razer-kishi-v3-pro", "gamesir-g8-galileo"],
     "faqs": [
       ["Passt der Razer Kishi V1 ans iPhone 15 oder 16?", "Nein. Die iPhone-Variante des V1 nutzt Lightning, iPhone 15 und neuer haben aber USB-C. Für aktuelle iPhones ist der Kishi V3 die passende Option."],
-      ["Was ist der Unterschied zwischen Kishi V1 und Kishi V3?", "Der V3 hat ein starres, deutlich stabileres Chassis statt der faltbaren Konstruktion, langlebige TMR-Sticks statt Potentiometern und die Nexus-App mit Mapping-Funktionen. Unser Kishi-V3-Test hat die Details."]
+      ["Was ist der Unterschied zwischen Kishi V1 und Kishi V3?", "Der V3 hat ein starres, deutlich stabileres Chassis statt der faltbaren Konstruktion, TMR-Sticks (hier misst ein Magnet) statt Potentiometern und die Nexus-App mit Mapping-Funktionen. Unser Kishi-V3-Test hat die Details."]
     ]
   },
   {

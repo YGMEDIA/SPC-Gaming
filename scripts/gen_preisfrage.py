@@ -155,7 +155,7 @@ def baue(lesezeit=4):
     merkmale = []
     if hall:
         merkmale.append(
-            f'<li><strong>Driftfreie Hall-Effect-Sticks</strong> gibt es im Sortiment ab '
+            f'<li><strong>Hall-Effect-Sticks</strong> gibt es im Sortiment ab '
             f'{hall[0]} € ({hall[2]} Modelle, bis {hall[1]} €). Die Stick-Technik ist also '
             f'nicht das, wofür man mehr bezahlt.</li>')
     if kabellos:
@@ -190,7 +190,7 @@ def baue(lesezeit=4):
          f'{de(best_anz)} Bewertungen. Das teuerste Modell kostet {preis(teuerster)} € und '
          f'kommt auf {de(teuer_stern)} Sterne aus {de(teuer_anz)} Bewertungen.'),
         ('Warum sind manche Controller dreimal so teuer?',
-         'Nicht wegen der Sticks: Driftfreie Hall-Effect-Technik gibt es schon im Einstieg. '
+         'Nicht wegen der Sticks: Hall-Effect gibt es schon im Einstieg. '
          'Oben dazu kommen vor allem eine Klinkenbuchse und Verarbeitung. Ob das den Aufpreis '
          'wert ist, hängt davon ab, ob du es brauchst.'),
         ('Was kostet das Zubehör?',
@@ -265,7 +265,7 @@ def baue(lesezeit=4):
   <meta name="twitter:title" content="{esc(voll_titel)}">
   <meta name="twitter:description" content="{esc(beschreibung)}">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
-  <link rel="stylesheet" href="/assets/css/style.css?v=6850de86">
+  <link rel="stylesheet" href="/assets/css/style.css?v=e6b9d606">
   <style>
 .pr-tabelle{{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}}
 .pr-tabelle th,.pr-tabelle td{{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
@@ -382,7 +382,7 @@ def baue(lesezeit=4):
     </div>
     <div class="foot-promo">
       <span class="foot-promo-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2-7 4 14 2-7h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <div><div class="foot-promo-t">Echte Testkriterien</div><div class="foot-promo-s">Latenz, Hall-Effect, Ergonomie</div></div>
+      <div><div class="foot-promo-t">Klare Kriterien</div><div class="foot-promo-s">Sticks, Anschluss, Passform</div></div>
     </div>
     <div class="foot-promo">
       <span class="foot-promo-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 8l7-5 7 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -491,7 +491,7 @@ def baue(lesezeit=4):
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=a33f0881"></script>
+<script src="/assets/js/main.js?v=861b6397"></script>
 </body>
 </html>
 '''

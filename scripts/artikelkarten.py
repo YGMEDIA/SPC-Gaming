@@ -63,7 +63,7 @@ PASST = {
     '8bitdo-ultimate-2c': 'Läuft am Kabel mit Android und Windows, nicht am iPhone. Eine Halterung fürs Handy hat er '
                           'nicht.',
     '8bitdo-ultimate-mobile': 'Nur für Android-Handys von 100 bis 170 mm Länge, nicht fürs iPhone. Koppelt per '
-                              'Bluetooth.',
+                              'Bluetooth. Eine Rezension klagt über verzögerte Tasten und driftende Sticks.',
     'marsgaming-mgp-bt2': 'Koppelt per Bluetooth mit iPhone und Android. Hall-Sticks nennt das Angebot nicht, und in '
                           'einer Rezension aus Deutschland gingen drei Tasten nicht.',
     'trust-gxt-rgb': 'Koppelt per Bluetooth mit iPhone und Android. L2 und R2 sind laut einer Rezension einfache '
@@ -93,7 +93,7 @@ KARTEN = {
              'Unsere erste Wahl für Call of Duty: Mobile.'),
             ('backbone-one-ps', 'gut', 'Auf der offiziellen Liste', ''),
             ('gamesir-g8-galileo', 'offen', 'Händler nennt CoD Mobile',
-             'Wenn dir driftfreie Hall-Sticks und belegbare Rücktasten wichtiger sind als die Liste.'),
+             'Wenn dir Hall-Sticks und belegbare Rücktasten wichtiger sind als die Liste.'),
             ('abxylute-s8', 'offen', 'Händler nennt CoD Mobile', ''),
         ],
         'stimmen': [
@@ -194,7 +194,7 @@ KARTEN = {
     'blog/was-ist-ein-smartphone-controller/index.html': {
         'kaufen': [
             ('gamesir-x5-lite', 'wahl', 'Zum kleinen Preis',
-             'Anstecken und losspielen, mit driftfreien Hall-Sticks.'),
+             'Anstecken und losspielen, mit Hall-Sticks.'),
             ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl',
              'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
             ('abxylute-s8', 'wahl', 'Kabellos',
@@ -359,12 +359,12 @@ OHNE_KARTEN = {
 # Artikel, muss auch die Zeile hier weg.
 UEBER_ALLE = {
     'blog/guenstige-handy-controller/index.html': [
-        ('Alle drei haben driftfreie Hall-Sticks', 'kaufen', lambda k: len(k) == 3 and all(map(_hall, k)))],
+        ('Alle drei haben Hall-Sticks', 'kaufen', lambda k: len(k) == 3 and all(map(_hall, k)))],
     'blog/usb-c-vs-bluetooth/index.html': [
         ('Zwei stecken am USB-C-Anschluss, zwei koppeln per Bluetooth', 'kaufen',
          lambda k: [_nur_kabel(p) for p in k] == [True, True, False, False]
          and all('Bluetooth' in _spez(p, 'Verb') for p in k[2:])),
-        ('Alle vier haben driftfreie Hall-Sticks', 'kaufen', lambda k: len(k) == 4 and all(map(_hall, k)))],
+        ('Alle vier haben Hall-Sticks', 'kaufen', lambda k: len(k) == 4 and all(map(_hall, k)))],
     'blog/controller-iphone-15-16-usb-c/index.html': [
         ('Alle vier nehmen dein iPhone zwischen die Griffe und stecken direkt am USB-C-Anschluss', 'kaufen',
          lambda k: len(k) == 4 and all(_nur_kabel(p) and 'ios' in liste(p, 'worksOn') for p in k)),

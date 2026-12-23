@@ -124,7 +124,7 @@ def build(item, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Datenblatt & Alternativen">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{og_img}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=6850de86">
+  <link rel="stylesheet" href="/assets/css/style.css?v=e6b9d606">
   <style>
 .review-grid{{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start}}
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
@@ -241,7 +241,7 @@ def build(item, lesezeit):
     </div>
     <div class="foot-promo">
       <span class="foot-promo-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2-7 4 14 2-7h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <div><div class="foot-promo-t">Echte Testkriterien</div><div class="foot-promo-s">Latenz, Hall-Effect, Ergonomie</div></div>
+      <div><div class="foot-promo-t">Klare Kriterien</div><div class="foot-promo-s">Sticks, Anschluss, Passform</div></div>
     </div>
     <div class="foot-promo">
       <span class="foot-promo-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 8l7-5 7 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -350,7 +350,7 @@ def build(item, lesezeit):
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=a33f0881"></script>
+<script src="/assets/js/main.js?v=861b6397"></script>
 </body></html>'''
 
 def build_fertig(item):

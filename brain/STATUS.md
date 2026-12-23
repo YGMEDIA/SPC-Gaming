@@ -1,3 +1,19 @@
+## 23.12.2026 (Content): Verzögerung mit Messwerten, Stick-Drift ohne Versprechen
+
+Protokoll: `05-protokoll/2026-12-23-content-verzoegerung-stick-drift.md`. Belege:
+`03-research/raw/messwerte/2026-12-23-latenz-kabel-bluetooth.md` und `…/2026-12-23-stick-drift-hall-tmr.md`.
+
+`/blog/usb-c-vs-bluetooth/`, `/blog/hall-effect-erklaert/` und `/blog/hall-effect-vs-tmr/` sind neu geschrieben, mit Quellen und
+eigenen Zeichnungen. Auf 50 Seiten steht statt „driftfrei" jetzt, dass ein Magnet Stick-Drift vorbeugt. Die zwei
+Werbebilder von GameSir sind ersetzt.
+
+**Gate:** `scripts/verzoegerung.py` (Millisekunden nur aus einer belegten Messung), `scripts/stickdrift.py` (kein
+Versprechen über Drift) und `scripts/sync_hall_liste.py` (Liste, Anzahl und Einstiegspreis).
+
+**Nächster geplanter Schritt:** `/blog/controller-mit-handy-verbinden/` ganz neu schreiben, mit Quellen für Xbox und
+PlayStation. Danach die großen Produktkarten auf Hubs und `/produkte/` (Foto ohne JavaScript, Bewertung und Warnung unter
+3,8, Knopf bei vergriffenen Modellen) und der Artikel „Controller am Samsung Galaxy".
+
 ## 23.12.2026 (Content): GTA 6 auf dem Handy, Cloud Gaming und Spieleliste neu
 
 Protokoll: `05-protokoll/2026-12-23-content-gta-6-cloud-spieleliste.md`. Beleg:
@@ -11,11 +27,6 @@ Band und fünf Beiträge mit Bild.
 **Gate:** Die Spieleliste kommt aus `scripts/spiele.py`. Jedes Spiel braucht eine Angabe für iPhone, eine für Android und
 eine fremde Quelle. Nennt ein grüner Haken auf einer Kaufkarte ein Spiel aus der Liste, muss es dort unter „Mit Controller"
 stehen. Steht ein Tag unter einer Überschrift, muss er dem Schema entsprechen.
-
-**Nächster geplanter Schritt:** Die zwei Werbebilder von GameSir ersetzen (`ratgeber/hall-effect.jpg`,
-`ratgeber/usb-c-vs-bluetooth.jpg`, noch unter `/blog/` und in zwei Artikeln). Danach die großen Produktkarten auf Hubs und
-`/produkte/` (Foto ohne JavaScript, Bewertung und Warnung unter 3,8, Knopf bei vergriffenen Modellen) und der Artikel
-„Controller am Samsung Galaxy".
 
 ## 22.12.2026 (Content): Kaufkarten in 17 weiteren Artikeln
 
@@ -743,7 +754,7 @@ Regel: Ein Todo steht an genau EINEM Ort; diese Tabelle verlinkt nur. Neue Todos
 5. **ERLEDIGT 20.12. (deine Entscheidung): Pins bleiben immer deutsch.** „Bitte weiterhin auf weitere Pins machen, immer auf Deutsch“. Kein englischer Strang. Deckt sich mit der Begründung: Links zeigen auf amazon.de, die Zielseiten sind deutsch.
 6. **ERLEDIGT 20.12. — Pinterest-Tag ist eingebaut, hinter der Einwilligung.** Anzeigenkonto 549771126677, **Tag-ID 2613130703481**. Das Pixel laedt nur nach aktiver Zustimmung, gemeinsam mit GTM ueber eine einzige Stelle (`loadTracking`). Pinterests mitgelieferter Baustein wurde um zwei Teile gekuerzt: `{em: '<user_email_address>'}` (Enhanced Match, uebertraegt E-Mail-Adressen) und den `<noscript>`-Zaehlpixel, der ohne JavaScript und damit ohne Einwilligung feuern wuerde. Banner-Text deckt jetzt Statistik UND Marketing ab, Datenschutzerklaerung Abschnitt 7 entsprechend ergaenzt. **Neu dabei und eigentlich ueberfaellig: ein echter Widerruf.** Fusszeilen-Link „Cookie-Einstellungen“ holt das Banner zurueck, loescht bei Ablehnung die gesetzten `_ga`- und `_pin`-Cookies und laedt neu, damit bereits geladene Dienste nicht weiterlaufen. **Zusaetzlich raeumt `initConsent()` bei JEDEM Seitenaufruf mit `declined` erneut** -- das ist die Massnahme, die den Widerruf robust macht: Ein Pruefer hat gemessen, dass GA4 seine Sitzungskennung beim Entladen schreibt, also nach dem Raeumen, und der Rueckstand 400 Tage liegen bleibt. Lokal nicht nachstellbar, deshalb nicht weggewogen, sondern gegenstandslos gemacht. Geraeumt wird ueber eine **Positivliste** (`CONSENT_KEEP_COOKIES`, heute leer): beim Widerruf faellt alles ausser dem, was dort ausdruecklich steht. Grund: Welche Cookies entstehen, entscheidet der GTM-Container, der in einer Weboberflaeche bearbeitet wird, ohne eine Zeile in diesem Repo. Eine Namensliste waere dort lautlos veraltet und haette die Zusage auf der Rechtsseite mit veralten lassen. Vorher versprachen Banner und Datenschutzseite „jederzeit widerrufen“, der einzige Weg dahin war aber, die Browserdaten zu loeschen (Art. 7 Abs. 3 DSGVO). **Offen und nur mit Yasins Blick zu klaeren:** Im Pinterest-Konto ist „Automatisches Enhanced Match“ standardmaessig AN (E-Mail, Telefon, externe ID, Name, Anschrift, Geschlecht, Geburtsdatum). Zweimal abgeschaltet, beide Male stand es beim naechsten Oeffnen wieder an: Der Einrichtungsdialog setzt auf Standard zurueck, solange Pinterest das Tag nicht als installiert fuehrt. Deshalb behauptet die Datenschutzseite dazu NICHTS mehr, sondern nur noch das Beweisbare (unser Code uebertraegt keine Nutzerfelder). **Stand 21.12.:** Das Tag ist live und hat auf der echten Domain gefeuert (`pintrk` 3.0, GTM geladen, Cookies gesetzt, nach Widerruf alles weg). Pinterest fuehrt es in der Oberflaeche aber weiterhin als nicht installiert, die Erkennung braucht offenbar laenger als einen Seitenaufruf. Solange das so ist, bleibt der Einrichtungsdialog der einzige Zugang zu Enhanced Match, und der setzt zurueck. **Zu tun, sobald Pinterest das Tag erkennt:** Einstellung oeffnen, abschalten, neu laden, nachsehen ob sie haelt. Erst dann darf die Datenschutzerklaerung dazu etwas behaupten. Praktisch ist heute nichts zu ernten: Die Seite hat kein einziges Formular, das einzige Eingabefeld ist die Suche.
 7. **ERLEDIGT 20.12. (deine Entscheidung): KI-Kennzeichnung ist gesetzt.** „Ja, sind KI-generiert, zieh die Kennzeichnung nach“. „Als KI-modifiziert markieren“ steht jetzt auf allen zwölf Pins, Label pro Pin nachgesehen. Die Unter-Checkbox „KI-generierte Person oder Stimme“ bleibt aus. Der Schalter sitzt auch im Bearbeiten-Dialog veröffentlichter Pins: Drei-Punkte-Menü, „Pin bearbeiten“; die URL /pin/<id>/edit/ funktioniert nicht.
-8. **NEU 20.12. — KI-Kennzeichnung auf der Website selbst** (seit 22.12. nur noch für den älteren Bestand offen: 15 Motive auf 15 Seiten, 14 Artikelköpfe und Black Friday; neue Fotos sind im Bild beschriftet, §A7): Auf Pinterest tragen jetzt alle Pins „KI-modifiziert“. Auf der Website steht an den Keyvisuals nichts, und das gilt nicht nur für die drei neuen, sondern für alle. Ob das reicht, ist eine Rechtsfrage (§C) und deine Entscheidung, nicht meine. Ich habe von mir aus nichts ergänzt, weil eine Kennzeichnung an jedem Artikelbild auch ein sichtbarer Eingriff ins Seitenbild wäre. Sag mir, ob ein knapper Hinweis rein soll, zum Beispiel eine Zeile in der Bildunterschrift oder ein Satz im Impressum, dann baue ich es.
+8. **NEU 20.12. — KI-Kennzeichnung auf der Website selbst** (seit 22.12. nur noch für den älteren Bestand offen: 14 Motive auf 14 Seiten, 13 Artikelköpfe und Black Friday; neue Fotos sind im Bild beschriftet, §A7): Auf Pinterest tragen jetzt alle Pins „KI-modifiziert“. Auf der Website steht an den Keyvisuals nichts, und das gilt nicht nur für die drei neuen, sondern für alle. Ob das reicht, ist eine Rechtsfrage (§C) und deine Entscheidung, nicht meine. Ich habe von mir aus nichts ergänzt, weil eine Kennzeichnung an jedem Artikelbild auch ein sichtbarer Eingriff ins Seitenbild wäre. Sag mir, ob ein knapper Hinweis rein soll, zum Beispiel eine Zeile in der Bildunterschrift oder ein Satz im Impressum, dann baue ich es.
 9. **Dauerhinweis:** Chrome offen lassen genügt — Bild-/Video-/Daten-Beschaffung läuft autonom (P-9/P-10).
 (Erledigt & ausgetragen 27.07.: **6 Indexierungs-Anträge von Yasin gestellt 27.07.** (Kontrolle = gsc-loop Lauf 3 Punkt 3) · Autoren-Paket 19.07. (Foto-Tausch jederzeit möglich: autor.jpg in Downloads) · Rich-Results-Test 19.07. · alle Key-Visuals 19.07. — Prompt-Muster für künftige Artikel: Motiv + "auf dunkler navy-blauer Fläche, blaues Akzentlicht, Produktfotografie, 16:9", Download slug-benannt.)
 

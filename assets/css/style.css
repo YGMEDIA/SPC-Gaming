@@ -940,6 +940,53 @@ ul, ol { list-style: none; }
 .strom-weg span::after { content: ""; display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: repeating-linear-gradient(90deg, #5fb0ff 0 10px, transparent 10px 18px); }
 .strom-weg span + span::after { background: repeating-linear-gradient(90deg, #ffb020 0 10px, transparent 10px 18px); }
 
+/* ---------- Zwei im Vergleich (23.12.2026) ----------
+   .bild-paar  zwei Zeichnungen nebeneinander, darunter je ein fetter Satz und eine Erklaerung
+   .quellen-liste  <ul> auf Produktseiten: fremde Tests, auf die sich der Text stuetzt
+   .gegen      <table>, zwei Spalten gegeneinander. .plus ist die Seite, die in dieser Zeile vorn liegt.
+               Schmal steht die Frage ueber den beiden Antworten statt links daneben */
+.bild-paar { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin: 16px 0 18px; }
+.bild-paar > div { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+.bild-paar svg { display: block; width: 100%; height: auto; }
+.bild-paar strong { display: block; padding: 14px 18px 0; font-size: 17px; line-height: 1.35; color: var(--ink); }
+.bild-paar p { margin: 4px 0 0; padding: 0 18px 16px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+.quellen-liste { margin: 8px 0 26px; padding: 0 0 0 20px; list-style: disc; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+.quellen-liste li { margin: 0 0 8px; }
+.gegen {
+  width: 100%;
+  margin: 16px 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  border-spacing: 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  table-layout: fixed;
+}
+.gegen col:first-child { width: 21%; }
+.gegen thead th { padding: 16px 12px 14px; background: linear-gradient(135deg, var(--navy), #143a63); color: #fff; font-size: 17px; line-height: 1.3; vertical-align: bottom; }
+.gegen thead small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; color: var(--blue-dim); }
+.gegen svg { display: block; width: 120px; max-width: 100%; height: 64px; margin: 0 auto 8px; }
+.gegen tbody th, .gegen td { padding: 11px 14px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; vertical-align: top; }
+.gegen tbody tr:first-child > * { border-top: 0; }
+.gegen tbody th { text-align: left; font-weight: 600; color: var(--ink); }
+.gegen td { color: var(--ink-soft); }
+.gegen td + td { border-left: 1px solid var(--line); }
+.gegen .plus { background: #f0f9f3; color: var(--ink); }
+.gegen .plus::before { content: "✓ "; font-weight: 700; color: var(--good); }
+@media (max-width: 640px) {
+  .gegen col:first-child { width: 0; }
+  .gegen, .gegen tbody { display: block; }
+  .gegen colgroup { display: none; }
+  .gegen thead { display: block; }
+  .gegen tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .gegen thead td { display: none; }
+  .gegen tbody th { grid-column: 1 / -1; padding: 10px 12px 2px; text-align: center; font-size: 14px; }
+  .gegen td { padding: 6px 12px 12px; border-top: 0; font-size: 14.5px; }
+  .gegen .plus { background: none; }
+  .gegen svg { width: 96px; height: 52px; }
+}
+
 /* B10: Der Hinweis auf ein guenstigeres, besser bewertetes Geschwister derselben Marke.
    Blau statt rot: Das Produkt ist nicht schlecht, es gibt nur ein besseres Angebot. */
 .note-info {

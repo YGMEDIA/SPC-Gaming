@@ -33,7 +33,7 @@ Ehrliche Erwartung: EN-Reddit bringt einer deutschen Site wenig DIREKTE Klicks �
 | Marken-Kaufberatung | Cluster "gamesir vs backbone" (de+en!) | GameSir = Technik pro Euro (Hall ab ~20 €), Backbone = Ökosystem + Abo-Haken; je 3 ehrliche Schwächen | /blog/gamesir-oder-backbone/ |
 | Spiele-Kompatibilität | 72 Impr. welche-spiele | 8 Titel nativ (CoD, Fortnite, Diablo, Minecraft …), PUBG-Sonderfall, Mapping-Weg | /blog/welche-spiele-controller/ |
 | Budget | guenstige-Cluster | Ehrliches Ja ab ~20 € (U2C 4,5★/828), Warnsignale (MGPXPRO 3,3 = keine Empfehlung) | /blog/guenstige-handy-controller/ |
-| Technik | hall-effect rankt | Hall vs. TMR: beide driftfrei, TMR feiner, kein K.-o.-Kriterium | /blog/hall-effect-vs-tmr/ |
+| Technik | hall-effect rankt | Hall vs. TMR: beide messen ohne Schleifkontakt und beugen Drift vor. TMR hat laut iFixit das stärkere Signal, einen Unterschied beim Spielen belegt kein Test, den wir gefunden haben | /blog/hall-effect-vs-tmr/ |
 | Tablet | neuer Artikel | Teleskop endet bei iPad-mini-Klasse; ab normalem iPad: BT-Gamepad + Ständer | /blog/controller-fuer-tablet/ |
 Regel: Jede Antwort INDIVIDUELL formuliert (Copy-Paste-Muster = Spam-Erkennung), Zahlen aus der Tabelle frei verwenden.
 

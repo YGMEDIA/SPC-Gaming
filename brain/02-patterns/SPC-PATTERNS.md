@@ -682,8 +682,12 @@ Jede Zahl steht auch als Text da, bei einem Verlauf als kleine Tabelle unter der
 gemessen wurde, die Zeile darunter Gerät, Test und Datum.
 **Farben:** ohne Kühler `#c2410c`, mit Kühler `#0a6ed1`, auch bei Farbschwäche unterscheidbar. Die Farbe trägt nie
 allein, daneben steht das Wort.
-**Prüfung:** Das Skript liest die fertige Seite und rechnet aus den Prozentangaben zurück auf Grad und Minuten.
-**Vorlage:** `scripts/messwerte.py`, Seiten `blog/handy-kuehler-sinnvoll` und `/zubehoer/handy-kuehler/`.
+Bei Kabel gegen Bluetooth sind es dieselben zwei Töne, Kabel blau.
+**Passt ein Gerät nicht ins Bild,** steht es trotzdem in der Grafik, und der Text sagt es.
+**Prüfung:** Das Skript liest die fertige Seite und rechnet aus den Prozentangaben zurück auf Grad und Minuten, bei der
+Verzögerung aus der Balkenlänge auf Millisekunden.
+**Vorlagen:** `scripts/messwerte.py`, Seiten `blog/handy-kuehler-sinnvoll` und `/zubehoer/handy-kuehler/`.
+`scripts/verzoegerung.py`, Seite `blog/usb-c-vs-bluetooth`.
 **Gesetze:** §A2, §A5, §A6.
 
 ## P-23 · Foto-Karten-Pattern [bewiesen 22.12.2026]
@@ -720,4 +724,4 @@ enthält nur zwei Kommentare als Platzhalter.
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v6.7 · 2026-12-23*
+*SPC Pattern-Katalog v6.8 · 2026-12-23*

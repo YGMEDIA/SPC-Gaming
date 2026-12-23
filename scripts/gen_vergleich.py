@@ -105,7 +105,7 @@ VERGLEICHE = [
         # Laden das Urteil nicht mehr. Die Klinken-Zeile ist ganz entfallen: Das Listing
         # schweigt dazu, die Presse nennt eine, und "keine Angabe" neben einem ✓ haette
         # wie ein Nein gelesen werden koennen.
-        'urteil': 'Driftfreie Hall-Effect-Sticks und belegbare Rücktasten für 5 € mehr. '
+        'urteil': 'Hall-Effect-Sticks und belegbare Rücktasten für 5 € mehr. '
                   'Für die meisten Spieler ist der G8 Galileo die überlegene Wahl.',
         'merkmale': [
             ('Pass-Through', '✓ Ja', '✓ Ja'),
@@ -142,7 +142,7 @@ VERGLEICHE = [
         # B0DQM23MLZ schreibt selbst, dass der Controller ohne Backbone+ laeuft. Es nennt
         # auch belegbare Ruecktasten, die Zeile stand auf "keine Angabe". Die Haptik des
         # V3 Pro laeuft laut seinem Listing nicht unter iOS.
-        'urteil': '66 € weniger, driftfreie TMR-Sticks und vier frei belegbare '
+        'urteil': '66 € weniger, Sticks mit Magnet (TMR) und vier frei belegbare '
                   'Zusatztasten: Für die meisten ist der V3 Pro die bessere Wahl. Wer '
                   'kabellos spielen will, braucht den Backbone Pro.',
         'merkmale': [
@@ -175,7 +175,7 @@ VERGLEICHE = [
         # (Juli-Abzuege zu B0F2JFWSJ5 und B0CXHVCTW9). Was die zwei trennt, sind Preis und
         # Bewertung. Die Klinken-Zeile ist entfallen: Im Listing des V3 steht keine, in
         # Razers Pressetext schon, "keine Angabe" haette in die falsche Richtung gezeigt.
-        'urteil': 'Driftfreie Sticks, belegbare Rücktasten und Laden beim Spielen haben '
+        'urteil': 'Sticks mit Magnet, belegbare Rücktasten und Laden beim Spielen haben '
                   'beide. Der G8 Galileo kostet 10 € weniger, und hinter seiner Bewertung '
                   'stehen 705 Stimmen statt 157. Wer nach der höheren Sternzahl geht, '
                   'nimmt den Kishi V3.',
@@ -231,7 +231,7 @@ VERGLEICHE = [
         # 21.12.2026: "Bluetooth als zweite Verbindungsart" war falsch (MFi-Variante,
         # nur USB-C). Die Klinke des G8 Plus ist seit dem Abzug vom 08.07.2026 belegt
         # (A+-Tabelle: "AUDIO 3.5mm audio"), sie ist also kein Razer-Vorteil mehr.
-        'urteil': 'Driftfreie Hall-Sticks statt Hall nur an den Triggern, und die '
+        'urteil': 'Hall-Sticks statt Hall nur an den Triggern, und die '
                   'Klinkenbuchse fürs Headset hat er ebenfalls. Wer die Razer-Extras '
                   'wirklich braucht, bekommt beim Kishi Ultra ein durchdachtes Gerät.',
         'merkmale': [
@@ -328,7 +328,7 @@ VERGLEICHE = [
         # Spannweite der Bruecke.
         'kurzurteil': 'Wer am Handy spielt, nimmt den G8 Galileo: Er ist besser '
                       'bewertet, und das auf mehr Stimmen. Wer auch ein kleines '
-                      'Tablet einspannen will, nimmt den G8 Plus. Beide haben driftfreie '
+                      'Tablet einspannen will, nimmt den G8 Plus. Beide haben '
                       'Hall-Sticks, und beide laden das Handy während des Spielens.',
         'merkmale': [
             ('Pass-Through-Charging', '✓ Ja', '✓ Ja'),
@@ -483,7 +483,7 @@ def gegenrede(a, b, sieger):
 
     drift = lambda p: 'Hall' in spec_wie(p, 'Sticks') or 'TMR' in spec_wie(p, 'Sticks')
     if drift(v) and not drift(s):
-        punkte.append(f'er führt keine driftfreien Sticks, der '
+        punkte.append(f'er führt keine Sticks mit Hall-Effect oder TMR, der '
                       f'{esc(pfeld(v, "name"))} schon')
 
     if not punkte:
