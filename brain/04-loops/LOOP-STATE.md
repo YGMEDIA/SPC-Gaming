@@ -48,6 +48,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-23 | content | **Scuf Nomad: was zehn Tests sagen**, gezählt mit Namen und Link, Gate §A6, Muster P-27. Protokoll `2026-12-23-content-scuf-nomad-testlage.md`. |
 | 2026-12-23 | site | **Preis und Kaufknopf im ersten Bild** auf 42 Produktseiten und 10 Altmodellen, mit Leiste am Handy und Gate P-26. Protokoll `2026-12-23-design-kaufbox-oben.md`. |
 | 2026-12-23 | site | **Eine Vorlage für jede große Produktkarte:** Foto, Sterne, Warnung unter 3,8 und Knopf nach Lieferstatus auf 209 Karten, drei Übersichten nach Anschluss sortiert. Damit auch erledigt: die Zubehör-Karten ohne Warnung. Protokoll `2026-12-23-design-grosse-produktkarten.md`. |
 | 2026-12-23 | content-loop | **Controller mit dem Handy verbinden**, `/blog/controller-mit-handy-verbinden/` und `/blog/controller-verbindet-nicht/` neu, mit Bildern zu den Tasten und Gate `scripts/konsolen.py`. Rand auf zwei Übersichten repariert. Protokoll `2026-12-23-content-controller-verbinden.md`. |

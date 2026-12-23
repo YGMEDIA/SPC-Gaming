@@ -1,3 +1,15 @@
+## 23.12.2026 (Content): Scuf Nomad, was zehn Tests sagen
+
+Protokoll: `05-protokoll/2026-12-23-content-scuf-nomad-testlage.md`.
+
+„scuf nomad test" wird 700-mal im Monat gesucht, unsere Seite hatte keine Erfahrung zu bieten. Jetzt zählt `/produkte/scuf-nomad/`, was zehn Magazine schreiben: mit
+Punktreihen, Namen, Links und einer eigenen Zeichnung. Dass wir ihn selbst nicht getestet haben, steht unter der Überschrift und über der Zählung.
+
+**Wiederverwendbar:** `scripts/testlage.py` (P-27). Für ein weiteres Modell reichen eine Belegdatei und ein Eintrag. Kandidaten sind die 14 Controller, die nur einen
+Kurzcheck haben.
+
+**Nächster geplanter Schritt:** ein Artikel „PS5 auf dem Handy spielen", danach die Testlage für weitere Modelle, zu denen es mindestens drei fremde Tests gibt.
+
 ## 23.12.2026 (Design): Preis und Kaufknopf im ersten Bild jeder Produktseite
 
 Protokoll: `05-protokoll/2026-12-23-design-kaufbox-oben.md`.
@@ -9,9 +21,6 @@ des Preises den Grund.
 
 **Gate:** P-26, `scripts/kaufbox.py`. Wer an einer der 13 Testseiten arbeitet, lässt die vier Teile von `<main class="produkt">` stehen und
 ruft danach `sync_kaufbox.py` auf. Die Stile stehen nur in `style.css`.
-
-**Nächster geplanter Schritt:** die Testseite zum Scuf Nomad ausbauen („scuf nomad test", 700 Suchen im Monat), danach ein Artikel
-„PS5 auf dem Handy spielen".
 
 ## 23.12.2026 (Design): Eine Vorlage für jede große Produktkarte
 

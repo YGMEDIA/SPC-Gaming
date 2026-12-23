@@ -82,6 +82,8 @@ from guenstiger import html as guenstiger_html, block as guenstiger_block
 from lesezeit import minuten as lesezeit_minuten
 from produktdaten import STOCK_SCHEMA, STOCK_CTA, stock   # §A5, eine Quelle fuer Karte, Schema und Kaufbox
 import kaufbox   # §A6, Foto, Knöpfe und die Leiste fürs Handy
+import artikelkarten
+import testlage   # §A6, was fremde Tests schreiben, gezählt und mit Link
 from datenstand import MONAT as DATENSTAND_MONAT   # §A5, eine Quelle fuers ganze Repo
 
 
@@ -192,6 +194,19 @@ def build(prod, c, lesezeit):
     title = f"{full_name} — Kurzcheck & Preis | smartphone-controller.com"
     if len(title) > 68:
         title = f"{full_name} — Kurzcheck & Preis"
+    kurztitel = f"{full_name} — Kurzcheck & Preis"
+    ueberschrift, dachzeile, herkunft = full_name, 'Produkt-Check', 'Kurzcheck ohne eigenen Test'
+
+    # Haben mehrere Magazine das Modell getestet, zeigt die Seite, was sie schreiben (testlage.py).
+    lage, tests = '', testlage.TESTLAGEN.get(slug, {}).get('tests')
+    if tests:
+        n = testlage.zahl(len(tests), True)
+        kurztitel, ueberschrift = testlage.titel(slug, full_name), testlage.ueberschrift(slug, full_name)
+        title = kurztitel + ' | smartphone-controller.com'
+        dachzeile, herkunft = f'{n} Tests ausgewertet', f'{n} Tests ausgewertet, selbst nicht getestet'
+        start, ende = artikelkarten.marken('kaufen')
+        karten = artikelkarten.inhalt('kaufen', artikelkarten.KARTEN[f'produkte/{slug}/index.html']['kaufen'], by_slug)
+        lage = testlage.abschnitte(slug, full_name, f'{start}\n{karten}\n{ende}') + '\n\n          '
     desc = c['verdict'][:158].rsplit(' ', 1)[0] + ' …' if len(c['verdict']) > 158 else c['verdict']
 
     # --- Product Schema (Rating nur wenn sichtbar auf der Seite) ---
@@ -300,17 +315,17 @@ def build(prod, c, lesezeit):
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="{url}">
   <meta property="og:type" content="product">
-  <meta property="og:title" content="{esc(full_name)} — Kurzcheck & Preis">
+  <meta property="og:title" content="{esc(kurztitel)}">
   <meta property="og:description" content="{esc(desc)}">
   <meta property="og:url" content="{url}">
   <meta property="og:site_name" content="smartphone-controller.com">
   <meta property="og:locale" content="de_DE">
   <meta property="og:image" content="{esc(img)}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{esc(full_name)} — Kurzcheck & Preis">
+  <meta name="twitter:title" content="{esc(kurztitel)}">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=505fa0fe">
+  <link rel="stylesheet" href="/assets/css/style.css?v=4376adbf">
   <style>
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
 .specs-table tr{{border-bottom:1px solid var(--line)}}
@@ -368,10 +383,10 @@ def build(prod, c, lesezeit):
   <section class="page-hero">
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep" aria-hidden="true">›</span><a href="{typ_url}">{typ_label}</a><span class="sep" aria-hidden="true">›</span><span class="cur">{esc(prod['name'])}</span></nav>
-      <span class="eyebrow">📋 Produkt-Check · {esc(prod['brand'])}</span>
-      <h1>{esc(full_name)}</h1>
+      <span class="eyebrow">📋 {dachzeile} · {esc(prod['brand'])}</span>
+      <h1>{esc(ueberschrift)}</h1>
       <p class="lead">{esc(prod['claim']).replace('&amp;nbsp;', ' ').replace('&amp;amp;', '&amp;')}</p>
-      <div class="article-byline">Kurzcheck ohne eigenen Test · {lesezeit} Min. Lesezeit</div>
+      <div class="article-byline">{herkunft} · {lesezeit} Min. Lesezeit</div>
     </div>
   </section>
 
@@ -403,7 +418,7 @@ def build(prod, c, lesezeit):
 
           {a6_warnbox(prod)}
 
-          <h2>Technische Daten</h2>
+          {lage}<h2>Technische Daten</h2>
           <table class="specs-table" aria-label="Technische Daten {esc(full_name)}">
             {specs_rows}
           </table>

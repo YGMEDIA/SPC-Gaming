@@ -87,6 +87,15 @@ PASST = {
 
 # Seite -> Block -> [(slug, Art des Schilds, Schild, warum in diesem Artikel)]
 KARTEN = {
+    # Produktseite, gebaut von gen_pages.py mit testlage.py
+    'produkte/scuf-nomad/index.html': {
+        'kaufen': [
+            ('gamesir-g8-galileo', 'wahl', 'Lädt das Handy beim Spielen',
+             'Auch er hat Rücktasten, dazu eine Kopfhörerbuchse. Cult of Mac fand ihn in langen Runden bequemer als den Nomad, dafür ist er größer.'),
+            ('abxylute-s8', 'wahl', 'Kabellos für weniger Geld', 'Auch er hat Hall-Sticks.'),
+            ('gamesir-x5-lite', 'wahl', 'Klein und günstig', 'Auch er hat Hall-Sticks und steckt direkt am Handy.'),
+        ],
+    },
     'blog/controller-fuer-call-of-duty-mobile/index.html': {
         'kaufen': [
             ('backbone-one-2', 'gut', 'Auf der offiziellen Liste',

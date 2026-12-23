@@ -754,8 +754,20 @@ Alternative.
 **Vorlage:** `scripts/kaufbox.py`, `scripts/sync_kaufbox.py`.
 **Gesetze:** §A1, §A2, §A6, §A7, §C2.
 
+## P-27 · Testlage-Pattern [bewiesen 23.12.2026]
+**Wann:** Ein Modell, das wir nicht getestet haben, zu dem es aber mindestens drei fremde Tests gibt und nach dessen Test gesucht wird.
+**Form:** Zählung in zwei Spalten (dafür, dagegen): Punkt, „8 von 10", eine Reihe aus vollen und leeren Punkten, darunter die Namen. Dann jeder Test mit Link, Tag und Fazit in
+eigenen Worten. Wo die Tests sich widersprechen, je Fall eine Zeile mit ✓, ± oder ✗. Am Ende drei Kaufkarten für alle, zu denen das Modell nicht passt (P-24).
+**Vorgehen:** Tests lesen, Belegdatei unter `03-research/raw/messwerte/` mit der Tabelle „Auf der Seite gezählt", Eintrag in `testlage.TESTLAGEN`, Kaufkarten in
+`artikelkarten.KARTEN`, `gen_pages.py --regen`. **Jede Zeile zweimal am Wortlaut lesen:** Gezählt wird, was dasteht, nicht, was man über das Gerät weiß.
+Beim zweiten Mal jeden Test gegen alle Punkte lesen, sonst fällt nicht auf, wer fehlt.
+**Regeln:** Der leere Punkt ist erklärt. Kein Bild aus den Tests, keine Zitate über einen Halbsatz. Zeichnungen sind selbst gemacht.
+**Prüfung:** `testlage.befunde()` in `verify.py`, rechnet an der fertigen Seite gegen die Belegdatei. Zahlen auf anderen Seiten prüft es mit.
+**Vorlage:** `scripts/testlage.py`, `/produkte/scuf-nomad/`.
+**Gesetze:** §A2, §A4, §A6, §C3.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v7.2 · 2026-12-23*
+*SPC Pattern-Katalog v7.3 · 2026-12-23*

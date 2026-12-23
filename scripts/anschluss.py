@@ -16,6 +16,7 @@ from fotokarte import esc, foto, voller_name, ziel
 from kompat import laeuft_mit
 from produktdaten import anzahl_text, bewertung, preis_zahl, spec, spec_paare, sterne_text, text
 from produktkarte import KAUFEN, karte, karten, kaufbar, reihenfolge
+from testlage import hinweis
 
 FOLGE = ('usb-c', 'lightning', 'beides', 'bluetooth', 'kabel')
 
@@ -183,7 +184,7 @@ def html(plattform, produkte, bestenliste, listenseite):
         rest = (f'\n<details class="hub-rest"><summary>Nicht regulär lieferbar oder keine Empfehlung: <strong>{esc(_namen(hinten))}'
                 f'</strong></summary>\n<div class="grid-auto">\n{_karten(hinten, bestenliste)}\n</div>\n</details>' if hinten else '')
         teile.append(f'<section class="hub-gruppe" aria-labelledby="{art}">\n<h2 id="{art}">{esc(texte[art][2])} '
-                     f'<span class="hub-zahl">{modelle(len(g))}</span></h2>\n<p>{esc(_satz(plattform, art, g))}</p>\n'
+                     f'<span class="hub-zahl">{modelle(len(g))}</span></h2>\n<p>{esc(_satz(plattform, art, g))}</p>{"".join(map(hinweis, vorn))}\n'
                      f'<div class="grid-auto">\n{_karten(vorn, bestenliste)}\n</div>{rest}\n</section>')
     return '\n'.join(teile)
 

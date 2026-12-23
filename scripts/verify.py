@@ -7255,6 +7255,8 @@ _HUELLE = {
     'razer-kishi-v3': ('B0F2JFWSJ5', 'hk-ja', r'Laut Razer'),
     'razer-kishi-v3-pro': ('B0F2JGV9NK', 'hk-ja', r'13,5 mm'),
     'asus-rog-tessen': ('B0BRYX6RQR', 'hk-ja', r'Das sagt Asus'),
+    # Beleg: brain/03-research/raw/messwerte/2026-12-23-scuf-nomad-tests.md, Zeile „Hülle"
+    'scuf-nomad': ('B0D7D83HBN', 'hk-ja', r'Das sagt Scuf, und sechs von zehn Tests.*Android Central.*GamingTrend.*nur fürs iPhone'),
     'backbone-pro': ('B0DQM23MLZ', 'hk-ja', r'magnetische Adapter'),
     'turtle-beach-atom': ('B0BDXSWZMF', 'hk-ja', r'Laut Hersteller.*67 bis 92 mm'),
     'shanwan-bt-white': ('B0BR7LGZ8W', 'hk-ja', r'Laut Hersteller'),
@@ -7596,7 +7598,10 @@ _QUELLEN_JE_SEITE = {
         'nvidia.com/de-de/geforce-now/', 'support/games/playstation-remote-play-on-mobile-devices/',
         '2026/04/21/xbox-game-pass-ultimate-preisupdate/'),
     'produkte/scuf-nomad/index.html': (
-        'gamestar.de/artikel/scuf-nomad-test', 'gamingtrend.com/reviews/scuf-nomad-mobile-gaming-controller-review'),
+        'gamestar.de/artikel/scuf-nomad-test', 'gamingtrend.com/reviews/scuf-nomad-mobile-gaming-controller-review', 'macwelt.de/article/2446991/',
+        'gameswelt.de/scuf-nomad/test/', 'techradar.com/gaming/scuf-nomad-review', 'androidcentral.com/accessories/scuf-nomad-review',
+        'kitguru.net/peripherals/mat-mynett/scuf-nomad', 'cultofmac.com/?p=863724', 'gamereactor.eu/scuf-nomad-1419583/',
+        'gamingbible.com/reviews/scuf-nomad-controller-review'),
 }
 for _seite, _quellen in _QUELLEN_JE_SEITE.items():
     if not os.path.exists(_seite):
@@ -7859,6 +7864,15 @@ try:
             + ' '.join((_rkb.stdout + _rkb.stderr).split())[:200])
 except Exception as _e:
     err(f'P-26: Die Pruefung der Kaufbox brach ab. UNGEPRUEFT: Preis und Knopf im ersten Bild der Produktseiten ({type(_e).__name__}: {_e})')
+
+# ---------- Was fremde Tests schreiben (§A6, seit 23.12.2026) ----------
+# Die Seite zeigt „8 von 10" mit Punkten und Namen. Gerechnet wird an der fertigen Seite gegen die Belegdatei, nicht gegen testlage.py.
+try:
+    import testlage as _tl
+    for _b in _tl.befunde():
+        err(f'§A6: {_b}')
+except Exception as _e:
+    err(f'§A6: Die Pruefung der Testlage brach ab. UNGEPRUEFT: Zahlen und Namen aus fremden Tests ({type(_e).__name__}: {_e})')
 
 # ---------- Darstellung: lesbare Schrift, Bausteine gewinnen (§A7, seit 22.12.2026) ----------
 # In 18 Artikeln stand der blaue Hauptknopf mit blauer Schrift, in den ersten acht seit dem

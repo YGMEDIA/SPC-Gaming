@@ -1,0 +1,430 @@
+#!/usr/bin/env python3
+"""Was fremde Tests über ein Modell schreiben, das wir selbst nicht getestet haben: gezählt, mit Namen und Link.
+
+Warum es das gibt: 29 Produktseiten sind Kurzchecks ohne eigenen Test. Wer „scuf nomad test" sucht, findet dort Daten, aber keine Erfahrung.
+Haben mehrere Magazine das Modell getestet, zeigt die Seite, worin sie sich einig sind, worin nicht, und wer was schreibt.
+
+Neues Modell eintragen:
+  1. Tests lesen, Belegdatei unter brain/03-research/raw/messwerte/ anlegen. Darin steht die Tabelle „Auf der Seite gezählt" mit Punkt und
+     Kürzeln, genau wie hier in `dafuer` und `dagegen`.
+  2. Eintrag in TESTLAGEN, Texte in gen_content.py, Kaufkarten in artikelkarten.KARTEN.
+  3. `python3 scripts/gen_pages.py --regen <slug>`
+
+Regeln (§A6): Mindestens drei Tests. Gezählt wird, wer einen Punkt nennt. Wer ihn nicht nennt, hat ihn nicht bestritten, das steht dabei. Kein Satz
+klingt nach einem eigenen Test. Fremde Noten stehen nie im Schema, die gehören den anderen.
+
+Geprüft wird (befunde(), aufgerufen von verify.py) an der fertigen Seite: Zahl der vollen Punkte, „8 von 10" und Namen gegen die Tabelle in der
+Belegdatei, jeder Test mit Link, Tag und Note, wer das Gerät vom Hersteller hatte, die Zahl der Tests in Titel, Überschrift und Text. Direkt über der Zählung
+steht, dass wir das Modell nicht hatten und was ein leerer Punkt heißt. Auf den anderen Seiten: der Weg aus den Übersichten und jede Zahl von Tests im selben
+Absatz oder in derselben Tabellenzeile wie der Name.
+
+Was das nicht sieht: ob ein Test den Punkt wirklich nennt oder einer fehlt, ob ein Punkt in der richtigen Spalte steht, ob ein Urteil oder ein Fall im Streit
+fair zusammengefasst ist, ob das Stylesheet die Zeile auf den Übersichten versteckt, und ob eine Zahl im Fließtext zum richtigen Punkt gehört. Nennen vier Tests
+den einen und fünf den anderen, geht „vier Tests" bei beiden durch. Eigene Erfahrung erkennt es nur an den üblichen Wendungen („in unserem Test", „wir haben ihn
+gespielt", „bei uns lief"), „Uns gefielen die Sticks" geht durch. Dafür liest jemand die Belegdatei und jeden Satz mit einer Zahl oder einem „wir"."""
+import glob
+import html as _html
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fotokarte import esc, satz, voller_name, ziel          # noqa: E402
+from produktdaten import text          # noqa: E402
+
+ZAHLWORT = ('null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf')
+MINDESTENS = 3
+MONATE = ('Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember')
+ZEICHEN = {'gut': '✓', 'geteilt': '±', 'schlecht': '✗'}
+
+TESTLAGEN = {
+    'scuf-nomad': {
+        'beleg': '2026-12-23-scuf-nomad-tests.md',
+        'zeitraum': 'Die Tests sind von Juli 2024 bis Januar 2025.',
+        # Kürzel: Name, Adresse, Tag, Sprache, Urteil in eigenen Worten
+        'tests': {
+            'GS': ('GameStar', 'https://www.gamestar.de/artikel/scuf-nomad-test,3421133.html', '19. Oktober 2024', 'deutsch',
+                   'Einer der besten Teleskop-Controller fürs iPhone.'),
+            'MW': ('Macwelt', 'https://www.macwelt.de/article/2446991/scuf-gaming-nomad-im-test.html', '26. September 2024', 'deutsch',
+                   'Keine Note. Groß genug für alle Smartphones, wohl nichts für große Hände.'),
+            'GW': ('Gameswelt', 'https://www.gameswelt.de/scuf-nomad/test/test-das-duell-der-mobile-controller-327868', '19. September 2024', 'deutsch',
+                   'Empfehlenswert. Gegen den Backbone One entscheidet, was dir wichtiger ist.'),
+            'TR': ('TechRadar', 'https://www.techradar.com/gaming/scuf-nomad-review', '27. August 2024', 'englisch', 'Gut, aber nicht herausragend.'),
+            'GT': ('GamingTrend', 'https://gamingtrend.com/reviews/scuf-nomad-mobile-gaming-controller-review-the-new-1-in-mobile-gaming-accessories',
+                   '18. Januar 2025', 'englisch', '95 von 100 Punkten.'),
+            'AC': ('Android Central', 'https://www.androidcentral.com/accessories/scuf-nomad-review', '2. Juli 2024', 'englisch',
+                   'Fürs iPhone die naheliegende Wahl.'),
+            'KG': ('KitGuru', 'https://www.kitguru.net/peripherals/mat-mynett/scuf-nomad-mobile-controller-review/', '23. Oktober 2024', 'englisch',
+                   '8,5 von 10 Punkten.'),
+            'CM': ('Cult of Mac', 'https://www.cultofmac.com/?p=863724', '25. Juli 2024', 'englisch', '4 von 5 Sternen.'),
+            'GR': ('Gamereactor', 'https://www.gamereactor.eu/scuf-nomad-1419583/', '15. August 2024', 'englisch',
+                   'Fürs iPhone fällt es schwer, etwas anderes zu empfehlen. Auch für etwas größere Hände gut.'),
+            'GB': ('GamingBible', 'https://gamingbible.com/reviews/scuf-nomad-controller-review-420299-20240703', '4. Juli 2024', 'englisch',
+                   'Keine Note, viel Lob.'),
+        },
+        'gestellt': ('GS', 'GT', 'CM', 'GB'),
+        'fuer_wen': 'Er passt zu dir, wenn du am iPhone kabellos spielst, deine Hülle dranlassen willst und Rücktasten suchst. Trifft eins davon nicht '
+                    'zu oder hast du ein Android-Handy, schau dir diese drei an.',
+        'dafuer': [
+            ('Sticks mit Hall-Sensoren', 'GS MW GW TR AC KG CM GR'),
+            ('Rücktasten', 'MW GW TR GT AC CM GR'),
+            ('Liegt bequem in der Hand', 'GS TR GT AC KG CM GR'),
+            ('Viele Hüllen dürfen dranbleiben', 'GS GW GT AC CM GR'),
+            ('App kostenlos oder ohne Abo', 'GW TR GT AC KG CM'),
+        ],
+        'dagegen': [
+            ('Lädt das iPhone beim Spielen nicht', 'GS MW GW AC KG GR'),
+            ('Keine Kopfhörerbuchse', 'GW GT AC KG GR'),
+            ('Sticks geben sehr leicht nach', 'GS MW GW TR GT'),
+            ('Kleine oder enge Tasten', 'GS MW GW TR AC'),
+            ('Tasten liegen unter dem rechten Stick', 'GS MW GW GT'),
+        ],
+        # Zeichnung: Datei, Alternativtext. Die Nummern darauf gehören zu `stellen`.
+        'zeichnung': [
+            ('scuf-nomad-vorn', 'Zeichnung des Scuf Nomad von vorn mit eingespanntem iPhone. 1: beide Sticks auf gleicher Höhe. 2: kleine Tasten unter dem '
+                                'rechten Stick. 3: rechter Griff ohne Stecker fürs Handy.'),
+            ('scuf-nomad-hinten', 'Zeichnung des Scuf Nomad von hinten. 4: zwei Rücktasten bei den Mittelfingern. 5: USB-C-Buchse unten am linken Griff.'),
+        ],
+        'stellen': [
+            ('Beide Sticks sitzen oben, auf gleicher Höhe.', 'Fünf Tests finden sie sehr leichtgängig. Android Central und GamingBible loben sie.'),
+            ('Die Tasten liegen darunter und sind klein.', 'Bei Gameswelt waren A und B mit langen Fingern schlecht zu erreichen, TechRadar kam gut heran.'),
+            ('Hier fehlt ein Stecker.', 'Das iPhone hängt nur über Bluetooth dran und lädt beim Spielen nicht.'),
+            ('Zwei Rücktasten bei den Mittelfingern.', 'Was sie tun, legst du in der App fest.'),
+            ('USB-C lädt nur den Controller.', 'Eine Kopfhörerbuchse gibt es nicht.'),
+        ],
+        # Worin sich die Tests widersprechen: Überschrift, Einleitung, (Zeichen, Wer und womit, Was herauskam), Schluss
+        'streit': {
+            'titel': 'Läuft der Scuf Nomad mit Android?',
+            'vorweg': 'Scuf sagt nein. Vier Magazine haben es trotzdem probiert: Bei zweien war er kaum zu gebrauchen, bei einem hakte es, bei einem lief er.',
+            'faelle': [
+                ('schlecht', 'GameStar mit dem Nothing Phone 2', 'Er verbindet sich, aber die Tasten tun nichts, und die Richtungen der Sticks sind vertauscht.'),
+                ('schlecht', 'TechRadar, Handy nicht genannt', 'Er verbindet sich, läuft in den meisten Spielen aber nicht richtig.'),
+                ('geteilt', 'Android Central mit Pixel 8 Pro und Xiaomi 14 Ultra', 'Er verbindet sich, reagiert zeitweise verzögert, und die Tasten lassen sich nicht umbelegen.'),
+                ('gut', 'Macwelt mit dem Oppo A55 einer Kollegin', 'Keine Probleme.'),
+            ],
+            'schluss': 'Auf Android ist beim Nomad also kein Verlass. Nimm dort einen Controller, der dafür gemacht ist.',
+        },
+    },
+}
+
+
+def zahl(n, gross=False):
+    wort = ZAHLWORT[n] if n < len(ZAHLWORT) else str(n)
+    return wort[0].upper() + wort[1:] if gross else wort
+
+
+def kuerzel(liste):
+    return liste.split()
+
+
+def titel(slug, name):
+    return f'{name} Test: Das sagen {zahl(len(TESTLAGEN[slug]["tests"]))} Magazine'
+
+
+def ueberschrift(slug, name):
+    return f'{name} im Test: Das sagen {zahl(len(TESTLAGEN[slug]["tests"]))} Magazine'
+
+
+def hinweis(p):
+    """Zeile über den Karten einer Übersicht. Leer, wenn wir zu dem Modell keine fremden Tests gelesen haben."""
+    slug = text(p, 'slug')
+    if slug not in TESTLAGEN:
+        return ''
+    return (f'\n<p class="hub-test"><strong>Nicht selbst getestet, aber nachgelesen:</strong> '
+            f'<a href="{esc(ziel(p))}">{esc(ueberschrift(slug, voller_name(p)))}</a></p>')
+
+
+def methode(produkte):
+    """Satz für /ueber-uns/ und /redaktion/: zu welchen Modellen wir fremde Tests gelesen haben."""
+    da = [p for p in produkte if text(p, 'slug') in TESTLAGEN]
+    if not da:
+        return ''
+    liste = _aufzaehlung([f'<a href="{esc(ziel(p))}">{esc(voller_name(p))}</a> ({zahl(len(TESTLAGEN[text(p, "slug")]["tests"]))} Tests)' for p in da])
+    return f' Bei {"einem" if len(da) == 1 else zahl(len(da))} davon zählen wir außerdem, was Magazine in ihren Tests schreiben: {liste}.'
+
+
+def _aufzaehlung(namen):
+    return namen[0] if len(namen) == 1 else ', '.join(namen[:-1]) + ' und ' + namen[-1]
+
+
+def _zeile(punkt, wer, tests, gesamt):
+    voll = len(kuerzel(wer))
+    namen = ', '.join(tests[k][0] for k in tests if k in kuerzel(wer))
+    punkte = '<i></i>' * voll + '<i class="leer"></i>' * (gesamt - voll)
+    return (f'<li><span class="tl-was">{esc(punkt)}</span> <span class="tl-zahl">{voll} von {gesamt}</span>'
+            f'<span class="tl-punkte" aria-hidden="true">{punkte}</span><small>{esc(namen)}</small></li>')
+
+
+def zaehlung(slug):
+    """Die zwei Listen mit Punkten."""
+    t = TESTLAGEN[slug]
+    gesamt = len(t['tests'])
+    spalten = ''
+    for klasse, titel, liste in (('dafuer', 'Dafür spricht', t['dafuer']), ('dagegen', 'Dagegen spricht', t['dagegen'])):
+        zeilen = '\n'.join(_zeile(p, w, t['tests'], gesamt) for p, w in sorted(liste, key=lambda x: -len(kuerzel(x[1]))))
+        spalten += f'<div class="tl-spalte {klasse}"><h3>{titel}</h3>\n<ul>\n{zeilen}\n</ul></div>\n'
+    return f'<div class="testlage">\n{spalten}</div>'
+
+
+def zeichnung(slug):
+    t = TESTLAGEN[slug]
+    bilder = '\n'.join(f'<div><img src="/assets/img/zeichnung/{datei}.svg" alt="{esc(alt)}" width="780" height="344" loading="lazy" decoding="async"></div>'
+                       for datei, alt in t['zeichnung'])
+    stellen = '\n'.join(f'<li><strong>{esc(a)}</strong> {esc(b)}</li>' for a, b in t['stellen'])
+    return (f'<div class="bild-paar nummeriert">\n{bilder}\n</div>\n<ol class="nummern-liste">\n{stellen}\n</ol>\n'
+            f'<p class="bild-hinweis">Eigene Zeichnung nach dem Produktfoto, nicht maßstabsgetreu.</p>')
+
+
+def streit(slug):
+    s = TESTLAGEN[slug]['streit']
+    faelle = '\n'.join(f'<li class="{art}"><span class="tl-zeichen" aria-hidden="true">{ZEICHEN[art]}</span><div><strong>{esc(wer)}</strong> {esc(was)}</div></li>'
+                       for art, wer, was in s['faelle'])
+    return (f'<h2>{esc(s["titel"])}</h2>\n<p>{satz(s["vorweg"])}</p>\n<ul class="tl-faelle">\n{faelle}\n</ul>\n<p>{satz(s["schluss"])}</p>')
+
+
+def tabelle(slug):
+    """Jeder Test mit Link, Tag und Urteil."""
+    t = TESTLAGEN[slug]
+    zeilen = '\n'.join(f'<li><a href="{esc(adr)}" target="_blank" rel="noopener">{esc(name)}</a> <span>{esc(urteil)}</span> <small>{esc(tag)}, {esc(sprache)}</small></li>'
+                       for name, adr, tag, sprache, urteil in t['tests'].values())
+    gestellt = _aufzaehlung([t['tests'][k][0] for k in t.get('gestellt', ())] or [''])
+    gestellt = f' Bei {esc(gestellt)} hat der Hersteller das Gerät gestellt, das steht dort dabei.' if gestellt else ''
+    return f'<ul class="tl-tests">\n{zeilen}\n</ul>\n<p class="tl-notiz">{esc(t["zeitraum"])}{gestellt}</p>'
+
+
+def abschnitte(slug, name, karten):
+    """Alles, was auf der Produktseite zwischen Einschätzung und technischen Daten steht. `karten`: der Block mit den Kaufkarten.
+    Zeichnung und Streitpunkt sind freiwillig, nicht jedes Modell braucht sie."""
+    t = TESTLAGEN[slug]
+    n = zahl(len(t['tests']))
+    teile = [f'<h2>Das schreiben {n} Tests über den {esc(name)}</h2>\n'
+             f'<p>Wir hatten ihn nicht in der Hand. Stattdessen haben wir {n} Tests gelesen und gezählt, wie viele denselben Punkt nennen. '
+             f'Ein leerer Punkt heißt: Dieser Test schreibt nichts dazu oder sieht es anders.</p>\n{zaehlung(slug)}',
+             f'<h2>So urteilen die {n}</h2>\n{tabelle(slug)}']
+    if t.get('zeichnung'):
+        teile.append(f'<h2>{zahl(len(t["stellen"]), True)} Stellen, die du kennen solltest</h2>\n{zeichnung(slug)}')
+    if t.get('streit'):
+        teile.append(streit(slug))
+    teile.append(f'<h2>Für wen lohnt sich der {esc(name)}?</h2>\n<p>{satz(t["fuer_wen"])}</p>\n{karten}')
+    return '\n\n'.join(teile)
+
+
+# ---------- Prüfung an der fertigen Seite ----------
+def _text(markup):
+    return ' '.join(_html.unescape(re.sub(r'<[^>]+>', ' ', markup)).replace('\xa0', ' ').split())
+
+
+def gezaehlt(beleg):
+    """{Punkt: [Kürzel]} aus der Tabelle „Auf der Seite gezählt" der Belegdatei."""
+    m = re.search(r'^## Auf der Seite gezählt\n(.*?)(?=^## |\Z)', beleg, re.S | re.M)
+    if not m:
+        return None
+    aus = {}
+    for zeile in m.group(1).splitlines():
+        z = [x.strip() for x in zeile.strip().strip('|').split('|')]
+        if len(z) == 2 and re.fullmatch(r'[A-Z]{2}(?:, [A-Z]{2})*', z[1]):
+            aus[z[0]] = z[1].split(', ')
+    return aus
+
+
+def namen_im_beleg(beleg):
+    """{Kürzel: (Name, Adresse, Tag, Urteil)} aus der ersten Tabelle der Belegdatei."""
+    return {k: rest for k, *rest in re.findall(r'^\| ([A-Z]{2}) \| \[([^\]]+)\]\(([^)]+)\) \| ([\d.]+) \| ([^|]*) \|', beleg, re.M)}
+
+
+def seiten_fehler(datei, html, beleg):
+    """Rechnet an der fertigen Seite nach. Quelle ist die Belegdatei, nicht TESTLAGEN."""
+    tests, soll = namen_im_beleg(beleg), gezaehlt(beleg)
+    if not tests or not soll:
+        yield f'{datei}: Die Belegdatei nennt keine Tests oder hat keine Tabelle „Auf der Seite gezählt"'
+        return
+    ohne = re.sub(r'<!--.*?-->', '', html, flags=re.S)
+    haupt = re.search(r'<main\b.*?</main>', ohne, re.S)
+    haupt = haupt.group(0) if haupt else ''
+    kasten = re.search(r'<div class="testlage">(.*?</ul></div>\s*</div>)', haupt, re.S)
+    if not kasten:
+        yield f'{datei}: Die Zählung der Tests fehlt'
+        return
+    gesamt, da = len(tests), {}
+    for z in re.findall(r'<li>(.*?)</li>', kasten.group(1), re.S):
+        punkt = _text((re.search(r'<span class="tl-was">(.*?)</span>', z, re.S) or ['', ''])[1])
+        zeile = _text((re.search(r'<span class="tl-zahl">(.*?)</span>', z, re.S) or ['', ''])[1])
+        leer = len(re.findall(r'<i class="leer"></i>', z))
+        voll = len(re.findall(r'<i></i>', z))
+        namen = [n.strip() for n in _text((re.search(r'<small>(.*?)</small>', z, re.S) or ['', ''])[1]).split(',')]
+        da[punkt] = namen
+        if punkt not in soll:
+            yield f'{datei}: „{punkt}" steht nicht in der Tabelle „Auf der Seite gezählt" der Belegdatei'
+            continue
+        n = len(soll[punkt])
+        if (voll, leer, zeile) != (n, gesamt - n, f'{n} von {gesamt}'):
+            yield f'{datei}: „{punkt}" zeigt {voll} volle und {leer} leere Punkte und „{zeile}". Laut Belegdatei sind es {n} von {gesamt}'
+        if sorted(namen) != sorted(tests[k][0] for k in soll[punkt] if k in tests):
+            yield f'{datei}: „{punkt}" nennt {", ".join(namen)}. Laut Belegdatei sind es {", ".join(tests[k][0] for k in soll[punkt] if k in tests)}'
+    for punkt in soll:
+        if punkt not in da:
+            yield f'{datei}: „{punkt}" steht in der Belegdatei, aber nicht auf der Seite'
+    zeilen = [_html.unescape(z) for z in re.findall(r'<li>(<a\b.*?)</li>', (re.search(r'<ul class="tl-tests">(.*?)</ul>', haupt, re.S) or ['', ''])[1], re.S)]
+    for name, adr, tag, urteil in tests.values():
+        z = next((z for z in zeilen if f'href="{adr}"' in z), None)
+        if z is None:
+            yield f'{datei}: Der Test von {name} ist nicht verlinkt'
+            continue
+        t, m, j = tag.split('.')
+        note, hier = re.match(r'[\d,]+ von \d+', urteil), _text((re.search(r'<span>(.*?)</span>', z, re.S) or ['', ''])[1])
+        erfunden = set(re.findall(r'\d+(?:,\d+)?', hier)) - set(re.findall(r'\d+(?:,\d+)?', urteil))
+        for was, da in (('der Name', f'>{name}</a>' in z), ('der Tag', f'<small>{int(t)}. {MONATE[int(m) - 1]} {j},' in z), ('die Note', (not note or note.group(0) in hier) and not erfunden)):
+            if not da:
+                yield f'{datei}: Beim Test von {name} stimmt {was} nicht mit der Belegdatei überein ({tag}, {urteil[:40].strip()})'
+    notiz = _text((re.search(r'<p class="tl-notiz">(.*?)</p>', haupt, re.S) or ['', ''])[1])
+    for name, _, _, urteil in tests.values():
+        if ('gestellt' in urteil) != (name in notiz):
+            yield f'{datei}: Ob {name} das Gerät vom Hersteller hatte, steht auf der Seite anders als in der Belegdatei'
+    if len(zeilen) != gesamt:
+        yield f'{datei}: Die Liste zeigt {len(zeilen)} Tests, in der Belegdatei stehen {gesamt}'
+    yield from _zahlen_im_text(datei, ohne, haupt, gesamt, {len(x) for x in soll.values()})
+    yield from _ehrlich(datei, ohne, haupt)
+
+
+def _als_zahl(wort):
+    w = wort.lower()
+    return int(w) if w.isdigit() else ZAHLWORT.index(w) if w in ZAHLWORT else None
+
+
+def _zahlen_im_text(datei, html, haupt, gesamt, anzahlen):
+    """„Zehn Tests" im Kopf der Seite sind alle. Im Text dürfen es auch so viele sein, wie einen Punkt nennen, aber nie „sechs der neun"."""
+    kopf = {'Der Titel': r'<title>(.*?)</title>', 'Die Überschrift': r'<h1>(.*?)</h1>', 'Die Beschreibung': r'<meta name="description" content="([^"]*)"',
+            'Die Zeile über der Überschrift': r'<span class="eyebrow">(.*?)</span>', 'Die Zeile unter der Überschrift': r'<div class="article-byline">(.*?)</div>'}
+    for was, muster in kopf.items():
+        m = re.search(muster, html, re.S)
+        zahlen = [_als_zahl(w) for w in re.findall(r'(\w+) (?:Tests|Magazinen?)\b', _text(m.group(1)) if m else '')]
+        if gesamt not in zahlen or any(z not in (None, gesamt) for z in zahlen):
+            yield f'{datei}: {was} nennt nicht, dass es {zahl(gesamt)} Tests sind'
+    faelle = re.search(r'<p>([^<]*)</p>\s*<ul class="tl-faelle">(.*?)</ul>', haupt, re.S)
+    if faelle:
+        n = [_als_zahl(w) for w in re.findall(r'(\w+) (?:Tests|Magazinen?)\b', _text(faelle.group(1)))]
+        da = len(re.findall(r'<li\b', faelle.group(2)))
+        if n != [da]:
+            yield f'{datei}: Über den {da} Fällen steht „{_text(faelle.group(1))[:90]}"'
+        haupt = haupt.replace(faelle.group(0), ' ')
+    lesbar = _text(haupt)
+    for teil, alle in re.findall(r'\b(\w+) (?:von|der) (?:den )?(\w+) (?:Tests|Magazinen?)\b', lesbar):
+        if _als_zahl(alle) not in (None, gesamt):
+            yield f'{datei}: „{teil} von {alle} Tests", gelesen haben wir {zahl(gesamt)}'
+        elif _als_zahl(teil) is not None and _als_zahl(teil) not in anzahlen:
+            yield f'{datei}: „{teil} von {alle} Tests", so viele nennen keinen Punkt der Belegdatei'
+    for wort in re.findall(r'\b(\w+) (?:Tests|Magazinen?)\b', lesbar):
+        if _als_zahl(wort) is not None and _als_zahl(wort) not in anzahlen | {gesamt}:
+            yield f'{datei}: „{wort} Tests", so viele nennen keinen Punkt der Belegdatei, und gelesen haben wir {zahl(gesamt)}'
+
+
+# Nur die üblichen Wendungen. „Wir haben den Nomad nicht selbst getestet" ist ehrlich und geht durch.
+EIGENER_TEST = re.compile(r'(?i)\b(?:in|bei) unsere[mn] (?:eigenen )?Tests?\b|\b(?:im|in|bei) eigenen Tests?\b|\bunser (?:eigener )?Test\b|'
+                          r'\bwir haben (?:ihn|den) (?:(?!nicht\b|nie\b)[\w-]+ ){0,6}(?:getestet|gespielt|ausprobiert|gemessen)\b|'
+                          r'\bbei uns (?:hielt|lag|lief|saß|fiel)\b')
+
+
+def _ehrlich(datei, html, haupt):
+    """§A6: Die Seite sagt unter der Überschrift und direkt über der Zählung, dass wir das Modell nicht hatten, und erklärt dort den leeren Punkt. Keine der
+    üblichen Wendungen klingt nach einem eigenen Test. Fremde Noten gehören nicht in unser Schema."""
+    lesbar = _text(haupt)
+    unter = re.search(r'<div class="article-byline">(.*?)</div>', haupt, re.S)
+    davor = _text((re.search(r'<p>((?:(?!</p>).)*)</p>\s*<div class="testlage">', haupt, re.S) or ['', ''])[1])
+    if 'nicht in der Hand' not in davor or not unter or 'selbst nicht getestet' not in _text(unter.group(1)):
+        yield f'{datei}: Es fehlt der Hinweis, dass wir das Modell selbst nicht getestet haben (unter der Überschrift und über der Zählung)'
+    if 'Ein leerer Punkt heißt' not in davor:
+        yield f'{datei}: Über der Zählung fehlt, was ein leerer Punkt heißt'
+    m = EIGENER_TEST.search(lesbar)
+    if m:
+        yield f'{datei}: „{m.group(0)}" klingt nach einem eigenen Test, wir hatten das Modell nicht'
+    if re.search(r'"review(?:Rating)?"\s*:|"@type"\s*:\s*"Review"', ' '.join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S))):
+        yield f'{datei}: Im Schema steht eine Note aus einem fremden Test. Die gehört dem, der getestet hat'
+
+
+UEBERSICHTEN = ('controller/ios/index.html', 'controller/android/index.html', 'controller/universal/index.html')
+
+
+def _wege(stand):
+    """In jeder Übersicht, in der das Modell steht, führt eine Zeile zu den fremden Tests."""
+    for datei in UEBERSICHTEN:
+        pfad = os.path.join(ROOT, datei)
+        if not os.path.exists(pfad):
+            continue
+        with open(pfad, encoding='utf-8') as f:
+            roh = f.read()
+        zeilen = re.findall(r'<p class="hub-test">(.*?)</p>', roh, re.S)
+        for name, m in stand.items():
+            if f'data-asin="{m["asin"]}"' in roh and not any(f'href="{m["ziel"]}"' in z for z in zeilen):
+                yield f'{datei}: Der {name} steht hier, aber ohne den Weg zu den {zahl(m["gesamt"])} Tests. Fix: python3 scripts/gen_hubs.py'
+
+
+# „Das sagen zehn Magazine", „Zehn Tests haben wir gelesen", „(zehn Tests)": Hier ist die Zahl alle, nicht die eines gezählten Punkts
+_ALLE_VOR = re.compile(r'(?:\b[Dd]as (?:sagen|schreiben)|\b[Ww]as|\()\s*$')
+_ALLE_NACH = re.compile(r'\s*(?:\)|ausgewertet\b|haben\b[^.!?]{0,60}?\b(?:getestet|gelesen|ausgewertet|gezählt)\b)')
+
+
+def _anderswo(stand):
+    """Nennen andere Seiten eine Zahl von Tests zu einem dieser Modelle, dann eine, die noch stimmt. Stehen zwei Modelle im selben Absatz, gelten die
+    Zahlen von beiden."""
+    for pfad in sorted(glob.glob(os.path.join(ROOT, '**/index.html'), recursive=True)) + [os.path.join(ROOT, 'llms.txt')]:
+        datei = os.path.relpath(pfad, ROOT).replace(os.sep, '/')
+        if datei.startswith('brain/') or not os.path.exists(pfad):
+            continue
+        with open(pfad, encoding='utf-8') as f:
+            roh = f.read()
+        fremd = {name: m for name, m in stand.items() if name in roh and m['datei'] != datei}
+        if not fremd:
+            continue
+        for stueck in re.split(r'</(?:p|li|tr|div|h\d|script)>|\n', roh):
+            hier = [m for name, m in fremd.items() if name in stueck]
+            if not hier:
+                continue
+            alle, einzelne = {m['gesamt'] for m in hier}, set().union(*(m['anzahlen'] for m in hier))
+            lesbar = _text(stueck)
+            for m in re.finditer(r'\b(?:(\w+) (?:von|der) (?:den )?)?(\w+) (?:Tests|Magazinen?)\b', lesbar):
+                teil, ganz = _als_zahl(m.group(1) or ''), _als_zahl(m.group(2))
+                if ganz is None:
+                    continue
+                erlaubt = alle if _ALLE_VOR.search(lesbar[:m.start()]) or _ALLE_NACH.match(lesbar, m.end()) else alle | einzelne
+                if (ganz not in alle or teil not in einzelne) if teil is not None else ganz not in erlaubt:
+                    yield f'{datei}: „{m.group(0)}" passt nicht zu dem, was wir gelesen haben ({", ".join(zahl(n) for n in sorted(alle))} Tests)'
+
+
+def befunde():
+    import json
+    with open(os.path.join(ROOT, 'assets/data/products.json'), encoding='utf-8') as f:
+        by = {p['slug']: p for p in json.load(f)}
+    with open(os.path.join(ROOT, 'assets/css/style.css'), encoding='utf-8') as f:
+        leer = re.search(r'\.tl-punkte i\.leer\s*\{([^}]*)\}', re.sub(r'/\*.*?\*/', '', f.read(), flags=re.S))
+    if TESTLAGEN and not (leer and re.search(r'background:\s*transparent', leer.group(1))):
+        yield 'style.css: Leere Punkte sehen aus wie volle, „3 von 10" zeigt dann zehn. `.tl-punkte i.leer` braucht `background: transparent`'
+    stand = {}
+    for slug, t in TESTLAGEN.items():
+        p = by.get(slug)
+        if not p or not text(p, 'detail').startswith('/produkte/'):
+            yield f'testlage.py: {slug} ist kein Modell mit einer Seite unter /produkte/. Selbst getestete Modelle gehören nicht hierher'
+            continue
+        if len(t['tests']) < MINDESTENS:
+            yield f'testlage.py: {slug} hat nur {len(t["tests"])} Tests. Ab {MINDESTENS} lohnt eine Zählung'
+        for punkt, wer in t['dafuer'] + t['dagegen']:
+            fremd = [k for k in kuerzel(wer) if k not in t['tests']]
+            if fremd or len(set(kuerzel(wer))) != len(kuerzel(wer)):
+                yield f'testlage.py: {slug}, „{punkt}": {", ".join(fremd) or "ein Kürzel steht doppelt"}'
+        datei, pfad = text(p, 'detail').strip('/') + '/index.html', os.path.join(ROOT, 'brain/03-research/raw/messwerte', t['beleg'])
+        if not os.path.exists(pfad) or not os.path.exists(os.path.join(ROOT, datei)):
+            yield f'testlage.py: {slug}: Belegdatei oder Seite fehlt'
+            continue
+        with open(pfad, encoding='utf-8') as f, open(os.path.join(ROOT, datei), encoding='utf-8') as g:
+            beleg = f.read()
+            yield from seiten_fehler(datei, g.read(), beleg)
+        stand[text(p, 'name')] = {'asin': text(p, 'asin'), 'ziel': ziel(p), 'datei': datei, 'gesamt': len(namen_im_beleg(beleg)),
+                                  'anzahlen': {len(x) for x in (gezaehlt(beleg) or {}).values()} | {len(t.get('streit', {}).get('faelle', ()))}}
+    yield from _wege(stand)
+    yield from _anderswo(stand)
+
+
+if __name__ == '__main__':
+    fehler = list(befunde())
+    print('\n'.join(fehler) or f'{len(TESTLAGEN)} Modell(e) mit fremden Tests, 0 Befunde')
+    sys.exit(1 if fehler else 0)

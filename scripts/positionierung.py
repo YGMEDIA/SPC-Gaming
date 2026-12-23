@@ -50,6 +50,7 @@ from produktdaten import (A6_SCHWELLE, LABEL_TEST, LABEL_DATENBLATT, bewertung,
 from kompat import kompat, kompat_html
 from guenstiger import finden
 from lesezeit import minuten
+from testlage import methode
 
 MARKER = 'POSITION'
 
@@ -169,6 +170,7 @@ def fakten(items, wurzel='.'):
         # einen Test tragen, auch wenn die 14 Zubehoerteile keinen haben.
         'tests_controller': sum(1 for p in ctrl if _testseite(p)),
         'kurzchecks': len(items) - len(tests),
+        'fremde_tests': methode(items),
         'kompat': sum(1 for p in items if kompat_html(p, lambda x: x)),
         # Die Negativzeile steht NICHT in jedem Kasten: `kompat()` liefert sie nur, wenn
         # Verbindungsart oder Listing eine Ausgrenzung hergeben. Erste Fassung des Textes sagte "an
@@ -263,7 +265,7 @@ def html_methode(f, esc):
         'CoD Mobile, Cloud-Gaming-Sessions und Emulation, und prüfen Stick-Präzision, '
         'Verbindungsstabilität und Hüllen-Kompatibilität an echten Geräten. Die übrigen '
         f'{f["kurzchecks"]} Seiten sind Kurzchecks: eingeordnete Daten aus '
-        'Herstellerangaben und von Amazon, ohne eigenen Test. Welche Art Seite dich '
+        f'Herstellerangaben und von Amazon, ohne eigenen Test.{f["fremde_tests"]} Welche Art Seite dich '
         f'erwartet, steht auf jedem Knopf. „{esc(LABEL_TEST)}“ führt zu einem eigenen '
         f'Test, „{esc(LABEL_DATENBLATT)}“ zum Datenblatt.</p>')
 

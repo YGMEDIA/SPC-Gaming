@@ -1643,7 +1643,7 @@ ul, ol { list-style: none; }
 .hub-regel strong { color: var(--ink); }
 .hub-gruppe { margin-top: 44px; }
 .hub-gruppe > h2 { font-size: 25px; line-height: 1.25; letter-spacing: -.01em; }
-.hub-gruppe > p { max-width: 720px; margin: 8px 0 20px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+:where(.hub-gruppe) > p { max-width: 720px; margin: 8px 0 20px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
 .hub-zahl { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 999px; background: var(--blue-bg); color: var(--navy); font-size: 13px; font-weight: 700; letter-spacing: 0; vertical-align: 3px; white-space: nowrap; }
 .hub-rest { margin-top: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .hub-rest > summary { padding: 14px 44px 14px 16px; position: relative; font-size: 14px; line-height: 1.55; color: var(--ink-soft); cursor: pointer; list-style: none; }
@@ -1660,7 +1660,7 @@ ul, ol { list-style: none; }
   .hub-wahl-kauf .btn-amazon { flex: 0 1 200px; }
   .hub-gruppe { margin-top: 28px; }
   .hub-gruppe > h2 { font-size: 23px; }
-  .hub-gruppe > p { margin: 6px 0 16px; }
+  :where(.hub-gruppe) > p { margin: 6px 0 16px; }
 }
 /* Ratgebertext und Fragen unter den Produktkarten. Auf zwei Übersichten stehen sie direkt in <main> statt in einem .container
    und brauchen ihren eigenen Rand (Android und Universal, seit 23.12.2026) */
@@ -1783,6 +1783,48 @@ main > .hub-faq { margin-bottom: 64px; }
   .stat-num { font-size: 24px; }
   .stat-cap { font-size: 11px; line-height: 1.35; }
 }
+
+/* ============================================================
+   Was fremde Tests schreiben (scripts/testlage.py)
+   .testlage       zwei Spalten mit Punktreihen, ein voller Punkt je Test
+   .nummern-liste  <ol>, erklaert die roten Nummern auf der Zeichnung darueber
+   .tl-faelle      worin sich die Tests widersprechen
+   .tl-tests       jeder Test mit Link und Urteil
+   ============================================================ */
+.testlage { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin: 16px 0 22px; }
+.tl-spalte { padding: 18px 20px 8px; border: 1px solid var(--line); border-top: 4px solid var(--good); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.tl-spalte.dagegen { border-top-color: var(--red); }
+.tl-spalte h3 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: var(--ink); }
+.tl-spalte ul { margin: 0; padding: 0; list-style: none; }
+.tl-spalte li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
+.tl-spalte li:first-child { border-top: 0; }
+.tl-was { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.tl-zahl { font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--ink-soft); }
+.tl-punkte { display: flex; grid-column: 1 / -1; gap: 6px; }
+.tl-punkte i { width: 15px; height: 15px; border-radius: 50%; background: var(--good); }
+.dagegen .tl-punkte i { background: var(--red); }
+.tl-punkte i.leer { border: 2px solid var(--line); background: transparent; }
+.tl-spalte small { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.45; color: var(--ink-dim); }
+:where(.bild-paar) img { display: block; width: 100%; height: auto; }
+.bild-paar.nummeriert > div { padding: 14px; }
+.nummern-liste { counter-reset: nummer; display: grid; gap: 10px; margin: 14px 0 10px; padding: 0; list-style: none; }
+.nummern-liste > li { counter-increment: nummer; position: relative; min-height: 28px; padding: 2px 0 0 40px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+.nummern-liste > li::before { content: counter(nummer); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--red); font-size: 14px; font-weight: 800; color: #fff; }
+.nummern-liste strong, .tl-faelle strong { color: var(--ink); }
+.tl-faelle { display: grid; gap: 10px; margin: 14px 0 16px; padding: 0; list-style: none; }
+.tl-faelle > li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+.tl-zeichen { display: grid; flex: 0 0 30px; place-items: center; height: 30px; border-radius: 50%; background: var(--good-bg); font-weight: 800; color: var(--good); }
+.tl-faelle > .schlecht .tl-zeichen { background: var(--red-bg); color: #991b1b; }
+.tl-faelle > .geteilt .tl-zeichen { background: var(--amber-bg); color: var(--amber); }
+.tl-faelle strong { display: block; }
+.tl-tests { margin: 12px 0 10px; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+.tl-tests > li { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+.tl-tests a { font-weight: 700; }
+.tl-tests small { font-size: 12.5px; color: var(--ink-dim); }
+.tl-notiz { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+@media (max-width: 620px) { .tl-tests > li { grid-template-columns: minmax(0, 1fr); } }
+.hub-test { margin: -8px 0 16px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+.hub-test strong { color: var(--ink); }
 
 /* ============================================================
    Produktseite: Preis und Knopf im ersten Bild (P-26, scripts/kaufbox.py)
