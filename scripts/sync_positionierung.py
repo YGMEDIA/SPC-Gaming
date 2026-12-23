@@ -22,13 +22,13 @@ from positionierung import (MARKER, SEITEN, block, fakten, html_methode, html_st
                             laden)
 
 # Je Seite: der Anker und ob der Block DAVOR oder DAHINTER gehoert.
-# Startseite: vor den Emotions-Abschnitt, also direkt hinter das Versprechen-Band. Die
-# Positionierung beantwortet "warum hier und nicht dort" und gehoert damit vor das erste
-# inhaltliche Argument, nicht hinter die Produktliste.
+# Startseite: hinter das Versprechen-Band, vor das Zitat. Bis zum 23.12.2026 stand beides vor
+# den Produkten, und am Handy lagen fuenf Bildschirme Text vor dem ersten Preis. Wer die
+# Frage "warum hier und nicht dort" stellt, hat die Produkte dann schon gesehen.
 # Methodenseiten: hinter die Ueberschrift, an die Stelle des Absatzes, der dort die
 # All-Aussage trug.
 ANKER = {
-    'index.html': ('<!-- Emotions- & Problem→Lösung-Abschnitt -->', 'davor'),
+    'index.html': ('<!-- ═══ EMOTION: EHRLICHKEITS-STATEMENT ═══ -->', 'davor'),
     'ueber-uns/index.html': ('<h2 style="margin-top:32px">Wie wir testen</h2>', 'dahinter'),
     'redaktion/index.html': ('<h2 style="margin-top:24px">Unser Testprozess</h2>', 'dahinter'),
 }

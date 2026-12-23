@@ -1,3 +1,17 @@
+## 23.12.2026 (Design): Empfehlung vorab, Startseite und Zubehör mit Produkten weiter oben
+
+Protokoll: `05-protokoll/2026-12-23-design-empfehlung-vorab.md`.
+
+In 17 Artikeln stehen unter der Direkt-Antwort jetzt ein bis drei Geräte mit Foto, Preis und Knopf. Der erste Kaufknopf liegt dort am Handy im Median 1.287 statt
+5.468 Pixel tief. Auf der Startseite kommen die Bestseller direkt nach dem Hero (1.228 statt 5.134 Pixel), neu sind drei Duelle mit Fotos und die Budget-Liste.
+`/zubehoer/` zeigt aus jeder Kategorie eine Karte, dort stand bisher kein Kaufknopf.
+
+**Gate P-28:** Vor dem ersten Kaufknopf eines Artikels stehen höchstens 320 Wörter, auf der Startseite und auf `/zubehoer/` höchstens 200. Ein neuer Artikel braucht
+einen Eintrag in `artikelkarten.VORAB` oder mit Grund in `OHNE_VORAB`.
+
+**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
+fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
+
 ## 23.12.2026 (Content): Razer Kishi Ultra, was sieben Tests sagen
 
 Protokoll: `05-protokoll/2026-12-23-content-kishi-ultra-testlage.md`.
@@ -6,9 +20,6 @@ Zweite Seite nach P-27. `/produkte/razer-kishi-ultra/` zählt zwölf Punkte aus 
 nennt drei Alternativen. In den Übersichten für iPhone, Android, Universal und Tablet führt eine Zeile dorthin.
 
 **Gate §A6 erweitert:** Ließ sich ein Test nur zum Teil lesen, steht das in der Belegdatei und auf der Seite.
-
-**Nächster geplanter Schritt:** die Testlage für den abxylute S8, den EasySMX M15 und den 8BitDo Ultimate Mobile, wo es drei fremde Tests gibt. Auf den meisten Produktseiten
-fehlt noch eine Zeile zu PS Remote Play mit Link auf den Artikel.
 
 ## 23.12.2026 (Content): PS5 auf dem Handy spielen
 

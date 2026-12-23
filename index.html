@@ -42,7 +42,7 @@
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/og-default.jpg">
   <meta property="og:site_name" content="smartphone-controller.com">
 
-  <link rel="stylesheet" href="/assets/css/style.css?v=4376adbf">
+  <link rel="stylesheet" href="/assets/css/style.css?v=f05b230b">
 
   <!-- Schema.org: Organization -->
   <script type="application/ld+json">
@@ -103,22 +103,6 @@
       gap: 40px;
       align-items: center;
       position: relative;
-    }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--blue);
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      background: var(--surface);
-      border: 1px solid var(--blue-dim);
-      padding: 7px 14px;
-      border-radius: 99px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow-sm);
     }
     .hero h1 {
       font-size: clamp(32px, 5vw, 52px);
@@ -347,6 +331,59 @@
     @media (prefers-reduced-motion: reduce) {
       .hero-photo, .hero-visual { animation: none; transition: none; }
     }
+
+    /* Emotions-Abschnitte, Galaxy-Streifen und Magazin (bis zum 23.12.2026 mitten in der Seite) */
+    .emo-navy{background:linear-gradient(135deg,var(--navy) 0%,#0d3a66 55%,var(--blue) 135%);color:#fff;padding:76px 0;overflow:hidden}
+    .emo-navy-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:52px;align-items:center}
+    .emo-navy h2{font-size:clamp(30px,4.5vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.08;margin-bottom:14px;color:#fff}
+    .emo-navy p{font-size:16.5px;line-height:1.7;color:#c9d8ea;max-width:500px;margin-bottom:26px}
+    .emo-links{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:18px}
+    .emo-links a{padding:7px 0;font-weight:700;color:#dbe7f5;text-decoration:underline;text-decoration-color:rgba(219,231,245,.45);text-underline-offset:4px}
+    .emo-links a:hover{color:#fff;text-decoration-color:currentColor}
+    .emo-bild img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 24px 60px rgba(4,16,32,.45)}
+    .galaxy-streifen{display:grid;grid-template-columns:360px minmax(0,1fr);margin-top:22px;border-radius:18px;overflow:hidden;background:#0b2540;color:#dbe7f5;box-shadow:0 10px 28px rgba(11,37,64,.16);transition:transform .18s ease,box-shadow .18s ease}
+    .galaxy-streifen:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(11,37,64,.24)}
+    .streifen-bild,.streifen-bild img{display:block;width:100%;height:100%}
+    .streifen-bild img{min-height:190px;object-fit:cover}
+    .streifen-text{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px 32px;font-size:16.5px;line-height:1.55}
+    .streifen-text strong{font-size:clamp(20px,2.3vw,26px);line-height:1.2;letter-spacing:-.02em;color:#fff}
+    .streifen-text b{color:#9ed0ff}
+    @media(max-width:700px){.galaxy-streifen{grid-template-columns:minmax(0,1fr)}.streifen-bild img{min-height:0;height:auto}.streifen-text{padding:18px 20px 20px;font-size:16px}}
+    @media(prefers-reduced-motion:reduce){.galaxy-streifen,.galaxy-streifen:hover{transform:none;transition:none}}
+    .magazin{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+    .magazin .article-title{font-size:16px}
+    .magazin .article-thumb{display:block;position:relative;height:auto;aspect-ratio:16/9;overflow:hidden}
+    .magazin picture{position:absolute;inset:0;display:block}
+    .magazin .magazin-gross{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+    .magazin-gross .article-thumb{aspect-ratio:auto}
+    .magazin-gross .article-thumb::before{content:"";display:block;padding-top:56.25%}
+    .magazin-gross .article-body{justify-content:center;padding:28px 34px}
+    .magazin-gross .article-title{font-size:clamp(21px,2.5vw,29px);line-height:1.18;letter-spacing:-.02em;margin-bottom:12px}
+    .magazin-gross .article-excerpt{flex:none;font-size:16px;line-height:1.65}
+    .magazin-weiter{margin-top:16px;font-size:15.5px;font-weight:700;color:var(--blue)}
+    @media(max-width:1000px){.magazin{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:900px){.magazin .magazin-gross{display:flex}.magazin-gross .article-body{padding:18px 20px 20px}.magazin-gross .article-excerpt{font-size:15px}}
+    @media(max-width:560px){.magazin{grid-template-columns:minmax(0,1fr);gap:12px}
+      .magazin .article-card:not(.magazin-gross){display:grid;grid-template-columns:116px minmax(0,1fr)}
+      .magazin .article-card:not(.magazin-gross) .article-thumb{aspect-ratio:auto;height:100%;min-height:104px}
+      .magazin .article-card:not(.magazin-gross) .article-body{padding:12px 14px}
+      .magazin .article-card:not(.magazin-gross) .article-excerpt{display:none}}
+    .emo-quote{background:#f4f6f9;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:80px 0;text-align:center}
+    .emo-quote .eq-kicker{font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+    .emo-quote h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--navy);margin-bottom:16px}
+    .emo-quote h2 span{color:var(--blue)}
+    .emo-quote .eq-sub{font-size:16px;line-height:1.7;color:var(--ink-soft);max-width:560px;margin:0 auto 22px}
+    .emo-quote .eq-link{font-weight:700;color:var(--blue)}
+    .emo-photo{background:linear-gradient(180deg,#fff 0%,var(--blue-bg) 100%);padding:72px 0}
+    .emo-photo-inner{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+    .emo-photo figure{margin:0;position:relative;aspect-ratio:5/4;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-lg)}
+    .emo-photo picture{display:block;height:100%}
+    .emo-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 46%}
+    .emo-photo h2{font-size:clamp(26px,3.6vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.12;color:var(--navy);margin-bottom:12px}
+    .emo-photo p{font-size:16px;line-height:1.7;color:var(--ink-soft);max-width:460px;margin-bottom:24px}
+    @media(max-width:860px){.emo-navy-inner,.emo-photo-inner{grid-template-columns:1fr}.emo-navy,.emo-quote,.emo-photo{padding:52px 0}.emo-photo figure{order:-1}}
+    /* Am Handy stehen 42 und 13 schon im Satz darueber, „0 €“ steht im Finder-Kasten. */
+    @media (max-width: 560px) { .hero .lead { font-size: 16.5px; line-height: 1.55; margin-bottom: 22px; } .hero-stats { display: none; } }
   </style>
 </head>
 <body>
@@ -382,12 +419,8 @@
       <div class="container">
         <div class="hero-inner">
           <div class="hero-text">
-            <span class="hero-eyebrow">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-              Testsieger 2026 bekannt
-            </span>
             <h1>Der beste <span class="hl">Handy Controller</span> für dein Setup.</h1>
-            <p class="lead">Unabhängige Tests, echte Vergleiche, kein Marketing-Blabla. Wir führen 42 Modelle im Sortiment und haben 13 davon ausführlich getestet, damit du in 60 Sekunden die richtige Wahl triffst.</p>
+            <p class="lead">Wir führen 42 Modelle im Sortiment und haben 13 davon ausführlich getestet, damit du in 60 Sekunden die richtige Wahl triffst.</p>
             <div class="hero-actions">
               <a href="/controller-finder/" class="btn btn-primary btn-lg">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -431,139 +464,6 @@
               <a class="hv-item" href="/controller/universal/8bitdo-ultimate-2c-review/"><span class="rank">5</span><span class="icon"><img src="https://m.media-amazon.com/images/I/61lvnaOk4kL._SL1500_.jpg" alt="8BitDo Ultimate 2C Wired, Smartphone-Controller für Android" loading="lazy" onerror="this.replaceWith(document.createTextNode('🎮'))"></span><span class="name">8BitDo Ult. 2C</span><span class="price">28 €</span></a>
             </div>
           </aside>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ TRUST BAR ═══ -->
-    <section class="section-sm" aria-label="Unsere Versprechen">
-      <div class="container">
-        <div class="trust-bar">
-          <div class="trust-item">
-            <div class="trust-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/></svg></div>
-            <div><div class="trust-t">Herstellerneutral</div><div class="trust-s">Kein bezahlter Content</div></div>
-          </div>
-          <div class="trust-item">
-            <div class="trust-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2-7 4 14 2-7h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-            <div><div class="trust-t">Belegte Amazon-Daten</div><div class="trust-s">Preise und Bewertungen mit Beleg</div></div>
-          </div>
-          <div class="trust-item">
-            <div class="trust-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-            <div><div class="trust-t">Aktuell: Oktober 2026</div><div class="trust-s">Preise und Bewertungen von Amazon.de</div></div>
-          </div>
-          <div class="trust-item">
-            <div class="trust-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
-            <div><div class="trust-t">Ehrliche Cons</div><div class="trust-s">Schwächen werden genannt</div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- POSITION:START -->
-<section class="section-sm" aria-labelledby="pos-title">
-  <div class="container">
-    <h2 class="sec-title" id="pos-title"><span class="bar" aria-hidden="true"></span> Warum nicht einfach bei Amazon schauen?</h2>
-    <p style="color:var(--ink-soft);line-height:1.7;margin:10px 0 4px;max-width:760px">Die meisten tun genau das, oder sie suchen ein Video dazu. Drei Fragen bleiben dabei offen. Genau die beantworten wir.</p>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <h3>Passt das an mein Gerät?</h3>
-        <p>Auf 38 unserer 42 Produktseiten steht in einem eigenen Kasten, an welche Geräte ein Modell passt, auf 20 davon auch ausdrücklich, an welche nicht. Abgeleitet aus Anschluss und Maßen, nicht getextet: Ein Lightning-Controller passt nicht an ein iPhone 15, und das gehört vor den Kauf, nicht in die Rücksendung.</p>
-      </div>
-      <div class="feature-card">
-        <h3>Wo ist der Haken?</h3>
-        <p>Jede unserer 42 Produktseiten nennt mindestens drei Schwächen. Liegt ein Modell unter 3,8 Sternen, bekommt es eine Warnung statt einer Empfehlung. Von den 28 Controllern trifft das aktuell 1.</p>
-      </div>
-      <div class="feature-card">
-        <h3>Ist teurer wirklich besser?</h3>
-        <p>Auf 7 Produktseiten steht, dass ein günstigeres Modell derselben Marke besser bewertet ist, mit Namen, Preis und beiden Bewertungen. Das ist die Zahl, die gegen unsere eigene Provision spricht.</p>
-      </div>
-    </div>
-    <p style="color:var(--ink-soft);line-height:1.7;margin-top:18px;max-width:760px">Und statt eines Videos: Unsere Tests liest du in 1 bis 4 Minuten. Oben steht das Urteil, darunter die Daten, dann die Schwächen. Was du nicht brauchst, überspringst du.</p>
-  </div>
-</section>
-<!-- POSITION:END -->
-
-    <!-- Emotions- & Problem→Lösung-Abschnitt -->
-    <section class="section emotion-section" aria-labelledby="emotion-title">
-      <div class="container">
-        <div class="emotion-grid">
-          <div class="emotion-copy">
-            <span class="eyebrow">🎯 Warum ein Controller?</span>
-            <h2 id="emotion-title">Touch-Steuerung kostet dich Spiele.</h2>
-            <p class="emotion-lead">Deine Finger verdecken den Bildschirm, die Reaktion kommt zu spät, und im entscheidenden Moment fehlt das Tastengefühl. Ein guter Controller macht aus deinem Handy eine echte Konsole.</p>
-            <ul class="emotion-points">
-              <li><span class="ep-ico">✓</span> <div><strong>Freie Sicht:</strong> keine Daumen mehr auf dem Spielgeschehen</div></li>
-              <li><span class="ep-ico">✓</span> <div><strong>Echte Tasten:</strong> präzise Eingaben statt Rutschen auf Glas</div></li>
-              <li><span class="ep-ico">✓</span> <div><strong>Sofort startklar:</strong> anstecken oder per Bluetooth koppeln</div></li>
-            </ul>
-            <a href="/controller-finder/" class="btn btn-primary">Passenden Controller finden →</a>
-          </div>
-          <div class="emotion-media">
-            <figure class="emotion-photo emotion-photo-main">
-              <picture>
-                <source type="image/webp" srcset="/assets/img/home/handy-in-controller-einsetzen-480.webp 480w, /assets/img/home/handy-in-controller-einsetzen-800.webp 800w" sizes="(max-width: 860px) 100vw, 580px">
-                <img src="/assets/img/home/handy-in-controller-einsetzen-800.jpg" srcset="/assets/img/home/handy-in-controller-einsetzen-480.jpg 480w, /assets/img/home/handy-in-controller-einsetzen-800.jpg 800w" sizes="(max-width: 860px) 100vw, 580px" width="800" height="1200" alt="Zwei Hände setzen ein Smartphone in einen Teleskop-Controller ein" loading="lazy" decoding="async">
-              </picture>
-              <figcaption class="symbolbild symbolbild-links">Symbolbilder (KI-generiert)</figcaption>
-            </figure>
-            <figure class="emotion-photo emotion-photo-sub">
-              <picture>
-                <source type="image/webp" srcset="/assets/img/home/controller-usb-c-stecker-480.webp 480w, /assets/img/home/controller-usb-c-stecker-800.webp 800w" sizes="(max-width: 860px) 40vw, 270px">
-                <img src="/assets/img/home/controller-usb-c-stecker-800.jpg" srcset="/assets/img/home/controller-usb-c-stecker-480.jpg 480w, /assets/img/home/controller-usb-c-stecker-800.jpg 800w" sizes="(max-width: 860px) 40vw, 270px" width="800" height="1200" alt="Nahaufnahme: USB-C-Stecker eines Controllers am Smartphone" loading="lazy" decoding="async">
-              </picture>
-            </figure>
-          </div>
-        </div>
-
-        <!-- Feature-Grid -->
-        <div class="feature-grid">
-          <div class="feature-card">
-            <div class="feature-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
-            <h3>Stecker oder Bluetooth?</h3>
-            <p>Mit Stecker entfällt das Koppeln, Bluetooth passt auch an ältere iPhones. <a href="/blog/usb-c-vs-bluetooth/">Wie groß die Verzögerung wirklich ist</a>, zeigen Messungen.</p>
-          </div>
-          <div class="feature-card">
-            <div class="feature-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="2" width="14" height="20" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
-            <h3>Passt zu deinem Handy</h3>
-            <p>Ob iPhone (USB-C oder Bluetooth) oder Android: Unser Filter zeigt nur, was wirklich passt.</p>
-          </div>
-          <div class="feature-card">
-            <div class="feature-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
-            <h3>Ehrlich getestet</h3>
-            <p>Jedes Review nennt mindestens zwei echte Schwächen. Kein bezahltes Ranking, keine Schönfärberei.</p>
-          </div>
-        </div>
-
-        <!-- Trust-Zahlen -->
-        <div class="stat-band">
-          <div class="stat-item"><div class="stat-num">42</div><div class="stat-cap">Modelle im Sortiment</div></div>
-          <div class="stat-sep" aria-hidden="true"></div>
-          <div class="stat-item"><div class="stat-num">13</div><div class="stat-cap">ausführliche Tests</div></div>
-          <div class="stat-sep" aria-hidden="true"></div>
-          <div class="stat-item"><div class="stat-num">0 €</div><div class="stat-cap">kostenlos & unabhängig</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ CONTROLLER FINDER BANNER ═══ -->
-    <section class="section-sm" aria-label="Controller-Finder">
-      <div class="container">
-        <div class="finder-banner">
-          <div class="fb-text">
-            <h2>Welcher Controller passt zu dir?</h2>
-            <p>3 kurze Fragen zu deinem Handy, deinem Budget und deiner Priorität. Danach siehst du deine Top-3-Matches mit Begründung.</p>
-            <div class="fb-stats">
-              <div class="fb-stat"><div class="num">23</div><div class="cap">Modelle verglichen</div></div>
-              <div class="fb-stat"><div class="num">60 Sek.</div><div class="cap">bis zum Ergebnis</div></div>
-              <div class="fb-stat"><div class="num">0 €</div><div class="cap">kostenlos</div></div>
-            </div>
-          </div>
-          <div class="fb-cta">
-            <a href="/controller-finder/" class="btn-finder">
-              Controller finden
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-            </a>
           </div>
         </div>
       </div>
@@ -652,109 +552,30 @@
       </div>
     </section>
 
-
-    <!-- ═══ EMOTION: STATEMENT (NAVY) ═══ -->
-    <style>
-      .emo-navy{background:linear-gradient(135deg,var(--navy) 0%,#0d3a66 55%,var(--blue) 135%);color:#fff;padding:76px 0;overflow:hidden}
-      .emo-navy-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:52px;align-items:center}
-      .emo-navy h2{font-size:clamp(30px,4.5vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.08;margin-bottom:14px;color:#fff}
-      .emo-navy p{font-size:16.5px;line-height:1.7;color:#c9d8ea;max-width:500px;margin-bottom:26px}
-      .emo-links{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:18px}
-      .emo-links a{padding:7px 0;font-weight:700;color:#dbe7f5;text-decoration:underline;text-decoration-color:rgba(219,231,245,.45);text-underline-offset:4px}
-      .emo-links a:hover{color:#fff;text-decoration-color:currentColor}
-      .emo-bild img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 24px 60px rgba(4,16,32,.45)}
-      .galaxy-streifen{display:grid;grid-template-columns:360px minmax(0,1fr);margin-top:22px;border-radius:18px;overflow:hidden;background:#0b2540;color:#dbe7f5;box-shadow:0 10px 28px rgba(11,37,64,.16);transition:transform .18s ease,box-shadow .18s ease}
-      .galaxy-streifen:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(11,37,64,.24)}
-      .streifen-bild,.streifen-bild img{display:block;width:100%;height:100%}
-      .streifen-bild img{min-height:190px;object-fit:cover}
-      .streifen-text{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px 32px;font-size:16.5px;line-height:1.55}
-      .streifen-text strong{font-size:clamp(20px,2.3vw,26px);line-height:1.2;letter-spacing:-.02em;color:#fff}
-      .streifen-text b{color:#9ed0ff}
-      @media(max-width:700px){.galaxy-streifen{grid-template-columns:minmax(0,1fr)}.streifen-bild img{min-height:0;height:auto}.streifen-text{padding:18px 20px 20px;font-size:16px}}
-      @media(prefers-reduced-motion:reduce){.galaxy-streifen,.galaxy-streifen:hover{transform:none;transition:none}}
-      .magazin{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-      .magazin .article-title{font-size:16px}
-      .magazin .article-thumb{display:block;position:relative;height:auto;aspect-ratio:16/9;overflow:hidden}
-      .magazin picture{position:absolute;inset:0;display:block}
-      .magazin .magazin-gross{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-      .magazin-gross .article-thumb{aspect-ratio:auto}
-      .magazin-gross .article-thumb::before{content:"";display:block;padding-top:56.25%}
-      .magazin-gross .article-body{justify-content:center;padding:28px 34px}
-      .magazin-gross .article-title{font-size:clamp(21px,2.5vw,29px);line-height:1.18;letter-spacing:-.02em;margin-bottom:12px}
-      .magazin-gross .article-excerpt{flex:none;font-size:16px;line-height:1.65}
-      .magazin-weiter{margin-top:16px;font-size:15.5px;font-weight:700;color:var(--blue)}
-      @media(max-width:1000px){.magazin{grid-template-columns:repeat(2,minmax(0,1fr))}}
-      @media(max-width:900px){.magazin .magazin-gross{display:flex}.magazin-gross .article-body{padding:18px 20px 20px}.magazin-gross .article-excerpt{font-size:15px}}
-      @media(max-width:560px){.magazin{grid-template-columns:minmax(0,1fr);gap:12px}
-        .magazin .article-card:not(.magazin-gross){display:grid;grid-template-columns:116px minmax(0,1fr)}
-        .magazin .article-card:not(.magazin-gross) .article-thumb{aspect-ratio:auto;height:100%;min-height:104px}
-        .magazin .article-card:not(.magazin-gross) .article-body{padding:12px 14px}
-        .magazin .article-card:not(.magazin-gross) .article-excerpt{display:none}}
-      .emo-quote{background:#f4f6f9;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:80px 0;text-align:center}
-      .emo-quote .eq-kicker{font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
-      .emo-quote h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--navy);margin-bottom:16px}
-      .emo-quote h2 span{color:var(--blue)}
-      .emo-quote .eq-sub{font-size:16px;line-height:1.7;color:var(--ink-soft);max-width:560px;margin:0 auto 22px}
-      .emo-quote .eq-link{font-weight:700;color:var(--blue)}
-      .emo-photo{background:linear-gradient(180deg,#fff 0%,var(--blue-bg) 100%);padding:72px 0}
-      .emo-photo-inner{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
-      .emo-photo figure{margin:0;position:relative;aspect-ratio:5/4;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-lg)}
-      .emo-photo picture{display:block;height:100%}
-      .emo-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 46%}
-      .emo-photo h2{font-size:clamp(26px,3.6vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.12;color:var(--navy);margin-bottom:12px}
-      .emo-photo p{font-size:16px;line-height:1.7;color:var(--ink-soft);max-width:460px;margin-bottom:24px}
-      @media(max-width:860px){.emo-navy-inner,.emo-photo-inner{grid-template-columns:1fr}.emo-navy,.emo-quote,.emo-photo{padding:52px 0}.emo-photo figure{order:-1}}
-    </style>
-    <section class="emo-navy" aria-label="Dein Handy ist die Konsole">
-      <div class="container emo-navy-inner">
-        <div>
-          <h2>Echte Konsolen-Spiele. Direkt auf deinem Handy.</h2>
-          <p>Dein Handy zeigt das Bild, gerechnet wird in der Cloud oder auf deiner eigenen Konsole. Sogar GTA 6 geht so, wenn bei dir eine PS5 oder Xbox Series X|S steht. Welcher Controller dazu passt, steht in der Anleitung.</p>
-          <a href="/controller-finder/" class="btn btn-primary btn-lg">Jetzt Controller finden</a>
-          <div class="emo-links"><a href="/blog/ps5-auf-dem-handy-spielen/">PS5 auf dem Handy spielen →</a><a href="/blog/gta-6-auf-dem-handy/">GTA 6 auf dem Handy →</a><a href="/blog/cloud-gaming-smartphone/">Wie Cloud Gaming funktioniert →</a></div>
-        </div>
-        <div>
-          <div class="emo-bild"><picture><source type="image/webp" srcset="/assets/img/zeichnung/cloud-gaming-smartphone-480.webp 480w, /assets/img/zeichnung/cloud-gaming-smartphone-800.webp 800w, /assets/img/zeichnung/cloud-gaming-smartphone-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 520px"><img src="/assets/img/zeichnung/cloud-gaming-smartphone.jpg" width="1600" height="900" alt="Illustration: Aus einer Wolke mit Servern kommt ein Abenteuerspiel auf ein Handy im Controller" loading="lazy"></picture></div>
+    <!-- ═══ CONTROLLER FINDER BANNER ═══ -->
+    <section class="section-sm" aria-label="Controller-Finder">
+      <div class="container">
+        <div class="finder-banner">
+          <div class="fb-text">
+            <h2>Welcher Controller passt zu dir?</h2>
+            <p>3 kurze Fragen zu deinem Handy, deinem Budget und deiner Priorität. Danach siehst du deine Top-3-Matches mit Begründung.</p>
+            <div class="fb-stats">
+              <div class="fb-stat"><div class="num">23</div><div class="cap">Modelle verglichen</div></div>
+              <div class="fb-stat"><div class="num">60 Sek.</div><div class="cap">bis zum Ergebnis</div></div>
+              <div class="fb-stat"><div class="num">0 €</div><div class="cap">kostenlos</div></div>
+            </div>
+          </div>
+          <div class="fb-cta">
+            <a href="/controller-finder/" class="btn-finder">
+              Controller finden
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ═══ KATEGORIEN ═══ -->
-    <!-- ═══ ECHTE TESTFOTOS ═══ -->
-    <section class="section-sm" aria-labelledby="testfotos-title">
-      <div class="container">
-        <div class="sec-head">
-          <h2 class="sec-title" id="testfotos-title"><span class="bar" aria-hidden="true"></span> Die Modelle im Überblick</h2>
-          <p class="sec-sub">Produktbilder aus dem Amazon-Katalog, Einschätzungen aus unseren Tests.</p>
-        </div>
-        <div class="testfoto-grid">
-          <a href="/controller/android/asus-rog-tessen-review/" class="testfoto-card">
-            <img src="https://m.media-amazon.com/images/I/71Pdt30bo3L._AC_SL1500_.jpg" alt="ASUS ROG Tessen, Produktansicht" width="1500" height="803" loading="lazy">
-            <div class="testfoto-cap"><span class="tf-tag">Im Test</span><span class="tf-name">ASUS ROG Tessen</span><span class="tf-arrow">Zum Review →</span></div>
-          </a>
-          <a href="/controller/universal/gamesir-g8-galileo-review/" class="testfoto-card">
-            <img src="https://m.media-amazon.com/images/I/61FUXjnhfXL._SL1500_.jpg" alt="GameSir G8 Galileo, Produktansicht" width="1500" height="1500" loading="lazy">
-            <div class="testfoto-cap"><span class="tf-tag">Testsieger</span><span class="tf-name">GameSir G8 Galileo</span><span class="tf-arrow">Zum Review →</span></div>
-          </a>
-          <a href="/controller/universal/razer-kishi-v3-review/" class="testfoto-card">
-            <img src="https://m.media-amazon.com/images/I/618HoYQQUrL._AC_SL1500_.jpg" alt="Razer Kishi V3, Produktansicht" width="1500" height="581" loading="lazy">
-            <div class="testfoto-cap"><span class="tf-tag">Im Test</span><span class="tf-name">Razer Kishi V3</span><span class="tf-arrow">Zum Review →</span></div>
-          </a>
-        </div>
-      </div>
-    </section>
-    <style>
-      .testfoto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-      .testfoto-card{display:block;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-sm);transition:box-shadow .18s,transform .18s}
-      .testfoto-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
-      .testfoto-card img{width:100%;height:200px;object-fit:cover;display:block}
-      .testfoto-cap{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13px}
-      .tf-tag{background:var(--blue-bg);color:var(--blue);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:99px;white-space:nowrap}
-      .tf-name{font-weight:700;color:var(--ink)}
-      .tf-arrow{margin-left:auto;color:var(--blue);font-weight:700;white-space:nowrap}
-      @media(max-width:800px){.testfoto-grid{grid-template-columns:1fr}.testfoto-card img{height:180px}}
-    </style>
-
     <section class="section" style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);" aria-labelledby="kat-title">
       <div class="container">
         <div class="sec-head">
@@ -853,14 +674,88 @@
       </div>
     </section>
 
-
-    <!-- ═══ EMOTION: EHRLICHKEITS-STATEMENT ═══ -->
-    <section class="emo-quote" aria-label="Unser Testversprechen">
+    <!-- DUELLE:START -->
+<section class="section" aria-labelledby="duelle-title">
+  <div class="container">
+<div class="sec-head">
+<h2 class="sec-title" id="duelle-title"><span class="bar" aria-hidden="true"></span> Zwei Favoriten, eine Entscheidung</h2>
+<p class="sec-sub">Zeile für Zeile verglichen: wer gewinnt, und was gegen den Sieger spricht.</p>
+</div>
+<div class="duell-liste">
+<a class="duell-karte" href="/vergleich/g8-galileo-vs-kishi-v3/"><span class="duell-bilder"><span class="duell-seite"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61FUXjnhfXL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>68 €</b><small>★ 4,2 (705)</small></span><span class="duell-vs">vs.</span><span class="duell-seite"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/618HoYQQUrL._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>78 €</b><small>★ 4,4 (157)</small></span></span><span class="duell-name">GameSir G8 Galileo vs. Razer Kishi V3</span><span class="duell-mehr">Zum Direktvergleich →</span></a>
+<a class="duell-karte" href="/vergleich/backbone-one-vs-gamesir-g8/"><span class="duell-bilder"><span class="duell-seite"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61gf0Hn9VJL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>63 €</b><small>★ 4,3 (58)</small></span><span class="duell-vs">vs.</span><span class="duell-seite"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61FUXjnhfXL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>68 €</b><small>★ 4,2 (705)</small></span></span><span class="duell-name">Backbone One vs. GameSir G8 Galileo</span><span class="duell-mehr">Zum Direktvergleich →</span></a>
+<a class="duell-karte" href="/vergleich/kishi-v3-vs-kishi-v3-pro/"><span class="duell-bilder"><span class="duell-seite"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/618HoYQQUrL._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>78 €</b><small>★ 4,4 (157)</small></span><span class="duell-vs">vs.</span><span class="duell-seite"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/71+GwlwjuOL._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>124 €</b><small>★ 4,2 (152)</small></span></span><span class="duell-name">Razer Kishi V3 vs. Kishi V3 Pro</span><span class="duell-mehr">Zum Direktvergleich →</span></a>
+<a class="duell-karte podest-karte" href="/vergleich/beste-budget-controller/"><span class="podest"><span class="podest-platz platz-1"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/71oJVM3GuOL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>1</b></span><span class="podest-platz platz-2"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61lvnaOk4kL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>2</b></span><span class="podest-platz platz-3"><span class="duell-bild" aria-hidden="true"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61apnh41faL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span><b>3</b></span></span><span class="duell-name">Beste Budget Controller unter 50 €</span><span class="duell-urteil">Platz 1: GameSir X5 Lite, 36&nbsp;€. Drei Modelle in der Liste.</span><span class="duell-mehr">Zur Bestenliste →</span></a>
+</div>
+<div class="text-center mt-8"><a href="/vergleich/" class="btn btn-secondary">Alle sieben Duelle ansehen →</a></div>
+  </div>
+</section>
+<!-- DUELLE:END -->
+<!-- Emotions- & Problem→Lösung-Abschnitt -->
+    <section class="section emotion-section" aria-labelledby="emotion-title">
       <div class="container">
-        <p class="eq-kicker">Unser Versprechen</p>
-        <h2>Gute Sticks spürst du sofort.<br><span>Schlechte leider auch.</span></h2>
-        <p class="eq-sub">Deshalb testen wir ehrlich: Jedes Review nennt mindestens zwei Schwächen, und ein schwaches Produkt bekommt bei uns keine Kaufempfehlung, egal wie hoch die Provision wäre.</p>
-        <a href="/redaktion/" class="eq-link">Wie wir testen →</a>
+        <div class="emotion-grid">
+          <div class="emotion-copy">
+            <span class="eyebrow">🎯 Warum ein Controller?</span>
+            <h2 id="emotion-title">Touch-Steuerung kostet dich Spiele.</h2>
+            <p class="emotion-lead">Deine Finger verdecken den Bildschirm, die Reaktion kommt zu spät, und im entscheidenden Moment fehlt das Tastengefühl. Ein guter Controller macht aus deinem Handy eine echte Konsole.</p>
+            <ul class="emotion-points">
+              <li><span class="ep-ico">✓</span> <div><strong>Freie Sicht:</strong> keine Daumen mehr auf dem Spielgeschehen</div></li>
+              <li><span class="ep-ico">✓</span> <div><strong>Echte Tasten:</strong> präzise Eingaben statt Rutschen auf Glas</div></li>
+              <li><span class="ep-ico">✓</span> <div><strong>Sofort startklar:</strong> anstecken oder per Bluetooth koppeln</div></li>
+            </ul>
+            <a href="/controller-finder/" class="btn btn-primary">Passenden Controller finden →</a>
+          </div>
+          <div class="emotion-media">
+            <figure class="emotion-photo emotion-photo-main">
+              <picture>
+                <source type="image/webp" srcset="/assets/img/home/handy-in-controller-einsetzen-480.webp 480w, /assets/img/home/handy-in-controller-einsetzen-800.webp 800w" sizes="(max-width: 860px) 100vw, 580px">
+                <img src="/assets/img/home/handy-in-controller-einsetzen-800.jpg" srcset="/assets/img/home/handy-in-controller-einsetzen-480.jpg 480w, /assets/img/home/handy-in-controller-einsetzen-800.jpg 800w" sizes="(max-width: 860px) 100vw, 580px" width="800" height="1200" alt="Zwei Hände setzen ein Smartphone in einen Teleskop-Controller ein" loading="lazy" decoding="async">
+              </picture>
+              <figcaption class="symbolbild symbolbild-links">Symbolbilder (KI-generiert)</figcaption>
+            </figure>
+            <figure class="emotion-photo emotion-photo-sub">
+              <picture>
+                <source type="image/webp" srcset="/assets/img/home/controller-usb-c-stecker-480.webp 480w, /assets/img/home/controller-usb-c-stecker-800.webp 800w" sizes="(max-width: 860px) 40vw, 270px">
+                <img src="/assets/img/home/controller-usb-c-stecker-800.jpg" srcset="/assets/img/home/controller-usb-c-stecker-480.jpg 480w, /assets/img/home/controller-usb-c-stecker-800.jpg 800w" sizes="(max-width: 860px) 40vw, 270px" width="800" height="1200" alt="Nahaufnahme: USB-C-Stecker eines Controllers am Smartphone" loading="lazy" decoding="async">
+              </picture>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Feature-Grid -->
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+            <h3>Stecker oder Bluetooth?</h3>
+            <p>Mit Stecker entfällt das Koppeln, Bluetooth passt auch an ältere iPhones. <a href="/blog/usb-c-vs-bluetooth/">Wie groß die Verzögerung wirklich ist</a>, zeigen Messungen.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="2" width="14" height="20" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            <h3>Passt zu deinem Handy</h3>
+            <p>Ob iPhone (USB-C oder Bluetooth) oder Android: Unser Filter zeigt nur, was wirklich passt.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+            <h3>Ehrlich getestet</h3>
+            <p>Jedes Review nennt mindestens zwei echte Schwächen. Kein bezahltes Ranking, keine Schönfärberei.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ EMOTION: STATEMENT (NAVY) ═══ -->
+        <section class="emo-navy" aria-label="Dein Handy ist die Konsole">
+      <div class="container emo-navy-inner">
+        <div>
+          <h2>Echte Konsolen-Spiele. Direkt auf deinem Handy.</h2>
+          <p>Dein Handy zeigt das Bild, gerechnet wird in der Cloud oder auf deiner eigenen Konsole. Sogar GTA 6 geht so, wenn bei dir eine PS5 oder Xbox Series X|S steht. Welcher Controller dazu passt, steht in der Anleitung.</p>
+          <a href="/controller-finder/" class="btn btn-primary btn-lg">Jetzt Controller finden</a>
+          <div class="emo-links"><a href="/blog/ps5-auf-dem-handy-spielen/">PS5 auf dem Handy spielen →</a><a href="/blog/gta-6-auf-dem-handy/">GTA 6 auf dem Handy →</a><a href="/blog/cloud-gaming-smartphone/">Wie Cloud Gaming funktioniert →</a></div>
+        </div>
+        <div>
+          <div class="emo-bild"><picture><source type="image/webp" srcset="/assets/img/zeichnung/cloud-gaming-smartphone-480.webp 480w, /assets/img/zeichnung/cloud-gaming-smartphone-800.webp 800w, /assets/img/zeichnung/cloud-gaming-smartphone-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 520px"><img src="/assets/img/zeichnung/cloud-gaming-smartphone.jpg" width="1600" height="900" alt="Illustration: Aus einer Wolke mit Servern kommt ein Abenteuerspiel auf ein Handy im Controller" loading="lazy"></picture></div>
+        </div>
       </div>
     </section>
 
@@ -888,7 +783,7 @@
               <div class="article-tag">Kaufberatung</div>
               <h3 class="article-title">Bester Controller für Call of Duty Mobile: Was funktioniert</h3>
               <p class="article-excerpt">Fünf Controller unterstützt das Spiel offiziell. Welcher an dein Handy passt, wie du ihn einschaltest und gegen wen du spielst.</p>
-              <div class="article-meta">6 Min. Lesezeit</div>
+              <div class="article-meta">7 Min. Lesezeit</div>
             </div>
           </a>
           <a href="/blog/welche-spiele-controller/" class="article-card">
@@ -897,7 +792,7 @@
               <div class="article-tag">Kompatibilität</div>
               <h3 class="article-title">Welche Handyspiele unterstützen Controller? Die große Übersicht</h3>
               <p class="article-excerpt">Welche Handyspiele Controller unterstützen, getrennt nach iPhone und Android und mit Quelle. Dazu: wo es hakt und wo es nicht geht.</p>
-              <div class="article-meta">10 Min. Lesezeit</div>
+              <div class="article-meta">11 Min. Lesezeit</div>
             </div>
           </a>
           <a href="/blog/hall-effect-erklaert/" class="article-card">
@@ -915,7 +810,7 @@
               <div class="article-tag">Ratgeber</div>
               <h3 class="article-title">Sind Trigger bei PUBG Mobile erlaubt? Die ehrliche Antwort</h3>
               <p class="article-excerpt">Was die Regelwerke wirklich sagen, im Turnier und im normalen Match. Mit Quellen.</p>
-              <div class="article-meta">7 Min. Lesezeit</div>
+              <div class="article-meta">8 Min. Lesezeit</div>
             </div>
           </a>
         </div>
@@ -926,6 +821,63 @@
       </div>
     </section>
 
+    <!-- ═══ TRUST BAR ═══ -->
+    <section class="section-sm" aria-label="Unsere Versprechen">
+      <div class="container">
+        <div class="trust-bar">
+          <div class="trust-item">
+            <div class="trust-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/></svg></div>
+            <div><div class="trust-t">Herstellerneutral</div><div class="trust-s">Kein bezahlter Content</div></div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2-7 4 14 2-7h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div><div class="trust-t">Belegte Amazon-Daten</div><div class="trust-s">Preise und Bewertungen mit Beleg</div></div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div><div class="trust-t">Aktuell: Oktober 2026</div><div class="trust-s">Preise und Bewertungen von Amazon.de</div></div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+            <div><div class="trust-t">Ehrliche Cons</div><div class="trust-s">Schwächen werden genannt</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POSITION:START -->
+<section class="section-sm" aria-labelledby="pos-title">
+  <div class="container">
+    <h2 class="sec-title" id="pos-title"><span class="bar" aria-hidden="true"></span> Warum nicht einfach bei Amazon schauen?</h2>
+    <p style="color:var(--ink-soft);line-height:1.7;margin:10px 0 4px;max-width:760px">Die meisten tun genau das, oder sie suchen ein Video dazu. Drei Fragen bleiben dabei offen. Genau die beantworten wir.</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>Passt das an mein Gerät?</h3>
+        <p>Auf 38 unserer 42 Produktseiten steht in einem eigenen Kasten, an welche Geräte ein Modell passt, auf 20 davon auch ausdrücklich, an welche nicht. Abgeleitet aus Anschluss und Maßen, nicht getextet: Ein Lightning-Controller passt nicht an ein iPhone 15, und das gehört vor den Kauf, nicht in die Rücksendung.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Wo ist der Haken?</h3>
+        <p>Jede unserer 42 Produktseiten nennt mindestens drei Schwächen. Liegt ein Modell unter 3,8 Sternen, bekommt es eine Warnung statt einer Empfehlung. Von den 28 Controllern trifft das aktuell 1.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Ist teurer wirklich besser?</h3>
+        <p>Auf 7 Produktseiten steht, dass ein günstigeres Modell derselben Marke besser bewertet ist, mit Namen, Preis und beiden Bewertungen. Das ist die Zahl, die gegen unsere eigene Provision spricht.</p>
+      </div>
+    </div>
+    <p style="color:var(--ink-soft);line-height:1.7;margin-top:18px;max-width:760px">Und statt eines Videos: Unsere Tests liest du in 1 bis 4 Minuten. Oben steht das Urteil, darunter die Daten, dann die Schwächen. Was du nicht brauchst, überspringst du.</p>
+  </div>
+</section>
+<!-- POSITION:END -->
+
+    <!-- ═══ EMOTION: EHRLICHKEITS-STATEMENT ═══ -->
+    <section class="emo-quote" aria-label="Unser Testversprechen">
+      <div class="container">
+        <p class="eq-kicker">Unser Versprechen</p>
+        <h2>Gute Sticks spürst du sofort.<br><span>Schlechte leider auch.</span></h2>
+        <p class="eq-sub">Deshalb testen wir ehrlich: Jedes Review nennt mindestens zwei Schwächen, und ein schwaches Produkt bekommt bei uns keine Kaufempfehlung, egal wie hoch die Provision wäre.</p>
+        <a href="/redaktion/" class="eq-link">Wie wir testen →</a>
+      </div>
+    </section>
 
     <!-- ═══ EMOTION: FOTO-BAND ═══ -->
     <section class="emo-photo" aria-label="Zocken wo du gerade bist">
@@ -941,21 +893,6 @@
           <h2>Zocken, wo du gerade bist.</h2>
           <p>Jedes Modell im Sortiment haben wir geprüft, 13 davon ausführlich getestet, damit am Ende genau das richtige in deinen Händen landet. Echte Schwächen, echte Empfehlungen, nachvollziehbare Zahlen.</p>
           <a href="/controller/beste/" class="btn btn-secondary">Zur Top-10-Bestenliste →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ VERGLEICH CTA ═══ -->
-    <section class="section-sm" aria-label="Vergleiche">
-      <div class="container">
-        <div class="notice notice-info">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:1px" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8h.01M12 12v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <div>
-            <strong>Unentschlossen?</strong> Schau dir unsere direkten Vergleiche an:
-            <a href="/vergleich/g8-galileo-vs-kishi-v3/" style="color:var(--blue);font-weight:700;margin-left:4px">G8 Galileo vs. Kishi V3</a> ·
-            <a href="/vergleich/backbone-one-vs-gamesir-g8/" style="color:var(--blue);font-weight:700;margin-left:4px">Backbone One vs. GameSir G8</a> ·
-            <a href="/vergleich/beste-budget-controller/" style="color:var(--blue);font-weight:700;margin-left:4px">Beste Budget-Controller</a>
-          </div>
         </div>
       </div>
     </section>

@@ -132,7 +132,7 @@ def build(item, lesezeit):
   <meta name="twitter:title" content="{esc(full_name)} — Datenblatt & Alternativen">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{og_img}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=4376adbf">
+  <link rel="stylesheet" href="/assets/css/style.css?v=f05b230b">
   <style>
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
 .specs-table tr{{border-bottom:1px solid var(--line)}}

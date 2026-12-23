@@ -7,12 +7,16 @@ WAS GEMESSEN WURDE (22.12.2026)
   Geraet daraus kaufen wollte, musste erst auf die Produktseite und von dort zu Amazon. Ein
   Foto aus einem Angebot zeigte nur einer der 19.
 
-ZWEI ARTEN VON BLOECKEN
+DREI ARTEN VON BLOECKEN
   Kaufkarten Was wir empfehlen, mit Kaufknopf. Nur ab 3,8 Sternen und nur, was regulaer
              lieferbar ist (§A6). Jeder Block, der nicht "stimmen" heisst.
   "stimmen"  Was einzelne Kaeufer mit einem Geraet erleben, ohne Kaufknopf. Hier duerfen
              auch Geraete stehen, von denen wir abraten. Unter 3,8 Sternen steht das dann
              dabei, von allein.
+
+  "vorab"    Ein bis drei Geraete aus den Kaufkarten desselben Artikels, schmal unter der
+             Direkt-Antwort (P-28). Welche, steht in VORAB. Eine Seite ohne steht mit Grund in
+             OHNE_VORAB.
 
 ZWEI SAETZE AUF JEDER KAUFKARTE
   1. Warum das Geraet in diesem Artikel steht. Steht in KARTEN und darf leer sein.
@@ -31,6 +35,9 @@ WAS DAS NICHT KANN
     Bluetooth fallen nur "Bluetooth hat er nicht", "kein Bluetooth" und "ohne Bluetooth" auf.
   · Ob ein besseres Geraet in den Artikel gehoert, merkt es nicht. Es meldet nur, wenn ein
     gezeigtes nicht mehr lieferbar ist oder unter 3,8 Sterne faellt.
+  · Ob das Schild in der schmalen Zeile auch ohne den Satz der Karte verstanden wird, und ob ein
+    Geraet in diesem Artikel an weniger Handys laeuft, als der Datenkern nennt. Das zweite gehoert
+    als Text in den Eintrag unter VORAB. Dasselbe gilt fuer Tablets: Nennt eine Zeile eins, prueft es niemand.
 """
 import glob
 import html
@@ -39,6 +46,7 @@ import os
 import re
 
 from fotokarte import esc, foto, preis, satz, sterne, voller_name, ziel
+from kompat import laeuft_mit
 from produktdaten import A6_SCHWELLE, bewertung, liste, spec_paare, stock, stock_label, text
 
 # Schild -> Zeichen davor. Die Farbe allein traegt die Aussage nie. "wahl" wertet nicht, es sagt
@@ -317,11 +325,11 @@ KARTEN = {
              'Welches Handy das war, wissen wir nicht.'),
         ],
         'xbox': [
-            ('gamesir-g8-galileo', 'gut', 'Xbox-Streaming läuft am iPhone',
-             'Ein Käufer nutzt ihn am iPhone 15 Pro Max für Xbox Cloud Gaming. Der Händler nennt auch Remote Play.'),
-            ('gamesir-x5-lite', 'gut', 'Vom Game Pass sofort erkannt',
-             'So berichtet es ein Käufer, sein Handy kennen wir nicht. Bei einem anderen gingen am iPhone die meisten Spiele nicht. '
-             'Der Händler nennt auch Remote Play.'),
+            ('gamesir-g8-galileo', 'offen', 'Händler nennt Remote Play',
+             'Ein Käufer nutzt ihn am iPhone 15 Pro Max für Xbox Cloud Gaming. Das ist ein anderer Weg als Remote Play.'),
+            ('gamesir-x5-lite', 'offen', 'Händler nennt Remote Play',
+             'Beim Xbox Game Pass wurde er laut einem Käufer sofort erkannt. Sein Handy kennen wir nicht. Bei einem anderen gingen am iPhone '
+             'die meisten Spiele nicht.'),
         ],
     },
     # Auf dem Schild steht, fuer welches Handy, und wer sagt, dass es mit PS Remote Play geht. scripts/remoteplay.py prueft es gegen WISSEN
@@ -502,6 +510,114 @@ def inhalt(name, karten, by):
             + f'\n</div>\n<p class="kauf-notiz">{NOTIZ}</p>')
 
 
+# ---------- Empfehlung vorab (P-28, seit 23.12.2026) ----------
+# Bis zum ersten Kaufknopf eines Artikels las man im Median 677 Woerter, am Handy waren das in den 17 Artikeln unten gut 5.400 Pixel. Deshalb stehen ein bis drei Geraete aus den
+# Kaufkarten desselben Artikels schmal unter der Direkt-Antwort. Schild, Preis und Handys kommen von dort und aus dem Datenkern, hier steht nur,
+# welche es sind und was darueber steht. Warum gerade die, sagt die Karte weiter unten, dorthin fuehrt „Mehr dazu".
+# Ein Eintrag ist ein Slug oder (Slug, {'passt': …, 'schild': …}), wenn die Zeile hier etwas anderes sagen muss: `passt`, weil das Geraet in diesem
+# Artikel an weniger Handys laeuft, als der Datenkern nennt, `schild`, weil das Schild ohne die Ueberschrift seiner Karte in der Luft haengt.
+VORAB = {
+    'blog/cloud-gaming-smartphone/index.html': ('Passend, laut Käufern und Händler', [
+        'gamesir-g8-galileo', 'gamesir-x5-lite', ('abxylute-s8', {'schild': 'Händler nennt den Game Pass'})]),
+    'blog/controller-fuer-call-of-duty-mobile/index.html': ('Passende Controller', ['backbone-one-2', 'backbone-one-ps']),
+    'blog/controller-fuer-tablet/index.html': ('Passende Controller', [
+        'gamesir-x5-lite', 'abxylute-s8', ('marsgaming-mgp-bt2', {'passt': 'iPhone, Android. Tablets nennt das Angebot nicht, ein Ständer fehlt'})]),
+    'blog/controller-mit-handy-verbinden/index.html': ('Noch keinen Controller?', ['gamesir-x5-lite']),
+    'blog/controller-samsung-galaxy/index.html': ('Am Galaxy erprobt, laut Rezensionen', ['gamesir-g8-galileo', 'gamesir-x5-lite', 'razer-kishi-v3']),
+    'blog/finger-sleeves-sinnvoll/index.html': ('Zwei Sets, die wir empfehlen', ['risoka-finger-sleeves', 'wllhyf-sleeves']),
+    'blog/gamesir-oder-backbone/index.html': ('Unsere Empfehlung', ['gamesir-g8-galileo', 'backbone-one-2']),
+    'blog/gta-6-auf-dem-handy/index.html': ('Zum Streamen von der Konsole', [
+        ('backbone-one-ps', {'schild': 'PS5: steht auf Sonys Liste'}), ('gamesir-g8-galileo', {'schild': 'Xbox: Händler nennt „Remote Play“'})]),
+    'blog/hall-effect-erklaert/index.html': ('Controller mit Hall-Sticks', ['gamesir-g8-galileo', 'gamesir-x5-lite']),
+    'blog/hall-effect-vs-tmr/index.html': ('Von jeder Technik einer', ['razer-kishi-v3', 'gamesir-g8-galileo']),
+    'blog/handy-kuehler-sinnvoll/index.html': ('Wenn du kühlen willst', ['black-shark-funcooler']),
+    'blog/huellen-kompatibilitaet/index.html': ('Wenn die Hülle dranbleibt', ['razer-kishi-v3', 'trust-gxt-rgb', 'abxylute-m4-snapon']),
+    'blog/ps5-auf-dem-handy-spielen/index.html': ('Passende Controller', [
+        ('backbone-one-2', {'passt': 'iPhone ab 15. An Android nicht für die PS5', 'schild': 'Backbone One geht laut TechRadar'}),
+        ('backbone-one-ps', {'schild': 'Steht auf Sonys Liste'}), ('abxylute-s8', {'schild': 'Händler nennt Remote Play'})]),
+    'blog/usb-c-vs-bluetooth/index.html': ('Von jeder Sorte einer', ['gamesir-g8-galileo', 'abxylute-s8']),
+    'blog/was-ist-ein-smartphone-controller/index.html': ('Drei für den Anfang', ['gamesir-x5-lite', 'gamesir-g8-galileo', 'abxylute-s8']),
+    'blog/was-kostet-ein-handy-controller/index.html': ('Unsere Empfehlungen', ['8bitdo-ultimate-2c', 'gamesir-x5-lite', 'gamesir-g8-galileo']),
+    'blog/welche-spiele-controller/index.html': ('Damit spielen Käufer', ['gamesir-g8-galileo', 'abxylute-s8', 'easysmx-m15']),
+}
+# Slug -> was statt der Handys aus dem Datenkern in der Zeile steht, auf jeder Seite.
+KURZ = {
+    '8bitdo-ultimate-2c': 'Android am Kabel, ohne Halterung fürs Handy',
+    'black-shark-funcooler': 'Hält nur per Magnet: MagSafe oder Magnetring',
+    'risoka-finger-sleeves': 'Zehn Stück in einer Größe',
+    'wllhyf-sleeves': 'Zehn Stück in einer Größe',
+}
+# Seite -> Grund. Der erste Kaufknopf kommt hier ohne schmale Zeile frueh genug, oder ein Link fuehrt zu den Karten.
+OHNE_VORAB = {
+    'blog/controller-iphone-15-16-usb-c/index.html': 'Die Kaufkarten kommen nach 310 Woertern.',
+    'blog/geschenke-fuer-mobile-gamer/index.html': 'Die Kaufkarten kommen nach 290 Woertern.',
+    'blog/guenstige-handy-controller/index.html': 'Die Kaufkarten kommen nach 270 Woertern.',
+    'blog/mobile-gaming-setup/index.html': 'Die Kaufkarten kommen nach 230 Woertern.',
+    'blog/controller-verbindet-nicht/index.html': 'Wer hier landet, will erst Hilfe. Unter den Kacheln fuehrt ein Link zu den Modellen mit Stecker.',
+    'blog/trigger-erlaubt-pubg/index.html': 'Erst das Risiko einer Sperre, dann der Kauf. Unter der Direkt-Antwort fuehrt ein Link zu den drei Triggern.',
+}
+HOECHSTENS = 320    # Woerter vor dem ersten Kaufknopf oder vor dem Link zu den Kaufkarten
+
+
+def _vorab_karte(seite, slug):
+    """(art, Schild) der Kaufkarte dieses Geraets im selben Artikel, oder None."""
+    return next(((art, wort) for name, karten in KARTEN.get(seite, {}).items() if name != 'stimmen'
+                 for s, art, wort, *_ in karten if s == slug), None)
+
+
+def vorab_ziel(seite, s):
+    """Die id der Ueberschrift ueber der ersten Kaufkarte, oder ''."""
+    stellen = [s.index(marken(name)[0]) for name in KARTEN.get(seite, {}) if name != 'stimmen' and marken(name)[0] in s]
+    koepfe = re.findall(r'<h2\b([^>]*)>', s[:min(stellen)]) if stellen else []
+    m = re.search(r'\bid="([^"]+)"', koepfe[-1]) if koepfe else None
+    return m.group(1) if m else ''
+
+
+def zeile_vorab(p, art, wort, passt):
+    """Eine Zeile: Schild, Foto, Name, an welche Handys, Bewertung, Preis, Kaufknopf."""
+    return (f'<li>{_schild(art, wort)}\n'
+            f'<a class="vorab-bild" href="{esc(ziel(p))}" tabindex="-1" aria-hidden="true"><span class="duell-bild">{foto(p)}</span></a>\n'
+            f'<a class="vorab-name" href="{esc(ziel(p))}">{esc(voller_name(p))}</a>\n'
+            f'<small><span>{satz(passt)}</span> <span>{esc(sterne(p, kurz=True))}</span></small>\n'
+            f'<div class="vorab-kauf"><b>{satz(text(p, "price"))}</b><a class="btn btn-primary vorab-knopf" data-asin="{esc(text(p, "asin"))}" '
+            f'data-product="{esc(text(p, "slug"))}" href="#">Kaufen →</a></div></li>')
+
+
+def vorab(seite, s, by):
+    """(HTML des Blocks, [Befunde])."""
+    titel, eintraege = VORAB[seite]
+    fehler, zeilen, ziel_id = [], [], vorab_ziel(seite, s)
+    if not ziel_id:
+        fehler.append('die Ueberschrift ueber der ersten Kaufkarte braucht eine id, „Mehr dazu" fuehrt dorthin')
+    for eintrag in eintraege:
+        slug, anders = (eintrag, {}) if isinstance(eintrag, str) else eintrag
+        karte = _vorab_karte(seite, slug)
+        if slug not in by or not karte:
+            fehler.append(f'"{slug}" steht in VORAB, hat in diesem Artikel aber keine Kaufkarte, die sagt, warum')
+            continue
+        passt = anders.get('passt') or KURZ.get(slug) or laeuft_mit(by[slug])
+        if not passt:
+            fehler.append(f'"{slug}" ist Zubehoer und braucht einen Eintrag in KURZ')
+        zeilen.append(zeile_vorab(by[slug], karte[0], anders.get('schild') or karte[1], passt))
+    if fehler:
+        return '', fehler
+    return (f'<aside class="vorab" aria-label="{esc(titel)}">\n<div class="vorab-kopf"><strong>{esc(titel)}</strong> '
+            f'<a href="#{esc(ziel_id)}">Mehr dazu ↓</a></div>\n<ul>\n' + '\n'.join(zeilen) + f'\n</ul>\n<p class="kauf-notiz">{NOTIZ}</p>\n</aside>'), []
+
+
+def setze_vorab(seite, s, by):
+    """(neuer Text, [Befunde]) fuer den Block unter der Direkt-Antwort."""
+    if seite not in VORAB:
+        return s, []
+    start, ende = marken('vorab')
+    if s.count(start) != 1 or s.count(ende) != 1 or s.index(start) > s.index(ende):
+        return s, ['die Platzhalter fuer "vorab" stehen nicht genau einmal und in der richtigen Reihenfolge im Artikel']
+    block, fehler = vorab(seite, s, by)
+    if fehler:
+        return s, fehler
+    return s[:s.index(start) + len(start)] + '\n' + block + '\n' + s[s.index(ende):], []
+
+
 def setze(s, bloecke, by):
     """(neuer Text, [Befunde]) fuer eine Seite."""
     befunde = []
@@ -662,6 +778,103 @@ def eigenschaften(seite, s, by):
     return aus
 
 
+VORAB_ZEILE = re.compile(r'<li>(.*?)</li>', re.S)
+
+
+def woerter_davor(sichtbar, stelle):
+    """Wie viele Woerter liest man ab <main>, bis diese Stelle kommt?"""
+    anfang = max(sichtbar.find('<main'), 0)
+    davor = re.sub(r'<(style|script|svg)\b.*?</\1>', ' ', sichtbar[anfang:stelle], flags=re.S)
+    return len(re.findall(r'\w+', html.unescape(re.sub(r'<[^>]*>', ' ', davor))))
+
+
+def vorab_befunde(seite, s, by):
+    """Kommt im Artikel frueh ein Weg zum Kauf, und stimmt, was in den schmalen Zeilen steht? Gelesen wird die fertige Seite, gerechnet aus
+    products.json, ohne die Funktionen oben."""
+    aus = []
+    sichtbar = re.sub(r'<!--(?! ARTIKELKARTEN:).*?-->', ' ', s, flags=re.S)
+    knopf = re.search(r'<a\b[^>]*\bdata-asin=', sichtbar)
+    if (seite in VORAB) == (seite in OHNE_VORAB):
+        return ['gehoert in artikelkarten.VORAB (welche Geraete stehen unter der Direkt-Antwort?) oder mit Grund in OHNE_VORAB, und nur in eins von beiden']
+    if seite in OHNE_VORAB:
+        ziel_id = vorab_ziel(seite, s)
+        sprung = sichtbar.find(f'<a href="#{ziel_id}"') if ziel_id else -1
+        wege = [woerter_davor(sichtbar, x) for x in ([knopf.start()] if knopf else []) + ([sprung] if sprung >= 0 else [])]
+        if not wege or min(wege) > HOECHSTENS:
+            aus.append(f'bis zum ersten Kaufknopf oder zum Link dorthin liest man {min(wege, default="alle")} Woerter, hoechstens {HOECHSTENS} sind erlaubt. '
+                       f'Einen Eintrag in artikelkarten.VORAB anlegen')
+        return aus + ([] if str(OHNE_VORAB[seite]).strip() else ['steht ohne Grund in artikelkarten.OHNE_VORAB'])
+    start, ende = marken('vorab')
+    erste = sichtbar.find('<h2')
+    if sichtbar.count(start) != 1 or sichtbar.count(ende) != 1 or not sichtbar.index(start) < sichtbar.index(ende) < erste:
+        return ['die Empfehlung vorab steht nicht genau einmal vor der ersten Ueberschrift']
+    i, j = sichtbar.index(start), sichtbar.index(ende)
+    if not re.search(r'class="(?:verdict-box|pr-antwort)"', sichtbar[:i]):
+        aus.append('die Empfehlung steht vor der Direkt-Antwort. Erst die Antwort, dann das Geraet')
+    if knopf and woerter_davor(sichtbar, knopf.start()) > HOECHSTENS:
+        aus.append(f'vor dem ersten Kaufknopf stehen {woerter_davor(sichtbar, knopf.start())} Woerter, hoechstens {HOECHSTENS} sind erlaubt')
+    block = html.unescape(sichtbar[i:j])
+    sprung, karte = re.findall(r'<a\b[^>]*href="#([^"]+)"', block), KAUFKARTE.search(sichtbar, j)
+    kopf = re.findall(r'<h2\b[^>]*>', sichtbar[j:karte.start()])[-1:] if karte else []
+    if len(sprung) != 1 or not kopf or f' id="{sprung[0]}"' not in kopf[0]:
+        aus.append(f'„Mehr dazu" fuehrt zu {sprung}, die Kaufkarten stehen unter {kopf}')
+    zeilen = VORAB_ZEILE.findall(block)
+    if not 1 <= len(zeilen) <= 3 or len(zeilen) != len(VORAB[seite][1]):
+        aus.append(f'die Empfehlung vorab hat {len(zeilen)} Zeilen, in der Tabelle stehen {len(VORAB[seite][1])}, erlaubt sind eine bis drei')
+    nach_asin = {text(p, 'asin'): p for p in by.values()}
+    asins = re.findall(r'data-asin="([^"]*)"', block)
+    if len(set(asins)) != len(asins):
+        aus.append('dasselbe Geraet steht zweimal in der Empfehlung vorab')
+    unten = {}
+    for karte in KAUFKARTE.findall(html.unescape(sichtbar[j:])):
+        m = re.search(r'data-asin="([^"]+)"', karte)
+        unten[m.group(1) if m else ''] = re.search(r'karten-schild (\w+)', karte)
+    for z in zeilen:
+        knoepfe = re.findall(r'<a\b[^>]*data-asin="([^"]*)"', z)
+        p = nach_asin.get(knoepfe[0]) if len(knoepfe) == 1 else None
+        if p is None:
+            aus.append(f'eine Zeile vorab hat {len(knoepfe)} Kaufknoepfe oder eine unbekannte ASIN')
+            continue
+        slug, lesbar = text(p, 'slug'), re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', z)).replace('\xa0', ' ')
+        wert, anzahl = bewertung(p)
+        soll = [voller_name(p), text(p, 'price')]
+        if wert is not None:
+            soll += [f'★ {wert:.1f}'.replace('.', ','), f'({anzahl:,})'.replace(',', '.')]
+        aus += [f'in der Zeile vorab zu {slug} fehlt „{t}"' for t in soll if not re.search(r'(?<![\d.,])' + re.escape(t) + r'(?!\d)', lesbar)]
+        if stock(p) != 'ja' or wert is None or wert < A6_SCHWELLE:
+            aus.append(f'{slug} steht vorab mit Kaufknopf (Bestand „{stock(p)}", {wert} Sterne)')
+        datei = re.search(r'/images/I/([^./]+)\.', text(p, 'img'))
+        if not datei or not re.search(r'<img [^>]*src="[^"]*/images/I/' + re.escape(datei.group(1)) + r'\.', z):
+            aus.append(f'die Zeile vorab zu {slug} zeigt nicht dessen Produktfoto')
+        if {ziel(p)} != set(re.findall(r'<a\b[^>]*href="(/[^"]*)"', z)):
+            aus.append(f'die Zeile vorab zu {slug} fuehrt nicht auf dessen Seite')
+        oben = re.search(r'karten-schild (\w+)', z)
+        if text(p, 'asin') not in unten or not oben or not unten[text(p, 'asin')] or oben.group(1) != unten[text(p, 'asin')].group(1):
+            aus.append(f'das Schild vorab zu {slug} hat eine andere Farbe als das auf der Kaufkarte weiter unten, oder dort fehlt die Karte')
+        if text(p, 'type') == 'controller':
+            aus += [f'die Zeile vorab zu {slug} {x}' for x in _handys_vorab(p, z)]
+    if not re.search(r'<p class="kauf-notiz">[^<]*Affiliate', block):
+        aus.append('unter der Empfehlung vorab fehlt der Hinweis auf die Affiliate-Links (§C2)')
+    return aus
+
+
+def _handys_vorab(p, zeile):
+    """Sagt die schmale Zeile, an welche Handys der Controller passt, und verspricht sie keins zu viel?"""
+    klein = re.search(r'<small>(.*?)</small>', zeile, re.S)
+    sagt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', klein.group(1))) if klein else ''
+    ja = re.sub(r'(?i)\b(?:an|am|fürs|für) (?:Android|iPhone) nicht\b[^.★]*|\bnicht (?:an|am|fürs|für) (?:Android|iPhone)\b', ' ', sagt)
+    kann, verb = liste(p, 'worksOn'), _spez(p, 'Verb')
+    aus = [f'nennt {wort}, laut products.json passt er dort nicht' for wort, plattform in (('iPhone', 'ios'), ('Android', 'android'))
+           if wort in ja and plattform not in kann]
+    if 'iPhone' not in ja and 'Android' not in ja:
+        aus.append('sagt nicht, an welche Handys er passt')
+    if 'iPhone' in ja and 'Lightning' in verb and 'iPhone bis 14' not in ja:
+        aus.append('sagt nicht, dass er nur bis zum iPhone 14 passt')
+    if 'iPhone' in ja and 'Lightning' not in verb and (_nur_kabel(p) or _spez(p, 'iPhone') == '15+') and 'iPhone ab 15' not in ja:
+        aus.append('sagt nicht, dass er erst ans iPhone ab 15 passt')
+    return aus
+
+
 def befunde(by=None):
     """Alles, was verify.py melden soll. Leer heisst: Artikel, Tabelle und Datenkern passen."""
     by = by if by is not None else lade()
@@ -673,7 +886,8 @@ def befunde(by=None):
         with open(seite, encoding='utf-8') as f:
             s = f.read()
         neu, fehler = setze(s, bloecke, by)
-        aus += [f'{seite}: {x}' for x in fehler]
+        neu, auch = setze_vorab(seite, neu, by)
+        aus += [f'{seite}: {x}' for x in fehler + auch]
         if neu != s:
             aus.append(f'{seite}: Die Produktkarten passen nicht zu products.json oder zu KARTEN. '
                        f'Fix: python3 scripts/sync_artikelkarten.py')
@@ -682,6 +896,8 @@ def befunde(by=None):
         aus += [f'{seite}: {x}' for x in eigenschaften(seite, s, by) + ueber_alle(seite, s, by)]
     for seite in sorted(set(UEBER_ALLE) - set(KARTEN)):
         aus.append(f'{seite} steht in artikelkarten.UEBER_ALLE, hat aber keine Karten')
+    aus += [f'{seite} steht in artikelkarten.{wo}, die Seite gibt es nicht'
+            for wo, tabelle in (('VORAB', VORAB), ('OHNE_VORAB', OHNE_VORAB)) for seite in sorted(tabelle) if not os.path.exists(seite)]
     for seite in sorted(OHNE_KARTEN):
         if seite in KARTEN:
             aus.append(f'{seite} hat Kaufkarten, die Zeile in artikelkarten.OHNE_KARTEN muss weg')
@@ -698,9 +914,11 @@ def befunde(by=None):
         with open(seite, encoding='utf-8') as f:
             s = f.read()
         for name in sorted(set(re.findall(r'<!-- ARTIKELKARTEN:(\w+):', s))):
-            if name not in KARTEN.get(seite, {}):
+            if name not in KARTEN.get(seite, {}) and not (name == 'vorab' and seite in VORAB):
                 aus.append(f'{seite}: Der Kartenblock "{name}" steht nicht in artikelkarten.KARTEN, '
                            f'seine Preise altern also')
+        if seite != 'blog/index.html':
+            aus += [f'{seite}: {x}' for x in vorab_befunde(seite, s, by)]
         if KARTE_VON_HAND.search(ohne_bloecke(s)):
             aus.append(f'{seite}: Eine Produktkarte steht von Hand im Artikel. Sie gehoert in artikelkarten.KARTEN')
         if re.search(r'<a\b[^>]*\bdata-asin=', ohne_bloecke(s)):

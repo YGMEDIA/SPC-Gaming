@@ -33,6 +33,9 @@ Seit 22.12.2026 zeigt jede Kategorie eine Grafik aus dem Datenkern: Handydicke j
 Halterung je Kuehler, Preis je Huelse. Statisches HTML mit CSS, der Wert steht immer als Text
 daneben. verify.py rechnet Dicken-Balken und Huelsenpreise ein zweites Mal.
 
+Seit 23.12.2026 steht auf /zubehoer/ aus jeder Kategorie eine Karte (P-28): die erste der Kategorieseite,
+wenn sie zu kaufen und zu empfehlen ist. Vorher hatte die Uebersicht keinen einzigen Kaufknopf.
+
 Aufruf:  python3 scripts/gen_zubehoer_sections.py [--check]
          --check schreibt nichts und endet mit 1, wenn eine Datei abweicht.
          verify.py ruft genau das auf (seit 21.12.2026).
@@ -54,7 +57,7 @@ from seitenbau import (absatz, anteil, check_units, die_mz, eur,  # noqa: E402
                        mz, mz_dativ, spanne, strip_tags, und_liste, vb, zw, zwn)
 from gen_bestenliste import vollname                         # noqa: E402
 from gen_hubs import _div_ende                               # noqa: E402
-from produktkarte import karte                               # noqa: E402
+from produktkarte import karte, kaufbar                      # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODUCTS = os.path.join(ROOT, 'assets', 'data', 'products.json')
@@ -65,6 +68,10 @@ PRODUCTS = os.path.join(ROOT, 'assets', 'data', 'products.json')
 START = ('<!-- ZUB-EXT:START (generiert von scripts/gen_zubehoer_sections.py, '
          'nicht von Hand editieren) -->')
 END = '<!-- ZUB-EXT:END -->'
+# Der zweite Block auf /zubehoer/, direkt vor ZUB-EXT.
+WAHL_START = ('<!-- ZUB-WAHL:START (generiert von scripts/gen_zubehoer_sections.py, '
+              'nicht von Hand editieren) -->')
+WAHL_END = '<!-- ZUB-WAHL:END -->'
 CSS_START = '<!-- ZUB-CSS:START -->'
 CSS_END = '<!-- ZUB-CSS:END -->'
 
@@ -180,6 +187,10 @@ KATEGORIEN = {
 }
 
 HUB = 'zubehoer/index.html'
+# Reihenfolge und Namen der Kacheln auf /zubehoer/. Die vierte Kachel fuehrt zu den Mini-Gamepads: Deren Seite
+# baut gen_mini_hub.py, sie hat ein einziges Modell. verify.py vergleicht mit den ersten Karten der vier Seiten.
+WAHL = (('finger-sleeves', 'Finger Sleeves'), ('trigger', 'Trigger'), ('kuehler', 'Handy-Kühler'))
+WAHL_MINI = ('abxylute-m4-snapon', 'Mini-Gamepad')
 
 # Die Prosa-Form der vier Verfuegbarkeitswerte. `pd.STOCK_LABEL` traegt die Form fuer
 # die Tabelle ("Nur gebraucht"), fuer einen Satz braucht es eine Praedikativform.
@@ -772,6 +783,23 @@ def ausloeser(row):
     return None
 
 
+def wahl_block(alles, L):
+    """Vier Karten fuer /zubehoer/. Eine Kategorie ohne empfehlenswertes, lieferbares Modell bekommt keine."""
+    paare = [(karten_reihenfolge(alles[key])[0]['p'], wort) for key, wort in WAHL] + [(L_zeile(L, WAHL_MINI[0])['p'], WAHL_MINI[1])]
+    karten = [karte(p, ebene='h3', schild=f'<span class="pcard-badge badge-top">{wort}</span>') for p, wort in paare if kaufbar(p)]
+    if not karten:
+        raise SystemExit('FEHLER: keine Kategorie hat ein Modell, das wir empfehlen und das lieferbar ist')
+    return (f'{WAHL_START}\n  <section class="section"><div class="container">\n'
+            '    <h2>Aus jeder Kategorie eine Empfehlung</h2>\n'
+            '    <p class="hub-regel">Je Kategorie das lieferbare Modell mit der besten Bewertung. Ausgewählt nach den Sternen bei '
+            'Amazon, nicht nach einem eigenen Test.</p>\n'
+            '    <div class="grid-auto" style="margin-top:20px">\n' + '\n'.join(karten) + '\n    </div>\n'
+            '    <p class="hub-regel"><strong>Trigger fürs Turnier?</strong> In offiziellen Turnieren von PUBG Mobile brauchen Zusatzgeräte eine '
+            'Genehmigung. <a href="/blog/trigger-erlaubt-pubg/">Was die Regeln sagen</a></p>\n'
+            '    <p class="kauf-notiz">Affiliate-Links · keine Zusatzkosten für dich</p>\n'
+            f'  </div></section>\n{WAHL_END}\n')
+
+
 def hub_text(alles, L):
     """Der Hub nennt, was die drei Kategorien unterscheidet, und den Befund, der
     sich durch zwei von ihnen zieht."""
@@ -1274,6 +1302,7 @@ def apply_to_file(path, key, alles, L):
     #    Einfuegemuster und muss mit weg, sonst waechst die Datei bei jedem Lauf.
     html = re.sub(re.escape(START) + r'.*?' + re.escape(END) + r'\n?', '', html, flags=re.S)
     html = re.sub(re.escape(CSS_START) + r'.*?' + re.escape(CSS_END) + r'\n?', '', html, flags=re.S)
+    html = re.sub(re.escape(WAHL_START) + r'.*?' + re.escape(WAHL_END) + r'\n?', '', html, flags=re.S)
 
     # 1b. Produktkarten der Kategorie. Steht vor Schritt 3, weil die ItemList die Reihenfolge der
     #     sichtbaren Karten uebernimmt.
@@ -1293,7 +1322,7 @@ def apply_to_file(path, key, alles, L):
     if not canonical:
         raise SystemExit(f'FEHLER: kein canonical in {path}')
     block, rows, extra = block_fuer(key, alles, L, html, canonical.group(1))
-    html = html.replace('</main>', block + '</main>', 1)
+    html = html.replace('</main>', (wahl_block(alles, L) if key == 'hub' else '') + block + '</main>', 1)
 
     # 4. Selbstkontrolle am ENDSTAND, nicht an den Bausteinen. Die Markup-Pruefung
     #    an der Vorstufe zu haengen hat am 06.10. zwei Fehlalarme erzeugt.

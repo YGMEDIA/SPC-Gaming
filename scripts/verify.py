@@ -7530,10 +7530,30 @@ except Exception as _e:                                       # pragma: no cover
 # Text. Geprueft wird an der fertigen Seite: Preis, Bewertung und ASIN wie im Datenkern, zum Kauf empfohlen nur ab 3,8
 # Sternen und lieferbar, kein Knopf von Hand. Jeder Artikel hat Karten oder einen Grund, warum nicht. Fehlt auf der
 # Karte eine Einschraenkung zum Handy (worksOn, Verb.), wird es rot. Tabelle und Grenzen: scripts/artikelkarten.py.
+# Seit dem 23.12.2026 zaehlt auch der Weg zum ersten Kaufknopf (P-28): im Artikel hoechstens artikelkarten.HOECHSTENS Woerter, auf der
+# Startseite und auf /zubehoer/ 200. Auf der Startseite waren es 513, am Handy 5.134 Pixel, /zubehoer/ hatte keinen. Gezaehlt wird der Text
+# im HTML, nicht, was CSS daraus macht.
 try:
     import artikelkarten as _ak
     for _befund in _ak.befunde():
         err(f'§A1/§A6: {_befund}')
+    for _pf, _wo in (('index.html', 'der Startseite'), ('zubehoer/index.html', 'der Zubehoer-Uebersicht')):
+        _st = re.sub(r'<!--.*?-->', ' ', open(_pf, encoding='utf-8').read(), flags=re.S)
+        _sk = re.search(r'<a\b[^>]*\bdata-asin=', _st)
+        _sw = _ak.woerter_davor(_st, _sk.start()) if _sk else None
+        if _sw is None or _sw > 200:
+            err(f'P-28: Auf {_wo} stehen {"keine Kaufknoepfe" if _sw is None else f"{_sw} Woerter vor dem ersten Kaufknopf"}, '
+                f'hoechstens 200 sind erlaubt. Die Produkte gehoeren nach oben')
+    # /zubehoer/ zeigt von jeder Kachel die erste Karte, sofern sie dort „Kaufen" sagt. Gelesen werden die fertigen Seiten.
+    _karte = re.compile(r'<article class="pcard[^"]*" data-product="([^"]+)".*?</article>', re.S)
+    _soll = []
+    for _k in re.findall(r'<a href="/([^"]+/)" class="cat-card', _st):
+        _erste = _karte.search(open(_k + 'index.html', encoding='utf-8').read())
+        if _erste and 'class="btn-amazon"' in _erste.group(0):
+            _soll.append(_erste.group(1))
+    _ist = [m.group(1) for m in _karte.finditer(_st)]
+    if _ist != _soll or not _soll:
+        err(f'P-28: /zubehoer/ zeigt {_ist}, die ersten Karten der verlinkten Seiten sind {_soll}. gen_zubehoer_sections.py laufen lassen')
 except Exception as _e:                                       # pragma: no cover
     err(f'§A1/§A6: scripts/artikelkarten.py brach ab, die Kaufkarten in den Artikeln sind UNGEPRUEFT: '
         f'{type(_e).__name__}: {_e}')
@@ -7607,7 +7627,8 @@ _QUELLEN_JE_SEITE = {
         'support/games/playstation-remote-play-on-mobile-devices/', 'apps.apple.com/de/app/ps-remote-play/',
         'xbox.com/de-DE/consoles/remote-play', '2026/11/23/grand-theft-auto-vi-xbox-cloud-and-remote-play/',
         'xbox.com/en-US/games/grand-theft-auto-vi', 'apps.apple.com/de/developer/id330049731',
-        'malwarebytes.com/blog/scams/2026/11/', 'support/games/ps4-remote-play-connection-troubleshooting/'),
+        'malwarebytes.com/blog/scams/2026/11/', 'support/games/ps4-remote-play-connection-troubleshooting/',
+        'digitaltrends.com/gaming/how-to-use-remote-play-xbox-series-x/'),
     'blog/cloud-gaming-smartphone/index.html': (
         'xbox.com/de-DE/xbox-game-pass/compare', '2026/09/03/xbox-cloud-gaming-changes/',
         '2025/12/19/getting-started-with-xbox-cloud-gaming/', 'stundenweise-spielen-Kosten-fuer-neue-Pakete',

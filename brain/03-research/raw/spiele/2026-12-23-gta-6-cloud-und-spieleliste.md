@@ -35,6 +35,10 @@ Seiten waren nicht lesbar.
 | Sony zum Backbone One – PlayStation Edition: [iPhone](https://www.playstation.com/de-de/support/hardware/backbone-one-playstation-edition-iphone/), [Android](https://www.playstation.com/de-de/support/hardware/backbone-one-playstation-android/) | iPhone: Lightning, ab iOS 15, bis iPhone 14. Android: USB-C, ab Android 10 |
 | [Razer-Forum](https://insider.razer.com/razer-support-45/razer-kishi-rz06-0290-and-ps-remote-play-on-android-47702) | 2023, mehrere Nutzer: PS Remote Play reagiert unter Android auf keine Taste des Kishi. Razer hat nicht geantwortet |
 | [Xbox Remote Play](https://www.xbox.com/de-DE/consoles/remote-play) | Series X und S oder One, die Spiele sind auf der Konsole installiert. Android ab 6.0, iOS ab 15.1, im Browser. 5-GHz-WLAN oder 10 Mbit/s mobil. Unterstützter Bluetooth-Controller, Touch möglich. Einige Spiele und der Online-Mehrspieler können den Game Pass brauchen. Kein Preis genannt. Die Konsole muss an sein oder im „Instant-On-Modus" warten, das steht dort nur für die Xbox One |
+| [Digital Trends](https://www.digitaltrends.com/gaming/how-to-use-remote-play-xbox-series-x/) | aktualisiert am 13.05.2022, gelesen am 23.12.2026. Remote Play an der Series X über die Xbox-App: Der Controller braucht Bluetooth, außer man nimmt so etwas wie den Razer Kishi, der gehe auch |
+
+**Zum Anstecken an der Xbox:** Auf den Abzügen von G8 Galileo und X5 Lite steht „Remote Play" nur im Text des Händlers, in keiner Rezension. Die Käufer schreiben vom Xbox
+Cloud Gaming und vom Xbox Game Pass, also vom Spielen aus der Cloud.
 
 ## Streaming-Dienste
 

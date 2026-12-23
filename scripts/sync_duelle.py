@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Setzt die Duell-Karten in die Testseiten, die Marken-Hubs und die Uebersicht /vergleich/.
+"""Setzt die Duell-Karten in die Testseiten, die Marken-Hubs, die Startseite und die Uebersicht /vergleich/.
 
 Dieselbe Aufteilung wie beim Rueckweg (sync_hublinks.py): Die generierten
 /produkte/-Seiten bekommen den Block von gen_pages.py, alles andere von hier. Beide Wege
@@ -34,6 +34,8 @@ TEST_ANKER = f'<!-- {aehnliche.MARKER}:START -->'
 HUB_ANKER = '<!-- BRAND-EXT:START'
 # Uebersicht: der Block ist der ganze Inhalt unter dem Seitenkopf.
 ENDE_ANKER = '</main>'
+# Startseite: hinter die Kategorien, vor den Abschnitt ueber die Touch-Steuerung.
+START_ANKER = '<!-- Emotions- & Problem→Lösung-Abschnitt -->'
 
 
 def _setze(s, inhalt, anker):
@@ -64,6 +66,7 @@ def ziele(d):
         if os.path.exists(f):
             aus.append((f, du.html_hub(hub, d['duelle'], d['produkte'], d['by'], d['karte']),
                         HUB_ANKER))
+    aus.append(('index.html', du.html_start(d['duelle'], d['listen'], d['by']), START_ANKER))
     aus.append((du.UEBERSICHT, du.html_uebersicht(d['duelle'], d['listen'], d['by']),
                 ENDE_ANKER))
     return aus

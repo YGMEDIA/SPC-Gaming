@@ -66,8 +66,9 @@ ul, ol { list-style: none; }
 .section { padding: 56px 0; }
 .section-sm { padding: 36px 0; }
 /* Folgen zwei Abschnitte auf demselben Grund, macht der obere den Abstand allein, und die erste
-   Überschrift braucht keinen eigenen dazu. Zusammen waren es bis zu 169px. */
-.section + .section:not([style]) { padding-top: 0; }
+   Überschrift braucht keinen eigenen dazu. Zusammen waren es bis zu 169px. Hat einer der beiden
+   eine eigene Fläche (style-Attribut oder .emotion-section), behält der untere seinen Abstand. */
+:where(.section:not([style]):not(.emotion-section)) + .section:not([style]):not(.emotion-section) { padding-top: 0; }
 :where(.section, .section-sm) > :where(.container) > :where(h2:not([class])):first-child { margin-top: 0; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -831,6 +832,55 @@ ul, ol { list-style: none; }
 }
 @media (max-width: 419px) { .stimme { grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 12px; } .stimme .duell-bild { --bild: 56px; padding: 4px; } }
 @media (prefers-reduced-motion: reduce) { .kauf-geraet:hover .karten-foto { transform: none; } }
+
+/* ---------- Empfehlung vorab (P-28, artikelkarten.py, 23.12.2026) ----------
+   Ein bis drei Geraete unter der Direkt-Antwort, jedes in einer Zeile: Foto, Name, Handys, Preis, Knopf. Das Schild steht darueber, damit am Handy
+   fuer Name und Knopf genug Breite bleibt. */
+.vorab { margin: 22px 0 28px; }
+.vorab-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+.vorab-kopf strong { font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--navy); }
+.vorab-kopf a { margin: -11px 0; padding: 11px 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.vorab-kopf a, .vorab-name { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.vorab ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.vorab li {
+  display: grid;
+  grid-template: "schild schild schild" auto "bild name kauf" auto "bild handys kauf" 1fr / 60px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  margin: 0;
+  padding: 14px;
+}
+.vorab li + li { border-top: 1px solid var(--line); }
+.vorab li .karten-schild { grid-area: schild; justify-self: start; margin-bottom: 9px; }
+.vorab-bild { grid-area: bild; }
+.vorab-bild .duell-bild { --bild: 60px; margin: 0; padding: 4px; border-radius: 12px; background: linear-gradient(160deg, #f7fafe, #eef3f9); }
+.vorab-name { grid-area: name; align-self: end; font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+.vorab small { grid-area: handys; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+.vorab small span { display: block; }
+.vorab-kauf { grid-area: kauf; align-self: center; display: grid; gap: 5px; justify-items: end; }
+.vorab-kauf b { font-size: 19px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.vorab-kauf .btn { min-height: 44px; padding: 9px 14px; font-size: 14.5px; white-space: nowrap; }
+.vorab .kauf-notiz { margin: 8px 0 0; }
+.vorab-sprung { margin: 14px 0 0; font-weight: 600; }
+@media (max-width: 339px) { .vorab li { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 8px; } .vorab-bild .duell-bild { --bild: 44px; padding: 3px; } }
+@media (min-width: 640px) {
+  .vorab li { grid-template: "bild schild kauf" auto "bild name kauf" auto "bild handys kauf" 1fr / 84px minmax(0, 1fr) auto; column-gap: 18px; padding: 14px 18px; }
+  .vorab li .karten-schild { margin-bottom: 5px; }
+  .vorab-bild .duell-bild { --bild: 84px; padding: 6px; }
+  .vorab-name { font-size: 16.5px; }
+  .vorab small { font-size: 13.5px; }
+  .vorab small span { display: inline; }
+  .vorab small span + span::before { content: "· "; }
+  .vorab-kauf { grid-auto-flow: column; align-items: center; gap: 16px; }
+  .vorab-kauf b { font-size: 21px; }
+}
 
 /* ---------- Anleitungen und Entscheidungen im Artikel (23.12.2026) ----------
    .schritte      <ol>, nummerierte Karten
@@ -1755,33 +1805,10 @@ main > .hub-faq { margin-bottom: 64px; }
 }
 .feature-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 7px; }
 .feature-card p { font-size: 14px; color: var(--ink-soft); line-height: 1.55; }
-/* Trust-Zahlen-Band */
-.stat-band {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 40px;
-  padding: 26px;
-  background: var(--navy);
-  border-radius: var(--radius-lg);
-}
-.stat-item { text-align: center; padding: 0 22px; }
-.stat-num { font-size: 30px; font-weight: 800; color: #fff; letter-spacing: -.02em; }
-.stat-cap { font-size: 12.5px; color: #9fb4cc; margin-top: 4px; }
-.stat-sep { width: 1px; height: 38px; background: rgba(255,255,255,.15); }
 @media (max-width: 860px) {
   .emotion-grid { grid-template-columns: 1fr; gap: 56px; }
   .emotion-photo-sub { width: 40%; right: 0; bottom: -20px; }
   .feature-grid { grid-template-columns: 1fr; margin-top: 48px; }
-  .stat-sep { display: none; }
-  /* Drei Zahlen nebeneinander. Untereinander fuellten sie auf dem Handy ein Drittel des
-     Bildschirms. */
-  .stat-band { flex-wrap: nowrap; gap: 0; padding: 18px 8px; }
-  .stat-item { flex: 1; padding: 4px 6px; }
-  .stat-num { font-size: 24px; }
-  .stat-cap { font-size: 11px; line-height: 1.35; }
 }
 
 /* ============================================================

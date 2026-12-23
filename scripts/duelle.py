@@ -73,6 +73,12 @@ UEBERSICHT = 'vergleich/index.html'
 # lieferbar. Gesetzt, nicht gerechnet. Steht hier ein Duell, das es nicht gibt, meldet
 # `duelle()` das. Ist einer der beiden nicht mehr zu empfehlen, meldet es `lade()`.
 AUFMACHER = '/vergleich/g8-galileo-vs-kishi-v3/'
+# Startseite: von diesen Duellen die ersten drei, bei denen beide Geraete zu empfehlen und lieferbar sind, dazu eine Bestenliste. Die Reihenfolge ist gesetzt,
+# eines der ersten drei kommt ohne den Testsieger aus: Auch die Karten sollen nicht dreimal dasselbe Foto zeigen. Ist ein Geraet ausverkauft, rueckt das
+# naechste Duell nach.
+AUF_DER_STARTSEITE = (AUFMACHER, '/vergleich/backbone-one-vs-gamesir-g8/', '/vergleich/kishi-v3-vs-kishi-v3-pro/', '/vergleich/g8-plus-vs-kishi-v3-pro/',
+                      '/vergleich/g8-galileo-vs-g8-plus/', '/vergleich/kishi-ultra-vs-g8-plus/')
+LISTE_DER_STARTSEITE = '/vergleich/beste-budget-controller/'
 
 
 def _titel(rel):
@@ -270,6 +276,44 @@ def html_uebersicht(liste, listen, by):
         '</div></section>')
 
 
+def startduelle(liste, by):
+    """Die drei Duelle fuer die Startseite: die ersten aus AUF_DER_STARTSEITE, deren beide Geraete zu empfehlen und lieferbar sind."""
+    nach = {d['url']: d for d in liste}
+    return [nach[u] for u in AUF_DER_STARTSEITE if u in nach and all(s in by and empfehlbar(by[s]) for s in (nach[u]['a'], nach[u]['b']))][:3]
+
+
+def html_start(liste, listen, by):
+    """Der Block fuer die Startseite: drei Duelle und eine Bestenliste als Karten, oder ''.
+
+    Bis zum 23.12.2026 standen hier zwei Abschnitte: drei Produktfotos, zwei davon von Modellen, die weiter oben schon als grosse Karte stehen, und
+    ganz unten drei Textlinks auf Vergleiche.
+    """
+    karten = [_karte(d, by) for d in startduelle(liste, by)]
+    karten += [_podest(l, by) for l in listen if l['url'] == LISTE_DER_STARTSEITE]
+    karten = [k for k in karten if k]
+    if not karten:
+        return ''
+    return ('<section class="section" aria-labelledby="duelle-title">\n  <div class="container">\n'
+            '<div class="sec-head">\n'
+            '<h2 class="sec-title" id="duelle-title"><span class="bar" aria-hidden="true"></span> Zwei Favoriten, eine Entscheidung</h2>\n'
+            '<p class="sec-sub">Zeile für Zeile verglichen: wer gewinnt, und was gegen den Sieger spricht.</p>\n</div>\n'
+            '<div class="duell-liste">\n' + '\n'.join(karten) + '\n</div>\n'
+            f'<div class="text-center mt-8"><a href="/{UEBERSICHT.rsplit("/", 1)[0]}/" class="btn btn-secondary">'
+            f'Alle {esc(mz(len(liste), "Duell", "Duelle"))} ansehen →</a></div>\n  </div>\n</section>')
+
+
+def start_befunde(liste, listen, by):
+    """Was fuer die Startseite gesetzt ist, muss es geben, und es muessen drei Duelle uebrig bleiben."""
+    da = {d['url'] for d in liste}
+    aus = [f'{u} ist in duelle.AUF_DER_STARTSEITE gesetzt, steht aber nicht in gen_vergleich.VERGLEICHE' for u in AUF_DER_STARTSEITE if u not in da]
+    n = len(startduelle(liste, by))
+    if n < 3:
+        aus.append(f'Fuer die Startseite bleiben {n} Duelle mit zwei lieferbaren Geraeten, gebraucht werden drei. Eines in duelle.AUF_DER_STARTSEITE ergaenzen')
+    if LISTE_DER_STARTSEITE not in {l['url'] for l in listen}:
+        aus.append(f'{LISTE_DER_STARTSEITE} ist in duelle.LISTE_DER_STARTSEITE gesetzt, steht aber nicht in gen_bestenliste.LISTEN')
+    return aus
+
+
 def soll_links(liste, produkte, karte):
     """[(datei, duell-url, art)]: jede Verlinkung, die die Regel verlangt."""
     aus = []
@@ -283,6 +327,7 @@ def soll_links(liste, produkte, karte):
         for d in fuer_hub(hub, liste, produkte, karte):
             aus.append((hub.strip('/') + '/index.html', d['url'], 'Marken-Hub'))
     aus += [(UEBERSICHT, d['url'], 'Übersicht') for d in liste]
+    aus += [('index.html', d['url'], 'Startseite') for d in startduelle(liste, {p['slug']: p for p in produkte})]
     return aus
 
 
@@ -308,6 +353,6 @@ def lade():
     vorn = [by[s] for d in liste if d['url'] == AUFMACHER for s in (d['a'], d['b']) if s in by]
     befunde2 += [f'{AUFMACHER} steht gross auf /vergleich/, {text(p, "slug")} ist aber nicht '
                  f'regulaer lieferbar oder unter der Empfehlungsschwelle'
-                 for p in vorn if not empfehlbar(p)]
+                 for p in vorn if not empfehlbar(p)] + start_befunde(liste, listen, by)
     return {'duelle': liste, 'listen': listen, 'befunde': befunde + befunde2,
             'produkte': produkte, 'by': by, 'karte': karte}

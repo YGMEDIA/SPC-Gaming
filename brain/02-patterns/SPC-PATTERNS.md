@@ -767,8 +767,22 @@ lesen ließ, zählt nur, wo er den Punkt nennt, und steht unter `teilweise`. Ein
 **Vorlage:** `scripts/testlage.py`, `/produkte/scuf-nomad/`, `/produkte/razer-kishi-ultra/`.
 **Gesetze:** §A2, §A4, §A6, §C3.
 
+## P-28 · Empfehlung-vorab-Pattern [bewiesen 23.12.2026]
+**Wann:** Ein Artikel, in dem vor dem ersten Kaufknopf mehr als 320 Wörter stehen.
+**Form:** Direkt unter der Direkt-Antwort je Gerät eine schmale Zeile: Schild, Foto, Name, an welche Handys es passt, Bewertung, Preis, Knopf. Ein bis drei Geräte. Darüber
+steht, wofür sie da sind, daneben „Mehr dazu ↓" zu den Kaufkarten, die sagen, warum.
+**Auswahl:** nur Geräte, die im selben Artikel eine Kaufkarte haben (P-24). Schild, Preis und Handys kommen von dort und aus `products.json`. Ist der Artikel enger als der
+Datenkern (PS5 nur am iPhone), sagt die Zeile das Engere.
+**Das Schild steht hier ohne seine Überschrift.** Klingt es allein falsch, bekommt es in `VORAB` ein eigenes.
+**Wo nicht:** wo erst eine Warnung oder Hilfe kommen muss. Dort führt ein Link zu den Karten, der Grund steht in `OHNE_VORAB`.
+**Startseite und `/zubehoer/`:** höchstens 200 Wörter vor dem ersten Kaufknopf. Auf der Startseite kommen die Bestseller direkt nach dem Hero, auf `/zubehoer/` unter den
+Kacheln die erste Karte jeder Kategorie.
+**Prüfung:** `artikelkarten.befunde()` liest die fertige Seite und rechnet gegen `products.json`. Wie viele Pixel es am Handy sind, misst nur ein Browser.
+**Vorlage:** `scripts/artikelkarten.py` (`VORAB`), `/blog/usb-c-vs-bluetooth/`.
+**Gesetze:** §A1, §A2, §A6, §C2.
+
 ## Offen / noch zu definieren
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v7.4 · 2026-12-23*
+*SPC Pattern-Katalog v7.5 · 2026-12-23*

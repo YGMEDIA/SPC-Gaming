@@ -265,7 +265,7 @@ def baue(lesezeit=4):
   <meta name="twitter:title" content="{esc(voll_titel)}">
   <meta name="twitter:description" content="{esc(beschreibung)}">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
-  <link rel="stylesheet" href="/assets/css/style.css?v=4376adbf">
+  <link rel="stylesheet" href="/assets/css/style.css?v=f05b230b">
   <style>
 .pr-tabelle{{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}}
 .pr-tabelle th,.pr-tabelle td{{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
@@ -324,6 +324,8 @@ def baue(lesezeit=4):
       <div class="pr-label">Die kurze Antwort</div>
       <p>Die {len(ctrl)} Controller in unserem Sortiment kosten zwischen {preis(billigster)} und {preis(teuerster)} €. Der mittlere Preis liegt bei {median} €. Der am besten bewertete Controller im Sortiment kostet {preis(best)} €.</p>
     </div>
+    <!-- ARTIKELKARTEN:vorab:START (scripts/artikelkarten.py) -->
+    <!-- ARTIKELKARTEN:vorab:ENDE -->
 
     <h2>Was du in welcher Preisklasse bekommst</h2>
     <p>Die Einteilung stammt nicht aus dem Bauch, sondern aus der Verteilung unserer {len(ctrl)} Modelle. In jeder Klasse steht das am besten bewertete Gerät.</p>
@@ -343,7 +345,7 @@ def baue(lesezeit=4):
     <p>Der am besten bewertete Controller in unserem Sortiment ist der {link(best)} für {preis(best)} €: {de(best_stern)} Sterne aus {de(best_anz)} Bewertungen. Das teuerste Modell, der {link(teuerster)}, kostet {preis(teuerster)} € und kommt auf {de(teuer_stern)} Sterne aus {de(teuer_anz)} Bewertungen.</p>
     <p>Das heißt nicht, dass der teure Controller schlecht wäre. Es heißt, dass der Preis allein nichts über die Zufriedenheit aussagt. Ob billige Geräte wirklich taugen, haben wir getrennt untersucht: <a href="/blog/guenstige-handy-controller/">Sind günstige Handy-Controller gut?</a> Wer direkt eine Auswahl will, findet sie in den <a href="/vergleich/beste-budget-controller/">besten Budget-Controllern</a>.</p>
 
-    <h2>Drei Modelle, die wir empfehlen</h2>
+    <h2 id="kaufen">Drei Modelle, die wir empfehlen</h2>
     <!-- ARTIKELKARTEN:kaufen:START (scripts/artikelkarten.py) -->
     <!-- ARTIKELKARTEN:kaufen:ENDE -->
 
@@ -511,8 +513,9 @@ def baue_fertig():
 
     def mit_karten(s):
         s, fehler = ak.setze(s, ak.KARTEN[ZIEL], ak.lade())
-        if fehler:
-            raise SystemExit(f'FEHLER: {ZIEL}: ' + '; '.join(fehler))
+        s, auch = ak.setze_vorab(ZIEL, s, ak.lade())
+        if fehler + auch:
+            raise SystemExit(f'FEHLER: {ZIEL}: ' + '; '.join(fehler + auch))
         return s
     roh = mit_karten(baue())
     m = lesezeit_minuten(roh)
