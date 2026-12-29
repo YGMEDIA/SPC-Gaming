@@ -53,6 +53,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-29 | system | **Arbeitsordner auf dem Rechner:** Der Absturz um 20:43 Uhr kam vom NTFS-Treiber während `git add` auf der Platte. Gearbeitet wird jetzt in `~/Desktop/SPC`, `scripts/platte.py` kopiert Fertiges hinüber. Protokoll `2026-12-29-system-arbeitsordner.md`. |
 | 2026-12-29 | gsc-loop | **Lauf 10**, erstmals mit GA4 und Pinterest: 0 Klicks, 62 Impressionen, Position 44,0, Indexierung unverändert. **34 Besuche über ChatGPT seit September, 4 über Google seit Juli.** Rohdaten `raw/gsc/2026-12-29.md`, Protokoll `2026-12-29-gsc-lauf10-chatgpt-besucher.md`. |
 | 2026-12-23 | design | **Cookie-Hinweis am Handy** 25 bis 34 Prozent niedriger, dazu der Trust GXT 735G für die Xbox im GTA-6-Artikel. Protokoll `2026-12-23-design-cookie-hinweis-und-xbox.md`. |
 | 2026-12-23 | site | **Schema der 13 Testseiten** aus einer Hand, mit Vor- und Nachteilen, Preis und ohne fremde Note, Gate §A4. Protokoll `2026-12-23-seo-schema-testseiten.md`. |
@@ -143,6 +144,7 @@
 ## Braucht Yasin
 | Loop/Quelle | Item |
 |---|---|
+| system | **Das Repo auf GitHub ist öffentlich, samt `brain/` und den Amazon-Abzügen.** Im Juli wurde nur die Website dicht gemacht, das Repo selbst nicht. Auf privat stellen geht in den Einstellungen des Repos. GitHub Pages läuft aus einem privaten Repo aber nur mit einem bezahlten Konto, sonst geht die Seite offline. Deshalb erst das Konto, dann umstellen. Ohne Bezahlkonto: ein zweites, privates Repo für `brain/` und `SPC-Gaming-Visuals/`. |
 | site | **Wie wurden die 13 Modelle getestet?** Die Startseite sagt „13 davon ausführlich getestet" und „Testsieger 2026". `/redaktion/` beschreibt mehrere Wochen Alltag mit PUBG Mobile, CoD Mobile, Cloud Gaming und Emulation und sagt, die meisten Produkte seien selbst gekauft. Ob das so war, weiß nur Yasin. Stimmt etwas davon nicht, muss der Satz weg (§C). |
 | content-loop | **Backbone Neo ins Sortiment?** Neu seit Dezember 2026, PlayStation Edition mit 120 € Listenpreis. Im PS5-Artikel ist er genannt, einen Kaufknopf hat er nicht. Braucht einen Abzug von Amazon. |
 | gsc-loop | **Indexierung beantragen?** Rund 50 echte Seiten stehen nicht im Index (Stand 25.12.). Google ruft rund drei Seiten am Tag ab, von allein dauert es Wochen. Für die wichtigsten (Testsieger-Test, drei Bestenlisten, Tablet-Hub, Duelle) kann die Search Console die Aufnahme beantragen, rund zehn Adressen pro Tag. Das ist ein Klick in Yasins Konto: braucht sein Ja oder er klickt selbst. |

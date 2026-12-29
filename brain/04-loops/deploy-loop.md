@@ -14,6 +14,9 @@
    **Erst wenn `git add` ohne Fehler durch ist, kommt der Commit.** Entfernte Dateien stehen nach `git rm` schon im Index. In der Liste für
    `--pathspec-from-file` lassen sie `git add` scheitern, und der Commit enthält dann nur sie (844baa2, am 23.12.2026).
 6. **IndexNow nach inhaltlichen Deploys:** `python3 scripts/indexnow_ping.py --all` (oder gezielt geänderte URLs) — meldet Bing & Co. die Änderungen sofort. Key-Datei liegt im Root, deployt automatisch mit.
+7. **Festplatte nachziehen:** `python3 scripts/platte.py` zeigt, was sich ändert, `--los` kopiert. Das Skript verweigert die Arbeit, solange hier etwas offen oder nicht hochgeladen
+   ist oder wenn auf der Platte jemand eine der Dateien geändert hat. Meldet es „nur auf der Platte", hat Yasin dort etwas Neues abgelegt, zum Beispiel einen Abzug: ansehen und
+   übernehmen. Warum nie mit Git auf der Platte: Protokoll `2026-12-29-system-arbeitsordner.md`.
 **Yasins Rolle:** Gelegentliche Live-Stichproben nach eigenem Ermessen + jederzeitiges Rollback-Recht via `git revert <sha>` und Push.
 **Fertig-Kriterium:** Actions-Run grün + /brain/ liefert 404 + Stichproben-Seite zeigt neuen Stand (Cmd+Shift+R).
 **Läufe:** —

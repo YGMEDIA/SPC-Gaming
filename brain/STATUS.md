@@ -1,3 +1,12 @@
+## 29.12.2026 (System): Gearbeitet wird in `~/Desktop/SPC`, die Festplatte bekommt Kopien
+
+Protokoll: `05-protokoll/2026-12-29-system-arbeitsordner.md`.
+
+Der Rechner ist mitten in einem Git-Befehl auf der Festplatte abgestürzt, ausgelöst vom NTFS-Treiber. Deshalb läuft dort kein Git, kein Generator und kein `verify.py` mehr. Nach jedem
+Push bringt `python3 scripts/platte.py --los` den Ordner auf der Platte auf denselben Stand.
+
+**Braucht Yasin:** Das Repo auf GitHub ist öffentlich, samt `brain/` und den Abzügen von Amazon. Wie man es dicht macht, ohne dass die Seite offline geht, steht in LOOP-STATE.
+
 ## 29.12.2026 (GSC): Lauf 10, ChatGPT schickt mehr Leute als Google
 
 Protokoll: `05-protokoll/2026-12-29-gsc-lauf10-chatgpt-besucher.md`. Rohdaten: `03-research/raw/gsc/2026-12-29.md`.
