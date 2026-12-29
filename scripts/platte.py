@@ -13,7 +13,7 @@ Aufruf:  python3 scripts/platte.py          zeigt, was zu tun ist, schreibt nich
 Es bricht ab, bevor es etwas schreibt, wenn
 * der Klon selbst auf einer Platte unter /Volumes liegt,
 * hier etwas nicht committet oder nicht hochgeladen ist,
-* auf der Platte eine Datei anders aussieht als im alten UND im neuen Stand. Dann hat dort jemand
+* auf der Platte eine Datei steht, deren Inhalt Git in keiner Fassung kennt. Dann hat dort jemand
   etwas geaendert, und das soll nicht verloren gehen.
 """
 import os
@@ -23,7 +23,7 @@ import tempfile
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATTE = '/Volumes/Seagate Portable Drive/YG MEDIA/YG-Projekte/SPC-Gaming'
-UNWICHTIG = {'.DS_Store'}                       # schreibt der Finder um, sobald man den Ordner oeffnet
+UNWICHTIG = {'.DS_Store', 'settings.local.json'}   # schreibt der Finder um; Freigaben gelten nur an ihrem Ort
 
 
 class Abbruch(Exception):
@@ -82,6 +82,15 @@ def stand_dort(ziel):
     return alt
 
 
+def bekannt(inhalt):
+    """Steht genau dieser Inhalt in der Historie? Dann geht beim Ueberschreiben nichts verloren."""
+    try:
+        git('cat-file', '-e', git('hash-object', '--stdin', eingabe=inhalt).decode().strip())
+        return True
+    except Abbruch:
+        return False
+
+
 def aufgaben(ziel, alt, neu):
     """[(Pfad, neuer Inhalt oder None fuer loeschen)], dazu die Dateien mit fremden Aenderungen."""
     roh = git('diff', '--name-only', '-z', '--no-renames', alt, neu).decode().split('\0')
@@ -96,7 +105,8 @@ def aufgaben(ziel, alt, neu):
         dort = lies(os.path.join(ziel, pfad))
         if dort == inhalt['neu']:
             continue
-        (tun if dort == inhalt['alt'] else fremd).append((pfad, inhalt['neu']))
+        frei = dort == inhalt['alt'] or (dort is not None and bekannt(dort))
+        (tun if frei else fremd).append((pfad, inhalt['neu']))
     return tun, fremd
 
 

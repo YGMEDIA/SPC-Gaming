@@ -24,7 +24,7 @@ Dabei ging `.git/index` verloren, Gits Liste der bekannten Dateien. Alle Dateien
 
 ## Verify
 
-* 20 Proben an einer Nachbildung auf dem Rechner: nicht hochgeladen, nicht committet, fremde Änderung, gelöschte Datei, Binärdatei mit Umlaut und Leerzeichen im Pfad,
+* 23 Proben an einer Nachbildung auf dem Rechner: nicht hochgeladen, nicht committet, fremde Änderung, eigener Zwischenstand, gelöschte Datei, Binärdatei mit Umlaut im Pfad,
   Abbruch mittendrin, Klon auf einer Platte, Platte fehlt. Danach sieht Git in der Nachbildung nichts Offenes, und `git fsck` ist ohne Befund.
 * `verify.py` grün.
 
