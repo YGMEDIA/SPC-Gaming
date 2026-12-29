@@ -24,6 +24,9 @@ Knöpfe. Eine zweite Vorlage gibt es nicht, auch nicht in JavaScript.
 **Viele Modelle auf einer Seite [23.12.2026]:** nach der ersten Frage beim Kauf gruppieren, beim Controller ist das der Anschluss. Oben eine Empfehlung mit Kaufknopf,
 darunter Kacheln mit Zahl und Einstiegspreis, die zur Gruppe springen. Was es nicht gibt oder unter 3,8 liegt, steht eingeklappt am Ende der Gruppe. Vorlage:
 `scripts/anschluss.py`.
+**Das ganze Sortiment [29.12.2026]:** Auf `/produkte/` ist die erste Frage, was man überhaupt sucht. Vier Bildkacheln springen zu Controllern, Triggern, Finger Sleeves und
+Kühlern, dort steht unsere Empfehlung vorn. Die Überschriften sind Zeilen im selben Raster: Sortiert jemand nach Preis, verschwinden sie, denn dann läuft die Folge über alle
+Gruppen. Vorlage: `scripts/sortiment.py`, geprüft von `sortiment.befunde()`.
 **Vorlage:** controller/ios/index.html.
 **Gesetze:** §A2, §B1, §B4.
 
@@ -776,9 +779,9 @@ steht, wofür sie da sind, daneben „Mehr dazu ↓" zu den Kaufkarten, die sage
 Datenkern (PS5 nur am iPhone), sagt die Zeile das Engere.
 **Das Schild steht hier ohne seine Überschrift.** Klingt es allein falsch, bekommt es in `VORAB` ein eigenes.
 **Wo nicht:** wo erst eine Warnung oder Hilfe kommen muss. Dort führt ein Link zu den Karten, der Grund steht in `OHNE_VORAB`.
-**Startseite und `/zubehoer/`:** höchstens 200 Wörter vor dem ersten Kaufknopf. Auf der Startseite kommen die Bestseller direkt nach dem Hero, auf `/zubehoer/` unter den
-Kacheln die erste Karte jeder Kategorie.
-**Prüfung:** `artikelkarten.befunde()` liest die fertige Seite und rechnet gegen `products.json`. Wie viele Pixel es am Handy sind, misst nur ein Browser.
+**Startseite, `/zubehoer/` und `/produkte/`:** höchstens 200 Wörter vor dem ersten Kaufknopf. Auf der Startseite kommen die Bestseller direkt nach dem Hero, auf `/zubehoer/`
+unter den Kacheln die erste Karte jeder Kategorie, auf `/produkte/` unter den Kacheln unsere erste Wahl.
+**Prüfung:** `artikelkarten.befunde()` und `sortiment.befunde()` lesen die fertige Seite und rechnen gegen `products.json`. Wie viele Pixel es am Handy sind, misst nur ein Browser.
 **Vorlage:** `scripts/artikelkarten.py` (`VORAB`), `/blog/usb-c-vs-bluetooth/`.
 **Gesetze:** §A1, §A2, §A6, §C2.
 
@@ -786,4 +789,4 @@ Kacheln die erste Karte jeder Kategorie.
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v7.5 · 2026-12-23*
+*SPC Pattern-Katalog v7.6 · 2026-12-29*

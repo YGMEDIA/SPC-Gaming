@@ -1,3 +1,15 @@
+## 29.12.2026 (Design): Produktliste mit vier Kacheln, zum Trigger mit einem Tipp
+
+Protokoll: `05-protokoll/2026-12-29-design-produktliste-in-gruppen.md`.
+
+Auf `/produkte/` landet fast jeder zweite Besucher von ChatGPT. Dort springen jetzt vier Bildkacheln zu Controllern, Triggern, Finger Sleeves und Kühlern, und jede Gruppe beginnt mit unserer
+Empfehlung. Der erste Trigger stand am Handy vorher 16 Bildschirme tief.
+
+**Gate §A1:** `sortiment.befunde()` rechnet Anzahl, Einstiegspreis, Zuordnung und Folge an der fertigen Seite nach, `skript_befunde()` hält `produkte.js` gegen die Seite.
+
+**Nächster geplanter Schritt:** `/zubehoer/trigger/` soll oben sagen, welcher Trigger zu wem passt (LOOP-STATE, erste Zeile). Danach die Testlage für den abxylute S8, den EasySMX M15 und den
+8BitDo Ultimate Mobile. Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 29.12.2026 (System): Gearbeitet wird in `~/Desktop/SPC`, die Festplatte bekommt Kopien
 
 Protokoll: `05-protokoll/2026-12-29-system-arbeitsordner.md`.

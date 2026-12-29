@@ -7817,14 +7817,15 @@ for _f in pages + ['llms.txt']:
 # auf vielen Karten, und ein Modell mit 3,5 Sternen trug auf den Uebersichten den Knopf "Kaufen". Jetzt baut sie nur
 # scripts/produktkarte.py. Geprueft wird die fertige Seite, ohne die Vorlage zu fragen: Foto, Sterne mit Anzahl, "Laeuft mit", Warnung
 # unter 3,8, Knopf nach Lieferbarkeit (auf der Karte und an jedem anderen Link zu Amazon), die ItemList fuer Google gegen die Karten,
-# Gruppen und Folge auf den Uebersichten (anschluss.py), dass der Filter jede Art kennt und dass kein Skript wieder selbst Karten baut.
-# Gegen den Generator verglichen werden die Kacheln, Saetze und Schilder der Uebersichten und die Vollzaehligkeit von /produkte/.
+# Gruppen und Folge auf den Uebersichten (anschluss.py) und auf /produkte/ (sortiment.py), dass der Filter jede Art kennt und dass kein Skript
+# wieder selbst Karten baut. Gegen den Generator verglichen werden die Kacheln, Saetze und Schilder der Uebersichten und von /produkte/.
 # Den Zeichenvergleich der Karten mit der Vorlage macht `sync_product_values.py --audit`.
-# WAS ES NICHT KANN: sehen, ob das Foto laedt, ob die Saetze in anschluss.py stimmen und ob Plus und Minus auf einer Karte wahr sind.
+# WAS ES NICHT KANN: sehen, ob das Foto laedt, ob die Saetze in anschluss.py und sortiment.py stimmen und ob Plus und Minus auf einer Karte wahr sind.
 # Eine Karte ohne die Klasse `pcard` erkennt es nicht als Karte.
 def _grosse_karten():
     import anschluss as _an
     import produktkarte as _pk
+    import sortiment as _so
     _nach = {_p['slug']: _p for _p in items if isinstance(_p, dict) and isinstance(_p.get('slug'), str)}
     for _b in _an.datenkern_befunde(_nach.values()):
         err(f'§A1: {_b}')
@@ -7832,7 +7833,7 @@ def _grosse_karten():
         with open(_f, encoding='utf-8') as _datei:
             _h = re.sub(r'<!--.*?-->', ' ', _datei.read(), flags=re.S)
         for _b in [*_pk.karten_befunde(_f, _h, _nach), *_pk.knopf_befunde(_f, _h, _nach.values()), *_pk.listen_befunde(_f, _h, _nach),
-                   *_an.befunde(_f, _h, _nach)]:
+                   *_an.befunde(_f, _h, _nach), *_so.befunde(_f, _h, _nach)]:
             err(f'Produktkarte: {_b}')
         for _i, _skript in enumerate(re.findall(r'<script(?![^>]*ld\+json)[^>]*>(.*?)</script>', _h, re.S)):
             for _b in _pk.skript_befunde(f'{_f}, Skript {_i + 1} in der Seite', _ohne_kommentare(_skript, True)):
@@ -7847,13 +7848,17 @@ def _grosse_karten():
             with open(f'controller/{_pl}/index.html', encoding='utf-8') as _datei:
                 if _soll not in _pk.glatt(_datei.read()):
                     err(f"§A1: controller/{_pl}/index.html weicht vom Generator ab. Fix: 'python3 scripts/gen_hubs.py', die Ursache in scripts/anschluss.py beheben")
-        _ctrl, _rest = ([_p for _p in _nach.values() if (_p.get('type') == 'controller') == _c] for _c in (True, False))
-        _soll = [_p['slug'] for _p in [*_pk.reihenfolge(_ctrl, _gh.bestenliste('')[0]), *_pk.reihenfolge(_rest)]]
+        _sortiment, _erste = list(_nach.values()), _gh.bestenliste('')[0]
         with open('produkte/index.html', encoding='utf-8') as _datei:
-            _da = [_s for _s, *_ in _pk.karten(re.sub(r'<!--.*?-->', ' ', _datei.read(), flags=re.S))]
+            _h = re.sub(r'<!--.*?-->', ' ', _datei.read(), flags=re.S)
+        _soll = [_p['slug'] for _art, _g in _so.gruppiert(_sortiment, _erste) for _p in _g]
+        _da = [_s for _s, *_ in _pk.karten(_h)]
         if _da != _soll:
             err(f"§A1: produkte/index.html zeigt nicht jedes Modell einmal in der Folge „Unsere Empfehlung“ "
                 f"({', '.join(sorted(set(_soll) ^ set(_da))) or 'Anzahl oder Folge'}). Fix: 'python3 scripts/gen_hubs.py'")
+        elif any(_pk.glatt(_teil) not in _pk.glatt(_h) for _teil in (_so.kacheln(_sortiment, _erste), _so.liste(_sortiment, _erste))):
+            err("§A1: Kacheln, Ueberschriften oder Schilder auf produkte/index.html weichen vom Generator ab. Fix: 'python3 scripts/gen_hubs.py', "
+                "die Ursache in scripts/sortiment.py beheben")
     except (Exception, SystemExit) as _e:
         err(f'§A1: Die Uebersichten lassen sich aus dem Datenkern nicht nachbauen. UNGEPRUEFT: Kacheln, Saetze, Schilder und Vollzaehligkeit '
             f'({type(_e).__name__}: {_e})')
@@ -7863,8 +7868,9 @@ def _grosse_karten():
             if _p.get('stock') != 'ja' or (_pk.bewertung(_p)[0] or 0) < 3.8:
                 err(f'§A6: Der Controller-Finder empfiehlt {_s}. Das Modell gibt es nicht regulaer, oder es liegt unter 3,8 Sternen '
                     f'(assets/js/finder.js, danach python3 scripts/gen_finder.py)')
-    with open('assets/js/produkte.js', encoding='utf-8') as _datei:
-        for _b in _pk.filter_befunde(_ohne_kommentare(_datei.read(), True), _nach.values()):
+    with open('assets/js/produkte.js', encoding='utf-8') as _datei, open('produkte/index.html', encoding='utf-8') as _seite:
+        _js, _h = _ohne_kommentare(_datei.read(), True), re.sub(r'<!--.*?-->', ' ', _seite.read(), flags=re.S)
+        for _b in [*_pk.filter_befunde(_js, _nach.values()), *_so.skript_befunde(_js, _h)]:
             err(f'§A1: {_b}')
     # Der Filter blendet Karten mit `hidden` aus. Jede eigene display-Regel (.pcard ist flex) hebt das auf.
     with open('assets/css/style.css', encoding='utf-8') as _datei:

@@ -10,7 +10,7 @@
 ## Warteschlangen
 | Loop | Item | Stand |
 |---|---|---|
-| site | **Produktliste und Trigger für Besucher von ChatGPT** (GSC-Lauf 10): 16 der 34 Besuche landen auf `/produkte/`, 10 auf einem Trigger. In der Liste kommt am Handy der erste Trigger nach 11.900 Pixeln, das sind 16 Bildschirme, und kein Link führt nach `/zubehoer/trigger/`. Oben auf die Liste gehören Sprünge zu Controllern, Triggern, Sleeves und Kühlern mit je einer Empfehlung. Auf den Trigger-Seiten soll stehen, welcher der sieben zu wem passt. | als Nächstes |
+| site | **Trigger-Seite: welcher passt zu wem** (GSC-Lauf 10): Zehn der 34 Besucher von ChatGPT landen auf einem Trigger. Die Antwort steht auf `/zubehoer/trigger/` am Handy erst nach 4.168 Pixeln, hinter sieben Karten. | als Nächstes |
 | site | **Sterne von Amazon im Schema:** Google schreibt in den Richtlinien zu Rezensions-Snippets, man solle keine Bewertungen anderer Websites übernehmen. Unsere 42 Produktseiten tun es unter `aggregateRating`. Empfehlung: herausnehmen, sichtbar auf der Seite bleiben sie. Protokoll `2026-12-23-seo-schema-testseiten.md`. | braucht Yasins Ja |
 | site | **Kaufknöpfe auf `/black-friday/`, `/gaming-phones/` und `/vergleich/`:** Dort steht heute keiner. Auf `/vergleich/` führen die Karten zu Duellen mit Knopf, dort ist es am wenigsten dringend. | offen |
 | site | **Wirkt die Empfehlung vorab?** `affiliate_click` in GA4 je Seite, die vier Wochen vor und nach dem 23.12.2026. | geplant, Ende Januar 2027 |
@@ -53,6 +53,7 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-29 | design | **Produktliste in vier Gruppen** mit Bildkacheln, Empfehlung je Gruppe vorn, Filter am Handy zugeklappt, Gate §A1. Protokoll `2026-12-29-design-produktliste-in-gruppen.md`. |
 | 2026-12-29 | system | **Arbeitsordner auf dem Rechner:** Der Absturz um 20:43 Uhr kam vom NTFS-Treiber während `git add` auf der Platte. Gearbeitet wird jetzt in `~/Desktop/SPC`, `scripts/platte.py` kopiert Fertiges hinüber. Protokoll `2026-12-29-system-arbeitsordner.md`. |
 | 2026-12-29 | gsc-loop | **Lauf 10**, erstmals mit GA4 und Pinterest: 0 Klicks, 62 Impressionen, Position 44,0, Indexierung unverändert. **34 Besuche über ChatGPT seit September, 4 über Google seit Juli.** Rohdaten `raw/gsc/2026-12-29.md`, Protokoll `2026-12-29-gsc-lauf10-chatgpt-besucher.md`. |
 | 2026-12-23 | design | **Cookie-Hinweis am Handy** 25 bis 34 Prozent niedriger, dazu der Trust GXT 735G für die Xbox im GTA-6-Artikel. Protokoll `2026-12-23-design-cookie-hinweis-und-xbox.md`. |

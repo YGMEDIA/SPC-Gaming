@@ -213,9 +213,9 @@ def datenkern_befunde(produkte):
             yield f'{text(p, "slug")}: „Am Handy: {am_handy}" passt nicht zu „Verb.: {verb}"'
 
 
-def _plaetze(html):
-    """Die Slugs der Bestenliste, auf die die Sortierregel verlinkt, in ihrer Folge. None: Die Liste ist nicht zu finden."""
-    link = re.search(r'<p class="hub-regel">.*?<a href="/([^"#?]+)">Bestenliste</a>', html, re.S)
+def listenplaetze(satz):
+    """Die Slugs der Bestenliste, auf die der Satz mit der Sortierregel verlinkt, in ihrer Folge. None: Die Liste ist nicht zu finden."""
+    link = re.search(r'<a href="/([^"#?]+)">Bestenliste</a>', satz)
     try:
         with open(f'{link.group(1).strip("/")}/index.html', encoding='utf-8') as f:
             return [slug for slug, *_ in karten(f.read())]
@@ -223,7 +223,7 @@ def _plaetze(html):
         return None
 
 
-def _falsch_sortiert(offen, plaetze):
+def falsch_sortiert(offen, plaetze):
     """Das erste Paar Nachbarn, das der Regel über den Karten widerspricht: zuerst die Plätze der Liste, dann nach Sternen."""
     def rang(p):
         slug = text(p, 'slug')
@@ -270,7 +270,8 @@ def befunde(datei, html, nach_slug):
     """Stimmen Gruppe, Zahl und Folge auf der fertigen Übersicht? Liest die Seite, nicht den Generator."""
     if datei not in SEITEN:
         return
-    plaetze = _plaetze(html)
+    regel = re.search(r'<p class="hub-regel">.*?</p>', html, re.S)
+    plaetze = listenplaetze(regel.group(0)) if regel else None
     if not plaetze:
         yield f'{datei}: Die Sortierregel über den Karten verlinkt keine Bestenliste mit Karten'
     yield from _wahl_befunde(datei, html, [nach_slug[s] for s in plaetze or [] if s in nach_slug])
@@ -292,7 +293,7 @@ def befunde(datei, html, nach_slug):
         for p in offen if any(map(kaufbar, produkte)) else []:
             if not kaufbar(p):
                 yield f'{datei}: {text(p, "slug")} steht offen in der Gruppe „{art}", ist aber nicht regulär lieferbar oder keine Empfehlung'
-        paar = _falsch_sortiert(offen, plaetze or [])
+        paar = falsch_sortiert(offen, plaetze or [])
         if paar and plaetze:
             yield (f'{datei}: In der Gruppe „{art}" steht {text(paar[0], "slug")} vor {text(paar[1], "slug")}. Die Seite sagt: '
                    'zuerst die Plätze der Bestenliste, dann nach Sternen')

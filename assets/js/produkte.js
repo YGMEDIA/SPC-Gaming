@@ -1,7 +1,7 @@
 
 /* Alle-Produkte-Seite: filtert und sortiert die Karten, die im HTML stehen.
    Karten baut dieses Skript keine, das macht scripts/produktkarte.py. Name, Preis und Kategorien liest es
-   aus den data-Attributen der Karte. */
+   aus den data-Attributen der Karte. Die Überschriften der Gruppen (scripts/sortiment.py) sind eigene Zeilen im selben Raster. */
 (function () {
   'use strict';
   const TYPE_LABELS = {
@@ -22,6 +22,7 @@
   const countEl = document.getElementById('resultCount');
   const resetBtn = document.getElementById('filterReset');
   const suche = document.getElementById('prodSearch');
+  const sortieren = document.getElementById('prodSort');
 
   const karten = [...grid.querySelectorAll('.pcard')].map((el, platz) => ({
     el, platz,
@@ -33,6 +34,9 @@
     text: ['.pcard-brand', '.pcard-name', '.pcard-claim']
       .map(x => (el.querySelector(x) || {}).textContent || '').join(' ').toLowerCase()
   }));
+  const koepfe = [...grid.querySelectorAll('.pf-gruppe')].map(el => ({
+    el, gruppe: el.dataset.gruppe, zahl: el.querySelector('.hub-zahl')
+  }));
   const state = { type: null, platform: null, brand: null, q: '', sort: 'featured' };
   const FOLGE = {
     featured: (a, b) => a.platz - b.platz,
@@ -43,13 +47,20 @@
 
   function apply() {
     const q = state.q.trim().toLowerCase();
-    let zahl = 0;
-    for (const k of [...karten].sort(FOLGE[state.sort] || FOLGE.featured)) {
-      const passt = ['type', 'platform', 'brand'].every(f => !state[f] || k[f].includes(state[f])) && k.text.includes(q);
-      k.el.hidden = !passt;
-      if (passt) zahl++;
+    const folge = [...karten].sort(FOLGE[state.sort] || FOLGE.featured);
+    for (const k of folge) {
+      k.el.hidden = !(['type', 'platform', 'brand'].every(f => !state[f] || k[f].includes(state[f])) && k.text.includes(q));
       grid.appendChild(k.el);
     }
+    // Überschriften gibt es nur in unserer Folge und nur über Gruppen, aus denen etwas übrig ist.
+    for (const kopf of koepfe) {
+      const eigene = folge.filter(k => k.type.includes(kopf.gruppe));
+      const n = eigene.filter(k => !k.el.hidden).length;
+      kopf.el.hidden = state.sort !== 'featured' || !n;
+      kopf.zahl.textContent = n === 1 ? '1 Modell' : `${n} Modelle`;
+      if (!kopf.el.hidden) grid.append(kopf.el, ...eigene.map(k => k.el));
+    }
+    const zahl = karten.filter(k => !k.el.hidden).length;
     empty.hidden = zahl > 0;
     grid.hidden = zahl === 0;
     countEl.textContent = zahl === 1 ? '1 Produkt' : `${zahl} Produkte`;
@@ -97,13 +108,30 @@
   function resetAll() {
     state.type = state.platform = state.brand = null;
     state.q = suche.value = '';
+    // Sonst steht der alte Filter weiter in der Adresse und ist beim Neuladen oder im geteilten Link wieder da.
+    const adresse = new URL(location.href);
+    ['typ', 'platform', 'marke', 'q'].forEach(x => adresse.searchParams.delete(x));
+    if (adresse.href !== location.href) history.replaceState(null, '', adresse);
     zeigeAktive();
     apply();
   }
   suche.addEventListener('input', () => { state.q = suche.value; apply(); });
-  document.getElementById('prodSort').addEventListener('change', e => { state.sort = e.target.value; apply(); });
+  sortieren.addEventListener('change', () => { state.sort = sortieren.value; apply(); });
   resetBtn.addEventListener('click', resetAll);
   document.getElementById('emptyReset').addEventListener('click', resetAll);
+
+  // Am Handy ist der Filter zugeklappt, sonst steht er vor den Produkten.
+  const auf = document.getElementById('filterAuf');
+  auf.addEventListener('click', () => {
+    auf.setAttribute('aria-expanded', document.getElementById('filterInhalt').classList.toggle('offen'));
+  });
+
+  // Ist die Gruppe weggefiltert oder nach Preis sortiert, zeigt ein Tipp auf ihre Kachel erst wieder alles.
+  document.querySelectorAll('.page-hero .cat-raster a').forEach(kachel => kachel.addEventListener('click', () => {
+    if (!koepfe.find(k => k.gruppe === kachel.hash.slice(1)).el.hidden) return;
+    state.sort = sortieren.value = 'featured';
+    resetAll();
+  }));
 
   zeigeAktive();
   if (state.type || state.platform || state.brand || state.q) apply();

@@ -10,7 +10,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anschluss
-import produktkarte
+import sortiment
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = 'https://smartphone-controller.com'
 items = json.load(open(f'{ROOT}/assets/data/products.json'))
@@ -284,16 +284,13 @@ if __name__ == '__main__':
         print(f'✓ {path}: {len(lst)} Karten statisch, SEO-Text, {len(cfg["faqs"])} FAQs, 3 Schemas')
 
     # ============================================================
-    # /produkte/ — alle 40 statisch pre-rendern
+    # /produkte/: Bildkacheln und alle Karten in vier Gruppen (sortiment.py)
     # ============================================================
     f = f'{ROOT}/produkte/index.html'
     s = open(f, encoding='utf-8').read()
-    # Folge: Bestenliste, Sterne, dann Zubehoer in derselben Regel. produkte.js stellt sie mit "Empfehlung" wieder her.
+    # produkte.js stellt diese Folge mit "Unsere Empfehlung" wieder her.
     folge = bestenliste('')[0]
-    sortiment = (produktkarte.reihenfolge([p for p in items if p['type'] == 'controller'], folge)
-                 + produktkarte.reihenfolge([p for p in items if p['type'] != 'controller']))
-    s = setze_karten(s, 'productGrid', '\n' + '\n'.join(
-        produktkarte.karte(p, schild=anschluss.schild(p, folge[:1])) for p in sortiment))
+    s = setze_karten(sortiment.setze_kacheln(s, items, folge), 'productGrid', '\n' + sortiment.liste(items, folge))
     s, n = re.subn(r'(id="resultCount"[^>]*>)[^<]*', rf'\g<1>{len(items)} Produkte', s)
     if n != 1:
         raise SystemExit(f'FEHLER: Zähler resultCount {n}-mal in produkte/index.html statt einmal')

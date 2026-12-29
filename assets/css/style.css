@@ -1565,6 +1565,7 @@ ul, ol { list-style: none; }
   margin-bottom: 6px;
 }
 .pf-sidebar-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+.pf-auf { display: none; }
 .pf-main { min-width: 0; }
 .pf-toolbar {
   display: flex;
@@ -1669,15 +1670,52 @@ ul, ol { list-style: none; }
 .pf-empty p { margin-bottom: 20px; }
 /* Produkt-Sidebar responsive: unter 900px Filter oben, nicht sticky */
 @media (max-width: 900px) {
-  .pf-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .pf-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .pf-sidebar { position: static; }
-  .pf-sidebar-inner { max-height: none; }
+  .pf-sidebar-inner { max-height: none; padding: 0 16px; }
+  .pf-sidebar-head { margin: 0; }
+  .pf-sidebar-title, .pf-inhalt { display: none; }
+  .pf-inhalt.offen { display: block; padding-bottom: 6px; }
+  .pf-auf { display: flex; align-items: center; justify-content: space-between; flex: 1; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+  .pf-auf::after { content: "⌄"; margin-right: 4px; font-size: 18px; color: var(--ink-soft); }
+  .pf-auf[aria-expanded="true"]::after { transform: rotate(180deg); }
+  .pf-reset { margin-left: 10px; }
   .pf-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .pf-chips::-webkit-scrollbar { display: none; }
   .pf-chip { flex: none; }
 }
 @media (max-width: 640px) {
-  .pf-toolbar { gap: 10px; }
+  .pf-toolbar { gap: 10px; margin-bottom: 14px; }
+}
+/* Überschrift einer Gruppe als eigene Zeile im Kartenraster (sortiment.py). produkte.js blendet sie mit aus. */
+.pf-gruppe { grid-column: 1 / -1; margin-top: 26px; }
+.pf-gruppe:first-child { margin-top: 0; }
+.pf-gruppe > h2 { margin: 0; }
+.pf-gruppe > p { max-width: 720px; text-wrap: pretty; margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+
+/* Kopf der Produktliste: vier Bildkacheln, sie springen zur Gruppe in der Liste. Breit stehen sie neben der Überschrift. */
+/* Ohne sanftes Rollen: Bis zu den Triggern sind es am Handy 11.000 Pixel, unterwegs lüden die Fotos aller Controller. */
+html:has(.mit-kacheln) { scroll-behavior: auto; }
+@media (max-width: 899px) {
+  .page-hero.mit-kacheln { padding: 22px 0 16px; }
+  .page-hero.mit-kacheln + .section { padding-top: 22px; }
+  .page-hero.mit-kacheln .cat-raster { margin-top: 18px; }
+}
+/* Am Tablet in einer Reihe, zwei Reihen füllten dort den ganzen ersten Bildschirm. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .page-hero.mit-kacheln .cat-raster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .page-hero.mit-kacheln .cat-bild { aspect-ratio: 4 / 3; }
+  .page-hero.mit-kacheln .cat-zeile { padding: 10px 12px 12px; }
+  .page-hero.mit-kacheln .cat-arrow { display: none; }
+}
+@media (min-width: 900px) {
+  .page-hero.mit-kacheln { padding: 32px 0 28px; }
+  .page-hero.mit-kacheln + .section { padding-top: 36px; }
+  .page-hero.mit-kacheln .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px); align-items: center; column-gap: 48px; }
+  .page-hero.mit-kacheln .cat-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .page-hero.mit-kacheln .cat-card { flex-direction: row; }
+  .page-hero.mit-kacheln .cat-bild { flex: 0 0 116px; aspect-ratio: 5 / 4; }
+  .page-hero.mit-kacheln .cat-zeile { flex: 1; min-width: 0; gap: 6px; padding: 10px 12px 10px 14px; }
 }
 
 /* Hub-Seiten: dynamische Produktzahl */
@@ -1692,7 +1730,7 @@ ul, ol { list-style: none; }
 .hub-regel { margin: 14px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
 .hub-regel strong { color: var(--ink); }
 .hub-gruppe { margin-top: 44px; }
-.hub-gruppe > h2 { font-size: 25px; line-height: 1.25; letter-spacing: -.01em; }
+.hub-gruppe > h2, .pf-gruppe > h2 { font-size: 25px; line-height: 1.25; letter-spacing: -.01em; }
 :where(.hub-gruppe) > p { max-width: 720px; margin: 8px 0 20px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
 .hub-zahl { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 999px; background: var(--blue-bg); color: var(--navy); font-size: 13px; font-weight: 700; letter-spacing: 0; vertical-align: 3px; white-space: nowrap; }
 .hub-rest { margin-top: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -1709,7 +1747,7 @@ ul, ol { list-style: none; }
   .hub-wahl-kauf { grid-column: 1 / -1; }
   .hub-wahl-kauf .btn-amazon { flex: 0 1 200px; }
   .hub-gruppe { margin-top: 28px; }
-  .hub-gruppe > h2 { font-size: 23px; }
+  .hub-gruppe > h2, .pf-gruppe > h2 { font-size: 23px; }
   :where(.hub-gruppe) > p { margin: 6px 0 16px; }
 }
 /* Ratgebertext und Fragen unter den Produktkarten. Auf zwei Übersichten stehen sie direkt in <main> statt in einem .container
