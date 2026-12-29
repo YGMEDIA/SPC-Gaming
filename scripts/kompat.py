@@ -186,6 +186,13 @@ def handylaenge(p):
     return str(_spec(p, 'Handylänge') or '').strip()
 
 
+# Gruppe -> (Adresse, Linktext) unter dem Kasten. Passt das Gerät nicht, stehen dort alle Modelle nach demselben Maß.
+WEG = {
+    'trigger': ('/zubehoer/trigger/#dicke', 'Alle Trigger nach Handydicke'),
+    'kuehler': ('/zubehoer/handy-kuehler/#halterung', 'Welcher Kühler hält an deinem Handy?'),
+}
+
+
 def kompat_html(p, esc):
     """Der fertige Block, oder '' wenn die Daten nichts hergeben.
 
@@ -210,5 +217,8 @@ def kompat_html(p, esc):
     text = ' '.join(t for t in (hinweis, MASS_HINWEIS if mass else None) if t)
     if text:
         zeilen.append(f'<p class="kompat-hinweis">{esc(text)}</p>')
+    if p.get('platform') in WEG:
+        adresse, wort = WEG[p['platform']]
+        zeilen.append(f'<p class="kompat-hinweis"><a href="{adresse}">{esc(wort)}</a></p>')
     return ('<div class="kompat-box" aria-label="Kompatibilität">\n  '
             + '\n  '.join(zeilen) + '\n</div>')

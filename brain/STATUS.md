@@ -1,3 +1,16 @@
+## 29.12.2026 (Design): Trigger-Seite sagt oben, welcher zu wem passt
+
+Protokoll: `05-protokoll/2026-12-29-design-trigger-auswahl.md`.
+
+Auf `/zubehoer/trigger/` stehen oben drei Zeilen mit Kaufknopf: lädt dein Handy, für Handys mit Hülle, nur Schießen und Zielen. Das Gerät dazu findet eine Regel im Datenkern. Auf den Seiten der
+Trigger und Kühler führt der Kasten „Passt an" zu der Grafik mit allen Maßen.
+
+**Gate §A5/§A6:** `zubehoer_pruefung.wahl_fehler()` rechnet die Auswahl an der fertigen Seite noch einmal selbst.
+**Gate §B5:** `verify.py` prüft jedes verlinkte Sprungziel auf Abstand zur klebenden Kopfzeile. Drei Ziele lagen darunter, eins davon war seit Tagen live.
+
+**Nächster geplanter Schritt:** Die neuen iPhones (18 Pro, 18 Pro Max, Duo) fehlen auf der Website fast ganz. `/blog/controller-iphone-15-16-usb-c/` auf alle iPhones mit USB-C erweitern, mit Maßen von
+Apple, dazu ein Artikel zum iPhone Duo (LOOP-STATE, erste Zeile). Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 29.12.2026 (Design): Produktliste mit vier Kacheln, zum Trigger mit einem Tipp
 
 Protokoll: `05-protokoll/2026-12-29-design-produktliste-in-gruppen.md`.
@@ -6,9 +19,6 @@ Auf `/produkte/` landet fast jeder zweite Besucher von ChatGPT. Dort springen je
 Empfehlung. Der erste Trigger stand am Handy vorher 16 Bildschirme tief.
 
 **Gate §A1:** `sortiment.befunde()` rechnet Anzahl, Einstiegspreis, Zuordnung und Folge an der fertigen Seite nach, `skript_befunde()` hält `produkte.js` gegen die Seite.
-
-**Nächster geplanter Schritt:** `/zubehoer/trigger/` soll oben sagen, welcher Trigger zu wem passt (LOOP-STATE, erste Zeile). Danach die Testlage für den abxylute S8, den EasySMX M15 und den
-8BitDo Ultimate Mobile. Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
 
 ## 29.12.2026 (System): Gearbeitet wird in `~/Desktop/SPC`, die Festplatte bekommt Kopien
 

@@ -15,7 +15,7 @@ Geprueft werden die drei Gates, die mit B7 entstanden sind:
   · §B7 im verify.py           (Rueckweg am AUSGELIEFERTEN Stand, beide Seitenarten)
   · Waisen-Gate                (Links von noindex-Weiterleitungen zaehlen nicht mehr)
 
-Jeder Fall bekommt eine FRISCHE Kopie des Repos.
+Jeder Fall bekommt eine FRISCHE Kopie des Repos, sechs laufen nebeneinander (batterie.py).
 
 NICHT in dieser Batterie, und das ist ein Befund fuer sich: "Ein Produkt wechselt die
 Plattform-Zugehoerigkeit" laesst sich NICHT als legitimes Refactoring pruefen. Eine
@@ -33,10 +33,10 @@ Aufruf:  python3 scripts/links_batterie.py
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
+
+import batterie
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REVIEW = 'controller/universal/gamesir-g8-galileo-review/index.html'
@@ -625,110 +625,83 @@ def lauf(arbeit):
     return 'ROT', (zeilen[0].strip()[:95] if zeilen else '')
 
 
+def fall(arbeit, etikett, datei, mutation, soll):
+    """(Urteil, Zeile) fuer einen Fall in seiner eigenen Kopie, siehe batterie.py."""
+    def ruf(skript, *mehr, frist=300):
+        return subprocess.run([sys.executable, 'scripts/' + skript, *mehr], cwd=arbeit, capture_output=True, text=True, timeout=frist)
+
+    pfad = os.path.join(arbeit, datei)
+    vorher = open(pfad, encoding='utf-8').read()
+    try:
+        nachher = mutation(vorher)
+    except Exception as e:
+        return 'falsch', f'>>> {etikett}: Mutation selbst kaputt ({e})'
+    # Eine Mutation, die nicht greift, prueft NICHTS -- und sah bisher aus wie ein
+    # bestandener Fall. Dieselbe Falle wie bei den Finder-Proben (R17) und, eine
+    # Runde spaeter, bei der Bestenlisten-Batterie.
+    if nachher == vorher and 'Nullprobe' not in etikett:
+        return 'ungegriffen', f'>>> {etikett}: Mutation hat nicht gegriffen (Datei unveraendert)'
+    open(pfad, 'w', encoding='utf-8').write(nachher)
+
+    erwartet = soll
+    if soll in ('ROT_NACH_BUMP', 'GRUEN_NACH_BUMP'):
+        # Eine JS-Aenderung aendert den Inhalts-Hash, und §D verlangt die
+        # nachgezogene Asset-Version. Ohne diesen Schritt entscheidet §D ueber
+        # rot/gruen, und der Fall sagt nichts ueber das gemeinte Gate.
+        ruf('bump_asset_version.py')
+        erwartet = 'ROT' if soll == 'ROT_NACH_BUMP' else 'GRUEN'
+
+    if soll in ('ROT_NACH_LESEZEIT', 'GRUEN_NACH_LESEZEIT'):
+        # Ein Satz mehr kann die Lesezeit um eine Minute heben. Dann entscheidet dieses Gate, nicht das gemeinte.
+        ruf('sync_lesezeit.py')
+        erwartet = soll.split('_')[0]
+
+    if soll == 'LABEL_GLEICH':
+        for s in ('sync_hublinks.py', 'sync_guenstiger.py', 'gen_pages.py', 'bump_asset_version.py'):
+            ruf(s, *(['--regen'] if s == 'gen_pages.py' else []))
+        # Eine Seite, die den TABLET-Hub wirklich fuehrt. Die erste Fassung las
+        # die G8-Galileo-Seite, und die verlinkt gar nicht dorthin -- der Fall
+        # prueft dann eine Beschriftung, die auf der Seite nicht vorkommt.
+        _b = re.search(r'<p class="hublinks">(.*?)</p>', open(os.path.join(arbeit, TABLETSEITE), encoding='utf-8').read(), re.S)
+        _txt = re.sub(r'<[^>]+>', '', _b.group(1)) if _b else ''
+        if '&amp;amp;' in _txt or '&amp;' not in _txt:
+            return 'falsch', f'>>> {etikett}: Beschriftung falsch escaped: {_txt[:120]}'
+        erwartet = 'GRUEN'
+
+    if soll == 'GRUEN_NACH_SYNC':
+        # Legitime Aenderung: Erst MUSS ein Gate sie bemerken, dann MUSS nach dem
+        # Nachziehen alles gruen sein. Ohne den ersten Schritt wuerde der Fall
+        # auch dann bestehen, wenn gar nichts geprueft wird.
+        if ruf('sync_hublinks.py', '--check').returncode == 0 and ruf('verify.py').returncode == 0:
+            return 'falsch', f'>>> {etikett}: weder --check noch verify bemerken die Aenderung — dann prueft der Fall nichts'
+        # VOLLE Nachzieh-Kette. Eine geaenderte `worksOn` wirkt bis in die
+        # Kachelzahlen der Startseite ("iPhone Controller: 24 Modelle"), und ein
+        # Fall, der an einem NICHT nachgezogenen Nachbarn rot wird, prueft nicht
+        # das, wofuer er geschrieben ist.
+        # Bis zum 23.12.2026 standen hier 12 von 26 Skripten.
+        ruf('nachziehen.py', frist=600)
+        erwartet = 'GRUEN'
+
+    art, wie = lauf(arbeit)
+    ok = art == erwartet
+    return ('ok' if ok else 'falsch',
+            f'{"ok " if ok else ">>>"} {art:8s} | {etikett:56s} | soll {erwartet:6s} | {wie}')
+
+
 def main():
     kurz = '--kurz' in sys.argv
-    rumpf = tempfile.mkdtemp(prefix='spc-links-')
-    falsch, ungegriffen = 0, 0
-    try:
-        for etikett, datei, mutation, soll in FAELLE:
-            arbeit = os.path.join(rumpf, re.sub(r'\W+', '_', etikett)[:40])
-            shutil.copytree(ROOT, arbeit,
-                            ignore=shutil.ignore_patterns('.git', 'node_modules',
-                                                      'SPC-Gaming-Visuals',
-                                                          '__pycache__'))
-            pfad = os.path.join(arbeit, datei)
-            vorher = open(pfad, encoding='utf-8').read()
-            try:
-                nachher = mutation(vorher)
-            except Exception as e:
-                print(f'>>> {etikett}: Mutation selbst kaputt ({e})')
-                falsch += 1
-                shutil.rmtree(arbeit, ignore_errors=True)
-                continue
-            # Eine Mutation, die nicht greift, prueft NICHTS -- und sah bisher aus wie ein
-            # bestandener Fall. Dieselbe Falle wie bei den Finder-Proben (R17) und, eine
-            # Runde spaeter, bei der Bestenlisten-Batterie.
-            if nachher == vorher and 'Nullprobe' not in etikett:
-                print(f'>>> {etikett}: Mutation hat nicht gegriffen (Datei unveraendert)')
-                ungegriffen += 1
-                shutil.rmtree(arbeit, ignore_errors=True)
-                continue
-            open(pfad, 'w', encoding='utf-8').write(nachher)
-
-            erwartet = soll
-            if soll in ('ROT_NACH_BUMP', 'GRUEN_NACH_BUMP'):
-                # Eine JS-Aenderung aendert den Inhalts-Hash, und §D verlangt die
-                # nachgezogene Asset-Version. Ohne diesen Schritt entscheidet §D ueber
-                # rot/gruen, und der Fall sagt nichts ueber das gemeinte Gate.
-                subprocess.run([sys.executable, 'scripts/bump_asset_version.py'],
-                               cwd=arbeit, capture_output=True, text=True, timeout=300)
-                erwartet = 'ROT' if soll == 'ROT_NACH_BUMP' else 'GRUEN'
-
-            if soll in ('ROT_NACH_LESEZEIT', 'GRUEN_NACH_LESEZEIT'):
-                # Ein Satz mehr kann die Lesezeit um eine Minute heben. Dann entscheidet dieses Gate, nicht das gemeinte.
-                subprocess.run([sys.executable, 'scripts/sync_lesezeit.py'], cwd=arbeit, capture_output=True, text=True, timeout=300)
-                erwartet = soll.split('_')[0]
-
-            if soll == 'LABEL_GLEICH':
-                for s in ('sync_hublinks.py', 'sync_guenstiger.py', 'gen_pages.py', 'bump_asset_version.py'):
-                    subprocess.run([sys.executable, 'scripts/' + s]
-                                   + (['--regen'] if s == 'gen_pages.py' else []),
-                                   cwd=arbeit, capture_output=True, text=True, timeout=300)
-                # Eine Seite, die den TABLET-Hub wirklich fuehrt. Die erste Fassung las
-                # die G8-Galileo-Seite, und die verlinkt gar nicht dorthin -- der Fall
-                # prueft dann eine Beschriftung, die auf der Seite nicht vorkommt.
-                _p = os.path.join(arbeit, TABLETSEITE)
-                _b = re.search(r'<p class="hublinks">(.*?)</p>',
-                               open(_p, encoding='utf-8').read(), re.S)
-                _txt = re.sub(r'<[^>]+>', '', _b.group(1)) if _b else ''
-                if '&amp;amp;' in _txt or '&amp;' not in _txt:
-                    print(f'>>> {etikett}: Beschriftung falsch escaped: {_txt[:120]}')
-                    falsch += 1
-                    shutil.rmtree(arbeit, ignore_errors=True)
-                    continue
-                erwartet = 'GRUEN'
-
-            if soll == 'GRUEN_NACH_SYNC':
-                # Legitime Aenderung: Erst MUSS ein Gate sie bemerken, dann MUSS nach dem
-                # Nachziehen alles gruen sein. Ohne den ersten Schritt wuerde der Fall
-                # auch dann bestehen, wenn gar nichts geprueft wird.
-                r1 = subprocess.run([sys.executable, 'scripts/sync_hublinks.py', '--check'],
-                                    cwd=arbeit, capture_output=True, text=True, timeout=180)
-                r2 = subprocess.run([sys.executable, 'scripts/verify.py'], cwd=arbeit,
-                                    capture_output=True, text=True, timeout=300)
-                if r1.returncode == 0 and r2.returncode == 0:
-                    print(f'>>> {etikett}: weder --check noch verify bemerken die '
-                          f'Aenderung — dann prueft der Fall nichts')
-                    falsch += 1
-                    shutil.rmtree(arbeit, ignore_errors=True)
-                    continue
-                # VOLLE Nachzieh-Kette. Eine geaenderte `worksOn` wirkt bis in die
-                # Kachelzahlen der Startseite ("iPhone Controller: 24 Modelle"), und ein
-                # Fall, der an einem NICHT nachgezogenen Nachbarn rot wird, prueft nicht
-                # das, wofuer er geschrieben ist.
-                # Bis zum 23.12.2026 standen hier 12 von 26 Skripten.
-                subprocess.run([sys.executable, 'scripts/nachziehen.py'], cwd=arbeit, capture_output=True, text=True, timeout=600)
-                erwartet = 'GRUEN'
-
-            art, wie = lauf(arbeit)
-            ok = (art == erwartet)
-            if not ok and 'Nullprobe' in etikett:
-                print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
-                return 1
-            if not ok:
-                falsch += 1
-            if not kurz or not ok:
-                print(f'{"ok " if ok else ">>>"} {art:8s} | {etikett:56s} | soll '
-                      f'{erwartet:6s} | {wie}')
-            shutil.rmtree(arbeit, ignore_errors=True)
-
-        n_rot = sum(1 for f in FAELLE if f[3].startswith('ROT'))
-        print(f'\n{len(FAELLE)} Faelle ({n_rot} muessen rot werden, '
-              f'{len(FAELLE) - n_rot} muessen gruen bleiben), {falsch} falsch, '
-              f'{ungegriffen} nicht gegriffen')
-        return 1 if (falsch or ungegriffen) else 0
-    finally:
-        shutil.rmtree(rumpf, ignore_errors=True)
+    zaehler = {'ok': 0, 'falsch': 0, 'ungegriffen': 0}
+    for eintrag, urteil, zeile in batterie.alle(ROOT, fall, FAELLE, 'links'):
+        zaehler[urteil] += 1
+        if not kurz or urteil != 'ok':
+            print(zeile, flush=True)
+    if sum(zaehler.values()) < len(FAELLE):
+        print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
+        return 1
+    n_rot = sum(1 for f in FAELLE if f[3].startswith('ROT'))
+    print(f'\n{len(FAELLE)} Faelle ({n_rot} muessen rot werden, {len(FAELLE) - n_rot} muessen gruen bleiben), '
+          f'{zaehler["falsch"]} falsch, {zaehler["ungegriffen"]} nicht gegriffen')
+    return 1 if zaehler['falsch'] or zaehler['ungegriffen'] else 0
 
 
 if __name__ == '__main__':

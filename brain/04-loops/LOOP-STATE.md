@@ -10,9 +10,11 @@
 ## Warteschlangen
 | Loop | Item | Stand |
 |---|---|---|
-| site | **Trigger-Seite: welcher passt zu wem** (GSC-Lauf 10): Zehn der 34 Besucher von ChatGPT landen auf einem Trigger. Die Antwort steht auf `/zubehoer/trigger/` am Handy erst nach 4.168 Pixeln, hinter sieben Karten. | als Nächstes |
+| content-loop | **Neue iPhones:** Das iPhone 18 Pro und 18 Pro Max (seit 18.09.2026) stehen auf einer Seite, das faltbare iPhone Duo (seit 23.10.2026) auf keiner. „handy controller iphone" steht bei Google auf Platz 13 (eine Einblendung), fast alle anderen Suchanfragen liegen zwischen 47 und 71. Maße von Apple und Recherche: `03-research/raw/messwerte/2026-12-29-iphone.md`. | als Nächstes |
 | site | **Sterne von Amazon im Schema:** Google schreibt in den Richtlinien zu Rezensions-Snippets, man solle keine Bewertungen anderer Websites übernehmen. Unsere 42 Produktseiten tun es unter `aggregateRating`. Empfehlung: herausnehmen, sichtbar auf der Seite bleiben sie. Protokoll `2026-12-23-seo-schema-testseiten.md`. | braucht Yasins Ja |
 | site | **Kaufknöpfe auf `/black-friday/`, `/gaming-phones/` und `/vergleich/`:** Dort steht heute keiner. Auf `/vergleich/` führen die Karten zu Duellen mit Knopf, dort ist es am wenigsten dringend. | offen |
+| content-loop | **Testlage für abxylute S8, EasySMX M15 und 8BitDo Ultimate Mobile** nach P-27 (`scripts/testlage.py`), wo es drei fremde Tests gibt. | offen |
+| site | **Zeile zu PS Remote Play auf den Produktseiten,** mit Link auf `/blog/ps5-auf-dem-handy-spielen/`. | offen, klein |
 | site | **Wirkt die Empfehlung vorab?** `affiliate_click` in GA4 je Seite, die vier Wochen vor und nach dem 23.12.2026. | geplant, Ende Januar 2027 |
 | site | **Black Friday ist am 26.11.2027.** Anfang November 2027 entscheiden, ob wir Tagespreise erfassen. Nur ankündigen, wenn es feststeht. | geplant, Anfang November 2027 |
 | site | **12 ältere erzeugte Bilder ohne Beschriftung** (§A7, gezählt 23.12.): die Köpfe von elf Artikeln und die Black-Friday-Seite. Unter `/blog/` steht seit dem 22.12. ein Hinweis unter dem Raster. Die zwei mit fremden Marken (`hero/gaming-setup`, `hero/fortnite-controller`) sind seit dem 23.12. nirgends mehr eingebunden, ihre Dateien liegen noch in `assets/img/hero/`. Die Listen stehen als `_ALT_MOTIVE` und `_ALT_OHNE_HINWEIS` in `verify.py`. Nicht darin: `ratgeber/trigger-pubg.jpg` (Startseite, Blog, Trigger-Artikel), sieht erzeugt aus, Herkunft nicht dokumentiert. | braucht Yasins Entscheidung (STATUS, Punkt 8) |
@@ -53,6 +55,8 @@
 ## Erledigt
 | Datum | Loop | Item |
 |---|---|---|
+| 2026-12-29 | design | **Trigger-Seite: welcher passt zu wem,** drei Zeilen mit Kaufknopf ganz oben, Weg von den Produktseiten zur Grafik mit den Maßen, Gate §A5/§A6. Protokoll `2026-12-29-design-trigger-auswahl.md`. |
+| 2026-12-29 | dev | **Drei Batterien nebeneinander:** `links_`, `finder_` und `besten_batterie.py` prüfen ihre 279 Fälle in 24 Minuten statt in rund anderthalb Stunden (`scripts/batterie.py`). Protokoll `2026-12-29-dev-batterien-nebeneinander.md`. |
 | 2026-12-29 | design | **Produktliste in vier Gruppen** mit Bildkacheln, Empfehlung je Gruppe vorn, Filter am Handy zugeklappt, Gate §A1. Protokoll `2026-12-29-design-produktliste-in-gruppen.md`. |
 | 2026-12-29 | system | **Arbeitsordner auf dem Rechner:** Der Absturz um 20:43 Uhr kam vom NTFS-Treiber während `git add` auf der Platte. Gearbeitet wird jetzt in `~/Desktop/SPC`, `scripts/platte.py` kopiert Fertiges hinüber. Protokoll `2026-12-29-system-arbeitsordner.md`. |
 | 2026-12-29 | gsc-loop | **Lauf 10**, erstmals mit GA4 und Pinterest: 0 Klicks, 62 Impressionen, Position 44,0, Indexierung unverändert. **34 Besuche über ChatGPT seit September, 4 über Google seit Juli.** Rohdaten `raw/gsc/2026-12-29.md`, Protokoll `2026-12-29-gsc-lauf10-chatgpt-besucher.md`. |
@@ -145,6 +149,7 @@
 ## Braucht Yasin
 | Loop/Quelle | Item |
 |---|---|
+| system | **PartnerNet-Konto vermutlich geschlossen** (Yasin, 29.12.2026). Zuerst klären: Welchen Grund und welches Datum nennt Amazons Mail? Zu wenige Verkäufe: neu bewerben, dann kommt das neue Kürzel nach `main.js`, `gen_pages.py`, `verify.py`, `finder_batterie.py`, `CLAUDE.md` und in den sichtbaren Text von `affiliate-hinweis/`, `ueber-uns/` und `datenschutz/`. Regelverstoß: laut Amazon fünf Werktage Zeit für einen Einspruch. Bis dahin bleiben Links und Texte, wie sie sind. |
 | system | **Das Repo auf GitHub ist öffentlich, samt `brain/` und den Amazon-Abzügen.** Im Juli wurde nur die Website dicht gemacht, das Repo selbst nicht. Auf privat stellen geht in den Einstellungen des Repos. GitHub Pages läuft aus einem privaten Repo aber nur mit einem bezahlten Konto, sonst geht die Seite offline. Deshalb erst das Konto, dann umstellen. Ohne Bezahlkonto: ein zweites, privates Repo für `brain/` und `SPC-Gaming-Visuals/`. |
 | site | **Wie wurden die 13 Modelle getestet?** Die Startseite sagt „13 davon ausführlich getestet" und „Testsieger 2026". `/redaktion/` beschreibt mehrere Wochen Alltag mit PUBG Mobile, CoD Mobile, Cloud Gaming und Emulation und sagt, die meisten Produkte seien selbst gekauft. Ob das so war, weiß nur Yasin. Stimmt etwas davon nicht, muss der Satz weg (§C). |
 | content-loop | **Backbone Neo ins Sortiment?** Neu seit Dezember 2026, PlayStation Edition mit 120 € Listenpreis. Im PS5-Artikel ist er genannt, einen Kaufknopf hat er nicht. Braucht einen Abzug von Amazon. |

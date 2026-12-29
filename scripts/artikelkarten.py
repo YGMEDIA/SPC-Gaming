@@ -573,12 +573,12 @@ def vorab_ziel(seite, s):
     return m.group(1) if m else ''
 
 
-def zeile_vorab(p, art, wort, passt):
-    """Eine Zeile: Schild, Foto, Name, an welche Handys, Bewertung, Preis, Kaufknopf."""
+def zeile_vorab(p, art, wort, *passt, name=''):
+    """Eine Zeile: Schild, Foto, Name, an welche Handys, Bewertung, Preis, Kaufknopf. `name` ersetzt den vollen Namen."""
     return (f'<li>{_schild(art, wort)}\n'
             f'<a class="vorab-bild" href="{esc(ziel(p))}" tabindex="-1" aria-hidden="true"><span class="duell-bild">{foto(p)}</span></a>\n'
-            f'<a class="vorab-name" href="{esc(ziel(p))}">{esc(voller_name(p))}</a>\n'
-            f'<small><span>{satz(passt)}</span> <span>{esc(sterne(p, kurz=True))}</span></small>\n'
+            f'<a class="vorab-name" href="{esc(ziel(p))}">{esc(name or voller_name(p))}</a>\n'
+            f'<small>{"".join(f"<span>{satz(x)}</span> " for x in passt)}<span>{esc(sterne(p, kurz=True))}</span></small>\n'
             f'<div class="vorab-kauf"><b>{satz(text(p, "price"))}</b><a class="btn btn-primary vorab-knopf" data-asin="{esc(text(p, "asin"))}" '
             f'data-product="{esc(text(p, "slug"))}" href="#">Kaufen →</a></div></li>')
 

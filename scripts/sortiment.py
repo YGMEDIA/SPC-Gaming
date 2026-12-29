@@ -208,11 +208,16 @@ def skript_befunde(js, html):
     """Steht alles auf der Seite, wonach produkte.js fragt? Beim ersten fehlenden Element bricht es ab, dann filtert und sortiert nichts mehr.
 
     Eine Funktion wie buildChips('chipsBrand', …) reicht ihren ersten Wert an getElementById weiter. Dann zählt der Wert im Aufruf."""
-    helfer = [name for name, erster, rumpf in re.findall(r'function (\w+)\((\w+)[^)]*\)\s*\{([^}]*)', js) if f'getElementById({erster})' in rumpf]
-    for i in sorted(set(re.findall(rf"(?:{'|'.join(['getElementById', *helfer])})\('([\w-]+)'", js))):
+    helfer = {name: rumpf.count(f'getElementById({erster})') for name, erster, rumpf in re.findall(r'function (\w+)\((\w+)[^)]*\)\s*\{([^}]*)', js)
+              if f'getElementById({erster})' in rumpf}
+    if len(re.findall(r'getElementById\((?![\'"])', js)) != sum(helfer.values()):
+        yield (f'{SEITE}: produkte.js reicht einen Namen an getElementById weiter, den diese Prüfung nicht liest. Als „function name(id, …)" schreiben, '
+               'dann zählt der Wert im Aufruf')
+    for i in sorted({name for _, name in re.findall(rf"(?:{'|'.join(['getElementById', *helfer])})\(\s*(['\"])([\w-]+)\1", js)}):
         if len(re.findall(rf'\bid="{re.escape(i)}"', html)) != 1:
             yield f'{SEITE}: produkte.js braucht genau ein Element mit id="{i}"'
-    fragt = {k for auswahl in re.findall(r"querySelector(?:All)?\('([^']+)'\)", js) for k in re.findall(r'\.([\w-]+)', auswahl)}
-    da = {k for klassen in re.findall(r'\bclass="([^"]+)"', html) for k in klassen.split()} | set(re.findall(r"className = '([\w-]+)'", js))
+    fragt = {k for _, auswahl in re.findall(r"querySelector(?:All)?\(\s*(['\"])((?:(?!\1).)+)\1\s*\)", js) for k in re.findall(r'\.([\w-]+)', auswahl)}
+    da = ({k for klassen in re.findall(r'\bclass="([^"]+)"', html) for k in klassen.split()}
+          | {k for _, k in re.findall(r"className = (['\"])([\w-]+)\1", js)})
     for k in sorted(fragt - da):
         yield f'{SEITE}: produkte.js sucht nach der Klasse „{k}", die gibt es dort nicht'

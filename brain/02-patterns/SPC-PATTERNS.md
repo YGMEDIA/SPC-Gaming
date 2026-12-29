@@ -27,6 +27,10 @@ darunter Kacheln mit Zahl und Einstiegspreis, die zur Gruppe springen. Was es ni
 **Das ganze Sortiment [29.12.2026]:** Auf `/produkte/` ist die erste Frage, was man überhaupt sucht. Vier Bildkacheln springen zu Controllern, Triggern, Finger Sleeves und
 Kühlern, dort steht unsere Empfehlung vorn. Die Überschriften sind Zeilen im selben Raster: Sortiert jemand nach Preis, verschwinden sie, denn dann läuft die Folge über alle
 Gruppen. Vorlage: `scripts/sortiment.py`, geprüft von `sortiment.befunde()`.
+**Welcher passt zu wem [29.12.2026]:** Gibt es wenige Modelle und trennt sie das Maß, steht oben auf der Kategorieseite je Wunsch eine Zeile mit Kaufknopf („Für Handys mit
+Hülle"), im Baustein der Empfehlung vorab (P-28). Das Schild ist von Hand geschrieben, das Gerät dazu findet eine Regel im Datenkern. Fällt es aus, rückt in der Auswahl das
+nächste nach. Sätze von Hand weiter unten rücken nicht mit, dort hält der Generator an und nennt sie.
+Vorlage: `scripts/triggerwahl.py`, nachgerechnet von `zubehoer_pruefung.wahl_fehler()`.
 **Vorlage:** controller/ios/index.html.
 **Gesetze:** §A2, §B1, §B4.
 
@@ -779,9 +783,10 @@ steht, wofür sie da sind, daneben „Mehr dazu ↓" zu den Kaufkarten, die sage
 Datenkern (PS5 nur am iPhone), sagt die Zeile das Engere.
 **Das Schild steht hier ohne seine Überschrift.** Klingt es allein falsch, bekommt es in `VORAB` ein eigenes.
 **Wo nicht:** wo erst eine Warnung oder Hilfe kommen muss. Dort führt ein Link zu den Karten, der Grund steht in `OHNE_VORAB`.
-**Startseite, `/zubehoer/` und `/produkte/`:** höchstens 200 Wörter vor dem ersten Kaufknopf. Auf der Startseite kommen die Bestseller direkt nach dem Hero, auf `/zubehoer/`
-unter den Kacheln die erste Karte jeder Kategorie, auf `/produkte/` unter den Kacheln unsere erste Wahl.
-**Prüfung:** `artikelkarten.befunde()` und `sortiment.befunde()` lesen die fertige Seite und rechnen gegen `products.json`. Wie viele Pixel es am Handy sind, misst nur ein Browser.
+**Startseite, `/zubehoer/`, `/zubehoer/trigger/` und `/produkte/`:** höchstens 200 Wörter vor dem ersten Kaufknopf. Auf der Startseite kommen die Bestseller direkt nach dem Hero,
+auf `/zubehoer/` unter den Kacheln die erste Karte jeder Kategorie, auf `/zubehoer/trigger/` je Wunsch eine Zeile (P-3), auf `/produkte/` unter den Kacheln unsere erste Wahl.
+**Prüfung:** `artikelkarten.befunde()`, `sortiment.befunde()` und `zubehoer_pruefung.wahl_fehler()` lesen die fertige Seite und rechnen gegen `products.json`. Wie viele Pixel es am
+Handy sind, misst nur ein Browser.
 **Vorlage:** `scripts/artikelkarten.py` (`VORAB`), `/blog/usb-c-vs-bluetooth/`.
 **Gesetze:** §A1, §A2, §A6, §C2.
 

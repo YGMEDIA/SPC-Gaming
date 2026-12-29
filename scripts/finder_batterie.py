@@ -26,10 +26,10 @@ Nicht in CI: ein Durchlauf startet verify.py einmal pro Fall.
 """
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
+
+import batterie
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEITE = 'controller-finder/index.html'
@@ -405,60 +405,42 @@ def _umbenennen(arbeit):
         open(p, 'w', encoding='utf-8').write(roh.replace(alt, neu))
 
 
+def fall(arbeit, name, datei, fn, soll):
+    """(Urteil, Zeile) fuer einen Fall in seiner eigenen Kopie, siehe batterie.py."""
+    if name == 'LEGITIM is-active konsistent umbenannt':
+        _umbenennen(arbeit)
+    elif fn:
+        p = os.path.join(arbeit, datei)
+        roh = open(p, encoding='utf-8').read()
+        neu = fn(roh)
+        if neu == roh:
+            return 'ungegriffen', f'>>> {name}: Mutation hat nichts geaendert'
+        open(p, 'w', encoding='utf-8').write(neu)
+    if datei in (JS, CSS) or name == 'LEGITIM is-active konsistent umbenannt':
+        subprocess.run([sys.executable, 'scripts/bump_asset_version.py'], cwd=arbeit, capture_output=True)
+    r = subprocess.run([sys.executable, 'scripts/verify.py'], cwd=arbeit, capture_output=True, text=True, timeout=300)
+    aus = r.stderr + r.stdout
+    fertig = bool(re.search(r'(GRÜN|ROT) —', aus))
+    ist = 'ABBRUCH' if not fertig else ('ROT' if r.returncode else 'GRUEN')
+    rel = [x.strip() for x in aus.splitlines() if 'FEHLER' in x and re.search(r'§A[1-8]|§B|§D', x)]
+    return ('ok' if ist == soll else 'falsch',
+            f'{"ok " if ist == soll else ">>>"} {ist:7s} | {name:42s} | {len(rel):3d} | {(rel[0][7:76] if rel else "-")}'
+            + ('' if ist == soll else f' | soll {soll}'))
+
+
 def main():
-    nur = None
-    if '--nur' in sys.argv:
-        nur = sys.argv[sys.argv.index('--nur') + 1]
-    rumpf = tempfile.mkdtemp(prefix='spc-finder-')
-    falsch, n = [], 0
-    try:
-        for name, datei, fn, soll in FAELLE:
-            if nur and not name.startswith(nur):
-                continue
-            # FRISCHE Kopie je Fall. Ein wiederverwendetes Verzeichnis hat mich am
-            # 02.10. eine Mutation als "unveraenderten Stand" lesen lassen.
-            arbeit = os.path.join(rumpf, f'f{n}')
-            shutil.copytree(ROOT, arbeit,
-                            ignore=shutil.ignore_patterns('.git', 'node_modules',
-                                                      'SPC-Gaming-Visuals',
-                                                          '__pycache__'))
-            if name == 'LEGITIM is-active konsistent umbenannt':
-                _umbenennen(arbeit)
-            elif fn:
-                p = os.path.join(arbeit, datei)
-                roh = open(p, encoding='utf-8').read()
-                neu = fn(roh)
-                if neu == roh:
-                    falsch.append(f'{name}: Mutation hat nichts geaendert')
-                    n += 1
-                    continue
-                open(p, 'w', encoding='utf-8').write(neu)
-            if datei in (JS, CSS) or name == 'LEGITIM is-active konsistent umbenannt':
-                subprocess.run(['python3', 'scripts/bump_asset_version.py'], cwd=arbeit,
-                               capture_output=True)
-            r = subprocess.run(['python3', 'scripts/verify.py'], cwd=arbeit,
-                               capture_output=True, text=True, timeout=300)
-            aus = r.stderr + r.stdout
-            fertig = bool(re.search(r'(GRÜN|ROT) —', aus))
-            ist = ('ABBRUCH' if not fertig else ('ROT' if r.returncode else 'GRUEN'))
-            rel = [x.strip() for x in aus.splitlines()
-                   if 'FEHLER' in x and re.search(r'§A[1-8]|§B|§D', x)]
-            print(f'{"ok " if ist == soll else ">>>"} {ist:7s} | {name:42s} | '
-                  f'{len(rel):3d} | {(rel[0][7:76] if rel else "-")}')
-            ok = ist == soll
-            if not ok and 'Nullprobe' in name:
-                print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
-                return 1
-            if ist != soll:
-                falsch.append(f'{name} (soll {soll}, ist {ist})')
-            shutil.rmtree(arbeit, ignore_errors=True)
-            n += 1
-        print(f'\n{n} Faelle geprueft, {len(falsch)} falsch')
-        for f in falsch:
-            print(f'  {f}')
-        return 1 if falsch else 0
-    finally:
-        shutil.rmtree(rumpf, ignore_errors=True)
+    nur = sys.argv[sys.argv.index('--nur') + 1] if '--nur' in sys.argv else ''
+    # Die Nullprobe laeuft immer mit, ohne sie sagt kein anderer Fall etwas aus.
+    faelle = [f for i, f in enumerate(FAELLE) if i == 0 or f[0].startswith(nur)]
+    zaehler = {'ok': 0, 'falsch': 0, 'ungegriffen': 0}
+    for eintrag, urteil, zeile in batterie.alle(ROOT, fall, faelle, 'finder'):
+        zaehler[urteil] += 1
+        print(zeile, flush=True)
+    if sum(zaehler.values()) < len(faelle):
+        print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
+        return 1
+    print(f'\n{len(faelle)} Faelle geprueft, {zaehler["falsch"] + zaehler["ungegriffen"]} falsch')
+    return 1 if zaehler['falsch'] or zaehler['ungegriffen'] else 0
 
 
 if __name__ == '__main__':

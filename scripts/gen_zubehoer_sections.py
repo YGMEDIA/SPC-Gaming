@@ -51,6 +51,7 @@ from decimal import Decimal, ROUND_HALF_UP
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import messwerte as mw  # noqa: E402
+import triggerwahl                                           # noqa: E402
 import produktdaten as pd                                    # noqa: E402
 from seitenbau import (absatz, anteil, check_units, die_mz, eur,  # noqa: E402
                        faq_block, faqpage_schema, gross, itemlist_schema, komma,
@@ -391,7 +392,7 @@ def passt_karten(rows):
             '      <div class="zub-passt-karte">\n'
             f'        <div class="zub-passt-kopf">{link(r)}<b>{eur(r["preis"])}</b></div>\n'
             '        <ul class="zub-passt-liste">\n' + '\n'.join(zeilen) + '\n        </ul>\n      </div>')
-    return ('    <h3>Welcher Kühler hält an deinem Handy?</h3>\n'
+    return ('    <h3 id="halterung">Welcher Kühler hält an deinem Handy?</h3>\n'
             '    <p>Das ist die erste Frage vor dem Kauf. Ein Magnet hält nur, wo ein Magnetring oder ein '
             'Magnetaufkleber sitzt. Eine Klammer hält auch ohne, dafür muss die Breite stimmen.</p>\n'
             '    <div class="zub-passt">\n' + '\n'.join(karten) + '\n    </div>\n'
@@ -749,7 +750,7 @@ def dicken_grafik(rows):
         tab = f' Nicht in der Grafik: der {und_liste(teile)}.'
     offen_satz = (' Läuft ein Balken nach links aus, nennt der Händler keine Untergrenze.'
                   if any(t is None for t, _h, _u, _r in handy) else '')
-    return ('    <h3>Wie dick darf dein Handy sein?</h3>\n'
+    return (f'    <h3 id="{triggerwahl.DICKE}">Wie dick darf dein Handy sein?</h3>\n'
             '    <p>Daran entscheidet sich, ob ein Set überhaupt passt. Miss dein Handy, bevor du bestellst. '
             f'{huellen_satz(handy)}</p>\n'
             '    <div class="zub-dick">\n' + '\n'.join(zeilen) + '\n    </div>\n'
@@ -1308,6 +1309,8 @@ def apply_to_file(path, key, alles, L):
     #     sichtbaren Karten uebernimmt.
     if key != 'hub':
         html = karten_setzen(html, alles[key], key, os.path.relpath(path, ROOT))
+    if key == 'trigger':
+        html = triggerwahl.setze(html, [r['p'] for r in alles[key]], os.path.relpath(path, ROOT))
 
     # 2. Seiten-CSS vor </head>
     if '</head>' not in html:
@@ -1340,7 +1343,10 @@ def apply_to_file(path, key, alles, L):
     n_details = erzeugt.count('<details class="faq-item">')
     n_fragen = erzeugt.count('"@type": "Question"')
     assert n_details == n_fragen, f'FAQ-Drift: {n_details} sichtbar, {n_fragen} im Schema'
-    assert '—' not in erzeugt, 'Em-Dash im erzeugten Text (verboten laut CLAUDE.md)'
+    bloecke = [(START, END), (WAHL_START, WAHL_END), (triggerwahl.START, triggerwahl.ENDE)]
+    for a, b in bloecke:
+        for text in re.findall(re.escape(a) + r'(.*?)' + re.escape(b), html, re.S):
+            assert '—' not in text, f'Em-Dash im erzeugten Text zwischen {a} und {b} (verboten laut CLAUDE.md)'
 
     check_numbers(erzeugt, rows, extra, os.path.relpath(path, ROOT), len(L.alle))
     return original, html

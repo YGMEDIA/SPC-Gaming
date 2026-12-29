@@ -434,9 +434,9 @@ for p in pages:
         for _am2 in re.finditer(r'<a\s[^>]*href\s*=\s*(?:"[^"]*"|\'[^\']*\')[^>]*>',
                                 s, re.S | re.I):
             _tag = _am2.group(0)
-            if re.search(_AMAZON_LINK, _tag, re.I) and 'data-asin' not in _tag:
-                err(f"Harter Amazon-Link ohne data-asin-Automation in {p} (§A3): "
-                    f"{_tag[:100]}")
+            # Bis 29.12.2026 galt ein data-asin daneben als Entschuldigung. Die feste Adresse liefe trotzdem ohne Tag und Zaehlung.
+            if any(re.search(_AMAZON_LINK, _w, re.I) for _, _w in re.findall(r'href\s*=\s*(["\'])(.*?)\1', _tag, re.S | re.I)):
+                err(f'Harter Amazon-Link in {p} (§A3), Kaufknöpfe tragen href="#" und data-asin: {_tag[:140]}')
     # §A3 gilt auch fuer inline <script> einer Seite: Das JS-Gate liest nur
     # assets/js/*.js, das Statik-Gate nur <a href>. Eine Amazon-URL in einem
     # Seiten-Skript war von keinem der beiden erfasst (R27).
@@ -7771,7 +7771,7 @@ except Exception as _e:                                       # pragma: no cover
 # Zwei Hilfe-Artikel fuehren ueber Kacheln zum richtigen Abschnitt. Fehlt dort die id, tut der Klick nichts, und niemand merkt es. Geprueft
 # wird jeder Link mit # auf unsere eigenen Seiten. Kaufknoepfe tragen nur "#" und zaehlen nicht. WAS ES NICHT SIEHT: ob der Abschnitt passt.
 from urllib.parse import unquote as _unquote, urlsplit as _urlsplit
-_marken = {}
+_marken, _sprung = {}, {}
 def _lies_marken(_ziel):
     if _ziel not in _marken:
         try:
@@ -7798,6 +7798,39 @@ for _f in pages:
         if _da is None or _da.count(_unquote(_u.fragment)) != 1:
             err(f'§B5: {_f}: Der Link {_link} springt ins Leere, '
                 + (f'{_ziel} gibt es nicht' if _da is None else f'die id steht {_da.count(_unquote(_u.fragment))}-mal in {_ziel}'))
+        else:
+            _sprung.setdefault((_ziel, _unquote(_u.fragment)), _f)
+
+# Die Kopfzeile klebt oben und reicht 47 px unter --head-h. Ohne Abstand landet das Ziel darunter, und wer geklickt hat, sieht die Überschrift
+# nicht. Am 29.12.2026 traf das drei Ziele, eins davon war seit Tagen live. WAS ES NICHT SIEHT: ob der Vorfahr im Selektor passt.
+from css_kaskade import regeln as _abstand_regeln, selektor as _abstand_trifft
+def _abstaende(_css, _wo):
+    return [(_s, _w[-1], _bed) for _sel, _dekl, _, _bed in _abstand_regeln(re.sub(r'/\*.*?\*/', ' ', _css, flags=re.S), _wo)
+            for _w in [re.findall(r'(?:^|;)\s*scroll-margin(?:-top)?\s*:\s*([^;]+)', _dekl)] if _w for _s in _sel_teile(_sel)]
+def _sel_teile(_sel):
+    """Am Komma trennen, aber nicht in :is(h2, h3)."""
+    _aus, _tiefe = [''], 0
+    for _z in _sel:
+        _tiefe += (_z == '(') - (_z == ')')
+        if _z == ',' and not _tiefe:
+            _aus.append('')
+        else:
+            _aus[-1] += _z
+    return [_s.strip() for _s in _aus if _s.strip()]
+with open('assets/css/style.css', encoding='utf-8') as _offen:
+    _abstand_global = _abstaende(_offen.read(), 'style.css')
+for (_ziel, _id), _von in sorted(_sprung.items()):
+    with open(_ziel, encoding='utf-8', errors='replace') as _offen:
+        _roh = re.sub(r'<!--.*?-->|<script\b.*?</script>', ' ', _offen.read(), flags=re.S)
+    _tag = re.search(rf'<([a-zA-Z][\w-]*)\b([^>]*?(?<![\w-])id\s*=\s*["\']{re.escape(html.escape(_id))}["\'][^>]*)>', _roh)
+    _attr = dict((_k.lower(), _v) for _k, _, _v in re.findall(r'([\w-]+)\s*=\s*(["\'])(.*?)\2', _tag.group(2), re.S)) if _tag else {}
+    _el = {'c': _attr.get('class', '').split(), 'id': _id, 'tag': _tag.group(1).lower() if _tag else '', 'a': _attr}
+    _gilt = [(_w, _bed) for _s, _w, _bed in _abstand_global + _abstaende(' '.join(re.findall(r'<style\b[^>]*>(.*?)</style>', _roh, re.S)), _ziel)
+             if _abstand_trifft(_s, _el)[0]]
+    _reicht = lambda _w: (lambda _m: bool(_m) and int(_m.group(1)) >= 48)(re.match(r'calc\(\s*var\(--head-h\)\s*\+\s*(\d+)px\s*\)', _w.strip()))
+    if not any(not _bed for _, _bed in _gilt) or not all(_reicht(_w) for _w, _ in _gilt):
+        err(f'§B5: {_ziel}: Das Sprungziel #{_id} (Link auf {_von}) landet unter der Kopfzeile. Es braucht scroll-margin-top: '
+            f'calc(var(--head-h) + 62px), gefunden: {sorted({_w for _w, _ in _gilt}) or "nichts"}')
 
 # ---------- §A6 · „Am haeufigsten" ist eine Zahl (23.12.2026) ----------
 # „Die haeufigste Ursache", „in den allermeisten Faellen kein Defekt": Das stand auf sechs Seiten, gezaehlt hatte es niemand. Erlaubt ist es nur

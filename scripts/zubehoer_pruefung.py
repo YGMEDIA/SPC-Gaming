@@ -16,6 +16,8 @@ WAS ES PRÜFT
  6. Wer den Black Shark verlinkt, schreibt „Magnet" dazu, wer den kleinen Ozkak verlinkt, „Hülle".
  7. „Trigger ab N €" ist der Preis des günstigsten Modells, das wir empfehlen und das kaufbar ist.
  8. Vergleiche in Handtexten („der beste Wert unter unseren Kühlern") stimmen mit den Daten: VERGLEICHE.
+ 9. „Welcher passt zu dir?" auf der Trigger-Seite: Jede Zeile trägt das Gerät, das zu ihrem Schild gehört, mit dessen
+    Maß, Preis, Sternen und Knopf. Der Satz zum Tablet stimmt, und vor dem ersten Kaufknopf stehen höchstens 200 Wörter.
 
 WAS DAS NICHT KANN: Es liest die Abzüge nicht. Ist LISTING falsch abgeschrieben, bestätigt es den Fehler. Ob ein
 Text zum Listing passt, weiß es nur bei den Merkmalen und den Sätzen aus VERGLEICHE. Regel 6 kennt zwei Produkte
@@ -173,6 +175,7 @@ class Teil:
         self.anzahl = int(m.group(2).replace('.', '')) if m else 0
         m = re.search(r'\d+', p['price'] or '')
         self.preis = int(m.group(0)) if m else None
+        self.preis_text = p['price']                    # wie er auf der Karte steht, auch „ca. 27 €"
         self.seite = p['detail'].rstrip('/') + '/'
         video = p.get('video') if isinstance(p.get('video'), dict) else {}
         self.haupt = _bild(p.get('img'))
@@ -373,6 +376,72 @@ def karten_fehler(datei, seite, gruppe, nach_seite):
         zeile = ' '.join(z.text() for z in karte.alle('p', 'pcard-sterne')).replace('( ', '(')
         if not zeile.startswith(t.merkmal('Bew.').rstrip(')') + ' Bewertung'):
             aus.append(f'{datei}: Karte {t.slug} zeigt keine Bewertung, nur {zeile!r}')
+    return aus
+
+
+# Schild -> (wer kommt infrage, was entscheidet). Dieselben Regeln wie in triggerwahl.py, hier noch einmal gerechnet.
+WUNSCH = {
+    'Lädt dein Handy beim Spielen': (lambda t: 'Akku' in t.merkmal('Extra'), lambda t: 0),
+    'Für Handys mit Hülle': (lambda t: t.merkmal('Hülle').startswith('zählt zur Dicke mit'), lambda t: _dicke(t)[1]),
+    'Nur Schießen und Zielen': (lambda t: t.ausloeser() == 2, lambda t: 0),
+}
+ANZAHL = {2: 'Zwei', 4: 'Vier', 6: 'Sechs'}
+VORAB_HOECHSTENS = 200      # Wörter vor dem ersten Kaufknopf (P-28)
+
+
+def _mass_text(t):
+    von, bis, _ = _dicke(t)
+    huelle = t.merkmal('Hülle')
+    wie = 'samt Hülle' if huelle.startswith('zählt') else 'ohne Hülle' if huelle.startswith('muss ab') else 'Dicke'
+    spanne = f'von {von} bis {bis} mm' if von else f'{re.search(r"(bis|unter) ", t.merkmal("Für")).group(1)} {bis} mm'
+    return f'Handys {spanne} {wie}' + (f', {t.merkmal("Breite")} breit' if t.merkmal('Breite') else '')
+
+
+def wahl_fehler(datei, seite, teile):
+    """„Welcher passt zu dir?" (triggerwahl.py), an der fertigen Seite."""
+    aus, feld = [], seite.erste('div', 'vorab')
+    if feld is None:
+        return [f'{datei}: Die Auswahl „Welcher passt zu dir?" fehlt']
+    trigger = [t for t in teile.values() if t.gruppe == 'trigger']
+    soll = {}
+    for schild, (passt, rang) in WUNSCH.items():
+        k = [t for t in trigger if t.da and t.empfohlen() and _dicke(t) and passt(t) and t not in soll.values()]
+        if k:
+            soll[schild] = max(k, key=lambda t: (rang(t), t.sterne, -t.preis))
+    zeilen = list(feld.alle('li'))
+    kopf = lambda z: z.erste('span', 'karten-schild').text().lstrip('✓ ') if z.erste('span', 'karten-schild') else ''
+    ziel = lambda z: z.erste('a', 'vorab-knopf').attr.get('data-product') if z.erste('a', 'vorab-knopf') else None
+    ist = [(kopf(z), ziel(z)) for z in zeilen]
+    if ist != [(s, t.slug) for s, t in soll.items()]:
+        return [f'{datei}: „Welcher passt zu dir?" zeigt {ist}, aus den Daten folgt {[(s, t.slug) for s, t in soll.items()]}']
+    for z, t in zip(zeilen, soll.values()):
+        knopf, name, bild = z.erste('a', 'vorab-knopf'), z.erste('a', 'vorab-name'), z.erste('img')
+        erwartet = {
+            'Angaben': [f'{ANZAHL.get(t.ausloeser(), "?")} Auslöser', _mass_text(t), f'★ {t.merkmal("Bew.")}'],
+            'Preis': t.preis_text, 'ASIN': t.asin, 'Seite': t.seite, 'Foto': t.haupt}
+        gefunden = {
+            'Angaben': [s.text() for s in z.erste('small').alle('span')] if z.erste('small') else [],
+            'Preis': z.erste('b').text() if z.erste('b') else '', 'ASIN': knopf.attr.get('data-asin'),
+            'Seite': name.attr.get('href') if name else '', 'Foto': _bild(bild.attr.get('src')) if bild else ''}
+        aus += [f'{datei}: „Welcher passt zu dir?", {t.slug}: {was} ist {gefunden[was]!r}, die Daten ergeben {erwartet[was]!r}'
+                for was in erwartet if gefunden[was] != erwartet[was]]
+        if not (name and name.text() and t.name.startswith(name.text())):
+            aus.append(f'{datei}: „Welcher passt zu dir?" nennt {t.slug} „{name.text() if name else ""}"')
+    absaetze = [(p.text(), {a.attr.get('href') for a in p.alle('a')}) for p in seite.alle('p', 'hub-regel')]
+    fuer_tablet = [t for t in trigger if t.merkmal('Für').startswith('Tablet')]
+    genannt = [(satz, t) for satz, wege in absaetze for t in fuer_tablet if t.seite in wege]
+    if len(fuer_tablet) == 1 and [t for _, t in genannt] != fuer_tablet:
+        aus.append(f'{datei}: Wer am Tablet spielt, erfährt oben nichts von {fuer_tablet[0].slug}')
+    for satz, t in genannt:
+        abgelehnt = 'empfehlen wir ihn nicht' in satz
+        if abgelehnt == t.empfohlen() or abgelehnt and f'Mit {de(t.sterne, 1)} Sternen' not in satz or t.merkmal('Displaygröße') not in satz:
+            aus.append(f'{datei}: Der Satz zum Tablet passt nicht zu {t.slug} ({de(t.sterne, 1)} Sterne, {t.merkmal("Displaygröße")}): „{satz}"')
+    if not any(k.attr.get('id') == 'dicke' for k in seite.alle('h3')) or '#dicke' not in {a.attr.get('href') for a in feld.alle('a')}:
+        aus.append(f'{datei}: Der Sprung zur Grafik „Wie dick darf dein Handy sein?" geht ins Leere')
+    davor = seite.erste('main').text().split('Kaufen →')[0] if seite.erste('main') else ''
+    woerter = len(re.findall(r'[^\W\d_]{2,}', davor))
+    if woerter > VORAB_HOECHSTENS:
+        aus.append(f'{datei}: Vor dem ersten Kaufknopf stehen {woerter} Wörter, höchstens {VORAB_HOECHSTENS} sind erlaubt (P-28)')
     return aus
 
 
@@ -651,7 +720,8 @@ def befunde(wurzel='.'):
                 aus += ersatz_fehler(datei, seite, t, nach_seite)
         if datei in KATEGORIE:
             aus += karten_fehler(datei, seite, KATEGORIE[datei], nach_seite)
-    for datei, pruefe in (('zubehoer/trigger/index.html', dicken_fehler), ('zubehoer/handy-kuehler/index.html', halter_fehler),
+    for datei, pruefe in (('zubehoer/trigger/index.html', dicken_fehler), ('zubehoer/trigger/index.html', wahl_fehler),
+                          ('zubehoer/handy-kuehler/index.html', halter_fehler),
                           ('zubehoer/finger-sleeves/index.html', stueck_fehler)):
         pfad = os.path.join(wurzel, datei)
         if not os.path.exists(pfad):

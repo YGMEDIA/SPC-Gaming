@@ -75,6 +75,16 @@
     });
   }
 
+  // Wer einen Filter von Hand ändert, nimmt ihn aus der Adresse. Sonst ist der alte beim Neuladen oder im geteilten Link wieder da.
+  const IN_ADRESSE = { type: 'typ', platform: 'platform', brand: 'marke', q: 'q' };
+  function vergiss(...felder) {
+    const adresse = new URL(location.href);
+    const weg = felder.map(f => IN_ADRESSE[f]).filter(name => adresse.searchParams.has(name));
+    if (!weg.length) return;
+    weg.forEach(name => adresse.searchParams.delete(name));
+    history.replaceState(null, '', adresse);
+  }
+
   function buildChips(containerId, facet, values, labelMap) {
     const c = document.getElementById(containerId);
     for (const v of values) {
@@ -86,6 +96,7 @@
       btn.textContent = (labelMap && labelMap[v]) || v;
       btn.addEventListener('click', () => {
         state[facet] = state[facet] === v ? null : v;
+        vergiss(facet);
         zeigeAktive();
         apply();
       });
@@ -100,22 +111,17 @@
 
   // Filter aus der Adresse (?typ=controller&platform=ios&marke=GameSir&q=...)
   const params = new URLSearchParams(location.search);
-  state.type = params.get('typ');
-  state.platform = params.get('platform');
-  state.brand = params.get('marke');
-  state.q = suche.value = params.get('q') || '';
+  ['type', 'platform', 'brand'].forEach(f => { state[f] = params.get(IN_ADRESSE[f]); });
+  state.q = suche.value = params.get(IN_ADRESSE.q) || '';
 
   function resetAll() {
     state.type = state.platform = state.brand = null;
     state.q = suche.value = '';
-    // Sonst steht der alte Filter weiter in der Adresse und ist beim Neuladen oder im geteilten Link wieder da.
-    const adresse = new URL(location.href);
-    ['typ', 'platform', 'marke', 'q'].forEach(x => adresse.searchParams.delete(x));
-    if (adresse.href !== location.href) history.replaceState(null, '', adresse);
+    vergiss('type', 'platform', 'brand', 'q');
     zeigeAktive();
     apply();
   }
-  suche.addEventListener('input', () => { state.q = suche.value; apply(); });
+  suche.addEventListener('input', () => { state.q = suche.value; vergiss('q'); apply(); });
   sortieren.addEventListener('change', () => { state.sort = sortieren.value; apply(); });
   resetBtn.addEventListener('click', resetAll);
   document.getElementById('emptyReset').addEventListener('click', resetAll);

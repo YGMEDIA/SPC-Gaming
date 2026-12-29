@@ -839,6 +839,10 @@ ul, ol { list-style: none; }
 .vorab { margin: 22px 0 28px; }
 .vorab-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
 .vorab-kopf strong { font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--navy); }
+.vorab-kopf h2 { margin: 0; font-size: 20px; }
+.container > .vorab:first-child { margin-top: 0; }
+.vorab + .hub-regel { margin-top: 0; }
+.hub-regel + .grid-auto { margin-top: 30px; }      /* das Schild der ersten Karte ragt nach oben heraus */
 .vorab-kopf a { margin: -11px 0; padding: 11px 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .vorab-kopf a, .vorab-name { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .vorab ul {
@@ -958,7 +962,7 @@ ul, ol { list-style: none; }
   .wahl-kacheln.klein span { font-size: 13px; }
 }
 /* Die Kopfzeile klebt oben. Ohne den Abstand verschwindet die Überschrift darunter, wenn jemand auf eine Kachel tippt. */
-:where(main) h2[id] { scroll-margin-top: calc(var(--head-h) + 62px); }
+:where(main) :is(h2, h3)[id] { scroll-margin-top: calc(var(--head-h) + 62px); }
 
 .strom {
   display: grid;

@@ -28,10 +28,10 @@ Aufruf:  python3 scripts/besten_batterie.py
 """
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
+
+import batterie
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GESAMT = 'controller/beste/index.html'
@@ -275,125 +275,96 @@ def lauf(arbeit):
     return 'ROT', (zeilen[0].strip()[:95] if zeilen else '')
 
 
+def fall(arbeit, etikett, datei, mutation, soll):
+    """(Urteil, Zeile) fuer einen Fall in seiner eigenen Kopie, siehe batterie.py."""
+    def ruf(skript, *mehr):
+        return subprocess.run([sys.executable, 'scripts/' + skript, *mehr], cwd=arbeit, capture_output=True, text=True, timeout=180)
+
+    pfad = os.path.join(arbeit, datei)
+    vorher = open(pfad, encoding='utf-8').read()
+    try:
+        nachher = mutation(vorher)
+    except Exception as e:
+        return 'falsch', f'>>> {etikett}: Mutation selbst kaputt ({e})'
+    # Eine Mutation, die nicht greift, prueft NICHTS -- und sah bisher aus wie
+    # ein bestandener Fall. Dieselbe Falle wie bei den Finder-Proben (R17).
+    if nachher == vorher and 'Nullprobe' not in etikett:
+        return 'ungegriffen', f'>>> {etikett}: Mutation hat nicht gegriffen (Datei unveraendert)'
+    open(pfad, 'w', encoding='utf-8').write(nachher)
+
+    erwartet = soll
+    if soll == 'GRUEN_NACH_GENERATOR':
+        # Redaktionelle Aenderung in LISTEN: Erst MUSS --check rot sein (die
+        # Seite passt nicht mehr), nach dem Generatorlauf MUSS alles gruen sein.
+        if ruf('gen_bestenliste.py', '--check').returncode == 0:
+            return 'falsch', (f'>>> {etikett}: --check bleibt gruen, obwohl LISTEN geaendert '
+                              f'wurde — das Gate merkt die Aenderung nicht')
+        _nachziehen(arbeit)
+        erwartet = 'GRUEN'
+
+    if soll == 'ROT_B6':
+        r1 = ruf('gen_bestenliste.py', '--check')
+        if r1.returncode == 0 or 'FEHLER' not in (r1.stdout + r1.stderr):
+            return 'falsch', (f'>>> {etikett}: gen_bestenliste --check meldet NICHTS (rc={r1.returncode}) — '
+                              f'ein anderes Gate wuerde den Lauf rot machen, dieses nicht')
+        erwartet = 'ROT'
+
+    if soll == 'GRUEN_NACH_GENERATOR_UND_TEXT':
+        # Zusaetzlich die vier Textstellen der Seite nachziehen, so wie ein
+        # Mensch es taete. Erst DANN muss alles gruen sein.
+        _f = os.path.join(arbeit, GESAMT)
+        _s = open(_f, encoding='utf-8').read().replace('Top 10', 'Top 9')
+        for _alt in ('zehn Modelle', 'zehn Favoriten'):
+            _s = _s.replace(_alt, _alt.replace('zehn', 'neun'))
+        open(_f, 'w', encoding='utf-8').write(_s)
+        _nachziehen(arbeit)
+        erwartet = 'GRUEN'
+
+    if soll == 'GLEICHSTAND_DREI':
+        # Drei gleichauf: Der Lauf muss gruen sein UND der Absatz darf nicht
+        # mehr von "zwei" oder "beide" sprechen. Ein Gate kann Mengenwoerter
+        # nicht pruefen (P-13 Mechanismus 7), also liest die Probe den Text.
+        #
+        # VOLLE Nachzieh-Kette, nicht nur der eine Generator: Eine geaenderte
+        # Bewertung steht auch im Schema der Produktseite, in den Marken-Hubs und
+        # in den Karten. Die erste Fassung dieser Probe lief nur
+        # gen_bestenliste.py und wurde dann an `produkte/trust-gxt-rgb/:
+        # Schema ratingValue "4.2"` rot -- ein Fall, der aus dem falschen Grund
+        # rot wird, beweist nichts (dieselbe Lehre wie ROT_B6, eine Runde spaeter
+        # in der anderen Richtung).
+        _nachziehen(arbeit)
+        _ip = open(os.path.join(arbeit, IPHONE), encoding='utf-8').read()
+        _abs = re.search(r'<div class="besten-ehrlich">.*?</div>', _ip, re.S)
+        _txt = re.sub(r'<[^>]+>', ' ', _abs.group(0)) if _abs else ''
+        if 'teilen sich drei' not in _txt or 'beide' in _txt:
+            return 'falsch', f'>>> {etikett}: Dreier-Gleichstand, der Absatz sagt aber nicht "drei" oder noch "beide": {_txt[:150]}'
+        erwartet = 'GRUEN'
+
+    if soll == 'ROT_NACH_GENERATOR':
+        ruf('gen_bestenliste.py')
+        ruf('bump_asset_version.py')
+        erwartet = 'ROT'
+
+    art, wie = lauf(arbeit)
+    ok = art == erwartet
+    return ('ok' if ok else 'falsch',
+            f'{"ok " if ok else ">>>"} {art:8s} | {etikett:52s} | soll {erwartet:6s} | {wie}')
+
+
 def main():
     kurz = '--kurz' in sys.argv
-    rumpf = tempfile.mkdtemp(prefix='spc-besten-')
-    falsch, ungegriffen = 0, 0
-    try:
-        for etikett, datei, mutation, soll in FAELLE:
-            arbeit = os.path.join(rumpf, re.sub(r'\W+', '_', etikett)[:40])
-            shutil.copytree(ROOT, arbeit,
-                            ignore=shutil.ignore_patterns('.git', 'node_modules',
-                                                      'SPC-Gaming-Visuals',
-                                                          '__pycache__'))
-            pfad = os.path.join(arbeit, datei)
-            vorher = open(pfad, encoding='utf-8').read()
-            try:
-                nachher = mutation(vorher)
-            except Exception as e:
-                print(f'>>> {etikett}: Mutation selbst kaputt ({e})')
-                falsch += 1
-                shutil.rmtree(arbeit, ignore_errors=True)
-                continue
-            # Eine Mutation, die nicht greift, prueft NICHTS -- und sah bisher aus wie
-            # ein bestandener Fall. Dieselbe Falle wie bei den Finder-Proben (R17).
-            if nachher == vorher and 'Nullprobe' not in etikett:
-                print(f'>>> {etikett}: Mutation hat nicht gegriffen (Datei unveraendert)')
-                ungegriffen += 1
-                shutil.rmtree(arbeit, ignore_errors=True)
-                continue
-            open(pfad, 'w', encoding='utf-8').write(nachher)
-
-            erwartet = soll
-            if soll == 'GRUEN_NACH_GENERATOR':
-                # Redaktionelle Aenderung in LISTEN: Erst MUSS --check rot sein (die
-                # Seite passt nicht mehr), nach dem Generatorlauf MUSS alles gruen sein.
-                r1 = subprocess.run([sys.executable, 'scripts/gen_bestenliste.py',
-                                     '--check'], cwd=arbeit, capture_output=True,
-                                    text=True, timeout=180)
-                if r1.returncode == 0:
-                    print(f'>>> {etikett}: --check bleibt gruen, obwohl LISTEN geaendert '
-                          f'wurde — das Gate merkt die Aenderung nicht')
-                    falsch += 1
-                    shutil.rmtree(arbeit, ignore_errors=True)
-                    continue
-                _nachziehen(arbeit)
-                erwartet = 'GRUEN'
-
-            if soll == 'ROT_B6':
-                r1 = subprocess.run([sys.executable, 'scripts/gen_bestenliste.py',
-                                     '--check'], cwd=arbeit, capture_output=True,
-                                    text=True, timeout=180)
-                if r1.returncode == 0 or 'FEHLER' not in (r1.stdout + r1.stderr):
-                    print(f'>>> {etikett}: gen_bestenliste --check meldet NICHTS '
-                          f'(rc={r1.returncode}) — ein anderes Gate wuerde den Lauf rot '
-                          f'machen, dieses nicht')
-                    falsch += 1
-                    shutil.rmtree(arbeit, ignore_errors=True)
-                    continue
-                erwartet = 'ROT'
-
-            if soll == 'GRUEN_NACH_GENERATOR_UND_TEXT':
-                # Zusaetzlich die vier Textstellen der Seite nachziehen, so wie ein
-                # Mensch es taete. Erst DANN muss alles gruen sein.
-                _f = os.path.join(arbeit, GESAMT)
-                _s = open(_f, encoding='utf-8').read().replace('Top 10', 'Top 9')
-                for _alt in ('zehn Modelle', 'zehn Favoriten'):
-                    _s = _s.replace(_alt, _alt.replace('zehn', 'neun'))
-                open(_f, 'w', encoding='utf-8').write(_s)
-                _nachziehen(arbeit)
-                erwartet = 'GRUEN'
-
-            if soll == 'GLEICHSTAND_DREI':
-                # Drei gleichauf: Der Lauf muss gruen sein UND der Absatz darf nicht
-                # mehr von "zwei" oder "beide" sprechen. Ein Gate kann Mengenwoerter
-                # nicht pruefen (P-13 Mechanismus 7), also liest die Probe den Text.
-                #
-                # VOLLE Nachzieh-Kette, nicht nur der eine Generator: Eine geaenderte
-                # Bewertung steht auch im Schema der Produktseite, in den Marken-Hubs und
-                # in den Karten. Die erste Fassung dieser Probe lief nur
-                # gen_bestenliste.py und wurde dann an `produkte/trust-gxt-rgb/:
-                # Schema ratingValue "4.2"` rot -- ein Fall, der aus dem falschen Grund
-                # rot wird, beweist nichts (dieselbe Lehre wie ROT_B6, eine Runde spaeter
-                # in der anderen Richtung).
-                _nachziehen(arbeit)
-                _ip = open(os.path.join(arbeit, IPHONE), encoding='utf-8').read()
-                _abs = re.search(r'<div class="besten-ehrlich">.*?</div>', _ip, re.S)
-                _txt = re.sub(r'<[^>]+>', ' ', _abs.group(0)) if _abs else ''
-                if 'teilen sich drei' not in _txt or 'beide' in _txt:
-                    print(f'>>> {etikett}: Dreier-Gleichstand, der Absatz sagt aber '
-                          f'nicht "drei" oder noch "beide": {_txt[:150]}')
-                    falsch += 1
-                    shutil.rmtree(arbeit, ignore_errors=True)
-                    continue
-                erwartet = 'GRUEN'
-
-            if soll == 'ROT_NACH_GENERATOR':
-                subprocess.run([sys.executable, 'scripts/gen_bestenliste.py'], cwd=arbeit,
-                               capture_output=True, text=True, timeout=180)
-                subprocess.run([sys.executable, 'scripts/bump_asset_version.py'],
-                               cwd=arbeit, capture_output=True, text=True, timeout=180)
-                erwartet = 'ROT'
-
-            art, wie = lauf(arbeit)
-            ok = (art == erwartet)
-            if not ok and 'Nullprobe' in etikett:
-                print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
-                return 1
-            if not ok:
-                falsch += 1
-            if not kurz or not ok:
-                print(f'{"ok " if ok else ">>>"} {art:8s} | {etikett:52s} | soll '
-                      f'{erwartet:6s} | {wie}')
-            shutil.rmtree(arbeit, ignore_errors=True)
-
-        n_rot = sum(1 for f in FAELLE if f[3].startswith('ROT'))
-        n_gruen = len(FAELLE) - n_rot
-        print(f'\n{len(FAELLE)} Faelle ({n_rot} muessen rot werden, {n_gruen} muessen '
-              f'gruen bleiben), {falsch} falsch, {ungegriffen} nicht gegriffen')
-        return 1 if (falsch or ungegriffen) else 0
-    finally:
-        shutil.rmtree(rumpf, ignore_errors=True)
+    zaehler = {'ok': 0, 'falsch': 0, 'ungegriffen': 0}
+    for eintrag, urteil, zeile in batterie.alle(ROOT, fall, FAELLE, 'besten'):
+        zaehler[urteil] += 1
+        if not kurz or urteil != 'ok':
+            print(zeile, flush=True)
+    if sum(zaehler.values()) < len(FAELLE):
+        print('>>> Schon die unveraenderte Kopie ist nicht gruen. Abbruch, kein anderer Fall sagt jetzt etwas aus')
+        return 1
+    n_rot = sum(1 for f in FAELLE if f[3].startswith('ROT'))
+    print(f'\n{len(FAELLE)} Faelle ({n_rot} muessen rot werden, {len(FAELLE) - n_rot} muessen gruen bleiben), '
+          f'{zaehler["falsch"]} falsch, {zaehler["ungegriffen"]} nicht gegriffen')
+    return 1 if zaehler['falsch'] or zaehler['ungegriffen'] else 0
 
 
 if __name__ == '__main__':
