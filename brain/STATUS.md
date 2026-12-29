@@ -1,3 +1,16 @@
+## 29.12.2026 (GSC): Lauf 10, ChatGPT schickt mehr Leute als Google
+
+Protokoll: `05-protokoll/2026-12-29-gsc-lauf10-chatgpt-besucher.md`. Rohdaten: `03-research/raw/gsc/2026-12-29.md`.
+
+Der Umbau vom 23.12. ist bei Google noch nicht zu sehen: 0 Klicks und 62 Impressionen in 28 Tagen, 61 Seiten im Index wie vorher. Die stärkste bekannte Quelle ist ChatGPT mit 34
+Besuchen seit September, Google kommt seit Juli auf 4, und 11 der 13 Seiten, auf die ChatGPT schickt, stehen nicht im Google-Index. Die Pins auf Pinterest hat laut
+der Auswertung dort erst eine Person gesehen, vermutlich wir.
+
+**Braucht Yasin:** Klicks und Bestellungen aus dem Amazon PartnerNet, besonders um den 03.12. Die Aufnahme bei Google beantragen, steht in LOOP-STATE.
+
+**Nächster geplanter Schritt:** Produktliste und Trigger-Seiten für die Besucher von ChatGPT (LOOP-STATE, erste Zeile). Danach die Testlage für den abxylute S8, den EasySMX M15 und
+den 8BitDo Ultimate Mobile. Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 23.12.2026 (Design): Cookie-Hinweis am Handy kleiner, GTA 6 mit Bluetooth-Controller
 
 Protokoll: `05-protokoll/2026-12-23-design-cookie-hinweis-und-xbox.md`.
