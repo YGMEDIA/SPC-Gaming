@@ -16,6 +16,8 @@ WOHER DIE ANGABEN KOMMEN
   Sterne                                  Merkmal `Bew.`, immer mit der Zahl der Bewertungen
   Läuft mit                               kompat.py, dieselbe Antwort wie auf der Produktseite
   Merkmale                                die ersten drei aus MERKMALE, die der Datenkern zu dem Produkt kennt
+  Nicht für                               was der Händler ausschließt, ganz. Der Finder nannte den abxylute S8 „Bester Match" für Android und
+                                          verschwieg das Galaxy S25 Ultra (30.12.2026)
   Schild                                  von der Seite. Unter 3,8 Sternen steht immer „Keine Empfehlung" (§A6)
   Knopf                                   „Kaufen →" nur, wenn das Modell lieferbar ist und mindestens 3,8 Sterne hat. Dieselbe
                                           Regel gilt für den Knopf auf der Produktseite (knopf())
@@ -28,7 +30,7 @@ import re
 from html import unescape
 
 from fotokarte import esc, foto, ziel
-from kompat import laeuft_mit
+from kompat import ausschluss, laeuft_mit
 from produktdaten import (A6_SCHWELLE, anzahl_text, bewertung, detail_label, liste, preis_zahl, spec_paare, sterne_text, stock,
                           stock_klasse, stock_label, text)
 
@@ -106,6 +108,7 @@ def karte(p, ebene='h2', klasse='', schild='', zusatz='', sofort=False):
         f'    <p class="pcard-claim">{esc(satz)}</p>' if satz else '',
         '    <div class="pcard-specs">' + ''.join(f'<span class="spec-tag"><span class="k">{esc(k)}</span> {esc(v)}</span>'
                                                   for k, v in merkmale(p)) + '</div>',
+        f'    <p class="pcard-nicht"><b>Nicht für:</b> {esc(ausschluss(p))}</p>' if ausschluss(p) else '',
         '    ' + zusatz,
         '    <div class="pcard-foot">',
         f'      <div class="price-row"><span class="price">{esc(text(p, "price"))}</span>'
@@ -190,6 +193,19 @@ def _sichtbar(markup):
     return re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', ' ', markup))).strip()
 
 
+def kopf_befunde(datei, html, produkte):
+    """Eine Produktseite unter /produkte/ nennt den Ausschluss des Händlers im Seitenkopf, vor dem ersten Kaufknopf."""
+    for p in produkte:
+        raus = next((str(w).strip() for k, w in spec_paare(p) if k == 'Nicht für'), '')
+        if datei != text(p, 'detail').strip('/') + '/index.html' or not datei.startswith('produkte/') or not raus:
+            continue
+        kopf = re.sub(r'<!--.*?-->', '', html, flags=re.S).split('<aside class="sticky-cta"')[0]
+        zeile = _sichtbar((re.search(r'<p class="hero-nicht">(.*?)</p>', kopf, re.S) or ['', ''])[1])
+        fehlt = [g for g in [x.strip() for x in raus.split(',')][:2] if g not in zeile]
+        if fehlt or not zeile.startswith('Nicht für:'):
+            yield f'{datei}: Der Seitenkopf sagt nicht, dass das Angebot {" und ".join(fehlt) or raus} ausschließt. Fix: python3 scripts/gen_pages.py --regen'
+
+
 def karten_befunde(datei, html, nach_slug):
     """Was an den Karten einer Seite nicht stimmt. Liest die fertige Seite und rechnet selbst nach: Bestätigt die Prüfung nur die Vorlage oben,
     bestätigt sie auch deren Fehler."""
@@ -240,6 +256,10 @@ def karten_befunde(datei, html, nach_slug):
             chip = re.search(r'<span class="k">Läuft mit</span>\s*([^<]*)</span>', k)
             if not chip or _sichtbar(chip.group(1)) != mit:
                 yield f'{wo} sagt „Läuft mit {_sichtbar(chip.group(1)) if chip else "…"}", aus dem Datenkern folgt „{mit}"'
+        raus = dict(spec_paare(p)).get('Nicht für', '').strip()
+        steht = re.search(r'<p class="pcard-nicht">(.*?)</p>', k, re.S)
+        if (_sichtbar(steht.group(1)) if steht else '') != (f'Nicht für: {raus}' if raus else ''):
+            yield f'{wo} sagt zum Ausschluss „{_sichtbar(steht.group(1)) if steht else ""}", laut Datenkern gilt: Nicht für „{raus}"'
         if schwach and 'Keine Empfehlung' not in lesbar:
             yield f'{wo} warnt nicht, obwohl das Modell unter {sterne_text(A6_SCHWELLE)} Sternen liegt (§A6)'
         if not zu_haben and 'Kaufen' in lesbar:

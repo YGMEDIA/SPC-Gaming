@@ -127,6 +127,8 @@ def pruefe():
             fehler += 1
             continue
         if src not in quellen:
+            if src.startswith('http'):      # aufgehoben, siehe main()
+                continue
             print(f'  verwaist (nirgends mit Massangabe eingebunden): {src}')
             fehler += 1
             continue
@@ -172,8 +174,9 @@ def main():
         karte[src] = list(masse)
         neu += 1
         print(f'  {masse[0]}x{masse[1]}  {src}')
-    # Eintraege wegwerfen, deren Bild nirgends mehr mit Massangabe steht
-    verwaist = [k for k in karte if k not in quellen]
+    # Eintraege wegwerfen, deren Bild nirgends mehr mit Massangabe steht. Fremde Bilder (Amazon) bleiben stehen:
+    # Kommt eins zurueck, laesst es sich nicht neu messen, wenn die Quelle uns sperrt (29.12.2026, zehn Eintraege)
+    verwaist = [k for k in karte if k not in quellen and not k.startswith('http')]
     for k in verwaist:
         del karte[k]
         print(f'  entfernt (nicht mehr eingebunden) {k}')

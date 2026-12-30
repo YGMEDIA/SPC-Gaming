@@ -10,7 +10,7 @@ Fliesstext oder gar nicht.
 
 Warum abgeleitet statt getextet: 42 handgepflegte Kompatibilitaetsbloecke wuerden genauso
 altern wie alles andere, was diese Session an veralteten Handtexten gefunden hat. Der
-Block entsteht deshalb ausschliesslich aus Feldern von products.json. Bei Controllern sind es vier:
+Block entsteht deshalb ausschliesslich aus Feldern von products.json. Bei Controllern sind es fuenf:
 
   worksOn      welche Plattformen das Produkt bedient
   Verb.        die Anschlussart (Spec-Feld)
@@ -19,6 +19,8 @@ Block entsteht deshalb ausschliesslich aus Feldern von products.json. Bei Contro
   Handylänge   die Klemmweite aus dem Listing in Millimetern (Spec-Feld, 22.12.2026). Fehlt sie,
                fehlt die Zeile: Aus einer Bildschirmdiagonale in
                Zoll rechnen wir sie nicht, und wir schaetzen nicht.
+  Nicht für    Geraete, die der Haendler ausschliesst, obwohl Plattform und Laenge passen (Spec-Feld,
+               30.12.2026: Beim abxylute S8 steht die Liste nur auf einem Bild im Angebot)
 
 Bei Zubehoer (seit 22.12.2026):
 
@@ -45,7 +47,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # Derselbe Leser wie in verify.py. Die eigene Fassung hier hat verify.py am 02.10. mit
 # ValueError abbrechen lassen, sobald `specs` ein Objekt statt einer Liste war: Dieses
 # Modul ist Teil des Gates, weil verify.py es importiert.
-from produktdaten import spec as _spec, liste as _liste   # noqa: E402
+from produktdaten import spec as _spec, liste as _liste, anschluss   # noqa: E402
+from iphone import DUO   # noqa: E402
 
 
 _DICKE = re.compile(r'^(Smartphone|Tablet/iPad)\s*(?:(\d+)\s*[–-]\s*(\d+)|(bis|unter|<)\s*(\d+))\s*mm$')
@@ -151,7 +154,27 @@ def kompat(p):
     elif not nein and hat_bt:
         hinweis = ('Der Controller koppelt per Bluetooth und ist damit an keine '
                    'Anschlussart gebunden.')
+    # Erst hier: Der Satz zu Bluetooth oben haengt daran, dass keine Plattform wegfaellt.
+    raus = str(_spec(p, 'Nicht für') or '').strip()
+    if raus:
+        nein.append(f'laut Angebot {raus}')
     return (ja, nein, hinweis)
+
+
+def ausschluss(p):
+    """Das Feld „Nicht für" oder ''. Für Karten und Kaufzeilen: Dort fehlt der Kasten „Passt nicht an", der Kaufknopf aber nicht."""
+    return str(_spec(p, 'Nicht für') or '').strip()
+
+
+def nicht_fuer(p):
+    """Eine Zeile für den Kopf der Produktseite, nah am Kaufknopf: beim Controller die ersten zwei Geräte, beim Zubehör das ganze Feld."""
+    return ausschluss_kurz(p) or (f'Nicht für: {ausschluss(p)}' if ausschluss(p) else '')
+
+
+def ausschluss_kurz(p):
+    """Die ersten zwei Geräte daraus für die schmale Kaufzeile eines Controllers: „Nicht für: Galaxy S25 Ultra, Galaxy Z Fold7 und andere"."""
+    teile = [x.strip() for x in ausschluss(p).split(',') if x.strip()] if p.get('type') == 'controller' else []
+    return f'Nicht für: {", ".join(teile[:2])}{" und andere" if len(teile) > 2 else ""}' if teile else ''
 
 
 _KURZ = {'Android-Smartphones': 'Android', 'Android-Smartphones mit USB-C': 'Android', 'iPhone': 'iPhone',
@@ -169,6 +192,24 @@ def laeuft_mit(p):
         return ''
     kurz = [_KURZ[x] for x in kompat(p)[0]]
     return ', '.join(sorted(kurz, key=lambda x: (not x.startswith('iPhone'), x != 'Android')))
+
+
+# Das faltbare iPhone hat USB-C, aber aufgeklappt sitzt der Anschluss an der langen Unterkante. „iPhone ab 15" allein haette
+# seine Besitzer falsch kaufen lassen (29.12.2026). Zeichnung, Maße und Rechnung: scripts/iphone.py.
+_DUO_SEITE = '/blog/controller-iphone-duo/'
+_DUO_GETESTET = {'backbone-pro': 'Im Praxistest ging es quer auch zugeklappt nicht. '}      # Belege: 2026-12-29-iphone.md, „Praxistests am Duo"
+
+
+def duo_satz(p, ja):
+    """Was das faltbare iPhone Duo an diesem Controller tut, mit Link. '' heißt: Wir wissen es nicht, also steht nichts da."""
+    if 'iPhone ab 15 (USB-C)' in ja or 'iPhone' in ja and anschluss(p) == 'beides':      # auch der Backbone Pro hat den Stecker im Griff
+        return (f'Hältst du es aufgeklappt und quer, trifft der Stecker den Anschluss nicht. {_DUO_GETESTET.get(p.get("slug"), "")}'
+                f'<a href="{_DUO_SEITE}">Was stattdessen geht</a>')
+    m = re.fullmatch(r'(?:(\d+) )?bis (\d+) mm', handylaenge(p))
+    if 'iPhone' in ja and m and int(m.group(1) or 0) <= DUO['offen'][0] <= int(m.group(2)):
+        return ('Der Länge nach passt es aufgeklappt hinein, der rechte Griff kann dabei aber auf die Seitentaste drücken. '
+                f'<a href="{_DUO_SEITE}#praxis">Was Tester am Duo erlebt haben</a>')
+    return ''
 
 
 MASS_HINWEIS = ('Miss die lange Seite deines Geräts, und zwar mit Hülle, falls sie beim Spielen '
@@ -217,6 +258,9 @@ def kompat_html(p, esc):
     text = ' '.join(t for t in (hinweis, MASS_HINWEIS if mass else None) if t)
     if text:
         zeilen.append(f'<p class="kompat-hinweis">{esc(text)}</p>')
+    duo = duo_satz(p, ja) if p.get('type') == 'controller' else ''
+    if duo:
+        zeilen.append(f'<p class="kompat-hinweis"><strong>iPhone Duo?</strong> {duo}</p>')
     if p.get('platform') in WEG:
         adresse, wort = WEG[p['platform']]
         zeilen.append(f'<p class="kompat-hinweis"><a href="{adresse}">{esc(wort)}</a></p>')

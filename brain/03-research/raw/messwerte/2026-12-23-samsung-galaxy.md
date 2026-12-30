@@ -124,6 +124,10 @@ Amazon-Abzüge vom Juli 2026, jede Stelle am Bild nachgelesen. „Vine" heißt: 
 | Turtle Beach Atom (nur gebraucht) | 5 | S23, S22 Ultra | S23 mit Rhinoshield passt (Deutschland, 22.12.2023). S22 Ultra nur ohne Bumper, und auch dann scheuern die Linsen (Singapur, 03.03.2023) |
 | HELLCOOL (nicht lieferbar) | 5, 6 | S26 Ultra, S24 Ultra | S26 Ultra mit großer Hülle springt gelegentlich heraus (Deutschland, 27.06.2026). S24 Ultra in dicker Hülle sitzt leicht schief (Deutschland, 13.02.2026) |
 
+**Nachtrag 30.12.2026, abxylute S8:** Ein Bild im Angebot führt das Galaxy S25 Ultra und das Galaxy Z Fold7 unter „Unvereinbar“, ohne Grund (Fundstelle in
+`../amazon/2026-12-22-kaufkarten-belege.md`). Der Artikel hatte ihn fürs aufgeklappte Fold genannt. Jetzt steht der Widerspruch dort, und für das Fold der 8BitDo Ultimate Mobile, in dem
+das Handy laut der Rezension vom 13.09.2025 fest sitzt.
+
 Aus den Angeboten: Der abxylute M4 Snap-On schließt faltbare Handys aus (S. 1 und 4). Razer nennt beim Kishi V3 die Galaxy-S24-Serie und beim Kishi V3 Pro die
 S23-Serie (jeweils S. 4). Der Razer Kishi V3 Pro nimmt laut Angebot (S. 4) Handys
 bis 210 mm Länge und 13,5 mm Dicke, bei der Dicke zählen Hülle und Kamera mit, siehe auch `/blog/huellen-kompatibilitaet/`. Zu einem Galaxy Tab haben wir in den Abzügen nichts gefunden.

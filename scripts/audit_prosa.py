@@ -23,6 +23,7 @@ import json, os, re, sys, glob
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from produktdaten import A6_SCHWELLE  # noqa: E402  (eine Zahl, eine Quelle)
+from galaxy import KURZ as GRAFIKNAMEN  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -33,6 +34,20 @@ items = json.load(open('assets/data/products.json', encoding='utf-8'))
 # Als Unterprozess war ein Traceback nur ein gemeldeter Fehler. Die Robustheitsprobe
 # hat am 06.10.2026 zehn solche Abbrueche gezeigt (slug und price mit falschem Typ).
 bySlug = {str(p.get('slug')): p for p in items if isinstance(p, dict)}
+
+
+_FEST = re.compile(r'&nbsp;|&#160;|&#[xX][aA]0;')
+
+
+def lies(f):
+    """Der Text einer Datei, feste Leerzeichen als Zeichen statt als `&nbsp;`.
+
+    `\\s` trifft U+00A0, die Schreibweise `&nbsp;` trifft es nicht. Bis zum 29.12.2026 las deshalb keine Preisregel „68&nbsp;€": 287 Preise auf
+    76 Seiten waren ungeprueft, darunter die Direktantworten zweier Artikel. Jeder Leser von Preisen nimmt diese Funktion. Zeilennummern bleiben
+    richtig, Abstaende im Rohtext nicht: Wer schreibt (preiswelle.py), liest selbst und kennt das Entity in seinem Muster.
+    """
+    with open(f, encoding='utf-8') as d:
+        return _FEST.sub('\xa0', d.read())
 
 
 def _zeile(roh, stelle):
@@ -74,6 +89,8 @@ KURZ = {
     'ROG Tessen': 'asus-rog-tessen', 'MGPXPRO': 'marsgaming-mgpxpro',
     'MGPX': 'marsgaming-mgpx', 'MGP-BT2': 'marsgaming-mgp-bt2', 'M15': 'easysmx-m15',
     'AK77': 'ozkak-trigger-set', 'abxylute S8': 'abxylute-s8',
+    # Fehlte bis zum 30.12.2026: „Trust GXT 735G (73 €)" im Samsung-Artikel blieb deshalb gruen.
+    'Trust GXT 735G': 'trust-gxt-rgb', 'GXT 735G': 'trust-gxt-rgb',
     # products.json schreibt "Backbone One – PlayStation Edition" mit Halbgeviertstrich,
     # die Seiten schreiben es ohne. Ohne diesen Alias greift das Audit dort nicht.
     'Backbone One PlayStation Edition': 'backbone-one-ps',
@@ -88,6 +105,10 @@ KURZ = {
     'Jremreo': 'magnet-peltier-cooler', 'Toaluea': 'toaluea-trigger-joystick',
 }
 ALIAS = dict(KURZ)
+# Die Namen aus den Klemmweiten-Grafiken („ShanWan (weiß)", „VITURE × 8BitDo") stehen auch im Fliesstext.
+for _slug, _n in GRAFIKNAMEN.items():
+    if _slug in bySlug:
+        ALIAS.setdefault(_n, _slug)
 for p in items:
     # Leere oder zu kurze Namen bleiben draussen. Ein einziges Produkt mit `"name": ""`
     # hat diesen Lauf nicht abbrechen, sondern HAENGEN lassen: re.escape('') trifft an
@@ -325,7 +346,7 @@ def maskiere_kommentare(text, datei):
 def pruefe():
     befunde = []
     for f in seiten():
-        _roh = open(f, encoding='utf-8').read()
+        _roh = lies(f)
         # Attributwerte hinten anhaengen, damit Metas und alt-Texte mitgeprueft werden.
         try:
             _ohne_kommentar = maskiere_kommentare(_roh, f)
@@ -507,7 +528,7 @@ def pruefe_seitenwerte():
         # geprueft - genau dort faellt ein veralteter Sternwert auf.
         if f in TEXTQUELLEN:
             continue
-        roh = open(f, encoding='utf-8').read()
+        roh = lies(f)
         eigen = next((p for p in items
                       if (p.get('detail') or '').strip()
                       and f.startswith((p['detail']).lstrip('/'))), None)
@@ -643,7 +664,7 @@ def pruefe_detailpreise():
     for f, p in ziele:
         if not os.path.exists(f):
             continue
-        roh = open(f, encoding='utf-8').read()
+        roh = lies(f)
         kontext = produkte_im_kontext(f, roh)
         # Geschwister derselben Marke gehoeren zum Kontext: Eine Produktseite verweist
         # regelmaessig auf ihre Farb- und Ausstattungsvarianten, ohne deren vollen Namen
@@ -664,9 +685,10 @@ def pruefe_detailpreise():
         for a in preise:
             for b in preise:
                 erlaubt |= {abs(a - b), a + b}
-        # Empfehlungskacheln ausblenden: Ihre Preise prueft sync_product_values
-        # strukturell ueber den href-Slug, im Fliesstext stehen sie ohne Satzbezug.
-        ohne_kacheln = re.sub(r'<div class="(?:rc-price|cat-count)">[^<]*</div>', ' ', roh)
+        # Empfehlungskacheln und Kaufkarten ausblenden: Ihre Preise prueft sync_product_values
+        # strukturell ueber den href-Slug, bei den Kaufkarten vergleicht artikelkarten.py die
+        # ganze Karte mit dem Datenkern. Im Fliesstext stehen sie ohne Satzbezug.
+        ohne_kacheln = re.sub(r'<div class="(?:rc-price|cat-count)">[^<]*</div>|<div class="(?:kauf-fuss|vorab-kauf)"><b>[^<]*</b>', ' ', roh)
         text = re.sub(r'<[^>]+>', ' ', ohne_kacheln) + '\n' + attribut_text(roh)
         for m in re.finditer(r'(?<![\d,.])(\d{1,4})\s*(?:€|Euro\b)', text):
             w = int(m.group(1))
@@ -721,7 +743,7 @@ def pruefe_vergleiche():
     """
     befunde = []
     for f in sorted(glob.glob('vergleich/*/index.html')):
-        h = open(f, encoding='utf-8').read()
+        h = lies(f)
         # Produkte der Seite aus DREI Quellen: data-product (steht auf Duell-Seiten nur
         # beim Sieger), verlinkte detail-URLs, und die Namen in der Vergleichstabelle.
         # Nur data-product zu nehmen hiess: genau die Duell-Seiten, für die diese Prüfung

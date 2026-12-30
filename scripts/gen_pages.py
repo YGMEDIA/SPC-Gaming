@@ -61,7 +61,7 @@ def rating_of(p):
 
 A6_SCHWELLE = 3.8
 
-from kompat import kompat_html   # Massnahme B1, eine Quelle fuer Generator und Sync
+from kompat import kompat_html, nicht_fuer   # Massnahme B1, eine Quelle fuer Generator und Sync
 # Massnahme B7: derselbe Aufbau. Die Zuordnung Produkt -> Uebersicht wird aus dem
 # Linkgraph GELESEN, nicht gepflegt; `taxonomie_karte()` laeuft einmal pro Lauf.
 from hublinks import taxonomie_karte, hublinks_html, block as hub_block
@@ -292,6 +292,10 @@ def build(prod, c, lesezeit):
         _u, _l = c['cta_link']
         cta_extra = f'<a class="btn btn-secondary" href="{esc(_u)}">{esc(_l)}</a>'
 
+    # Am Handy klebt „Kaufen" schon auf dem ersten Bild unten, der Kasten „Passt nicht an" kommt erst danach (P-24, 30.12.2026).
+    kopf_nicht = nicht_fuer(prod)
+    kopf_nicht = f'\n      <p class="hero-nicht">{esc(kopf_nicht).replace("Nicht für:", "<b>Nicht für:</b>", 1)}</p>' if kopf_nicht else ''
+
     # Nennt der Text fremde Tests, stehen sie unten mit Link: quellen=[(Name, Adresse, Zusatz)] in gen_content.py (§A6).
     # Ohne das Feld bleibt die Seite unveraendert.
     quellen = ''
@@ -325,7 +329,7 @@ def build(prod, c, lesezeit):
   <meta name="twitter:title" content="{esc(kurztitel)}">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=db9f37a7">
+  <link rel="stylesheet" href="/assets/css/style.css?v=ee0996ed">
   <style>
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
 .specs-table tr{{border-bottom:1px solid var(--line)}}
@@ -385,7 +389,7 @@ def build(prod, c, lesezeit):
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep" aria-hidden="true">›</span><a href="{typ_url}">{typ_label}</a><span class="sep" aria-hidden="true">›</span><span class="cur">{esc(prod['name'])}</span></nav>
       <span class="eyebrow">📋 {dachzeile} · {esc(prod['brand'])}</span>
       <h1>{esc(ueberschrift)}</h1>
-      <p class="lead">{esc(prod['claim']).replace('&amp;nbsp;', ' ').replace('&amp;amp;', '&amp;')}</p>
+      <p class="lead">{esc(prod['claim']).replace('&amp;nbsp;', ' ').replace('&amp;amp;', '&amp;')}</p>{kopf_nicht}
       <div class="article-byline">{herkunft} · {lesezeit} Min. Lesezeit</div>
     </div>
   </section>

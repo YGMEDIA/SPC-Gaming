@@ -456,7 +456,7 @@ def audit(products, mit_text=True):
             if not os.path.exists(path):
                 continue
             rel = os.path.relpath(path, ROOT)
-            roh = open(path, encoding='utf-8').read()
+            roh = open(path, encoding='utf-8').read().replace('&nbsp;', '\xa0')       # `\s*€` trifft das Entity nicht
             # Karten und JSON-LD ausblenden, die pruefen die Abschnitte 1 und 2
             text = re.sub(r'<article class="pcard.*?</article>', ' ', roh, flags=re.S)
             text = re.sub(r'<script type="application/ld\+json">.*?</script>', ' ', text, flags=re.S)

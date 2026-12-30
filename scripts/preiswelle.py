@@ -98,10 +98,13 @@ def tabelle():
 #   Preis   "80 €" · "32 Euro" · "(ca. 63 €," · "ab 50 €"
 #   Sterne  "4,2 von 5 Sternen" · "4,1 von 5)" · "3,5 Sterne" · "4,4/5"
 #   Anzahl  "aus 706 Bewertungen" · "erst 57 Bewertungen" · "1.953 Rezensionen"
+# Dazwischen steht oft ein festes Leerzeichen, im Quelltext `&nbsp;`. `\s` trifft es nicht, und "68&nbsp;€" in den Direktantworten blieb nach einer
+# Preisrunde stehen. Hier wird es mitgelesen statt ersetzt: Der maskierte Text muss so lang bleiben wie der Rohtext, in den geschrieben wird.
+_LEER = r'(?:\s|&nbsp;|&#160;|&#[xX][aA]0;){0,2}'
 EINHEIT = {
-    'preis': r'\s{0,2}(?:€|Euro\b)',
-    'sterne': r'\s{0,2}(?:von\s*5|Sterne|/\s*5)',
-    'anzahl': r'\s{0,2}(?:Bewertungen|Bewertung\b|Rezensionen)',
+    'preis': _LEER + r'(?:€|Euro\b)',
+    'sterne': _LEER + r'(?:von\s*5|Sterne|/\s*5)',
+    'anzahl': _LEER + r'(?:Bewertungen|Bewertung\b|Rezensionen)',
 }
 
 

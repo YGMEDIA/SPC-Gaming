@@ -180,6 +180,22 @@ def spec_wie(p, anfang, default=''):
     return next((v for k, v in spec_paare(p) if k.startswith(anfang)), default)
 
 
+def anschluss(p):
+    """Wie ein Controller am Handy hängt: 'usb-c', 'lightning', 'beides', 'bluetooth', 'kabel' oder ''.
+
+    Meist steht das in `Verb.`. Zwei Modelle von Mars Gaming haben USB-C nur für PC und Konsole, am Handy koppeln sie. Bei ihnen
+    sagt es das Feld `Am Handy`, sonst stünden sie unter „Beides" und jemand kaufte sie fürs Kabel.
+    """
+    verb = spec(p, 'Am Handy') or spec(p, 'Verb.')
+    if 'BT' in verb or 'Bluetooth' in verb:
+        return 'beides' if 'USB' in verb else 'bluetooth'
+    if 'Lightning' in verb:
+        return 'lightning'
+    if 'kabelgebunden' in verb:
+        return 'kabel'
+    return 'usb-c' if 'USB-C' in verb else ''
+
+
 def preis_zahl(p):
     """Der Preis als ganze Zahl, oder None wenn keiner lesbar ist.
 

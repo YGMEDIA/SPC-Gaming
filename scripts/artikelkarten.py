@@ -46,7 +46,7 @@ import os
 import re
 
 from fotokarte import esc, foto, preis, satz, sterne, voller_name, ziel
-from kompat import laeuft_mit
+from kompat import ausschluss_kurz, laeuft_mit
 from produktdaten import A6_SCHWELLE, bewertung, liste, spec_paare, stock, stock_label, text
 
 # Schild -> Zeichen davor. Die Farbe allein traegt die Aussage nie. "wahl" wertet nicht, es sagt
@@ -69,8 +69,8 @@ PASST = {
                        'er nicht.',
     'razer-kishi-v3': 'Passt an iPhone ab 15 und an Handys mit USB-C ab Android 14. Bluetooth hat er nicht.',
     'easysmx-m15': 'Passt an iPhone ab 15 und Android mit USB-C. Der Hersteller rät, die Hülle vorher abzunehmen.',
-    'abxylute-s8': 'Koppelt per Bluetooth und passt deshalb an Android und ans iPhone, auch an ältere mit Lightning. '
-                   'Dein Handy lädt er beim Spielen nicht.',
+    'abxylute-s8': 'Koppelt per Bluetooth mit Android und iPhone, auch mit älteren iPhones (Lightning). Laut Angebot nicht fürs '
+                   'Galaxy S25 Ultra, Galaxy Z Fold7, einige Xiaomi Ultra und Android 9 oder älter. Dein Handy lädt er beim Spielen nicht.',
     '8bitdo-ultimate-2c': 'Läuft am Kabel mit Android und Windows, nicht am iPhone. Eine Halterung fürs Handy hat er '
                           'nicht.',
     '8bitdo-ultimate-mobile': 'Nur für Android-Handys von 100 bis 170 mm Länge, nicht fürs iPhone. Koppelt per '
@@ -183,14 +183,27 @@ KARTEN = {
     'blog/controller-iphone-15-16-usb-c/index.html': {
         'kaufen': [
             ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl',
-             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset.'),
-            ('backbone-one-2', 'wahl', 'Mit Backbone-App',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset. In einer Rezension läuft er am 15 Pro Max mit '
+             'Xbox Cloud Gaming, GeForce NOW und Fortnite.'),
+            ('razer-kishi-v3', 'wahl', 'Wenn die Hülle dranbleibt',
+             'Läuft laut Angebot mit den meisten gängigen Hüllen. In einer Rezension steckt ein 17 Pro Max samt Apples eigener '
+             'Hülle darin, der Halt dürfte dort etwas straffer sein.'),
+            ('backbone-one-2', 'wahl', 'Bis 18 Pro Max auf Apples Liste',
              'Aus der kostenlosen App startest du Spiele und Streaming-Dienste an einem Ort. Zusatzfunktionen kosten '
              'ein Abo.'),
-            ('razer-kishi-v3', 'wahl', 'Mit TMR-Sticks',
-             'Läuft laut Razer mit den meisten gängigen Hüllen und hat zwei belegbare Rücktasten.'),
             ('gamesir-x5-lite', 'wahl', 'Zum kleinen Preis',
              'Hall-Sticks im Teleskop-Format, und dein iPhone lädt beim Spielen weiter.'),
+        ],
+    },
+    'blog/controller-iphone-duo/index.html': {
+        'kaufen': [
+            ('marsgaming-mgp-bt2', 'wahl', 'Fürs Duo auf dem Tisch',
+             'Ein klassisches Gamepad für beide Hände. Die Halterung nimmst du ab, das Duo steht daneben oder davor.'),
+            ('abxylute-s8', 'offen', 'Weit genug, ungetestet',
+             'Geht bis 216 mm auf, das offene Duo braucht 165. Eine Rezension zum großen Bildschirm des Galaxy Z Fold7 ist '
+             'begeistert, den Controller gab es dafür allerdings kostenlos.'),
+            ('trust-gxt-rgb', 'offen', 'Laut Händler jede Größe',
+             'Eine Rezension zur schwarzen Fassung nennt ihn perfekt für ein faltbares Handy, welches, steht nicht dabei.'),
         ],
     },
     'blog/controller-fuer-tablet/index.html': {
@@ -321,12 +334,12 @@ KARTEN = {
             ('backbone-one-ps', 'gut', 'Steht auf Sonys Liste',
              'Mit den Tasten der PlayStation.'),
             ('abxylute-s8', 'offen', 'Händler nennt PS Remote Play',
-             'Hat einen eigenen PlayStation-Modus. In einer Rezension aus den USA laufen PS5-Spiele damit auf dem Handy. '
+             'Hat einen eigenen PlayStation-Modus. In einer Rezension aus den USA zur blauen Fassung laufen PS5-Spiele damit auf dem Handy. '
              'Welches Handy das war, wissen wir nicht.'),
         ],
         'xbox': [
             ('trust-gxt-rgb', 'offen', 'Händler nennt Remote Play der Xbox',
-             'Ein Käufer nutzt ihn am iPhone 16 für Xbox Cloud Gaming. Das ist ein anderer Weg als Remote Play. Bei einem anderen '
+             'Ein Käufer der schwarzen Fassung nutzt ihn am iPhone 16 für Xbox Cloud Gaming. Das ist ein anderer Weg als Remote Play. Bei einem anderen '
              'Käufer ging er in manchen Android-Spielen nicht.'),
             ('gamesir-g8-galileo', 'offen', 'Händler nennt Remote Play',
              'Ein Käufer nutzt ihn am iPhone 15 Pro Max für Xbox Cloud Gaming. Auch das ist ein anderer Weg.'),
@@ -340,7 +353,7 @@ KARTEN = {
             ('backbone-one-ps', 'gut', 'iPhone bis 14, steht auf Sonys Liste',
              'Mit den Tasten der PlayStation.'),
             ('abxylute-s8', 'offen', 'Android und iPhone, sagt der Händler',
-             'Hat einen eigenen PlayStation-Modus. In einer Rezension aus den USA laufen PS5-Spiele damit auf dem Handy. '
+             'Hat einen eigenen PlayStation-Modus. In einer Rezension aus den USA zur blauen Fassung laufen PS5-Spiele damit auf dem Handy. '
              'Welches Handy das war, wissen wir nicht.'),
             ('scuf-nomad', 'gut', 'iPhone, laut GamingBible',
              'Im Test war das iPhone per Remote Play mit der PS5 verbunden. Ein PS5-Spiel nennt der Test nicht.'),
@@ -367,7 +380,7 @@ KARTEN = {
             ('razer-kishi-v3', 'gut', 'Fortnite und Call of Duty',
              'Ein Käufer spielt beides am Galaxy S25 Ultra, dazu Where Winds Meet. Ein anderer spielt damit Roblox.'),
             ('abxylute-s8', 'gut', 'Minecraft und Diablo Immortal',
-             'Minecraft läuft bei einem Käufer unter Android, Diablo Immortal bei einem anderen am iPhone 17.'),
+             'Minecraft läuft bei einem Käufer unter Android, Diablo Immortal bei einem anderen am iPhone 17. Beide haben die blaue Fassung.'),
             ('easysmx-m15', 'gut', 'Genshin Impact und Wuthering Waves',
              'Bei einem Käufer laufen beide im Xbox-Modus: zwei Sekunden Fn und X drücken. Welches Handy er nutzt, wissen wir nicht.'),
             ('abxylute-m4-snapon', 'gut', 'Rainbow Six Mobile und Asphalt',
@@ -389,11 +402,11 @@ KARTEN = {
             ('trust-gxt-rgb', 'gut', 'S25 Ultra samt dicker Hülle',
              'Mit Rugged Case bleibt sogar etwas Platz. In einer anderen Rezension passt ein S26 Ultra mit ESR-Hülle genau hinein.'),
             ('8bitdo-ultimate-mobile', 'gut', 'Läuft am Galaxy S24 Ultra',
-             'Dort verbindet er sich schnell und ohne Aussetzer. Ein anderer Käufer spielt damit am Z Fold7, ob auf- oder '
-             'zugeklappt, wissen wir nicht.'),
-            ('abxylute-s8', 'gut', 'Im Einsatz am Galaxy Z Fold7',
-             'Geholt, um auf dem großen Bildschirm zu spielen. Die Rezension ist begeistert, den Controller gab es dafür '
-             'kostenlos.'),
+             'Dort verbindet er sich schnell und ohne Aussetzer. Am Z Fold7 lobt ein anderer Käufer den festen Halt, ob auf- '
+             'oder zugeklappt, steht nicht dabei.'),
+            ('abxylute-s8', 'geteilt', 'Z Fold7: Angebot sagt nein',
+             'Eine Rezension zum Z Fold7 ist begeistert, der Controller war dafür kostenlos. Als passend nennt das Angebot die '
+             'Reihen S22, S23 und S24.'),
         ],
     },
 }
@@ -451,6 +464,14 @@ UEBER_ALLE = {
         ('was Käufer mit diesen sechs Controllern spielen', 'kaufen', lambda k: len(k) == 6)],
     'blog/ps5-auf-dem-handy-spielen/index.html': [
         ('Diese vier würden wir ausprobieren', 'kaufen', lambda k: len(k) == 4)],
+    'blog/controller-iphone-duo/index.html': [
+        ('Drei Controller, die infrage kommen', 'kaufen', lambda k: len(k) == 3),
+        ('Drei mit Bluetooth kommen fürs Duo infrage', 'kaufen', lambda k: len(k) == 3),
+        ('Zu den drei Controllern', 'kaufen', lambda k: len(k) == 3),
+        ('Bei den beiden Klemmen kann der rechte Griff', 'kaufen',
+         lambda k: sum(bool(_spez(p, 'Handylänge')) or 'Teleskop' in _spez(p, 'Bauform') for p in k) == 2),
+        ('Alle drei koppeln per Bluetooth', 'kaufen', lambda k: len(k) == 3 and all(
+            'ios' in liste(p, 'worksOn') and 'Bluetooth' in (_spez(p, 'Am Handy') or _spez(p, 'Verb')) for p in k))],
     'blog/controller-samsung-galaxy/index.html': [
         ('Sechs Controller, die laut Rezensionen an einem Galaxy laufen', 'kaufen',
          lambda k: len(k) == 6 and all('android' in liste(p, 'worksOn') for p in k))],
@@ -523,6 +544,9 @@ VORAB = {
     'blog/controller-fuer-tablet/index.html': ('Passende Controller', [
         'gamesir-x5-lite', 'abxylute-s8', ('marsgaming-mgp-bt2', {'passt': 'iPhone, Android. Tablets nennt das Angebot nicht, ein Ständer fehlt'})]),
     'blog/controller-mit-handy-verbinden/index.html': ('Noch keinen Controller?', ['gamesir-x5-lite']),
+    'blog/controller-iphone-15-16-usb-c/index.html': ('Steckt direkt am iPhone', ['gamesir-g8-galileo', 'gamesir-x5-lite', 'razer-kishi-v3']),
+    'blog/controller-iphone-duo/index.html': ('Mit Bluetooth, also ohne Stecker', [
+        'marsgaming-mgp-bt2', ('abxylute-s8', {'schild': 'Griffe: weit genug, nicht getestet'})]),
     'blog/controller-samsung-galaxy/index.html': ('Am Galaxy erprobt, laut Rezensionen', ['gamesir-g8-galileo', 'gamesir-x5-lite', 'razer-kishi-v3']),
     'blog/finger-sleeves-sinnvoll/index.html': ('Zwei Sets, die wir empfehlen', ['risoka-finger-sleeves', 'wllhyf-sleeves']),
     'blog/gamesir-oder-backbone/index.html': ('Unsere Empfehlung', ['gamesir-g8-galileo', 'backbone-one-2']),
@@ -549,7 +573,6 @@ KURZ = {
 }
 # Seite -> Grund. Der erste Kaufknopf kommt hier ohne schmale Zeile frueh genug, oder ein Link fuehrt zu den Karten.
 OHNE_VORAB = {
-    'blog/controller-iphone-15-16-usb-c/index.html': 'Die Kaufkarten kommen nach 310 Woertern.',
     'blog/geschenke-fuer-mobile-gamer/index.html': 'Die Kaufkarten kommen nach 290 Woertern.',
     'blog/guenstige-handy-controller/index.html': 'Die Kaufkarten kommen nach 270 Woertern.',
     'blog/mobile-gaming-setup/index.html': 'Die Kaufkarten kommen nach 230 Woertern.',
@@ -598,7 +621,7 @@ def vorab(seite, s, by):
         passt = anders.get('passt') or KURZ.get(slug) or laeuft_mit(by[slug])
         if not passt:
             fehler.append(f'"{slug}" ist Zubehoer und braucht einen Eintrag in KURZ')
-        zeilen.append(zeile_vorab(by[slug], karte[0], anders.get('schild') or karte[1], passt))
+        zeilen.append(zeile_vorab(by[slug], karte[0], anders.get('schild') or karte[1], *(x for x in (passt, ausschluss_kurz(by[slug])) if x)))
     if fehler:
         return '', fehler
     return (f'<aside class="vorab" aria-label="{esc(titel)}">\n<div class="vorab-kopf"><strong>{esc(titel)}</strong> '
@@ -723,6 +746,10 @@ def handys(p, lesbar):
     if not funk and re.search(r'Bluetooth(?! hat er nicht)', lesbar) \
             or funk and re.search(r'(?i)Bluetooth hat er nicht|(?:kein|ohne) Bluetooth', lesbar):
         aus.append(f'sagt auf der Kaufkarte zu Bluetooth das Gegenteil von products.json („{verb}")')
+    # Was der Haendler ausschliesst: Die ersten zwei Geraete muessen auf der Karte stehen (abxylute S8, 30.12.2026)
+    raus = [x.strip() for x in _spez(p, 'Nicht für').split(',') if x.strip()][:2]
+    if raus and not re.search(r'[Ll]aut Angebot nicht[^.]*' + r'[^.]*'.join(map(re.escape, raus)), lesbar):
+        aus.append(f'passt laut Angebot nicht an {" und ".join(raus)}, die Kaufkarte sagt es nicht')
     return aus
 
 
@@ -872,6 +899,9 @@ def _handys_vorab(p, zeile):
         aus.append('sagt nicht, dass er nur bis zum iPhone 14 passt')
     if 'iPhone' in ja and 'Lightning' not in verb and (_nur_kabel(p) or _spez(p, 'iPhone') == '15+') and 'iPhone ab 15' not in ja:
         aus.append('sagt nicht, dass er erst ans iPhone ab 15 passt')
+    raus = [x.strip() for x in _spez(p, 'Nicht für').split(',') if x.strip()][:2]
+    if raus and not re.search(r'Nicht für: ' + ', '.join(map(re.escape, raus)), sagt):
+        aus.append(f'verschweigt, dass das Angebot {" und ".join(raus)} ausschließt')
     return aus
 
 

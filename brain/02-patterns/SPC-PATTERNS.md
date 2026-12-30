@@ -705,6 +705,9 @@ Verzögerung aus der Balkenlänge auf Millisekunden.
 heller Streifen dahinter, und die Spanne steht als Zahl daneben.
 **Vorlagen:** `scripts/messwerte.py`, Seiten `blog/handy-kuehler-sinnvoll` und `/zubehoer/handy-kuehler/`.
 `scripts/verzoegerung.py`, Seite `blog/usb-c-vs-bluetooth`. `scripts/galaxy.py`, Seite `blog/controller-samsung-galaxy`.
+`scripts/iphone.py`, Seiten `blog/controller-iphone-15-16-usb-c` und `blog/controller-iphone-duo`, dort auch mit maßstäblichen Zeichnungen.
+**Neues Gerät:** Zuerst die Seiten durchgehen, die schon etwas darüber behaupten. „iPhone ab 15" war richtig, bis es ein faltbares gab. Eine Ausnahme
+leitet `scripts/kompat.py` aus den Maßen ab, damit sie auf jeder Produktseite gleich steht.
 **Gesetze:** §A2, §A5, §A6.
 
 ## P-23 · Foto-Karten-Pattern [bewiesen 22.12.2026]
@@ -726,6 +729,10 @@ von denen wir abraten.
 **Zwei Sätze auf der Kaufkarte:** warum das Gerät in diesem Artikel steht, dann an welche Handys es passt und was es
 nicht kann. Der zweite steht einmal je Produkt in `artikelkarten.PASST`, mit Fundstelle in der Belegdatei. Preis und
 Sterne stehen nie im Satz.
+**Ein Ausschluss steht an jedem Kaufknopf [30.12.2026]:** Schließt der Händler Geräte aus, trägt der Datenkern das Merkmal
+„Nicht für". Es steht auf der Kaufkarte, in der schmalen Zeile oben im Artikel (P-28), ganz auf der großen Produktkarte,
+also auch im Finder, und im Kopf der Produktseite. Nur im Text reicht nicht: Der Finder nannte den abxylute S8 „Bester Match" für Android und verschwieg
+das Galaxy S25 Ultra.
 **Das Schild** sagt, für wen die Karte ist („Für unterwegs", „Schritt 2: Finger Sleeves"). Haken und Kreuz nur, wenn es
 wertet.
 **Menge:** eine bis vier Karten. Mehr ist eine Bestenliste, und die gibt es schon. Ausnahme: Jede Karte beantwortet eine
@@ -794,4 +801,4 @@ Handy sind, misst nur ein Browser.
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v7.6 · 2026-12-29*
+*SPC Pattern-Katalog v7.7 · 2026-12-29*

@@ -87,7 +87,7 @@ SPIELE = [
           {'ps5': '', 'ps4': '', 'xbox': ''}),
     Spiel('Minecraft', '⛏️', ('#14532d', '#65a30d'), 'ja', 'ja', 'ja',
           'Im App Store steht „Controller: Unterstützt“. Für Android führt es Pocket Gamer in seiner Controller-Liste, und ein '
-          'Käufer spielt es dort mit dem <a href="/produkte/abxylute-s8/">abxylute S8</a>.',
+          'Käufer spielt es dort mit dem <a href="/produkte/abxylute-s8/">abxylute S8</a> in Blau.',
           [(_AS + 'minecraft-spiel-baue-%C3%BCberlebe/id479516143', _STORE), _PG, ('', AMAZON)]),
     Spiel('Roblox', '🧱', ('#1e293b', '#64748b'), 'ja', 'ja', 'ja',
           'Die App versteht Controller auf Handy und Tablet. In den einzelnen Spielen darin kann es anders aussehen.',

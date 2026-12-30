@@ -18,8 +18,13 @@ Geprüft wird (befunde(), aufgerufen von verify.py):
      das nicht in MODELLE steht, hat kein Maß, bis es mit Beleg dazukommt, auch ohne „Galaxy" davor („S21 FE", „A15", „XCover7").
      Ganze Zahlen dürfen auch eine Klemmweite sein. Nicht gelesen werden dort ganze Zahlen unter 100 mm und Kommazahlen unter 4 mm,
      das sind Hüllen.
-  5. „N Galaxy-Handys", „N Controller mit Klemmweite" und „N Modelle der S- und A-Reihe" stimmen, auch in Titel, Suchtext, Bildtext,
-     Schema und llms.txt. Zahlwörter bis zwölf zählen mit.
+  5. „N Galaxy-Handys", „N regulär lieferbare Controller für Android, zu denen …" und „N Modelle der S- und A-Reihe" stimmen, auch in Titel,
+     Suchtext, Bildtext, Schema und llms.txt. Ohne „regulär lieferbar" zählt auch mit, was es gerade nicht oder nur bei Drittanbietern gibt. Im
+     Artikel selbst stimmt „N Controller aus der Grafik". Zahlwörter bis zwölf zählen mit.
+  6. Schließt ein Angebot ein Galaxy aus (Feld „Nicht für" in products.json), sagt das jeder Absatz, der den Controller und dieses Handy nennt: „laut Angebot
+     nicht", „schließt … aus" oder „Unvereinbar", im selben Satz wie das Handy oder mit „dieses Handy" danach. Im Artikel selbst gilt das auch für Absätze, in
+     denen das Handy „in alle elf Controller" passt.
+Die Falltabelle läuft auf PROBE, sonst würde sie rot, sobald ein Controller nicht mehr lieferbar ist.
 
 Was das nicht sieht:
   * ob die Belegdatei Samsung richtig wiedergibt, und ob ein Controller an einem Handy wirklich sitzt: Hülle und Kamera misst niemand mit
@@ -121,13 +126,20 @@ def masse(name, zustand=''):
     return next(m[3:6] for m in MODELLE if m[1:3] == (name, zustand))
 
 
-def klemmen(wurzel='.'):
-    """Lieferbare Controller für Android, zu denen das Angebot eine Handylänge nennt: (Produktseite, Name, von, bis). Ohne „von" steht dort None."""
+def produkte(wurzel='.'):
+    """Der Datenkern. Statt eines Ordners geht auch eine Reihe von Produkten, die Falltabellen reichen PROBE herein."""
+    if not isinstance(wurzel, str):
+        return wurzel
     with open(os.path.join(wurzel, 'assets/data/products.json'), encoding='utf-8') as f:
-        produkte = json.load(f)
+        return json.load(f)
+
+
+def klemmen(wurzel='.', handy='android', alle=False):
+    """Controller für Android (oder 'ios'), zu denen das Angebot eine Handylänge nennt: (Produktseite, Name, von, bis). Ohne „von" steht dort None.
+    Nur die regulär lieferbaren, mit alle=True jeder im Sortiment."""
     aus = []
-    for p in produkte:
-        if p.get('type') != 'controller' or p.get('stock') != 'ja' or 'android' not in (p.get('worksOn') or []):
+    for p in produkte(wurzel):
+        if p.get('type') != 'controller' or not (alle or p.get('stock') == 'ja') or handy not in (p.get('worksOn') or []):
             continue
         m = re.fullmatch(r'(?:(\d+) )?bis (\d+) mm', spec(p, 'Handylänge'))
         if m:
@@ -166,7 +178,7 @@ def weiten(wurzel='.'):
     return (f'<figure class="gx-weite" style="--von:{_anteil(kurz)};--bis:{_anteil(lang[3])};--fold:{_anteil(fold)}"><figcaption><strong>So lang darf dein '
             f'Handy sein</strong><span>Klemmweite laut Angebot. <em class="gx-gruen">Grüner Streifen</em>: Hier liegen alle {len(alle)} Modelle der S- und A-Reihe, '
             f'{ganz(kurz)} bis {ganz(lang[3])}&nbsp;mm. <em class="gx-strich">Gestrichelt</em>: das Z&nbsp;Fold8 zugeklappt, {ganz(fold)}&nbsp;mm</span></figcaption>\n'
-            f'<ul>\n{zeilen}</ul>\n<p>„Luft“ ist der Platz, der beim längsten Modell ({lang[1]}, {ganz(lang[3])}&nbsp;mm) in der Länge für die Hülle übrig bleibt. Wie dick sie sein darf, sagt die Zahl nicht.</p></figure>\n')
+            f'<ul>\n{zeilen}</ul>\n<p>„Luft“ ist der Platz, der beim längsten Modell ({lang[1]}, {ganz(lang[3])}&nbsp;mm) in der Länge übrig bleibt. Ob eine Hülle dranbleiben darf, sagt die Zahl nicht.</p></figure>\n')
 
 
 def tabellen(_wurzel='.'):
@@ -233,8 +245,7 @@ def _gelesen(seite, wurzel):
         name, _, zustand = kopf.partition(', ')
         if tuple(float(w.replace(',', '.')) for w in werte) != soll.get((name, zustand)):
             aus.append(f'{ARTIKEL}: In der Tabelle steht „{kopf}" mit {" × ".join(werte)}, das passt nicht zu MODELLE')
-    with open(os.path.join(wurzel, 'assets/data/products.json'), encoding='utf-8') as f:
-        roh = {p['detail']: spec(p, 'Handylänge') for p in json.load(f)}
+    roh = {p['detail']: spec(p, 'Handylänge') for p in produkte(wurzel)}
     for adresse, a, e, wort in re.findall(r'<li><a href="([^"]+)">[^<]*</a><span class="gx-bahn"><i style="--a:([\d.]+);--e:([\d.]+)"[^>]*></i></span><b>(.*?)</b>', seite):
         zahlen = [int(z) for z in re.findall(r'\d+', wort)]
         balken = [LINKS + float(x) * (RECHTS - LINKS) for x in (a, e)]
@@ -281,7 +292,7 @@ AUSSAGEN = (
     (r'\bpassen sie in den\b', lambda von, bis: bis >= masse('Tab A9')[0], 'die an ein Tab A9 und Tab A11 reichen'),
     (r'\bkeine Untergrenze\b', lambda von, bis: von is None, 'zu denen das Angebot keine Untergrenze nennt'),
 )
-RUFNAME = {'ShanWan (schwarz)': r'(?:beiden|schwarzen) ShanWan|ShanWan-Modelle', 'ShanWan (weiß)': r'(?:beiden|weißen) ShanWan|ShanWan-Modelle',
+RUFNAME = {'ShanWan (schwarz)': r'(?:beiden|schwarzen?) ShanWan|ShanWan-Modelle', 'ShanWan (weiß)': r'(?:beiden|weißen?) ShanWan|ShanWan-Modelle',
            'VITURE × 8BitDo': 'VITURE'}
 
 
@@ -322,7 +333,7 @@ def artikel_fehler(seite, wurzel='.'):
                            f'passt nicht in den {wer} ({von or 0} bis {bis} mm)')
     haupt, dazu = _haupt(seite)
     text = _text(haupt)
-    aus += aussagen_fehler(text + ' ' + dazu, kl)
+    aus += aussagen_fehler(text + ' ' + dazu, kl) + zahl_fehler(ARTIKEL, _GRAFIK, len(kl), 'Controller aus der Grafik', text + ' ' + dazu)
     erlaubt = {f(m[i]) for m in MODELLE for i in (3, 4, 5) for f in (komma, ganz)} | {str(z) for k in kl for z in k[2:] if z} | EXTRA
     erlaubt |= {ganz(k[3] - m[3]) for k in kl for m in reihe('S', 'A', 'Z') if k[3] >= m[3]}
     fremd = sorted(_zahlen(text + ' ' + dazu) - erlaubt)
@@ -359,9 +370,32 @@ def _namen(text):
 
 
 _ZAHLWORT = ('null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf')
-_ANZAHL = ((re.compile(r'(?i)\b(\d+|' + '|'.join(_ZAHLWORT[2:]) + r') Galaxy-Handys\b'), 'handys', 'Galaxy-Handys'),
-           (re.compile(r'(?i)\b(\d+|' + '|'.join(_ZAHLWORT[2:]) + r') Controllern?(?: mit Klemmweite| aus der Grafik|, zu denen wir eine Klemmweite)\b'), 'klemmen', 'Controller mit Klemmweite'),
-           (re.compile(r'(?i)\b(\d+|' + '|'.join(_ZAHLWORT[2:]) + r') Modellen? der S- und A-Reihe\b'), 'reihen', 'Modelle der S- und A-Reihe'))
+_N = r'(?i)\b(\d+|' + '|'.join(_ZAHLWORT[2:]) + r'|sechzehn) '
+_ANZAHL = ((re.compile(_N + r'Galaxy-Handys\b'), lambda w: handys(), 'Galaxy-Handys'),
+           (re.compile(_N + r'regulär lieferbaren? Controllern? für Android, zu denen\b'), lambda w: len(klemmen(w)), 'regulär lieferbare Controller für Android mit Klemmweite'),
+           (re.compile(_N + r'Controllern?(?: mit Klemmweite|, zu denen (?:wir eine Klemmweite|das Angebot)| für Android, zu denen)\b'), lambda w: len(klemmen(w, alle=True)),
+            'Controller mit Klemmweite. Ohne „regulär lieferbar" zählt auch mit, was es gerade nicht gibt'),
+           (re.compile(_N + r'Modellen? der S- und A-Reihe\b'), lambda w: len(reihe('S', 'A')), 'Modelle der S- und A-Reihe'))
+_GRAFIK = re.compile(_N + r'Controllern? aus (?:der|unserer) Grafik\b')      # nur im eigenen Artikel, der iPhone-Artikel hat eine eigene Grafik
+
+
+def als_zahl(wort):
+    return int(wort) if wort.isdigit() else 16 if wort.lower() == 'sechzehn' else _ZAHLWORT.index(wort.lower())
+
+
+def zahl_fehler(datei, muster, soll, wort, text):
+    return [f'{datei}: Dort steht „{z}", es sind {soll} {wort}' for z in sorted(set(muster.findall(text))) if als_zahl(z) != soll]
+
+
+def _probe(slug, weite, *verbindung, stock='ja'):
+    return {'slug': slug, 'brand': 'Probe', 'name': slug.upper(), 'type': 'controller', 'stock': stock, 'worksOn': ['android', 'ios'], 'detail': f'/{slug}/', 'price': '50 €',
+            'specs': [*verbindung, ['Handylänge', weite]]}
+
+
+# Ein kleines Sortiment nur für die Falltabellen hier und in iphone.py: fünf Controller mit Klemmweite, vier davon regulär lieferbar. Drei sind Klemmen
+# ohne Stecker, zwei davon regulär lieferbar. Bei „e" steht USB-C in Verb., am Handy koppelt er trotzdem nur
+PROBE = (_probe('a', '110 bis 185 mm', ['Verb.', 'USB-C']), _probe('b', 'bis 216 mm', ['Verb.', 'Bluetooth 5.3'], ['Nicht für', 'Galaxy S25 Ultra, Android vor Version 10']), _probe('c', '102 bis 176 mm', ['Verb.', 'BT/USB-C']),
+         _probe('d', '100 bis 175 mm', ['Verb.', 'Bluetooth'], stock='nein'), _probe('e', '100 bis 170 mm', ['Verb.', 'BT 5.0 / USB-C'], ['Am Handy', 'Bluetooth']))
 
 
 def seiten_fehler(datei, seite, wurzel='.'):
@@ -374,8 +408,7 @@ def seiten_fehler(datei, seite, wurzel='.'):
     haupt = re.sub(r'<tr\b.*?</tr>', lambda m: re.sub(r'(?<=[.!?])\s+|</(?:p|li|div|dd|small)>', '·', m.group(0)), haupt, flags=re.S)
     stuecke = (re.split(r'</(?:p|li|tr|div|dd|h[1-6]|summary|figcaption|small)>|(?<=[.!?])\s+', _KEIN_ENDE.sub(r'\1', haupt))
                + re.split(r'(?<=[.!?])\s+|"|\n', _KEIN_ENDE.sub(r'\1', dazu)))
-    with open(os.path.join(wurzel, 'assets/data/products.json'), encoding='utf-8') as f:
-        weite = {z for p in json.load(f) for z in re.findall(r'\d+', spec(p, 'Handylänge'))}
+    weite = {z for p in produkte(wurzel) for z in re.findall(r'\d+', spec(p, 'Handylänge'))}
     for s in stuecke:
         t = _text(s)
         if not _namen(t):
@@ -387,16 +420,57 @@ def seiten_fehler(datei, seite, wurzel='.'):
             fremd |= {z for z in _zahlen(teil) - dabei if float(z.replace(',', '.')) >= (4 if ',' in z else 100)}
         if fremd:
             aus.append(f'{datei}: {", ".join(sorted(fremd))} mm gehört nicht zu dem Galaxy, bei dem es steht (scripts/galaxy.py): „{t[:140]}"')
-    soll = {'handys': handys(), 'klemmen': len(klemmen(wurzel)), 'reihen': len(reihe('S', 'A'))}
-    for muster, art, wort in _ANZAHL:
-        for z in muster.findall(_text(haupt) + ' ' + dazu):
-            n = int(z) if z.isdigit() else _ZAHLWORT.index(z.lower())
-            if n != soll[art]:
-                aus.append(f'{datei}: „{z} {wort}", es sind {soll[art]} (scripts/galaxy.py)')
+    for muster, soll, wort in _ANZAHL:
+        aus += zahl_fehler(datei, muster, soll(wurzel), wort, _text(haupt) + ' ' + dazu)
+    return aus + ausschluss_fehler(datei, haupt, dazu, wurzel)
+
+
+# Was ein Angebot ausschließt (Feld „Nicht für"). Gelesen wird je Absatz, denn „Er" im nächsten Satz meint denselben Controller
+_AUSSCHLUSS = re.compile(r'(?i)\bunvereinbar|\bschließt\b[^.]*\baus\b|\blaut Angebot nicht\b|\bAngebot sagt nein\b|\bnicht für:')
+_DIESES = re.compile(r'(?i)\bdieses (?:Handy|Modell|Gerät)\b')
+_NUR = re.compile(r'(?i)\b(?:nur|lediglich|einzig|allein) (?:ans?|am|fürs?|beim?|das|den|die)\b')
+_ALLE = re.compile(r'(?i)\ballen? (?:\d+|' + '|'.join(_ZAHLWORT[2:]) + r')\b')
+
+
+def ausschluesse(wurzel='.'):
+    """{Rufname: (Handys aus MODELLE, die das Angebot dieses Controllers ausschließt, erste Wörter aller Einträge)}"""
+    aus = {}
+    for p in produkte(wurzel):
+        feld = spec(p, 'Nicht für') if p.get('type') == 'controller' else ''
+        raus = _namen(feld) - {'?'} if feld else set()
+        if raus:
+            aus[(KURZ.get(p['slug']) or p['name']).split()[-1]] = raus, {x.split()[0] for x in feld.split(',') if x.strip()[:1].isalpha()}
     return aus
 
 
-FAELLE = (('<p>Das Galaxy S25 Ultra ist 162,8 mm lang.</p>', 0), ('<p>Das Galaxy S25 ist 162,8 mm lang.</p>', 1), ('<p>Das Galaxy S25+ misst 158,4 mm, das S25 146,9 mm.</p>', 0),
+def ausschluss_fehler(datei, haupt, dazu, wurzel='.'):
+    aus = []
+    absaetze = [_text(x) for x in re.split(r'</(?:p|li|tr|dd|h[1-6]|summary|figcaption)>|</div>\s*</(?:div|details)>', haupt) + re.split(r'"|\n', dazu)]
+    for wer, (raus, marken) in ausschluesse(wurzel).items():
+        for t in absaetze:
+            gemeint = _namen(t) & raus
+            genannt = re.search(r'(?<![\w-])' + re.escape(wer) + r'(?![\w-])', t)
+            if not gemeint or not (genannt or datei == ARTIKEL and _ALLE.search(t)):
+                continue
+            gesagt, davor = set(), set()
+            for s in re.split(r'(?<=[.!?])\s+', t):
+                davor |= _namen(s)
+                if genannt and _AUSSCHLUSS.search(s):
+                    gesagt |= davor if _DIESES.search(s) else _namen(s)
+                    fehlt = sorted(m for m in marken if m not in s)
+                    if fehlt and _NUR.search(s):
+                        aus.append(f'{datei}: „Nur" zum {wer} stimmt nicht, sein Angebot schließt auch {" und ".join(fehlt)} aus (scripts/galaxy.py): „{s[:140]}"')
+            if gemeint - gesagt:
+                aus.append(f'{datei}: Das Angebot zum {wer} schließt {", ".join(sorted(gemeint - gesagt))} aus, der Absatz sagt es nicht (scripts/galaxy.py): „{t[:140]}"')
+    return aus
+
+
+FAELLE = (('<p>Am Galaxy S25 Ultra sitzt der Probe B gut.</p>', 1), ('<p>Der B passt laut Angebot nicht ans S25 Ultra.</p>', 0), ('<p>Der B sitzt gut am S24 Ultra.</p>', 0),
+          ('<p>Der B ist beliebt. Am S25 Ultra läuft er auch.</p>', 1), ('<p>Der B ist beliebt.</p><p>Das S25 Ultra ist groß.</p>', 0), ('<p>Das S25 Ultra schließt das Angebot zum B aus.</p>', 0),
+          ('<p>Nur ans Galaxy S25 Ultra passt der B laut Angebot nicht.</p>', 1), ('<p>Nur ans Galaxy S25 Ultra und an Android 9 passt der B laut Angebot nicht.</p>', 0),
+          ('<li>Probe B, iPhone, Android Nicht für: Galaxy S25 Ultra</li>', 0), ('<p>Der B lädt nicht am Kabel. Am S25 Ultra läuft er gut.</p>', 1), ('<p>Der B passt laut Angebot nicht ans Z Fold7. Am S25 Ultra sitzt er gut.</p>', 1),
+          ('<p>Am S25 Ultra sitzt der B fest. Das Angebot führt dieses Handy unter „Unvereinbar“.</p>', 0), ('<p>Ans S25 Ultra passt der B laut Angebot nicht.</p>', 0),
+          ('<p>Das Galaxy S25 Ultra ist 162,8 mm lang.</p>', 0), ('<p>Das Galaxy S25 ist 162,8 mm lang.</p>', 1), ('<p>Das Galaxy S25+ misst 158,4 mm, das S25 146,9 mm.</p>', 0),
           ('<p>Ein Galaxy Z&nbsp;Fold8 misst zugeklappt 123,9 Millimeter.</p>', 0), ('<p>Der X2s nimmt Hüllen bis 1,5 mm.</p>', 0), ('<p>Alle 12 Galaxy-Handys passen.</p>', 1),
           ('<li>Das Galaxy A05s ist 168,0 × 77,8 mm groß.</li>', 0), ('<li>Das Galaxy A05s ist 168,0 × 78,1 mm groß.</li>', 1),
           ('<p>Ein Samsung S25 Ultra ist 165,1 mm lang.</p>', 1), ('<p>Das S25 Ultra ist 165.1 mm lang.</p>', 1), ('<p>Das S25 Ultra ist 16,5 cm lang.</p>', 1),
@@ -415,12 +489,16 @@ FAELLE = (('<p>Das Galaxy S25 Ultra ist 162,8 mm lang.</p>', 0), ('<p>Das Galaxy
           ('<p>Das S25 Ultra ist ein 165,3-mm-Handy.</p>', 1), ('<p>Das S25 Ultra misst rd. 165,3 mm.</p>', 1), ('<tr><td>S24 Ultra <small>mit S Pen</small></td><td>164,3 mm</td></tr>', 1),
           ('<tr><td>S24 Ultra. Mit Stift.</td><td>164,3 mm</td></tr>', 1), ('<tr><td>S24 Ultra. Mit Stift.</td><td>162,3 mm</td></tr>', 0),
           ('<p>Das Galaxy-S25 ist 165,1 mm lang.</p>', 1), ('<p>Das Galaxy-S25 ist 146,9 mm lang.</p>', 0), ('<p>Das Galaxy-S21 ist 151,7 mm lang.</p>', 1),
-          ('<p>Die Galaxy-S25-Serie misst 146,9 bis 162,8 mm.</p>', 0))
+          ('<p>Die Galaxy-S25-Serie misst 146,9 bis 162,8 mm.</p>', 0),
+          ('<p>Das sind die vier regulär lieferbaren Controller für Android, zu denen das Angebot eine Handylänge nennt.</p>', 0),
+          ('<p>Das sind die fünf regulär lieferbaren Controller für Android, zu denen das Angebot eine Handylänge nennt.</p>', 1),
+          ('<p>Alle fünf Controller, zu denen wir eine Klemmweite kennen, reichen.</p>', 0), ('<p>Alle vier Controller mit Klemmweite reichen.</p>', 1),
+          ('<p>Alle vier Controller, zu denen wir eine Klemmweite kennen, reichen.</p>', 1), ('<p>In alle neun Controller aus unserer Grafik passt es.</p>', 0))
 
 
 def befunde(wurzel='.'):
-    aus = [f'Falltabelle: „{f}" ergibt {len(seiten_fehler("x", f, wurzel))} statt {n}. Die Regeln in galaxy.py lesen nicht mehr richtig'
-           for f, n in FAELLE if len(seiten_fehler('x', f, wurzel)) != n]
+    aus = [f'Falltabelle: „{f}" ergibt {len(seiten_fehler("x", f, PROBE))} statt {n}. Die Regeln in galaxy.py lesen nicht mehr richtig'
+           for f, n in FAELLE if len(seiten_fehler('x', f, PROBE)) != n]
     if not os.path.exists(os.path.join(wurzel, BELEG)):
         aus.append(f'{BELEG} fehlt, die Maße haben keinen Beleg')
     else:

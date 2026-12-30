@@ -7,7 +7,7 @@ Testsieger 2026: GameSir G8 Galileo (ca. 68 €, USB-C, Hall-Effect-Sticks, iPho
 ## Kategorien
 
 - [Alle Produkte](https://smartphone-controller.com/produkte/): 42 Produkte mit Filter nach Typ, Plattform und Marke
-- [iPhone Controller](https://smartphone-controller.com/controller/ios/): 22 Controller für iPhone 15/16/17 (USB-C) und ältere Modelle
+- [iPhone Controller](https://smartphone-controller.com/controller/ios/): 22 Controller fürs iPhone, mit USB-C-Stecker ab dem iPhone 15, mit Lightning oder per Bluetooth
 - [Android Controller](https://smartphone-controller.com/controller/android/): 26 Controller für Samsung, Pixel, Xiaomi u. a.
 - [Universal Controller](https://smartphone-controller.com/controller/universal/): Multi-Plattform-Modelle für iOS, Android, PC, Switch
 - [Bester Handy Controller](https://smartphone-controller.com/controller/beste/): Top-10-Liste 2026
@@ -33,6 +33,8 @@ Testsieger 2026: GameSir G8 Galileo (ca. 68 €, USB-C, Hall-Effect-Sticks, iPho
 - [Bester Controller für Call of Duty Mobile](https://smartphone-controller.com/blog/controller-fuer-call-of-duty-mobile/): welche fünf Activision offiziell unterstützt, wie du sie einschaltest und gegen wen du dann spielst
 - [PS5 auf dem Handy spielen](https://smartphone-controller.com/blog/ps5-auf-dem-handy-spielen/): PS Remote Play in vier Schritten, Controller für iPhone und Android, Vergleich mit dem PlayStation Portal
 - [GTA 6 auf dem Handy spielen](https://smartphone-controller.com/blog/gta-6-auf-dem-handy/): keine App, aber Remote Play von PS5 und Xbox Series X|S, mit Schritten und Controllern
+- [Controller fürs iPhone](https://smartphone-controller.com/blog/controller-iphone-15-16-usb-c/): Maße von 16 iPhones vom 15 bis zum 18 Pro Max, Klemmweiten, Hüllen, Kamera
+- [Controller fürs iPhone Duo](https://smartphone-controller.com/blog/controller-iphone-duo/): warum der Stecker aufgeklappt und quer nicht trifft, was per Bluetooth geht, was Tester mit fünf Controllern am Duo erlebt haben, welche Spiele das Display füllen, Vorsicht mit dem Scharnier
 - [Controller fürs Samsung Galaxy](https://smartphone-controller.com/blog/controller-samsung-galaxy/): Maße von 39 Galaxy-Handys, Klemmweiten, Rezensionen, Automatische Sperre
 - [Welche Handyspiele unterstützen Controller?](https://smartphone-controller.com/blog/welche-spiele-controller/): Liste nach iPhone und Android getrennt, jede Angabe mit Quelle
 - [Cloud Gaming auf dem Handy](https://smartphone-controller.com/blog/cloud-gaming-smartphone/): Xbox Cloud Gaming, GeForce NOW, PS Remote Play und Xbox Remote Play mit Kosten, Tempo und Controller

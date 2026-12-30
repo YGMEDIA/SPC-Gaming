@@ -78,6 +78,8 @@ _MESSZAHL = re.compile(r'(\d+(?:[.,]\d+)?)\s*(?:€|EUR\b|Euro\b|g\b|Gramm|mAh|m
                        r'Stunden?|Std|h\b|Minuten?|Prozent|%|Sterne?n?\b|'
                        r'Bewertungen?)')
 
+_ABSTAND = re.compile(r'(?<![\d.,])(\d+)(?:\s|&nbsp;)?(?:€|Euro)\s+(?:mehr|weniger|günstiger|teurer|billiger)\b')
+
 # Markennamen, die genau einem Geraet gehoeren. Wer sie auf einer Vergleichsseite nennt,
 # an der das Geraet nicht teilnimmt, schreibt ein Merkmal dem falschen Produkt zu.
 _MARKENNAMEN = {
@@ -1030,6 +1032,16 @@ def main():
                                f"weder in der Tabelle noch im Datenkern von {v['a']} "
                                f"oder {v['b']} steht und sich auch nicht daraus "
                                f"ableiten lässt")
+
+        # „für 5 € mehr": Der Abstand stand von Hand im Urteil und waere nach der naechsten Preisrunde
+        # falsch gewesen, auf der Duellseite direkt neben dem gerechneten (30.12.2026).
+        _pa, _pb = (preis_zahl(by.get(v[s], {}) or {}) for s in ('a', 'b'))
+        if _pa is not None and _pb is not None:
+            for feld in ('lead', 'kurzurteil', 'urteil', 'abschnitte'):
+                for zahl in _ABSTAND.findall(re.sub(r'<[^>]+>', ' ', v.get(feld, ''))):
+                    if int(zahl) != abs(_pa - _pb):
+                        befunde.append(f"{v['datei']}: {feld} nennt {zahl} € Unterschied, zwischen {v['a']} "
+                                       f"({_pa} €) und {v['b']} ({_pb} €) liegen {abs(_pa - _pb)} €")
 
         # Beide Produktseiten muessen von hier erreichbar sein. Auf drei von sieben
         # Seiten verlinkte nur der VERLIERER seinen Test -- auf einer Seite, deren Zweck

@@ -59,7 +59,7 @@ Abzügen der Amazon-Seiten vom Juli 2026. „passt nicht" heißt, der Controller
 | backbone-one-2 | geht | geht nicht | TechRadar, Januar 2024: unter iOS beide Fassungen, unter Android nur die PlayStation Edition. Die Generation steht nicht dabei |
 | scuf-nomad | geht | passt nicht | GamingBible, Juli 2024: iPhone per Remote Play mit der PS5 verbunden, kein PS5-Spiel genannt |
 | razer-kishi-ultra | offen | umweg | PlayStation LifeStyle, April 2024: Für Sonys App muss man die Tasten auf dem Bild erst zuweisen. Der Autor nennt ein Samsung Note 10+ als sein Handy. Gamereactor, April 2024: am iPad mini zu Hause von der PS5 gestreamt, die App steht nicht da. Dass ein iPhone passt, schreiben beide. Dass PS Remote Play damit lief, schreibt keiner |
-| abxylute-s8 | händler | händler | S. 1 eigener PS-Modus (B und Home), S. 4 im Bild das Logo von PS Remote Play. S. 9 Rezension aus den USA: spielt PS5-Spiele damit auf dem Handy, welches, steht nicht da |
+| abxylute-s8 | händler | händler | S. 1 eigener PS-Modus (B und Home), S. 4 im Bild das Logo von PS Remote Play. S. 9 Rezension zur blauen Fassung, USA, 19.03.2026: spielt PS5-Spiele damit auf dem Handy, welches, steht nicht da |
 | gamesir-x2s | händler | händler | S. 1 PS Remote Play in den Stichpunkten |
 | shanwan-bt-white | händler | händler | S. 1 PS Remote Play im Titel |
 | shanwan-teleskop-black | händler | händler | S. 1 PS Remote Play im Titel |

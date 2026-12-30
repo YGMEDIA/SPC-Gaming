@@ -432,6 +432,7 @@ ul, ol { list-style: none; }
 .pcard:hover .karten-foto { transform: scale(1.06) translateY(-2px); }
 .pcard-badge {
   position: absolute;
+  z-index: 1;      /* das Foto liegt sonst darueber: mix-blend-mode hebt es auf dieselbe Ebene */
   top: 12px;
   left: 12px;
   font-size: 10px;
@@ -825,7 +826,11 @@ ul, ol { list-style: none; }
   .kauf-liste.eine .kauf-karte .kauf-geraet { grid-column: 1; grid-row: 1 / span 4; }
   .kauf-liste.eine .karten-schild { justify-self: start; }
 }
-@media (min-width: 760px) { .kauf-liste.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 760px) {
+  .kauf-liste.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Neben „ca. 30 €" ragte der Knopf mit 24 px Rand aus der schmalen Karte. */
+  .kauf-liste.drei .kauf-fuss .btn { padding-inline: 16px; }
+}
 @media (max-width: 639px) {
   .kauf-geraet { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 14px; }
   .kauf-geraet .duell-bild { --bild: 88px; margin: 0; padding: 8px; }
@@ -1054,6 +1059,9 @@ ul, ol { list-style: none; }
   border: 1px solid var(--line);
 }
 .spec-tag .k { color: var(--ink-dim); font-weight: 500; }
+.pcard-nicht { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+.pcard-nicht b, .hero-nicht b { color: var(--red); font-weight: 700; }
+.hero-nicht { margin-top: 8px; max-width: 580px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 .pcard-foot { margin-top: auto; padding-top: 14px; }
 .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 10px; }
 .price { font-size: 20px; font-weight: 800; color: var(--ink); white-space: nowrap; }
@@ -1892,8 +1900,8 @@ main > .hub-faq { margin-bottom: 64px; }
 .tl-tests small { font-size: 12.5px; color: var(--ink-dim); }
 .tl-notiz { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
 @media (max-width: 620px) { .tl-tests > li { grid-template-columns: minmax(0, 1fr); } }
-.hub-test { margin: -8px 0 16px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
-.hub-test strong { color: var(--ink); }
+.hub-test, .hub-ausnahme { margin: -8px 0 16px; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+.hub-test strong, .hub-ausnahme strong { color: var(--ink); }
 
 /* ============================================================
    Produktseite: Preis und Knopf im ersten Bild (P-26, scripts/kaufbox.py)
@@ -2097,6 +2105,7 @@ main > .hub-faq { margin-bottom: 64px; }
   background: var(--blue-bg);
   transform: translateX(4px);
 }
+.finder-hinweis { margin-top: 18px; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
 .finder-back {
   margin-top: 20px;
   border: 0;
@@ -2312,4 +2321,59 @@ main .vs-table tr td.winner { background: var(--good-bg); color: var(--good); }
     hyphens: auto;
     overflow-wrap: anywhere;
   }
+}
+
+/* ---------- Maße im Vergleich: Galaxy und iPhone (29.12.2026) ----------
+   scripts/galaxy.py und scripts/iphone.py schreiben die Grafiken in die Artikel.
+   .gx-umriss    Umrisse im selben Maßstab, --mm sind die Pixel je Millimeter
+   .gx-weite     je Controller ein Balken über seine Klemmweite. Grün liegt, was die Handys messen,
+                 gestrichelt (--fold) und durchgezogen (--auf) ein faltbares
+   .gx-tabellen  aufklappbare Tabellen mit allen Modellen */
+.gx-umriss, .gx-weite { margin: 16px 0 18px; padding: 20px 22px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.gx-umriss figcaption strong, .gx-weite figcaption strong { display: block; font-size: 17px; line-height: 1.35; color: var(--ink); }
+.gx-umriss figcaption span, .gx-weite figcaption span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+.gx-umriss ul { --mm: .78px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 8px; margin: 22px 0 2px; padding: 0; list-style: none; }
+.gx-umriss li { display: grid; grid-template-rows: auto repeat(3,18px); justify-items: center; margin: 0; text-align: center; line-height: 18px; }
+.gx-umriss li i { width: calc(var(--b)*var(--mm)); height: calc(var(--l)*var(--mm)); margin-bottom: 8px; border: 3px solid var(--navy); border-radius: calc(10*var(--mm)); background: linear-gradient(155deg,#8fd0ff,#0a6ed1 52%,#0b2540); }
+.gx-umriss li i.gx-knick { background: linear-gradient(90deg,transparent 49%,rgba(255,255,255,.7) 49% 51%,transparent 51%),linear-gradient(155deg,#8fd0ff,#0a6ed1 52%,#0b2540); }
+.gx-umriss li b { font-size: 14px; color: var(--ink); }
+.gx-umriss li small, .gx-umriss li span { font-size: 13px; color: var(--ink-soft); }
+.gx-weite em { font-style: normal; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.gx-weite em::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; background: #bfe8cd; }
+.gx-weite .gx-strich::before { width: 0; border-left: 2px dashed #b45309; border-radius: 0; background: none; }
+.gx-weite ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.gx-weite li { display: grid; grid-template-columns: 172px minmax(0,1fr) 124px; column-gap: 14px; margin: 0; border-top: 1px solid var(--line); }
+.gx-weite li>a { grid-row: 1/span 2; align-self: center; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.gx-bahn { grid-row: 1/span 2; position: relative; min-height: 48px; background: linear-gradient(90deg,transparent calc(100%*var(--von)),#bfe8cd calc(100%*var(--von)) calc(100%*var(--bis)),transparent calc(100%*var(--bis))); }
+.gx-weite[style*="--fold"] .gx-bahn::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(100%*var(--fold)); border-left: 2px dashed #b45309; }
+.gx-bahn i { position: absolute; top: calc(50% - 6px); left: calc(100%*var(--a)); width: calc(100%*(var(--e) - var(--a))); height: 12px; border-radius: 6px; background: var(--blue); }
+.gx-weite li>b { grid-column: 3; white-space: nowrap; align-self: end; font-size: 15px; line-height: 1.3; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gx-weite li>small { grid-column: 3; align-self: start; font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); }
+.gx-weite>p { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.gx-tabellen { display: grid; gap: 10px; margin: 14px 0 18px; }
+.gx-tabellen details { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+.gx-tabellen summary { display: flex; align-items: baseline; gap: 10px; padding: 14px 16px; cursor: pointer; list-style: none; font-size: 16px; color: var(--ink); }
+.gx-tabellen summary::-webkit-details-marker { display: none; }
+.gx-tabellen summary span { font-size: 14px; color: var(--ink-soft); }
+.gx-tabellen summary::after { content: "+"; margin-left: auto; font-size: 20px; line-height: 1; font-weight: 600; color: var(--blue); }
+.gx-tabellen [open] summary::after { content: "\2212"; }
+.gx-tabellen table { width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.gx-tabellen th, .gx-tabellen td { padding: 8px 16px; border: 0; border-top: 1px solid var(--line); background: none; text-align: right; line-height: 1.4; color: var(--ink-soft); }
+.gx-tabellen thead th { font-size: 14px; font-weight: 600; }
+.gx-tabellen th:first-child { text-align: left; }
+.gx-tabellen tbody th { font-weight: 600; color: var(--ink); }
+.gx-weite .gx-linie::before { width: 0; border-left: 2px solid #b45309; border-radius: 0; background: none; }
+.gx-duo li>b { padding-top: 7px; }
+.gx-duo li>small { padding-bottom: 7px; }
+.gx-duo .gx-bahn::before { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: calc(100%*var(--auf)); border-left: 2px solid #b45309; }
+@media (max-width: 640px) {
+  .gx-umriss, .gx-weite { padding: 18px 14px 14px; }
+  .gx-umriss ul { --mm: .56px; justify-content: space-evenly; gap: 20px 6px; }
+  .gx-weite li { grid-template-columns: minmax(0,1fr) 122px; column-gap: 8px; padding: 8px 0 0; }
+  .gx-weite li>a, .gx-weite li>b { grid-row: 1; align-self: end; padding-bottom: 3px; }
+  .gx-weite li>b, .gx-weite li>small { grid-column: 2; }
+  .gx-bahn { grid-row: 2; grid-column: 1; min-height: 32px; }
+  .gx-weite li>small { grid-row: 2; align-self: center; }
+  .gx-tabellen th, .gx-tabellen td { padding: 8px 10px; }
+  .gx-tabellen th:first-child { padding-left: 14px; }
 }

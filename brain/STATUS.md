@@ -1,3 +1,29 @@
+## 30.12.2026 (Content): Der abxylute S8 passt laut Angebot nicht an jedes Galaxy
+
+Protokoll: `05-protokoll/2026-12-30-content-abxylute-s8-ausschluss.md`.
+
+Ein Bild im Angebot schließt das Galaxy S25 Ultra, das Galaxy Z Fold7 und einige andere aus. Der Samsung-Artikel empfahl ihn seit dem 23.12. fürs Fold. Jetzt steht der Ausschluss im Datenkern
+(„Nicht für“), auf der Produktseite, in den Artikeln und an jedem Kaufknopf, auch im Finder. Eine solche Liste hat unter 40 Produkten mit Galerie nur der S8.
+
+**Gate §A5:** `galaxy.ausschluss_fehler()`. Wer einen Controller zusammen mit einem Galaxy nennt, das sein Angebot ausschließt, muss es dazusagen. `produktkarte.karten_befunde()` und `artikelkarten.befunde()` prüfen dasselbe auf den Karten.
+
+## 29.12.2026 (Content): Controller für die neuen iPhones, dazu das faltbare iPhone Duo
+
+Protokoll: `05-protokoll/2026-12-29-content-iphone-18-und-duo.md`.
+
+Der iPhone-Artikel nennt jetzt alle 16 Modelle vom 15 bis zum 18 Pro Max mit Maßen von Apple. Neu ist `/blog/controller-iphone-duo/`: Aufgeklappt und quer trifft kein Stecker den
+Anschluss, und der rechte Griff einer Klemme kann auf die Seitentaste drücken. Belegt mit Maßen von Apple und sechs Praxistests von YouTube. Ein Satz dazu steht auf 15 Produktseiten
+und auf der iPhone-Übersicht, vorher hieß es ohne Ausnahme „iPhone ab 15".
+
+**Gate §A5:** `scripts/iphone.py` hält jedes Maß gegen die Belegdatei und rechnet Balken, Zeichnungen, Abstände und Anzahlen auf den fertigen Seiten nach.
+**Gate §A1:** Die Preisregeln lesen jetzt auch `68&nbsp;€`. Bis dahin blieben 287 Preise auf 76 Seiten ungeprüft, falsch war keiner.
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld. Dazu Abzüge vom 8BitDo Ultimate
+Mobile in der Fassung für Xbox, der im Test am Duo gut saß, vom GameSir G8 Plus mit Bluetooth und vom Razer Prio.
+
+**Nächster geplanter Schritt:** Kaufknöpfe auf `/gaming-phones/` und `/black-friday/`, danach die Testlage für den abxylute S8 und den 8BitDo Ultimate Mobile. Nächste
+Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 29.12.2026 (Design): Trigger-Seite sagt oben, welcher zu wem passt
 
 Protokoll: `05-protokoll/2026-12-29-design-trigger-auswahl.md`.
@@ -8,8 +34,7 @@ Trigger und Kühler führt der Kasten „Passt an" zu der Grafik mit allen Maße
 **Gate §A5/§A6:** `zubehoer_pruefung.wahl_fehler()` rechnet die Auswahl an der fertigen Seite noch einmal selbst.
 **Gate §B5:** `verify.py` prüft jedes verlinkte Sprungziel auf Abstand zur klebenden Kopfzeile. Drei Ziele lagen darunter, eins davon war seit Tagen live.
 
-**Nächster geplanter Schritt:** Die neuen iPhones (18 Pro, 18 Pro Max, Duo) fehlen auf der Website fast ganz. `/blog/controller-iphone-15-16-usb-c/` auf alle iPhones mit USB-C erweitern, mit Maßen von
-Apple, dazu ein Artikel zum iPhone Duo (LOOP-STATE, erste Zeile). Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+**Nächster geplanter Schritt:** erledigt, siehe oben.
 
 ## 29.12.2026 (Design): Produktliste mit vier Kacheln, zum Trigger mit einem Tipp
 

@@ -43,6 +43,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dom_baum import baum
 from gen_hubs import esc, itemlist_schema
+from kompat import ausschluss_kurz
 from produktkarte import karte
 from produktdaten import A6_SCHWELLE, bewertung, sterne_text, stock
 
@@ -223,6 +224,13 @@ def block_bauen(bericht, produkte):
         # „weitere": Auch ein Modell unter der Schwelle kann es gerade nicht regulär geben. Hier zählen nur die anderen.
         gruende.append(f'{len(weg)} {"weiteren" if len(weg) == 1 else "weitere"} gibt es gerade nicht regulär')
     erklaerung = (': ' + ', '.join(gruende) + '.') if gruende else '.'
+
+    # Die Tabelle nennt nur Namen. Schließt ein Händler Geräte aus, steht es davor, die ganze Liste trägt die Karte darunter.
+    for s in empfehlbar:
+        raus = ausschluss_kurz(nach_slug[s]).removeprefix('Nicht für: ')
+        if raus:
+            erklaerung += (f' Beim {esc(anzeigename(nach_slug[s]))} schließt das Angebot einige Geräte aus, zum Beispiel '
+                           f'{esc(raus.removesuffix(" und andere").replace(", ", " und "))}. Die ganze Liste steht unten auf seiner Karte.')
 
     th = ''.join(f'<th scope="col">{esc(s)}</th>' for s in spalten)
     return f'''<div class="finder-statik" style="max-width:980px;margin:48px auto 0">

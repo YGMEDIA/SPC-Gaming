@@ -6,7 +6,7 @@ Vorher standen auf /controller/android/ 26 Karten untereinander, in der Folge de
 Handy waren das 17.000 Pixel. Die Frage, die vor jeder anderen kommt (stecken oder koppeln, und am iPhone: welches Modell), musste
 man sich aus den Karten selbst zusammensuchen.
 
-Die Gruppe folgt aus den Merkmalen `Verb.` und `Am Handy` im Datenkern, die Folge aus produktkarte.reihenfolge(). Von Hand stehen hier nur die Texte
+Die Gruppe folgt aus den Merkmalen `Verb.` und `Am Handy` im Datenkern (produktdaten.anschluss()), die Folge aus produktkarte.reihenfolge(). Von Hand stehen hier nur die Texte
 zu den Gruppen und die Zeichnungen. Gebaut wird von gen_hubs.py.
 """
 import re
@@ -14,27 +14,11 @@ from html import unescape
 
 from fotokarte import esc, foto, voller_name, ziel
 from kompat import laeuft_mit
-from produktdaten import anzahl_text, bewertung, preis_zahl, spec, spec_paare, sterne_text, text
+from produktdaten import anschluss, anzahl_text, bewertung, preis_zahl, spec, spec_paare, sterne_text, text
 from produktkarte import KAUFEN, karte, karten, kaufbar, reihenfolge
 from testlage import hinweis
 
 FOLGE = ('usb-c', 'lightning', 'beides', 'bluetooth', 'kabel')
-
-
-def anschluss(p):
-    """Die Gruppe eines Controllers: wie er am Handy hängt.
-
-    Meist steht das in `Verb.`. Zwei Modelle von Mars Gaming haben USB-C nur für PC und Konsole, am Handy koppeln sie. Bei ihnen
-    sagt es das Feld `Am Handy`, sonst stünden sie unter „Beides" und jemand kaufte sie fürs Kabel.
-    """
-    verb = spec(p, 'Am Handy') or spec(p, 'Verb.')
-    if 'BT' in verb or 'Bluetooth' in verb:
-        return 'beides' if 'USB' in verb else 'bluetooth'
-    if 'Lightning' in verb:
-        return 'lightning'
-    if 'kabelgebunden' in verb:
-        return 'kabel'
-    return 'usb-c' if 'USB-C' in verb else ''
 
 
 # ---------------------------------------------------------------- Texte
@@ -51,7 +35,7 @@ TEXTE = {
         'kabel': ('Gamepad am Kabel', 'ohne Handy-Halterung', 'Klassisches Gamepad am Kabel', _KABEL),
     },
     'ios': {
-        'usb-c': ('iPhone 15 und neuer', 'USB-C, einstecken', 'iPhone 15 und neuer: USB-C', _STROM),
+        'usb-c': ('iPhone 15 und neuer', 'USB-C, einstecken', 'iPhone 15 und neuer: USB-C', _STROM),   # Ausnahme: AUSNAHME
         'lightning': ('iPhone 14 und älter', 'Lightning, einstecken', 'iPhone 14 und älter: Lightning',
                       'Mit Lightning-Stecker haben wir {n} im Sortiment. Für ältere iPhones passen auch die Bluetooth-Modelle weiter unten.'),
         'beides': ('Beides', 'Bluetooth und USB-C', 'Beides in einem: Bluetooth und USB-C', _BEIDES),
@@ -65,6 +49,13 @@ TEXTE = {
         'kabel': ('Gamepad am Kabel', 'Android und PC', 'Klassisches Gamepad am Kabel', _KABEL),
     },
 }
+
+
+# Unter dem Satz einer Gruppe, mit Link. Das Duo hat USB-C, aber aufgeklappt an der langen Unterkante (scripts/iphone.py).
+AUSNAHME = {('ios', 'usb-c'): '<p class="hub-ausnahme"><strong>iPhone Duo?</strong> Aufgeklappt und quer trifft der Stecker den Anschluss nicht. '
+                              '<a href="/blog/controller-iphone-duo/">Was stattdessen geht</a></p>',
+            ('ios', 'bluetooth'): '<p class="hub-ausnahme"><strong>iPhone Duo?</strong> Nicht jede Klemme taugt für ein faltbares Handy. '
+                                  '<a href="/blog/controller-iphone-duo/#kaufen">Diese kommen infrage</a></p>'}
 
 
 def _feste_stecker(gruppe):
@@ -184,7 +175,7 @@ def html(plattform, produkte, bestenliste, listenseite):
         rest = (f'\n<details class="hub-rest"><summary>Nicht regulär lieferbar oder keine Empfehlung: <strong>{esc(_namen(hinten))}'
                 f'</strong></summary>\n<div class="grid-auto">\n{_karten(hinten, bestenliste)}\n</div>\n</details>' if hinten else '')
         teile.append(f'<section class="hub-gruppe" aria-labelledby="{art}">\n<h2 id="{art}">{esc(texte[art][2])} '
-                     f'<span class="hub-zahl">{modelle(len(g))}</span></h2>\n<p>{esc(_satz(plattform, art, g))}</p>{"".join(map(hinweis, vorn))}\n'
+                     f'<span class="hub-zahl">{modelle(len(g))}</span></h2>\n<p>{esc(_satz(plattform, art, g))}</p>{AUSNAHME.get((plattform, art), "")}{"".join(map(hinweis, vorn))}\n'
                      f'<div class="grid-auto">\n{_karten(vorn, bestenliste)}\n</div>{rest}\n</section>')
     return '\n'.join(teile)
 

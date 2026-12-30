@@ -1426,11 +1426,21 @@ if os.path.exists('scripts/audit_prosa.py'):
 else:
     err("scripts/audit_prosa.py fehlt — Fließtext-Werte werden nicht geprüft")
 
+# `\s*€` trifft „68&nbsp;€" nicht. Die sechs Preisregeln in dieser Datei lesen Seiten deshalb mit audit_prosa.lies(), nicht mit open() (29.12.2026).
+try:
+    from audit_prosa import lies as _lies
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A1: scripts/audit_prosa.py nicht ladbar, die Preisregeln lesen feste Leerzeichen nicht ({type(_e).__name__}: {_e})')
+
+    def _lies(_f):
+        with open(_f, encoding='utf-8') as _d:
+            return _d.read()
+
 # Karten tragen neben Preis und Claim eine Kurzwertung in <div class="pro"> / <div class="con">.
 # sync_cards fasst die nicht an, das Karten-Audit meldete die Karte trotzdem als korrekt:
 # am 30.09. stand so "✗ Teuer (149 €)" neben einer span.price mit korrekten 152 €.
 for _f in pages:
-    _h = open(_f, encoding='utf-8').read()
+    _h = _lies(_f)
     for _am in re.finditer(r'<article class="pcard[^"]*"', _h):
         _ende = _h.find('</article>', _am.end())
         if _ende < 0:
@@ -3151,7 +3161,7 @@ _NAMEN = sorted({(str(p.get('name') or ''), str(p['slug'])) for p in items if p.
 # diesen Gate ueberhaupt ausgeloest hat.
 _PLINK = re.compile(r'<a\b[^>]*?href="/produkte/([^"/]+)/"[^>]*>(.*?)</a>(?=(.{0,200}))', re.S)
 for _f in pages:
-    _h = open(_f, encoding='utf-8').read()
+    _h = _lies(_f)
     for _m in _PLINK.finditer(_h):
         _slug = _m.group(1)
         # Der Schwanz darf Tags ENTHALTEN, sie werden entfernt. Ein Muster, das am
@@ -3173,7 +3183,7 @@ for _f in pages:
             _i = _schwanz.find(_n)
             if _i >= 0:
                 _schwanz = _schwanz[:_i]
-        _pm = re.search(r'(\d+)\s*(?:€|Euro)', _schwanz)
+        _pm = re.search(r'(?<![\d.,])(\d+)(?:,\d\d)?\s*(?:€|Euro)', _schwanz)      # „46,99 €" ist 46, nicht 99
         if not _pm:
             continue
         if not _eigen:
@@ -3217,8 +3227,10 @@ for _p in items:
 # geworden.
 _BANDTITEL = re.compile(r'(<h[1-4][^>]*>\s*)(?:Ab|ab)\s+\d+\s*(?:€|Euro)')
 for _f in pages:
-    _h = re.sub(r'<[^>]*>', ' ', _BANDTITEL.sub(r'\1', open(_f, encoding='utf-8').read()))
-    for _m in re.finditer(r'\bab\s+(?:ca\.\s*)?(?:€\s*)?(\d+)\s*(?:€|Euro)\b', _h, re.I):
+    _h = re.sub(r'<[^>]*>', ' ', _BANDTITEL.sub(r'\1', _lies(_f)))
+    # `(?:€|Euro)\b` griff nie vor einem Leerzeichen, gelesen wurden 11 von 63 Stellen (30.12.2026). „Preisklasse ab 80 €" benennt wie die
+    # Überschriften oben ein Segment, kein Angebot.
+    for _m in re.finditer(r'(?<!Preisklasse )\bab\s+(?:ca\.\s*)?(?:€\s*)?(\d+)\s*(?:€|Euro\b)', _h, re.I):
         if _m.group(1) not in _PREISE_ROH:
             err(f"§A5: {_f} behauptet \"{_m.group(0).strip()}\", aber kein Produkt in "
                 f"products.json kostet {_m.group(1)} € — eine Untergrenze muss ein Preis "
@@ -5939,7 +5951,7 @@ if _hall:
     # Eingerueckt: Die Schleife stand ausserhalb ihres Guards und lief in einen
     # NameError, sobald kein Hall-Produkt gefunden wurde - alles danach lief nie.
     for _f in _zu_pruefen:
-        _htxt = open(_f, encoding='utf-8').read()
+        _htxt = _lies(_f)
         for _mm in _muster.finditer(_htxt):
             if _verneint(_htxt, _mm.start(), _mm.end()):
                 continue
@@ -6066,7 +6078,7 @@ def _euros(_s):
 
 
 for _f in pages:
-    _h = open(_f, encoding='utf-8').read()
+    _h = _lies(_f)
     _t = re.search(r'<title>([^<]*)</title>', _h)
     _h1 = re.search(r'<h1[^>]*>(.*?)</h1>', _h, re.S)
     _q = {
@@ -6167,7 +6179,7 @@ if _attr:
     # Breadcrumb derselben Seite "ab 28 €" sagten (Pruefbericht Runde 2, B5/Befund d).
     # Gemessen ueber alle 127 Seiten: genau ein Treffer, 0 Fehlalarme.
     for _f in pages:
-          _h = open(_f, encoding='utf-8').read()
+          _h = _lies(_f)
           _ps = _kontext(_f, _h)
           if not _ps:
               continue
@@ -6518,13 +6530,13 @@ _KEIN_ERZEUGTES = tuple('/assets/img/' + _x for _x in (
     'brand/', 'products/', 'products-real/', 'ratgeber/', 'zeichnung/', 'og-default.', 'autor-'))
 _BREITEN = '480|640|800|1200'               # nur diese Zahlen am Namensende gelten als Breite
 _ALT_OHNE_HINWEIS = {'black-friday/index.html'} | {f'blog/{_a}/index.html' for _a in (
-    'controller-fuer-tablet controller-iphone-15-16-usb-c finger-sleeves-sinnvoll '
+    'controller-fuer-tablet finger-sleeves-sinnvoll '
     'gamesir-oder-backbone geschenke-fuer-mobile-gamer guenstige-handy-controller '
     'handy-kuehler-sinnvoll huellen-kompatibilitaet mobile-gaming-setup '
     'was-ist-ein-smartphone-controller was-kostet-ein-handy-controller').split()}
 _ALT_MOTIVE = {f'/assets/img/{_a}' for _a in (
     'black-friday blog/controller-fuer-tablet '
-    'blog/controller-iphone-15-16-usb-c blog/finger-sleeves-sinnvoll blog/gamesir-oder-backbone '
+    'blog/finger-sleeves-sinnvoll blog/gamesir-oder-backbone '
     'blog/geschenke-fuer-mobile-gamer blog/guenstige-handy-controller '
     'blog/handy-kuehler-sinnvoll blog/huellen-kompatibilitaet blog/mobile-gaming-setup '
     'blog/was-ist-ein-smartphone-controller blog/was-kostet-ein-handy-controller').split()}
@@ -6715,11 +6727,13 @@ for _f in pages:
 # liest es nicht), auf den uebrigen Seiten einen Vergleich, der nur die Zollzahl des anderen
 # Geraets nennt.
 _s8_seite = 'produkte/abxylute-s8/index.html'
+# „iPad Air 11 Zoll" ist der Name eines Geraets, das der S8 laut Angebot nicht nimmt, kein Mass des S8 (30.12.2026)
+_ohne_ipad_air = lambda _t: re.sub(r'\biPad Air (?:mit )?11[ \u00a0-]Zoll', 'iPad Air', _t)
 _s8 = next((p for p in items if p.get('slug') == 'abxylute-s8'), None)
 if _s8 and os.path.exists(_s8_seite):
     # Nur <main>: Kopf- und Fusszeile nennen auf jeder Seite "Mini-Gamepads".
     _s8_text = open(_s8_seite, encoding='utf-8').read()
-    _s8_text = _text_und_metas(_s8_text[_s8_text.find('<main'):_s8_text.find('</main>')])
+    _s8_text = _ohne_ipad_air(_text_und_metas(_s8_text[_s8_text.find('<main'):_s8_text.find('</main>')]))
     for _wort in sorted(set(re.findall(r'(?i)\w*(?:klemme|halter|ständer|gamepad)\w*', _s8_text))):
         err(f"§A6: {_s8_seite} schreibt \"{_wort}\" — der S8 hat ausziehbare Griffe "
             f"und haelt das Geraet selbst (Amazon-Abzug vom 08.07.2026, ASIN "
@@ -6729,13 +6743,17 @@ if _s8 and os.path.exists(_s8_seite):
     if _masse != {('216', 'mm'), ('8,8', 'Zoll')}:
         err(f"§A5: {_s8_seite} nennt die Masse {sorted(_masse)}, das Listing nennt fuer "
             f"Tablets 216 mm und 8,8 Zoll (Amazon-Abzug vom 08.07.2026)")
+    _s8_raus = dict(_spec_paare(_s8)).get('Nicht für', '')
+    if 'Galaxy S25 Ultra' not in _s8_raus or 'Galaxy Z Fold7' not in _s8_raus:
+        err("§A5: abxylute-s8: Im Feld „Nicht für\" fehlen das Galaxy S25 Ultra oder das Galaxy Z Fold7. Ein Bild im Angebot fuehrt "
+            "beide unter „Unvereinbar\" (Beleg: 03-research/raw/amazon/2026-12-22-kaufkarten-belege.md)")
     if 'tablet' not in (_s8.get('worksOn') or []):
         err("§A1: abxylute-s8 fuehrt kein 'tablet' in worksOn, sein Listing nennt aber "
             "Tablets bis 216 mm/8,8 Zoll (Amazon-Abzug vom 08.07.2026). Ohne das Tag "
             "fehlt er auf /controller/tablet/")
 
 for _f in pages:
-    for _satz in re.split(r'(?<=[.!?])\s', _text_und_metas(open(_f, encoding='utf-8').read())):
+    for _satz in re.split(r'(?<=[.!?])\s', _ohne_ipad_air(_text_und_metas(open(_f, encoding='utf-8').read()))):
         if (re.search(r'\bS8\b', _satz)
                 and re.search(r'(?i)\bklassisch\w*\s+[\w-]*Gamepad', _satz)):
             err(f"§A5: {_f} nennt den abxylute S8 im selben Satz wie \"klassisches Gamepad\": "
@@ -6851,6 +6869,13 @@ _G8P_FUNK = re.compile(r'(?i)(?<!\w)(?:bluetooth\w*|kabellos\w*|drahtlos\w*|wire
                        r'dual[- ]mode|funk(?!tion)\w*|2[.,]4[-\u2011\s]?GHz|BT)(?![\w])|(?i:dongles?)(?![\w])')
 _G8P_NEIN = re.compile(r'(?i)(?<![\w])(?:kein|keine|keinen|keinem|keiner|ohne|nicht|statt|weder)(?![\w])')
 _G8P_NAME = re.compile(r'(?<![\w-])G8(?:[-\u2011\s]?Plus|\+)(?![\w-])')
+# Seit dem 29.12.2026 darf eine Seite die ZWEITE Fassung nennen, die GameSir ohne Stecker baut (Beleg: Tabelle im Abzug B0FYQ1SHHS S. 3
+# und GameSirs Anleitung, brain/03-research/raw/messwerte/2026-12-29-iphone.md). Dann muss der Satz sie als eigene Fassung nennen, die Seite
+# muss sagen, dass wir die mit Stecker fuehren, und unser Kaufknopf darf dort nicht stehen: Sonst kauft jemand Funk und bekommt ein Kabel.
+_G8P_ZWEITE = re.compile(r'G8[-\u2011\s]?Plus (?:in der Fassung )?mit Bluetooth')
+_G8P_ERKLAERT = ('G8 Plus gibt es zweimal.', 'Wir führen die Fassung mit Stecker.')
+_G8P_UNSER = re.compile(r'(?i)\bunser(?:e[mnrs]?)?\b[^.!?]{0,40}\bG8|\b(?:wir führen|führen wir|bei uns)\b')
+_G8P_LINK = re.compile(r'(?s)<a\b[^>]*href="/controller/universal/gamesir-g8-plus-review/"[^>]*>(.*?)</a>([^<.!?]{0,40})')
 # Satzgrenze: Punkt, Ausrufe- oder Fragezeichen, dann Leerraum, dann ein Grossbuchstabe,
 # ein Anfuehrungszeichen, eine Klammer oder ein Listenzeichen. Nicht nach einer Zahl
 # ("2. Gen", "ab dem 15. …") und nicht nach "ca.", "bzw.", "inkl.", "max.", "Nr.": Die
@@ -6888,8 +6913,12 @@ else:
             _txt = _text_und_metas(_KARTE_BLOCK.sub(' \u00b6 ', _roh) if _eigen else _roh)
         else:
             _txt = _quellsaetze(_roh)
+        _zweite_erklaert = (_f.endswith('.html') and not _eigen and 'data-asin="B0FYQ1SHHS"' not in _roh
+                            and all(_x in _txt for _x in _G8P_ERKLAERT))
         for _satz in _G8P_SATZ.split(_txt):
             if not _G8P_FUNK.search(_satz) or _G8P_NEIN.search(_satz):
+                continue
+            if _zweite_erklaert and _G8P_ZWEITE.search(_satz) and not _G8P_UNSER.search(_satz):
                 continue
             if _eigen or _G8P_NAME.search(_satz):
                 err(f"§A5: {_f} schreibt dem G8 Plus Funk zu: \"{_satz.strip()[:140]}\" — "
@@ -6897,6 +6926,10 @@ else:
                     f"vom 08.07.2026). Aussage streichen oder verneinen")
         if not _f.endswith('.html'):
             continue
+        for _innen, _danach in _G8P_LINK.findall(_roh):
+            _name = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', _innen)).strip()
+            if (_G8P_FUNK.search(_name) and not _G8P_NEIN.search(_name)) or re.match(r'\s*(?:in der Fassung )?mit Bluetooth', _danach):
+                err(f'§A5: {_f} verlinkt "{(_name + _danach).strip()[:80]}" auf unseren G8 Plus. Der hat einen Stecker und kein Bluetooth')
         for _karte in _KARTE_BLOCK.findall(_roh):
             if 'data-asin="B0FYQ1SHHS"' not in _karte:
                 continue
@@ -7585,6 +7618,15 @@ _QUELLEN_JE_SEITE = {
         'schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/', 'support/answer/ANS10003429/', 'support/answer/ANS10003636/',
         'galaxy-buds-konfigurieren-und-koppeln/', 'giga.de/tech/update-fuer-samsung-smartphones',
         'androidcentral.com/phones/samsung-galaxy/color-me-shocked', 'support/hardware/pair-dualsense-controller-bluetooth/'),
+    # Die Apple-Seiten mit den Massen prueft scripts/iphone.py, hier steht der Rest (brain/03-research/raw/messwerte/2026-12-29-iphone.md)
+    'blog/controller-iphone-15-16-usb-c/index.html': (
+        'apple.com/de/shop/product/hrdg2zm/a/backbone-one-mobile-gaming-controller',),
+    'blog/controller-iphone-duo/index.html': (
+        'apple.com/de/iphone-duo/', 'support.apple.com/de-de/149898', 'newsroom/2026/09/apple-unveils-iphone-duo/', 'hsg32z/a/dualsense-wireless-controller',
+        'hs4g2zm/a/backbone-pro-mobile-gaming-controller', 'hrdg2zm/a/backbone-one-mobile-gaming-controller', 'apple-iphone/apple-iphone-duo-review',
+        'eloesports.com/blogs/general/best-mobile-gaming-controller-for-iphone-duo', 'support/manuals/g8plus-bluetooth-mobile-controller',
+        'techradar.com/gaming/gamesir-g8-plus-bluetooth-review', 'mobile-controllers/razer-prio', 'ithinkdiff.com/best-iphone-duo-game-controllers-2026/',
+        'worksonduo.com/guides/iphone-duo-games', 'worksonduo.com/guides/genshin-impact-iphone-duo'),
     # Beide Hilfe-Artikel: brain/03-research/raw/messwerte/2026-12-23-konsolen-controller-am-handy.md
     'blog/controller-verbindet-nicht/index.html': (
         'schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/', 'support/hardware/pair-dualsense-controller-bluetooth/',
@@ -7757,6 +7799,16 @@ try:
 except Exception as _e:                                       # pragma: no cover
     err(f'§A5: scripts/galaxy.py brach ab. UNGEPRUEFT: die Masse der Galaxy-Handys ({type(_e).__name__}: {_e})')
 
+# ---------- §A5 · iPhone: Masse der 16 Modelle und des Duo gegen Klemmweiten (29.12.2026) ----------
+# Zwei Seiten rechnen mit Apples Millimetern: Artikel und Duo-Artikel, dazu Zeichnungen im selben Massstab. Regeln, Falltabelle und was das
+# Modul nicht sieht: scripts/iphone.py. Belege: brain/03-research/raw/messwerte/2026-12-29-iphone.md
+try:
+    import iphone as _iphone
+    for _befund in _iphone.befunde():
+        err(f'§A5: {_befund}')
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A5: scripts/iphone.py brach ab. UNGEPRUEFT: die Masse der iPhones ({type(_e).__name__}: {_e})')
+
 # ---------- §A6 · Konsolen-Controller am Handy (23.12.2026) ----------
 # „Als Faustregel gelten Android 10 bis 12 und iOS 14.5": Belegt ist je Controller eine andere Zahl. Regeln, Falltabelle und was das
 # Modul nicht sieht: scripts/konsolen.py. Belege: brain/03-research/raw/messwerte/2026-12-23-konsolen-controller-am-handy.md
@@ -7865,7 +7917,7 @@ def _grosse_karten():
     for _f in pages:
         with open(_f, encoding='utf-8') as _datei:
             _h = re.sub(r'<!--.*?-->', ' ', _datei.read(), flags=re.S)
-        for _b in [*_pk.karten_befunde(_f, _h, _nach), *_pk.knopf_befunde(_f, _h, _nach.values()), *_pk.listen_befunde(_f, _h, _nach),
+        for _b in [*_pk.karten_befunde(_f, _h, _nach), *_pk.kopf_befunde(_f, _h, _nach.values()), *_pk.knopf_befunde(_f, _h, _nach.values()), *_pk.listen_befunde(_f, _h, _nach),
                    *_an.befunde(_f, _h, _nach), *_so.befunde(_f, _h, _nach)]:
             err(f'Produktkarte: {_b}')
         for _i, _skript in enumerate(re.findall(r'<script(?![^>]*ld\+json)[^>]*>(.*?)</script>', _h, re.S)):

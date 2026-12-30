@@ -50,7 +50,7 @@ WISSEN = {
     'backbone-one-2': (JA, NEIN, 'laut TechRadar, die Generation steht dort nicht. Passt ab iPhone 15'),
     'scuf-nomad': (JA, FREMD, 'laut Test von GamingBible'),
     'razer-kishi-ultra': (OFFEN, UMWEG, 'Tasten erst zuweisen, laut PlayStation LifeStyle, getestet am Android-Handy. Am iPad mini lief es laut Gamereactor, die App steht dort nicht'),
-    'abxylute-s8': (HAENDLER, HAENDLER, 'läuft laut einer Rezension, Handy unbekannt'),
+    'abxylute-s8': (HAENDLER, HAENDLER, 'läuft laut einer Rezension zur blauen Fassung, Handy unbekannt'),
     'gamesir-x2s': (HAENDLER, HAENDLER, ''),
     'shanwan-bt-white': (HAENDLER, HAENDLER, ''),
     'shanwan-teleskop-black': (HAENDLER, HAENDLER, ''),

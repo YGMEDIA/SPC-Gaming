@@ -42,7 +42,7 @@
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/og-default.jpg">
   <meta property="og:site_name" content="smartphone-controller.com">
 
-  <link rel="stylesheet" href="/assets/css/style.css?v=db9f37a7">
+  <link rel="stylesheet" href="/assets/css/style.css?v=ee0996ed">
 
   <!-- Schema.org: Organization -->
   <script type="application/ld+json">
@@ -341,15 +341,18 @@
     .emo-links a{padding:7px 0;font-weight:700;color:#dbe7f5;text-decoration:underline;text-decoration-color:rgba(219,231,245,.45);text-underline-offset:4px}
     .emo-links a:hover{color:#fff;text-decoration-color:currentColor}
     .emo-bild img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 24px 60px rgba(4,16,32,.45)}
-    .galaxy-streifen{display:grid;grid-template-columns:360px minmax(0,1fr);margin-top:22px;border-radius:18px;overflow:hidden;background:#0b2540;color:#dbe7f5;box-shadow:0 10px 28px rgba(11,37,64,.16);transition:transform .18s ease,box-shadow .18s ease}
-    .galaxy-streifen:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(11,37,64,.24)}
+    .streifen-titel{margin:36px 0 16px}
+    .streifen-paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .handy-streifen{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-radius:18px;overflow:hidden;background:#0b2540;color:#dbe7f5;box-shadow:0 10px 28px rgba(11,37,64,.16);transition:transform .18s ease,box-shadow .18s ease}
+    .handy-streifen:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(11,37,64,.24)}
     .streifen-bild,.streifen-bild img{display:block;width:100%;height:100%}
-    .streifen-bild img{min-height:190px;object-fit:cover}
-    .streifen-text{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px 32px;font-size:16.5px;line-height:1.55}
-    .streifen-text strong{font-size:clamp(20px,2.3vw,26px);line-height:1.2;letter-spacing:-.02em;color:#fff}
+    .streifen-bild img{min-height:200px;object-fit:cover}
+    .streifen-text{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px 24px;font-size:16px;line-height:1.5}
+    .streifen-text strong{font-size:clamp(20px,2.1vw,25px);line-height:1.2;letter-spacing:-.02em;color:#fff}
     .streifen-text b{color:#9ed0ff}
-    @media(max-width:700px){.galaxy-streifen{grid-template-columns:minmax(0,1fr)}.streifen-bild img{min-height:0;height:auto}.streifen-text{padding:18px 20px 20px;font-size:16px}}
-    @media(prefers-reduced-motion:reduce){.galaxy-streifen,.galaxy-streifen:hover{transform:none;transition:none}}
+    @media(max-width:1000px){.handy-streifen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.streifen-bild img{min-height:0;height:auto;aspect-ratio:3/2}.streifen-text{justify-content:flex-start}}
+    @media(max-width:700px){.streifen-paar{gap:12px}.streifen-text{padding:14px 14px 16px;gap:6px;font-size:14.5px}.streifen-text strong{font-size:18px}.streifen-text b{margin-top:auto}}
+    @media(prefers-reduced-motion:reduce){.handy-streifen,.handy-streifen:hover{transform:none;transition:none}}
     .magazin{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
     .magazin .article-title{font-size:16px}
     .magazin .article-thumb{display:block;position:relative;height:auto;aspect-ratio:16/9;overflow:hidden}
@@ -665,12 +668,21 @@
           </a>
         </div>
         <p class="bild-hinweis">Symbolbilder, mit KI erzeugt.</p>
-        <a class="galaxy-streifen" href="/blog/controller-samsung-galaxy/">
-          <span class="streifen-bild"><picture><source type="image/webp" srcset="/assets/img/zeichnung/controller-samsung-galaxy-480.webp 480w, /assets/img/zeichnung/controller-samsung-galaxy-800.webp 800w, /assets/img/zeichnung/controller-samsung-galaxy-1200.webp 1200w" sizes="(max-width: 700px) 100vw, 360px"><img src="/assets/img/zeichnung/controller-samsung-galaxy.jpg" width="1600" height="900" alt="Illustration: vier Handys in verschiedenen Größen, davor ein ausziehbarer Controller" loading="lazy"></picture></span>
-          <span class="streifen-text"><strong>Welcher Controller passt an dein Samsung?</strong>
-            <span>Die Maße von 39 Galaxy-Handys, vom S22 bis zum Z Fold8, und welcher Controller so weit reicht.</span>
-            <b>Dein Galaxy nachschlagen →</b></span>
-        </a>
+        <h3 class="sec-title streifen-titel" id="passt-title"><span class="bar" aria-hidden="true"></span> Welcher Controller passt an dein Handy?</h3>
+        <div class="streifen-paar">
+          <a class="handy-streifen" href="/blog/controller-iphone-15-16-usb-c/">
+            <span class="streifen-bild"><picture><source type="image/webp" srcset="/assets/img/zeichnung/controller-iphone-480.webp 480w, /assets/img/zeichnung/controller-iphone-800.webp 800w, /assets/img/zeichnung/controller-iphone-1200.webp 1200w" sizes="(max-width: 700px) 50vw, 300px"><img src="/assets/img/zeichnung/controller-iphone.jpg" width="1600" height="900" alt="Illustration: ein iPhone quer zwischen den Griffen eines Controllers, darauf ein Rennspiel" loading="lazy"></picture></span>
+            <span class="streifen-text"><strong>iPhone</strong>
+              <span>Die Maße von 16 iPhones vom 15 bis zum 18 Pro Max, dazu das faltbare Duo.</span>
+              <b>Nachschlagen →</b></span>
+          </a>
+          <a class="handy-streifen" href="/blog/controller-samsung-galaxy/">
+            <span class="streifen-bild"><picture><source type="image/webp" srcset="/assets/img/zeichnung/controller-samsung-galaxy-480.webp 480w, /assets/img/zeichnung/controller-samsung-galaxy-800.webp 800w, /assets/img/zeichnung/controller-samsung-galaxy-1200.webp 1200w" sizes="(max-width: 700px) 50vw, 300px"><img src="/assets/img/zeichnung/controller-samsung-galaxy.jpg" width="1600" height="900" alt="Illustration: vier Handys in verschiedenen Größen, davor ein ausziehbarer Controller" loading="lazy"></picture></span>
+            <span class="streifen-text"><strong>Samsung Galaxy</strong>
+              <span>Die Maße von 39 Galaxy-Handys, vom S22 bis zum Z Fold8.</span>
+              <b>Nachschlagen →</b></span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -773,7 +785,7 @@
               <div class="article-tag">Anleitung</div>
               <h3 class="article-title">GTA 6 auf dem Handy spielen: So geht es mit PS5 und Xbox</h3>
               <p class="article-excerpt">Eine App gibt es nicht. Steht bei dir eine PS5 oder Xbox Series X|S, holst du GTA 6 trotzdem aufs Handy: Schritt für Schritt, mit den Controllern, die dazu passen, und den Haken, die du vorher kennen solltest.</p>
-              <div class="article-meta">10 Min. Lesezeit</div>
+              <div class="article-meta">11 Min. Lesezeit</div>
               <span class="magazin-weiter">Zur Anleitung →</span>
             </div>
           </a>
@@ -853,7 +865,7 @@
     <div class="feature-grid">
       <div class="feature-card">
         <h3>Passt das an mein Gerät?</h3>
-        <p>Auf 38 unserer 42 Produktseiten steht in einem eigenen Kasten, an welche Geräte ein Modell passt, auf 20 davon auch ausdrücklich, an welche nicht. Abgeleitet aus Anschluss und Maßen, nicht getextet: Ein Lightning-Controller passt nicht an ein iPhone 15, und das gehört vor den Kauf, nicht in die Rücksendung.</p>
+        <p>Auf 38 unserer 42 Produktseiten steht in einem eigenen Kasten, an welche Geräte ein Modell passt, auf 21 davon auch ausdrücklich, an welche nicht. Das kommt aus Anschluss, Maßen und Angebot, nicht aus dem Bauch: Ein Lightning-Controller passt nicht an ein iPhone 15, und das gehört vor den Kauf, nicht in die Rücksendung.</p>
       </div>
       <div class="feature-card">
         <h3>Wo ist der Haken?</h3>

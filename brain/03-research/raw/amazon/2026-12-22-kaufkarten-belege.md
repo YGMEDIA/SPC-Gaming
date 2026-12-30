@@ -32,6 +32,7 @@
 | | Eine Hülle passte gar nicht | Rezension vom 31.01.2026, S. 5 |
 | abxylute S8 · B0FJ1GGMMZ | Bluetooth, iPhone, iPad, Android, Hall-Sticks, bis 216 mm und 8,8 Zoll | S. 1 |
 | | Lädt das Handy nicht | Folgt aus der Verbindung per Bluetooth, siehe `2026-12-21-juli-abzuege.md` |
+| | Nicht fürs Galaxy S25 Ultra, Galaxy Z Fold7, Xiaomi 15 Ultra und weitere | **Zweites Galeriebild im Angebot** (`71jSA1QPiuL`, steht auch auf unserer Produktseite), gelesen am 30.12.2026. „Unvereinbar“: Xiaomi 13 Ultra, Xiaomi Mi 10 Ultra, Xiaomi 15 Ultra, iPad Air 11-inch, Samsung Galaxy Fold 7, Samsung S25 Ultra, Geräte mit Android unter Version 10. Ohne Begründung. „Kompatibel“, Auswahl: iPhone 15 bis 17, Pixel 6 bis 9, Galaxy S22 bis S24, A15, A05, iPad mini 6 und 7. Im Text der Abzüge steht davon nichts, deshalb fiel es erst jetzt auf |
 | | Auch an ältere iPhones mit Lightning | Folgt ebenfalls aus Bluetooth. Das Listing nennt nur iPhone 15 bis 17, S. 1 |
 | 8BitDo Ultimate 2C · B0D72WYT8Z | Kabel, Windows und Android, Hall-Sticks; iPhone kommt nicht vor | S. 1 |
 | | Keine Halterung fürs Handy | Das Listing nennt keine, das Produktbild zeigt keine, S. 1 |
