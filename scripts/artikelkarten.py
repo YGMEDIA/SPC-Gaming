@@ -358,11 +358,14 @@ KARTEN = {
     },
     'blog/gta-6-auf-dem-handy/index.html': {
         'ps5': [
-            ('backbone-one-ps', 'gut', 'Steht auf Sonys Liste',
+            ('gamesir-g8-galileo', 'gut', 'Android, laut GamesRadar+',
+             'Unter Android schaltest du ihn vorher in den PS-Modus. GamesRadar+ nutzte ihn rund einen Monat lang am Galaxy S22+ für die PS5. Laut GGRecon lief er auch am '
+             'iPhone 15 Pro Max.'),
+            ('abxylute-s8', 'gut', 'Android und iPhone, laut XiaomiToday',
+             'Schalte ihn vorher in den PS-Modus. XiaomiToday hat mit Android-Handys getestet, nennt aber kein Modell. Von einem iPhone im Test '
+             'steht dort nichts.'),
+            ('backbone-one-ps', 'gut', 'iPhone bis 14, steht auf Sonys Liste',
              'Mit den Tasten der PlayStation.'),
-            ('abxylute-s8', 'offen', 'Händler nennt PS Remote Play',
-             'Hat einen eigenen PlayStation-Modus. In einer Rezension aus den USA zur blauen Fassung laufen PS5-Spiele damit auf dem Handy. '
-             'Welches Handy das war, wissen wir nicht.'),
         ],
         'xbox': [
             ('trust-gxt-rgb', 'offen', 'Händler nennt Remote Play der Xbox',
@@ -372,16 +375,20 @@ KARTEN = {
              'Ein Käufer nutzt ihn am iPhone 15 Pro Max für Xbox Cloud Gaming. Auch das ist ein anderer Weg.'),
         ],
     },
-    # Auf dem Schild steht, fuer welches Handy, und wer sagt, dass es mit PS Remote Play geht. scripts/remoteplay.py prueft es gegen WISSEN
+    # Auf dem Schild steht, fuer welches Handy, und wer sagt, dass es mit PS Remote Play geht. scripts/remoteplay.py prueft es gegen WISSEN,
+    # auch im Block 'ps5' des GTA-6-Artikels
     'blog/ps5-auf-dem-handy-spielen/index.html': {
         'kaufen': [
+            ('gamesir-g8-galileo', 'gut', 'Android, laut GamesRadar+',
+             'Unter Android schaltest du ihn vorher in den PS-Modus. GamesRadar+ nutzte ihn rund einen Monat lang am Galaxy S22+ für die PS5. Laut GGRecon lief er auch am '
+             'iPhone 15 Pro Max.'),
+            ('abxylute-s8', 'gut', 'Android und iPhone, laut XiaomiToday',
+             'Schalte ihn vorher in den PS-Modus. XiaomiToday hat mit Android-Handys getestet, nennt aber kein Modell. Von einem iPhone im Test '
+             'steht dort nichts.'),
             ('backbone-one-2', 'gut', 'iPhone, laut TechRadar',
              'Unter Android nimm ihn dafür nicht: Dort geht laut TechRadar nur die PlayStation Edition. Ob TechRadar die 2. Generation meint, steht dort nicht.'),
             ('backbone-one-ps', 'gut', 'iPhone bis 14, steht auf Sonys Liste',
              'Mit den Tasten der PlayStation.'),
-            ('abxylute-s8', 'offen', 'Android und iPhone, sagt der Händler',
-             'Hat einen eigenen PlayStation-Modus. In einer Rezension aus den USA zur blauen Fassung laufen PS5-Spiele damit auf dem Handy. '
-             'Welches Handy das war, wissen wir nicht.'),
             ('scuf-nomad', 'gut', 'iPhone, laut GamingBible',
              'Im Test war das iPhone per Remote Play mit der PS5 verbunden. Ein PS5-Spiel nennt der Test nicht.'),
         ],
@@ -389,7 +396,7 @@ KARTEN = {
     'blog/cloud-gaming-smartphone/index.html': {
         'kaufen': [
             ('gamesir-g8-galileo', 'gut', 'Läuft mit Xbox und GeForce NOW',
-             'So berichtet es ein Käufer mit iPhone 15 Pro Max.'),
+             'So berichtet es ein Käufer mit iPhone 15 Pro Max. GamesRadar+ nutzte ihn am Galaxy S22+ rund einen Monat lang für Xbox Cloud Gaming und im PS-Modus für die PS5.'),
             ('gamesir-x5-lite', 'gut', 'Vom Game Pass sofort erkannt',
              'So berichtet es ein Käufer, auch über Amazon Luna. Sein Handy kennen wir nicht. Bei einem anderen gingen am iPhone '
              'die meisten Spiele nicht.'),
@@ -493,7 +500,7 @@ UEBER_ALLE = {
     'blog/welche-spiele-controller/index.html': [
         ('was Käufer mit diesen sechs Controllern spielen', 'kaufen', lambda k: len(k) == 6)],
     'blog/ps5-auf-dem-handy-spielen/index.html': [
-        ('Diese vier würden wir ausprobieren', 'kaufen', lambda k: len(k) == 4)],
+        ('Diese fünf würden wir ausprobieren', 'kaufen', lambda k: len(k) == 5)],
     'blog/controller-iphone-duo/index.html': [
         ('Drei Controller, die infrage kommen', 'kaufen', lambda k: len(k) == 3),
         ('Drei mit Bluetooth kommen fürs Duo infrage', 'kaufen', lambda k: len(k) == 3),
@@ -581,14 +588,15 @@ VORAB = {
     'blog/finger-sleeves-sinnvoll/index.html': ('Zwei Sets, die wir empfehlen', ['risoka-finger-sleeves', 'wllhyf-sleeves']),
     'blog/gamesir-oder-backbone/index.html': ('Unsere Empfehlung', ['gamesir-g8-galileo', 'backbone-one-2']),
     'blog/gta-6-auf-dem-handy/index.html': ('Zum Streamen von der Konsole', [
-        ('backbone-one-ps', {'schild': 'PS5: steht auf Sonys Liste'}), ('trust-gxt-rgb', {'schild': 'Xbox: Händler nennt Remote Play'})]),
+        ('gamesir-g8-galileo', {'schild': 'PS5: im PS-Modus, laut GamesRadar+'}), ('backbone-one-ps', {'schild': 'PS5: steht auf Sonys Liste'}),
+        ('trust-gxt-rgb', {'schild': 'Xbox: Händler nennt Remote Play'})]),
     'blog/hall-effect-erklaert/index.html': ('Controller mit Hall-Sticks', ['gamesir-g8-galileo', 'gamesir-x5-lite']),
     'blog/hall-effect-vs-tmr/index.html': ('Von jeder Technik einer', ['razer-kishi-v3', 'gamesir-g8-galileo']),
     'blog/handy-kuehler-sinnvoll/index.html': ('Wenn du kühlen willst', ['black-shark-funcooler']),
     'blog/huellen-kompatibilitaet/index.html': ('Wenn die Hülle dranbleibt', ['razer-kishi-v3', 'trust-gxt-rgb', 'abxylute-m4-snapon']),
     'blog/ps5-auf-dem-handy-spielen/index.html': ('Passende Controller', [
-        ('backbone-one-2', {'passt': 'iPhone ab 15. An Android nicht für die PS5', 'schild': 'Backbone One geht laut TechRadar'}),
-        ('backbone-one-ps', {'schild': 'Steht auf Sonys Liste'}), ('abxylute-s8', {'schild': 'Händler nennt Remote Play'})]),
+        ('gamesir-g8-galileo', {'schild': 'Im PS-Modus, laut GamesRadar+'}), ('abxylute-s8', {'schild': 'Im PS-Modus, laut XiaomiToday'}),
+        ('backbone-one-ps', {'schild': 'Steht auf Sonys Liste'})]),
     'blog/usb-c-vs-bluetooth/index.html': ('Von jeder Sorte einer', ['gamesir-g8-galileo', 'abxylute-s8']),
     'blog/was-ist-ein-smartphone-controller/index.html': ('Drei für den Anfang', ['gamesir-x5-lite', 'gamesir-g8-galileo', 'abxylute-s8']),
     'blog/was-kostet-ein-handy-controller/index.html': ('Unsere Empfehlungen', ['8bitdo-ultimate-2c', 'gamesir-x5-lite', 'gamesir-g8-galileo']),
@@ -883,10 +891,11 @@ def vorab_befunde(seite, s, by):
     asins = re.findall(r'data-asin="([^"]*)"', block)
     if len(set(asins)) != len(asins):
         aus.append('dasselbe Geraet steht zweimal in der Empfehlung vorab')
-    unten = {}
-    for karte in KAUFKARTE.findall(html.unescape(sichtbar[j:])):
-        m = re.search(r'data-asin="([^"]+)"', karte)
-        unten[m.group(1) if m else ''] = re.search(r'karten-schild (\w+)', karte)
+    unten = {}   # ASIN: [(Farbe des Schilds, Ueberschrift darueber)]
+    for m in KAUFKARTE.finditer(sichtbar, j):
+        asin, farbe = re.search(r'data-asin="([^"]+)"', m.group(0)), re.search(r'karten-schild (\w+)', m.group(0))
+        darueber = re.findall(r'<h[23]\b[^>]*>(.*?)</h[23]>', sichtbar[j:m.start()], re.S)[-1:]
+        unten.setdefault(asin.group(1) if asin else '', []).append((farbe.group(1) if farbe else '', html.unescape(re.sub(r'<[^>]+>', '', ''.join(darueber)))))
     for z in zeilen:
         knoepfe = re.findall(r'<a\b[^>]*data-asin="([^"]*)"', z)
         p = nach_asin.get(knoepfe[0]) if len(knoepfe) == 1 else None
@@ -906,8 +915,11 @@ def vorab_befunde(seite, s, by):
             aus.append(f'die Zeile vorab zu {slug} zeigt nicht dessen Produktfoto')
         if {ziel(p)} != set(re.findall(r'<a\b[^>]*href="(/[^"]*)"', z)):
             aus.append(f'die Zeile vorab zu {slug} fuehrt nicht auf dessen Seite')
-        oben = re.search(r'karten-schild (\w+)', z)
-        if text(p, 'asin') not in unten or not oben or not unten[text(p, 'asin')] or oben.group(1) != unten[text(p, 'asin')].group(1):
+        oben, gleiche = re.search(r'karten-schild (\w+)"[^>]*>\W*([^<]*)', z), unten.get(text(p, 'asin'), [])
+        if len({farbe for farbe, _ in gleiche}) > 1:   # Zwei Karten, zwei Farben: Das Schild vorab nennt zuerst das Wort aus der Ueberschrift („PS5: …")
+            wofuer = oben.group(2).split(':')[0] if oben and ':' in oben.group(2) else ''
+            gleiche = [x for x in gleiche if wofuer and re.search(rf'(?<!\w){re.escape(wofuer)}(?!\w)', x[1])]
+        if not oben or {farbe for farbe, _ in gleiche} != {oben.group(1)}:
             aus.append(f'das Schild vorab zu {slug} hat eine andere Farbe als das auf der Kaufkarte weiter unten, oder dort fehlt die Karte')
         if text(p, 'type') == 'controller':
             aus += [f'die Zeile vorab zu {slug} {x}' for x in _handys_vorab(p, z)]

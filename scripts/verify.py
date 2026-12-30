@@ -7622,7 +7622,11 @@ _QUELLEN_JE_SEITE = {
         'gamereactor.eu/razer-kishi-ultra-1382623/',
         'videogamer.com/tech/we-made-our-own-playstation-portal', 'techradar.com/ps5/playstation-portal-vs-backbone-one',
         'backbone-one-playstation-edition-im-test', 'insider.razer.com/razer-support-45/', 'gamingbible.com/reviews/scuf-nomad-controller-review',
-        'streamingdv.github.io/pxplay', 'pushsquare.com/news/2023/03/', 'gizmodo.com/backbone-neo-review', 'Neuer-PlayStation-Mobile-Controller'),
+        'streamingdv.github.io/pxplay', 'pushsquare.com/news/2023/03/', 'gizmodo.com/backbone-neo-review', 'Neuer-PlayStation-Mobile-Controller',
+        'gamesradar.com/gamesir-g8-galileo-review/', 'cgmagonline.com/review/hardware/gamesir-g8-galileo-review/', '9to5google.com/2024/01/25/review-gamesir-g8-galileo',
+        'ggrecon.com/reviews/gamesir-g8-galileo-review/', 'xiaomitoday.com/abxylute-s8-wireless-mobile-controller-review', 'tomsguide.com/gaming/gaming-peripherals/i-already-spend-way-too-much-time',
+        'pocketgamer.com/hardware-reviews/gamesir-x5-lite-controller/', 'gadgetmatch.com/gamesir-x5-lite-review', 'gamesradar.com/hardware/gaming-controllers/razer-kishi-v3-pro-review/',
+        'showmetech.com.br/review-controle-portatil-razer-kishi-v3-pro'),
     # Die 22 Samsung-Seiten mit den Massen prueft scripts/galaxy.py, hier steht der Rest (brain/03-research/raw/messwerte/2026-12-23-samsung-galaxy.md)
     'blog/controller-samsung-galaxy/index.html': (
         'schutze-dein-galaxy-gerat-mit-der-neuen-automatischen-sperrfunktion/', 'support/answer/ANS10003429/', 'support/answer/ANS10003636/',
@@ -7680,7 +7684,8 @@ _QUELLEN_JE_SEITE = {
         'xbox.com/de-DE/consoles/remote-play', '2026/11/23/grand-theft-auto-vi-xbox-cloud-and-remote-play/',
         'xbox.com/en-US/games/grand-theft-auto-vi', 'apps.apple.com/de/developer/id330049731',
         'malwarebytes.com/blog/scams/2026/11/', 'support/games/ps4-remote-play-connection-troubleshooting/',
-        'digitaltrends.com/gaming/how-to-use-remote-play-xbox-series-x/'),
+        'digitaltrends.com/gaming/how-to-use-remote-play-xbox-series-x/', 'gamesradar.com/gamesir-g8-galileo-review/',
+        'ggrecon.com/reviews/gamesir-g8-galileo-review/', 'xiaomitoday.com/abxylute-s8-wireless-mobile-controller-review'),
     'blog/cloud-gaming-smartphone/index.html': (
         'xbox.com/de-DE/xbox-game-pass/compare', '2026/09/03/xbox-cloud-gaming-changes/',
         '2025/12/19/getting-started-with-xbox-cloud-gaming/', 'stundenweise-spielen-Kosten-fuer-neue-Pakete',
@@ -7688,7 +7693,8 @@ _QUELLEN_JE_SEITE = {
         'playstation.com/de-de/remote-play/', 'xbox.com/de-DE/cloud-gaming', 'xbox.com/de-DE/consoles/remote-play',
         'support/games/ps4-remote-play-connection-troubleshooting/', 'xbox.com/en-US/xbox-on-mobile',
         'nvidia.com/de-de/geforce-now/', 'support/games/playstation-remote-play-on-mobile-devices/',
-        '2026/04/21/xbox-game-pass-ultimate-preisupdate/', 'xiaomitoday.com/abxylute-s8-wireless-mobile-controller-review'),
+        '2026/04/21/xbox-game-pass-ultimate-preisupdate/', 'xiaomitoday.com/abxylute-s8-wireless-mobile-controller-review',
+        'gamesradar.com/gamesir-g8-galileo-review/'),
     # Game Pass mit dem abxylute S8 am iPad (brain/03-research/raw/messwerte/2026-12-30-abxylute-s8-tests.md)
     'blog/controller-fuer-tablet/index.html': ('xiaomitoday.com/abxylute-s8-wireless-mobile-controller-review',),
     'produkte/scuf-nomad/index.html': (

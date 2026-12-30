@@ -1,3 +1,18 @@
+## 30.12.2026 (Content): PS5 am Android-Handy, erstmals mit Controllern zum Einspannen
+
+Protokoll: `05-protokoll/2026-12-30-content-ps5-android-ps-modus.md`.
+
+Laut Tests machen der GameSir G8 Galileo und der abxylute S8 bei PS Remote Play mit, unter Android erst im PS-Modus. Der PS5-Artikel zeigt mit Zeichnungen, wie man ihn einschaltet, und hat fünf
+Kaufkarten statt vier. Nachgezogen sind GTA 6, Cloud Gaming, „GameSir oder Backbone" und fünf Produktseiten. Gewarnt wird vor dem Razer Kishi V3 Pro und dem GameSir X5 Lite.
+
+**Gate §A6:** `remoteplay.py` verlangt den PS-Modus an jeder PS5-Karte, auf den ersten Kaufknöpfen und auf der Produktseite, und nur für das Handy, für das er belegt ist. Beim G8 Galileo ist das
+Android: GGRecon hat am iPhone gespielt, nennt aber keinen Modus.
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** Eine Zeile „PS5 am Handy" in den sieben Duellen (`gen_vergleich.py`, Werte aus `remoteplay.WISSEN`). Danach die Reste aus der Prüfung zum iPhone Duo. Nächste Messung
+ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 30.12.2026 (SEO): Keine Sterne von Amazon mehr in den Daten für Google
 
 Protokoll: `05-protokoll/2026-12-30-seo-sterne-aus-dem-schema.md`.
@@ -11,8 +26,7 @@ mindestens einmal mit „Amazon" daneben. Googles Testwerkzeug findet am G8 Gali
 
 **Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
 
-**Nächster geplanter Schritt:** Der abxylute S8 am Android-Handy mit der PS5 (LOOP-STATE, content-loop, „als Nächstes“). Danach die Reste aus der Prüfung zum iPhone Duo. Nächste Messung ab Mitte
-Januar, Checkliste in `04-loops/gsc-loop.md`.
+**Nächster geplanter Schritt:** erledigt, siehe oben.
 
 ## 30.12.2026 (Recht): „Affiliate-Link" an jedem Kaufknopf
 

@@ -7,24 +7,34 @@ zuerst die Zeile dort.
 
 Geprüft wird (befunde(), aufgerufen von verify.py):
   0. WISSEN nennt jeden Controller aus products.json genau einmal, und in der Belegdatei steht zu jedem derselbe Stand. Wer hinter „laut" steht, steht
-     auch in dieser Zeile. „passt nicht" steht genau dort, wo der Controller laut products.json nicht an dieses Handy passt. Die Zahlen aus TEMPO und
-     PORTAL_PREIS stehen in der Zeile zu GIGA.
+     auch in dieser Zeile, ebenso das Handy, für das der PS-Modus belegt ist („Android im PS-Modus", „Beide im PS-Modus"). „passt nicht" steht genau dort,
+     wo der Controller laut products.json nicht an dieses Handy passt. Die Zahlen aus TEMPO und PORTAL_PREIS stehen in der Zeile zu GIGA.
   1. Die Bausteine stehen so im Artikel, wie dieses Skript sie baut. Dazu wird jeder ohne die Funktionen oben aus der fertigen Seite gelesen: Jeder
      Controller steht einmal da, mit dem belegten Stand für iPhone und Android, und was es gerade nicht regulär gibt, trägt „derzeit". Jeder Balken
      nennt die Zahlen aus der Zeile zu GIGA, und alle Balken haben denselben Maßstab. Die Preiszeile nennt den kleinsten und den größten Preis der
      Kaufkarten daneben.
-  2. Das Schild einer Kaufkarte im Artikel nennt nur Handys, für die WISSEN das hergibt, und dazu, wer es sagt. Macht der Controller unter Android
-     nicht mit, steht im Satz darunter „Android … nicht".
+  2. Das Schild einer Kaufkarte im Artikel, auch im GTA-6-Artikel unter „Für die PS5", nennt nur Handys, für die WISSEN das hergibt, und dazu, wer es sagt.
+     Nennt WISSEN für iPhone und Android verschiedene Tester, steht beim Handy der richtige, auf dem Schild wie im Satz. Macht der Controller unter Android
+     nicht mit, steht im Satz darunter „Android … nicht". Muss man ihn erst in den PS-Modus schalten, steht das auch dort. Die ersten Kaufknöpfe über dem
+     Text (VORAB) nennen den Tester und den PS-Modus auf dem Schild und haben weiter unten eine Karte für die PS5. Nennt eine Karte in einem anderen
+     Artikel nebenbei die PS5, nennt sie auch den PS-Modus. Überall gilt er nur für das Handy, für das er belegt ist. Der Abschnitt #ps-modus erklärt genau
+     die Controller, die ihn brauchen, bei einem Namen, den kein anderer hat, und mit den Tasten aus der Belegzeile in dieser Reihenfolge.
   3. Auf allen Seiten und in llms.txt: Ein Satz, der PS Remote Play und einen unserer Controller nennt, sagt auch, woher das kommt („laut", „nennt",
      „schreibt", eine Quelle beim Namen). Fragen sind ausgenommen. „Jeder Controller geht mit PS Remote Play" ist immer falsch.
   4. Im Kasten „Passt an" jeder Produktseite steht die Zeile „PS5 am Handy?" genau dort, wo WISSEN etwas hergibt. Sie sagt zu iPhone und Android
      dasselbe wie WISSEN, nennt, wer es sagt, und führt zum passenden Abschnitt des Artikels. Sagt ein Satz, dass es geht, läuft oder klappt, nennt er dazu eine
-     Quelle aus der Belegzeile. „Wirbt mit PS Remote Play" steht nur, wo der Händler laut Belegzeile die PlayStation nennt.
+     Quelle aus der Belegzeile. „Wirbt mit PS Remote Play" steht nur, wo der Händler laut Belegzeile die PlayStation nennt, eine Rezension zählt nicht. Der
+     PS-Modus steht genau dort, wo ihn WISSEN nennt, und nur für das Handy, für das er belegt ist. Lässt ein Tester laut WISSEN etwas offen („nennt
+     GGRecon nicht"), steht das auch auf der Seite.
 
 Was das nicht sieht:
   * ob die Belegdatei die Quelle richtig wiedergibt
-  * was außer der Quelle in einer Notiz steht, was sonst im Satz einer Kaufkarte steht, und die Tabelle „Welcher Controller macht mit?". Die ist von Hand
+  * was außer Quelle und PS-Modus in einer Notiz steht, und was sonst im Satz einer Kaufkarte oder einer Produktseite steht, zum Beispiel wie lange jemand
+    getestet hat
+  * die Tabelle „Welcher Controller macht mit?" und den übrigen Text im Artikel, auch die Zeichnungen und was unter #ps-modus nicht fett ist. Beides ist
+    von Hand
   * bei 2 ein Handy unter anderem Namen („iPhone und Galaxy")
+  * bei 2 und 4 einen Bezug über zwei Sätze („Unter Android schaltest du in den PS-Modus. Das gilt auch fürs iPhone.")
   * bei 3 einen Satz, in dem zwischen „PS5" und „Remote Play" mehr als 100 Zeichen stehen
   * bei 3 „jeder" ohne das Wort Controller („jeder hier geht") oder mit einem Einschub („jeder in Deutschland verkaufte Controller")
   * bei 3 eine Behauptung in zwei Sätzen („Der X5 Lite kann viel. Auch PS Remote Play."), eine Quelle, die etwas anderes sagt, und Wörter wie „steht"
@@ -44,6 +54,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ARTIKEL = 'blog/ps5-auf-dem-handy-spielen/index.html'
+KARTENBLOECKE = ((ARTIKEL, 'kaufen'), ('blog/gta-6-auf-dem-handy/index.html', 'ps5'))   # Hier steht PS Remote Play auf dem Schild
 BELEG = 'brain/03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md'
 PRODUKTE = 'assets/data/products.json'
 JA, HAENDLER, UMWEG, NEIN, OFFEN, FREMD = STAND = ('geht', 'händler', 'umweg', 'geht nicht', 'offen', 'passt nicht')
@@ -53,7 +64,7 @@ WISSEN = {
     'backbone-one-2': (JA, NEIN, 'laut TechRadar, die Generation steht dort nicht. Passt ab iPhone 15'),
     'scuf-nomad': (JA, FREMD, 'laut Test von GamingBible'),
     'razer-kishi-ultra': (OFFEN, UMWEG, 'Tasten erst zuweisen, laut PlayStation LifeStyle, getestet am Android-Handy. Am iPad mini lief es laut Gamereactor, die App steht dort nicht'),
-    'abxylute-s8': (HAENDLER, HAENDLER, 'PS5-Spiele auf dem Handy laut einer Rezension zur blauen Fassung, App und Handy unbekannt'),
+    'abxylute-s8': (JA, JA, 'im PS-Modus, laut XiaomiToday. Getestet wurde dort mit Android-Handys, ein Modell steht nicht dabei'),
     'gamesir-x2s': (HAENDLER, HAENDLER, ''),
     'shanwan-bt-white': (HAENDLER, HAENDLER, ''),
     'shanwan-teleskop-black': (HAENDLER, HAENDLER, ''),
@@ -63,11 +74,11 @@ WISSEN = {
     'trust-gxt-rgb': (HAENDLER, NEIN, 'soll unter Android nicht gehen, laut einer Rezension'),
     'gamesir-g8-plus': (OFFEN, UMWEG, 'Tasten erst zuweisen, laut einer Rezension'),
     'hellcool-controller': (HAENDLER, HAENDLER, 'nur mit PlayStation-Tasten, unser Link führt zur Fassung mit Xbox-Tasten'),
-    'backbone-pro': (HAENDLER, HAENDLER, 'läuft laut einer Rezension, Handy unbekannt'),
-    'gamesir-g8-galileo': (OFFEN, OFFEN, ''),
-    'gamesir-x5-lite': (OFFEN, OFFEN, ''),
+    'backbone-pro': (JA, HAENDLER, "laut Tom's Guide, getestet am iPhone 15 Pro"),
+    'gamesir-g8-galileo': (JA, JA, 'Android im PS-Modus laut GamesRadar+, iPhone laut GGRecon. App und Modus nennt GGRecon nicht'),
+    'gamesir-x5-lite': (OFFEN, UMWEG, 'nur über die App GameHub, laut GadgetMatch. Mit Sonys App verträgt er sich nicht, laut PocketGamer'),
     'razer-kishi-v3': (OFFEN, OFFEN, ''),
-    'razer-kishi-v3-pro': (OFFEN, OFFEN, ''),
+    'razer-kishi-v3-pro': (OFFEN, NEIN, 'die App wollte einen DualSense, laut Showmetech. Auch GamesRadar+ hat es mit Controllern von Razer nie hinbekommen'),
     'easysmx-m15': (OFFEN, OFFEN, ''),
     '8bitdo-ultimate-2c': (FREMD, OFFEN, ''),
     'abxylute-m4-snapon': (OFFEN, OFFEN, ''),
@@ -88,17 +99,30 @@ AUF_DER_SEITE = {
                          'keinen Beleg gefunden.',
     'gamesir-g8-plus': 'Unter Android geht PS Remote Play laut einer Rezension nur mit einem Umweg: Du musst die Tasten erst zuweisen. Fürs iPhone haben wir keinen Beleg '
                        'gefunden.',
-    'abxylute-s8': 'Der Händler wirbt mit PS Remote Play. Laut einer Rezension zur blauen Fassung laufen PS5-Spiele damit auf dem Handy. Welche App und welches Handy, steht dort nicht.',
-    'backbone-pro': 'Der Händler wirbt mit Remote Play von der Konsole. PS Remote Play läuft laut einer Rezension, das Handy steht dort nicht.',
+    'abxylute-s8': 'PS Remote Play geht laut XiaomiToday am iPhone und unter Android, sobald er im PS-Modus ist. Getestet wurde dort mit Android-Handys, von einem iPhone im Test steht dort nichts.',
+    'gamesir-g8-galileo': 'PS Remote Play geht laut GamesRadar+ unter Android und laut GGRecon am iPhone. Unter Android schaltest du ihn vorher in den PS-Modus. '
+                          'Fürs iPhone nennt GGRecon weder App noch Modus.',
+    'gamesir-x5-lite': 'Unter Android geht PS Remote Play laut GadgetMatch nur mit einem Umweg: über GameHub, die App von GameSir. PocketGamer nennt ihn mit Sonys App nicht '
+                       'verträglich. Fürs iPhone haben wir keinen Beleg gefunden.',
+    'razer-kishi-v3-pro': 'Unter Android geht PS Remote Play laut Showmetech nicht: Die App verlangte dort einen DualSense. Fürs iPhone haben wir keinen Beleg gefunden.',
+    'backbone-pro': "PS Remote Play geht laut Tom's Guide am iPhone. Für Android wirbt der Händler allgemein mit Remote Play von der Konsole, einen Test kennen wir nicht.",
     'marsgaming-mgpxpro': 'Der Händler wirbt mit den Remote-Play-Apps deiner Konsole, die PlayStation nennt er dabei nicht. Einen Test dazu kennen wir nicht.',
     'trust-gxt-rgb': 'Der Händler wirbt mit PS Remote Play. Unter Android soll es laut einer Rezension nicht gehen.',
     'hellcool-controller': 'PS Remote Play geht laut Händler nur in der Fassung mit PlayStation-Tasten. Unser Link führt zur Fassung mit Xbox-Tasten.',
 }
-WEITER = {JA: ('#einrichten', 'So richtest du es ein'), UMWEG: ('#android', 'Warum Android Ärger macht'), HAENDLER: ('#sortiment', 'Bei welchen es belegt ist')}
+WEITER = {JA: ('#einrichten', 'So richtest du es ein'), UMWEG: ('#android', 'Warum Android Ärger macht'), HAENDLER: ('#sortiment', 'Bei welchen es belegt ist'),
+          NEIN: ('#android', 'Warum Android Ärger macht')}
+PS_MODUS = 'im PS-Modus'                    # Steht das in der Notiz, muss man den Controller erst umschalten. „Android im PS-Modus laut …" gilt nur für Android
 # So steht der Stand in der Tabelle: (Klasse, Zeichen, Wort)
 ZELLE = {JA: ('ja', '✓', 'geht'), HAENDLER: ('frage', '?', 'laut Händler'), UMWEG: ('teils', '±', 'mit Umweg'), NEIN: ('nein', '✗', 'geht nicht'),
          OFFEN: ('leer', '–', 'offen'), FREMD: ('leer', '–', 'passt nicht')}
 WELTEN = ('iPhone', 'Android')
+_OHNE_MODUS = re.compile(r'(?i)^(?!.*\bohne (?:den )?PS-Modus\b.*\b(?:nicht|nichts|kein\w*)\b).*(?:\b(?:ohne|keinen?|nicht)\b[^.,:]{0,20}PS-Modus|'
+                         r'PS-Modus\b[^.,:]*\b(?:nicht|nie|unnötig|überflüssig|fehlt)\b)')
+_PS5 = re.compile(r'\bPS\s?5\b|\bPS Remote\b|\bPlayStation\b(?! Edition|-Tasten)')
+_GERAET = {'iPhone': r'\biPhone\b', 'Android': r'\b(?:Android|Galaxy|Pixel|Xperia)\b'}
+_TASTE = r'\b(?:[ABXY]|Home|View|Menu|Start|Select|Options|Share)\b'
+_TEIL = re.compile(r'(?<=[.,;:])\s')
 # (Name, Zusatz, von, bis). bis = None heißt „mindestens". Millisekunden vom Tastendruck bis zum Bild, alles am PlayStation Portal
 TEMPO = (('Am Fernseher', 'PS5 direkt angeschlossen', 30, 40),
          ('Remote Play zu Hause', 'Portal und PS5 im selben Netz', 70, 80),
@@ -132,15 +156,18 @@ def zeile(p):
     staende = WISSEN.get(p.get('slug'), (OFFEN, OFFEN, ''))[:2]
     if set(staende) <= {OFFEN, FREMD}:
         return ''
-    anker, wort = next(WEITER[x] for x in (JA, UMWEG, HAENDLER) if x in staende)
+    anker, wort = next(WEITER[x] for x in (JA, UMWEG, HAENDLER, NEIN) if x in staende)
+    if PS_MODUS in WISSEN[p['slug']][2]:
+        anker, wort = '#ps-modus', 'So schaltest du ihn um'
     return f'{AUF_DER_SEITE.get(p["slug"], AUF_DER_SEITE[""])} <a href="/{os.path.dirname(ARTIKEL)}/{anker}">{wort}</a>'
 
 
 def uebersicht(wurzel='.'):
-    """Eine Zeile je Controller, zu dem etwas belegt ist, der Rest in einem Satz. Erst was belegt geht, dann was lieferbar ist, dann nach Bewertung."""
+    """Eine Zeile je Controller, zu dem etwas belegt ist, der Rest in einem Satz. Erst was am iPhone und unter Android geht, dann was an einem davon geht,
+    dann was lieferbar ist, dann nach Bewertung."""
     import produktdaten
     from fotokarte import esc, voller_name
-    rang = lambda p: (min(STAND.index(x) for x in wissen(p)[:2]), produktdaten.stock(p) != 'ja', -(produktdaten.bewertung(p)[0] or 0), p['slug'])
+    rang = lambda p: (min(STAND.index(x) for x in wissen(p)[:2]), wissen(p)[:2] != (JA, JA), produktdaten.stock(p) != 'ja', -(produktdaten.bewertung(p)[0] or 0), p['slug'])
     alle = sorted(controller(wurzel), key=rang)
     link = lambda p: f'<a href="{esc(p["detail"])}">{esc(voller_name(p))}</a>'
     stumm = [p for p in alle if set(WISSEN[p['slug']][:2]) <= {OFFEN, FREMD}]
@@ -217,6 +244,10 @@ def beleg_fehler(text, produkte):
         for wer in re.findall(r'laut (?:Test von |einer )?([^,.]+)', notiz):
             if wer not in belegt.get(slug, ''):
                 yield f'scripts/remoteplay.py: {slug} beruft sich auf „{wer}", die Zeile in der Belegdatei nennt das nicht'
+        zeile = belegt.get(slug, '')
+        modus = [w for w in WELTEN if f'Beide {PS_MODUS}' in zeile or f'{w} {PS_MODUS}' in zeile]
+        if modus_welten(slug) != modus:
+            yield f'scripts/remoteplay.py: {slug} braucht laut Notiz den PS-Modus für {modus_welten(slug)}, in der Belegdatei steht er für {modus}'
         if zeilen.get(slug) != [[iphone, android]]:
             yield f'{BELEG}: Die Zeile zu {slug} fehlt oder sagt etwas anderes als scripts/remoteplay.py ({iphone}, {android})'
     import kompat
@@ -313,17 +344,92 @@ def artikel_fehler(seite, produkte, wurzel='.'):
         if reihe and ('derzeit' in _glatt(reihe.group(0))) != (p.get('stock') != 'ja'):
             yield f'{ARTIKEL}: Die Zeile zu {p["slug"]} passt nicht zum Lieferstatus aus products.json ({p.get("stock")})'
     yield from preis_fehler(seite)
+    yield from modus_fehler(seite, produkte, wurzel)
+    yield from karten_fehler()
+    yield from vorab_fehler()
+
+
+def karten_fehler():
+    """Die Kaufkarten, auf deren Schild PS Remote Play steht, gegen WISSEN."""
     import artikelkarten
-    for slug, art, schild, warum in artikelkarten.KARTEN[ARTIKEL]['kaufen']:
+    for seite, slug, art, schild, warum in [(s, *k) for s, block in KARTENBLOECKE for k in artikelkarten.KARTEN[s][block]]:
         *staende, notiz = WISSEN.get(slug, (OFFEN, OFFEN, ''))
         genannt = {stand for welt, stand in zip(WELTEN, staende) if welt in schild}
         if not genannt or genannt - ({JA, HAENDLER} if art == 'offen' else {JA}):
-            yield f'{ARTIKEL}: Die Kaufkarte zu {slug} („{schild}") verspricht mehr, als belegt ist {staende}'
+            yield f'{seite}: Die Kaufkarte zu {slug} („{schild}") verspricht mehr, als belegt ist {staende}'
         wer = ['Händler'] if HAENDLER in genannt else re.findall(r'laut (?:Test von |einer )?([^,.]+)', notiz)
         if not any(name in schild for name in wer):
-            yield f'{ARTIKEL}: Die Kaufkarte zu {slug} („{schild}") sagt nicht, von wem das kommt ({", ".join(wer) or "in WISSEN steht niemand"})'
+            yield f'{seite}: Die Kaufkarte zu {slug} („{schild}") sagt nicht, von wem das kommt ({", ".join(wer) or "in WISSEN steht niemand"})'
+        for welt, tester in _je_welt(notiz):
+            if welt in schild and not re.search(rf'\b{welt}\b,? laut {re.escape(tester)}(?!\w)', schild):
+                yield f'{seite}: Die Kaufkarte zu {slug} („{schild}") nennt für {welt} nicht {tester}'
+        if PS_MODUS in notiz and not modus_fuer(warum, slug):
+            yield f'{seite}: Die Kaufkarte zu {slug} sagt nicht, dass man ihn erst in den PS-Modus schaltet'
+        yield from _falsches_handy(f'{seite}: Die Kaufkarte zu {slug}', f'{schild}. {warum}', slug)
         if staende[1] in (UMWEG, NEIN) and not re.search(r'Android[^.]*\bnicht\b', warum):
-            yield f'{ARTIKEL}: Die Kaufkarte zu {slug} sagt nicht, dass er unter Android nicht mitmacht'
+            yield f'{seite}: Die Kaufkarte zu {slug} sagt nicht, dass er unter Android nicht mitmacht'
+        for welt, tester in _je_welt(notiz):
+            da = lambda w, t: re.search(_GERAET[w], t)
+            vertauscht = any(tester in t and not da(welt, t) and any(da(w, t) for w in WELTEN) for t in _TEIL.split(warum))
+            if vertauscht or tester in warum and not any(tester in s and da(welt, s) for s in _SATZ.split(warum)):
+                yield f'{seite}: Die Kaufkarte zu {slug} nennt {tester}, aber nicht {welt}. Nur dort hat {tester} ihn benutzt: „{warum}"'
+    for seite, bloecke in artikelkarten.KARTEN.items():         # Karten in anderen Artikeln, die nebenbei die PS5 nennen
+        for block, karten in bloecke.items():
+            for slug, _art, schild, warum in karten if (seite, block) not in KARTENBLOECKE else ():
+                if modus_welten(slug) and _PS5.search(f'{schild} {warum}'):
+                    if not modus_fuer(f'{schild}. {warum}', slug):
+                        yield f'{seite}: Die Kaufkarte zu {slug} nennt die PS5, aber nicht den PS-Modus'
+                    yield from _falsches_handy(f'{seite}: Die Kaufkarte zu {slug}', f'{schild}. {warum}', slug)
+
+
+def vorab_fehler():
+    """Die ersten Kaufknöpfe beider Artikel stehen in VORAB, vor den Karten. Geht es dort um die PS5, nennt das Schild den PS-Modus und den Tester."""
+    import artikelkarten
+    for seite, block in KARTENBLOECKE:
+        unten = {k[0]: k[2] for k in artikelkarten.KARTEN[seite][block]}
+        for eintrag in artikelkarten.VORAB[seite][1]:
+            slug, schild = (eintrag, '') if isinstance(eintrag, str) else (eintrag[0], eintrag[1].get('schild', ''))
+            schild = schild or (artikelkarten._vorab_karte(seite, slug) or ('', ''))[1]     # ohne eigenes Schild gilt das der Karte
+            if seite != ARTIKEL and not _PS5.search(schild) and schild != unten.get(slug):
+                continue
+            notiz = WISSEN.get(slug, (OFFEN, OFFEN, ''))[2]
+            if slug not in unten:
+                yield f'{seite}: {slug} steht vorab für die PS5 („{schild}"), eine Kaufkarte dazu fehlt weiter unten'
+            if not any(name in schild for name in re.findall(r'laut (?:Test von |einer )?([^,.]+)', notiz)):
+                yield f'{seite}: Das Schild vorab zu {slug} („{schild}") sagt nicht, von wem das kommt'
+            if PS_MODUS in notiz and not modus_fuer(schild, slug):
+                yield f'{seite}: Das Schild vorab zu {slug} („{schild}") nennt den PS-Modus nicht'
+            yield from _falsches_handy(f'{seite}: Das Schild vorab zu {slug}', schild, slug)
+
+
+def modus_welten(slug):
+    """Die Handys, für die der PS-Modus belegt ist. Leer, wenn es ohne geht."""
+    *staende, notiz = WISSEN.get(slug, (OFFEN, OFFEN, ''))
+    einzeln = [w for w in WELTEN if f'{w} {PS_MODUS}' in notiz]
+    return einzeln or [w for w, x in zip(WELTEN, staende) if x == JA and PS_MODUS in notiz]
+
+
+def modus_fuer(text, slug):
+    """Die Handys, für die der Text den PS-Modus verlangt. „Den PS-Modus brauchst du nicht" verlangt nichts, „fürs iPhone nennt er keinen Modus" auch nicht.
+    Nennt ein Satz kein Handy, zählt das seines Testers. Fehlt beides überall, gilt es für jedes Handy, an dem der Controller läuft."""
+    *staende, notiz = WISSEN.get(slug, (OFFEN, OFFEN, ''))
+    aus, saetze = set(), [s for s in _SATZ.split(text) if 'PS-Modus' in s and not _OHNE_MODUS.search(s)]
+    for satz in saetze:
+        teile = [t for t in _TEIL.split(satz) if 'PS-Modus' in t or not re.search(r'\b(?:nicht|weder|kein\w*|offen|unklar)\b', t)]
+        aus |= {w for w in WELTEN if any(re.search(_GERAET[w], t) for t in teile)} or {w for w, tester in _je_welt(notiz) if tester in satz}
+    return aus or ({w for w, x in zip(WELTEN, staende) if x == JA} or set(WELTEN) if saetze else set())
+
+
+def _falsches_handy(wo, text, slug):
+    belegt = modus_welten(slug)
+    fremd = [w for w in WELTEN if w in modus_fuer(text, slug) and w not in belegt]
+    if fremd:
+        yield f'{wo} verlangt den PS-Modus auch für {fremd[0]}, belegt ist er nur für {", ".join(belegt) or "andere Controller"}: „{text}"'
+
+
+def _je_welt(notiz):
+    """„Android laut A, iPhone laut B" als Paare. Leer, wenn die Notiz nicht nach Handys trennt."""
+    return [(w, m.group(1)) for w in WELTEN for m in [re.search(rf'\b{w}(?: {PS_MODUS})? laut ([^,.]+)', notiz)] if m]
 
 
 def zeilen_fehler(datei, seite, p, belegt):
@@ -337,28 +443,68 @@ def zeilen_fehler(datei, seite, p, belegt):
     if not zeilen:
         return
     text = _glatt(re.sub(r'<a\b.*?</a>', ' ', zeilen[0], flags=re.S))
-    soll = {(JA, 0): r'\bgeht laut [^.,]*\bam iPhone\b', (HAENDLER, 0): r'\bHändler\b', (OFFEN, 0): r'\biPhone haben wir keinen Beleg', (NEIN, 1): r'(?i)\bunter Android\b[^.]*\bnicht\b',
+    soll = {(JA, 0): r'\bgeht laut [^.,]*\bam iPhone\b(?![^.,]*\b(?:nicht|nie|kaum)\b)', (HAENDLER, 0): r'\bHändler\b',
+            (JA, 1): r'\bgeht laut [^.,]*\bunter Android\b(?![^.]*\b(?:nur|nicht|nie|kaum)\b)',
+            (OFFEN, 0): r'\biPhone haben wir keinen Beleg', (NEIN, 1): r'(?i)\bunter Android\b[^.,:]*\bnicht\b(?!\s+nur\b)',
             (UMWEG, 1): r'\bUnter Android geht [^.]*\bnur mit einem Umweg\b', (HAENDLER, 1): r'\bHändler\b'}
     for i, stand in enumerate((iphone, android)):
         if (stand, i) in soll and not re.search(soll[stand, i], text):
             yield f'{datei}: „PS5 am Handy?" sagt zu {WELTEN[i]} nicht, was belegt ist ({stand}): „{text}"'
-    if iphone != JA and re.search(r'\bgeht\b[^.]*\biPhone\b', text) or android not in (UMWEG, NEIN) and 'Android' in text:
+    zu_android = [s for s in _SATZ.split(text) if 'Android' in s and not (android == HAENDLER and 'Händler' in s)]
+    if iphone != JA and re.search(r'\bgeht\b[^.]*\biPhone\b', text) or android not in (JA, UMWEG, NEIN) and zu_android:
         yield f'{datei}: „PS5 am Handy?" behauptet mehr, als belegt ist (iPhone {iphone}, Android {android}): „{text}"'
     for wer in re.findall(r'laut (?:Test von |einer )?([^,.]+)', notiz.split('. ')[0]):      # der zweite Satz einer Notiz steht nur in der Übersicht
-        if wer not in text:
+        if not re.search(rf'\b[Ll]aut (?:eine[mr] |dem |der )?(?:Test von )?{re.escape(wer)}(?!\w)', text):
             yield f'{datei}: „PS5 am Handy?" sagt nicht, dass es von „{wer}" kommt: „{text}"'
     for satz in _SATZ.split(text):
         wer = re.findall(r'\b[Ll]aut (?:eine[mr] |dem |der )?(?:Test von )?([\w-]+)', satz)
         if re.search(r'(?i)\b(?:geht|gehen|läuft|laufen|klappt|klappen|funktionier\w*)\b', satz) and not re.search(r'(?i)\bob\b', satz) and (
                 not wer or any(w not in belegt and not (w == 'Händler' and HAENDLER in (iphone, android)) for w in wer)):
             yield f'{datei}: „PS5 am Handy?" sagt, dass es geht, ohne eine Quelle aus der Belegzeile: „{satz}"'
-    if re.search(r'\bwirbt mit (?:PS|PlayStation)\b', text) and not re.search(r'\bPlayStation\b|\bPS(?:\s?[45])?\b', belegt):
-        yield f'{datei}: „PS5 am Handy?" sagt, der Händler werbe mit PS Remote Play. Die Belegzeile nennt keine PlayStation: „{belegt}"'
+    angebot = ' '.join(t for t in re.split(r'(?=\bS\. \d)', belegt.replace('PlayStation steht nicht dabei', '')) if re.match(r'S\. \d', t) and 'Rezension' not in t)
+    if re.search(r'\bwirbt\b[^.]*\bmit (?:PS|PlayStation)\b', text) and not re.search(r'\bPlayStation\b|\bPS(?:\s?[45])?\b', angebot):
+        yield f'{datei}: „PS5 am Handy?" sagt, der Händler werbe mit PS Remote Play. Aus dem Angebot nennt die Belegzeile keine PlayStation: „{belegt}"'
     if 'nur mit PlayStation-Tasten' in notiz and not re.search(r'\bnur\b[^.]*\bPlayStation-Tasten\b.*\bXbox-Tasten\b', text):
         yield f'{datei}: „PS5 am Handy?" sagt nicht, dass unser Link zur falschen Fassung führt: „{text}"'
-    ziel = 'einrichten' if JA in (iphone, android) else 'android' if UMWEG in (iphone, android) else 'sortiment'
+    for welt, tester in _je_welt(notiz):
+        if f'laut {tester} {"am" if welt == "iPhone" else "unter"} {welt}' not in text:
+            yield f'{datei}: „PS5 am Handy?" sagt nicht, dass es für {welt} von {tester} kommt: „{text}"'
+    if (PS_MODUS in notiz) != bool(modus_fuer(text, p['slug'])):
+        yield f'{datei}: „PS5 am Handy?" und WISSEN sind sich nicht einig, ob man erst in den PS-Modus schalten muss: „{text}"'
+    yield from _falsches_handy(f'{datei}: „PS5 am Handy?"', text, p['slug'])
+    for offen, tester in re.findall(r'([^.]*)\bnennt ([\w+]+) nicht\b', notiz):
+        worte = re.findall(r'\b[A-ZÄÖÜ]\w+', offen)          # „App und Modus nennt …": beides muss vorkommen
+        if not any(tester in s and re.search(r'\b(?:nicht|weder|kein\w*)\b', s) and all(w in s for w in worte) for s in _SATZ.split(text)):
+            yield f'{datei}: „PS5 am Handy?" verschweigt, was {tester} offen lässt („{notiz}"): „{text}"'
+    ziel = ('ps-modus' if PS_MODUS in notiz else 'einrichten' if JA in (iphone, android) else 'android' if UMWEG in (iphone, android) else
+            'sortiment' if HAENDLER in (iphone, android) else 'android')
     if re.findall(r'href="([^"]*)"', zeilen[0]) != [f'/blog/ps5-auf-dem-handy-spielen/#{ziel}']:
         yield f'{datei}: „PS5 am Handy?" führt nicht zu #{ziel} im Artikel'
+
+
+def modus_fehler(seite, produkte, wurzel='.'):
+    """Die Anleitung zum PS-Modus im Artikel nennt genau die Controller, die ihn laut WISSEN brauchen, und die Tasten aus der Belegzeile („PS-Modus (B und Home)")."""
+    abschnitt = re.search(r'<h2 id="ps-modus">.*?(?=<h2\b)', seite, re.S)
+    braucht = {s for s, w in WISSEN.items() if PS_MODUS in w[2]}
+    if not abschnitt:
+        if braucht:
+            yield f'{ARTIKEL}: Der Abschnitt #ps-modus fehlt. Dort steht, wie man umschaltet ({", ".join(sorted(braucht))})'
+        return
+    erklaert = set(re.findall(r'<li data-modus="([^"]+)"', abschnitt.group(0)))
+    if erklaert != braucht:
+        yield f'{ARTIKEL}: Der Abschnitt #ps-modus erklärt {sorted(erklaert)}, den PS-Modus brauchen laut WISSEN {sorted(braucht)}'
+    ueber = _glatt(re.search(r'<h2\b.*?</h2>', abschnitt.group(0), re.S).group(0))
+    namen = {p['slug']: _glatt(f'{p.get("brand", "")} {p.get("name", "")}') for p in produkte}
+    for slug, name in re.findall(r'<li data-modus="([^"]+)".*?<strong>(.*?)</strong>', abschnitt.group(0), re.S):
+        if [s for s, n in namen.items() if name in n] != [slug] or name not in ueber:
+            yield f'{ARTIKEL}: Unter #ps-modus steht „{name}" bei {slug}, im Datenkern heißt er „{namen.get(slug)}", in der Überschrift steht „{ueber}"'
+    with open(os.path.join(wurzel, BELEG), encoding='utf-8') as f:
+        beleg = f.read()
+    for slug, schritte in re.findall(r'<li data-modus="([^"]+)".*?<ol class="rp-griff">(.*?)</ol>', abschnitt.group(0), re.S):
+        tasten = re.search(rf'^\| {re.escape(slug)} \|.*?PS-Modus \((\w+) und (\w+)\)', beleg, re.M)
+        fett = [re.findall(_TASTE, ' '.join(re.findall(r'<b>(.*?)</b>', s))) for s in re.findall(r'<li>(.*?)</li>', schritte, re.S)]
+        if not tasten or list(tasten.groups()) not in fett or {t for s in fett for t in s} != set(tasten.groups()):
+            yield f'{ARTIKEL}: Unter #ps-modus sind bei {slug} die Tasten „{" | ".join(" ".join(s) for s in fett if s)}" hervorgehoben, in der Belegzeile stehen {tasten.groups() if tasten else "keine"}'
 
 
 _PS = r'\b(?:PS\s?[45]?|PlayStation(?:\s?[45])?|Sonys?)\b'
