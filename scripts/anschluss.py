@@ -131,7 +131,7 @@ def wahl_streifen(p, bestenliste):
             f'<div><b>{name}</b><a href="{esc(ziel(p))}">{esc(voller_name(p))}</a>'
             f'<span>Läuft mit {esc(laeuft_mit(p))} · {sterne_text(wert)} Sterne ({anzahl_text(anzahl)})</span></div>\n'
             f'<div class="hub-wahl-kauf"><div class="price">{esc(text(p, "price"))}</div><a class="btn-amazon" data-asin="{esc(text(p, "asin"))}" '
-            f'data-product="{esc(text(p, "slug"))}" href="#">{KAUFEN}</a></div>\n</aside>')
+            f'data-product="{esc(text(p, "slug"))}" href="#">{KAUFEN}</a><div class="hub-wahl-affi">Affiliate-Link</div></div>\n</aside>')
 
 
 def modelle(n):

@@ -132,6 +132,8 @@ Kein GTM/GA4-Load vor expliziter Zustimmung. Consent Mode v2 default denied. Abl
 ### §C2 · Affiliate-Transparenz [bewiesen]
 Kennzeichnung sitewide (Footer + Affiliate-Hinweis-Seite + cta-note an Kaufboxen). Keine irreführenden Shop-Signale (Zahlungsarten-Icons wurden entfernt — wir sind kein Shop).
 
+**Der Hinweis steht am Knopf [30.12.2026]:** Wer kaufen tippt, hat „Affiliate-Link" am Knopf oder in seinem Block gelesen. Der Footer allein reicht uns nicht. Gate: `scripts/kaufknopf.py` zählt nur einen sichtbaren Hinweis, der zu diesem Knopf gehört und höchstens 30 Wörter entfernt steht, und prüft auch Knöpfe, die JavaScript baut.
+
 ### §C3 · Bildrechte [bewiesen]
 Nur offizielle Amazon-CDN-URLs (SiteStripe/Rechtsklick), eigene Fotos oder, seit 22.12.2026, erzeugte Symbolbilder nach §A7. Keine Pressebilder, keine fremden Reviews-Fotos. PA-API nicht verfügbar (Konto ohne qualifizierte Verkäufe).
 
@@ -167,6 +169,7 @@ Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung s
 ## Änderungslog
 | Datum | Änderung |
 |---|---|
+| 2026-12-30 | v1.33: §C2: **Der Affiliate-Hinweis steht am Kaufknopf.** Anlass: Auf 20 von 96 Seiten mit Kaufknopf stand er nur im Footer. |
 | 2026-12-30 | v1.32: §A5: **Eine Grenze gehört dem, der sie nennt.** Anlass: „nur für Android“ über den 8BitDo Ultimate Mobile, das sagt nur das Angebot. |
 | 2026-12-30 | v1.31: §A5: **Ein Angebot besteht auch aus Bildern.** Anlass: Wir empfahlen den abxylute S8 fürs Galaxy Z Fold7, das zweite Bild im Angebot führt es unter „Unvereinbar“. |
 | 2026-12-23 | v1.30: §A4: Unter `review` steht unser Test, ohne Note, unter Gate. Anlass: Neun Testseiten gaben im Schema die Sterne von Amazon als unsere aus. |

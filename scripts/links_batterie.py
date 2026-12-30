@@ -495,8 +495,9 @@ FAELLE = [
     ('unbekanntes Zahlwort in der Direktantwort', 'blog/hall-effect-erklaert/index.html',
      lambda h: h.replace(_hall_satz(h)[0],
                          f'Etliche der {_hall_satz(h)[2]} Controller', 1), 'ROT'),
+    # Nach dem Nachziehen, nicht davor: Der Artikel liegt an der Grenze zwischen 6 und 7 Minuten Lesezeit, vier Woerter reichen
     ('LEGITIM Satz daneben ergaenzt', 'blog/hall-effect-erklaert/index.html',
-     lambda h: h.replace('</h2>', '</h2>\n<p>Nachtrag: Stand geprueft.</p>', 1), 'GRUEN'),
+     lambda h: h.replace('</h2>', '</h2>\n<p>Nachtrag: Stand geprueft.</p>', 1), 'GRUEN_NACH_SYNC'),
     ('Zahl im Mini-Gamepad-Einstieg verfaelscht', 'controller/mini-gamepad/index.html',
      lambda h: h.replace('Ein Mini-Gamepad führen wir', 'Drei Mini-Gamepads führen wir',
                          1), 'ROT'),
@@ -569,36 +570,55 @@ FAELLE = [
     ('stock-Wert ausserhalb der vier erlaubten', PRODUKTJSON,
      lambda j: j.replace('"stock": "nein"', '"stock": "vielleicht"', 1), 'ROT'),
 
-    # ---- §A5 Black-Friday-Schwellen-Matrix (06.10.2026) ------------------------------
-    # Die Seite nennt ihre eigene Rechenregel ("rund 20 Prozent unter dem Regulaerpreis")
-    # und hat sie um das Fuenffache verfehlt, weil Spalte 2 vom Preis-Sync nachgezogen
-    # wurde und die daraus berechnete Spalte 3 nicht.
-    ('BF-Schwelle 2 € neben der Regel', BF,
-     lambda h: h.replace('<strong>unter 54 €</strong>', '<strong>unter 56 €</strong>'),
-     'ROT'),
-    ('BF-Schwelle auf den alten Wert zurueck (4 statt 20 Prozent)', BF,
-     lambda h: h.replace('<strong>unter 54 €</strong>', '<strong>unter 65 €</strong>'),
-     'ROT'),
-    ('BF-Regulaerpreis vom Datenkern geloest', BF,
-     lambda h: h.replace('<td>68 €</td><td><strong>unter 54 €',
-                         '<td>80 €</td><td><strong>unter 54 €'), 'ROT'),
-    ('BF-Deal-Regel aus dem Text entfernt', BF,
-     lambda h: h.replace('rund 20 Prozent unter dem Regulärpreis',
-                         'deutlich unter dem Regulärpreis'), 'ROT'),
-    ('BF-Regel auf 25 Prozent, Schwellen bleiben', BF,
-     lambda h: h.replace('rund 20 Prozent unter dem Regulärpreis',
-                         'rund 25 Prozent unter dem Regulärpreis'), 'ROT'),
-    ('EINE BF-Zeile unlesbar gemacht (Teil-Ausfall)', BF,
-     lambda h: h.replace('<strong>unter 62 €</strong>', 'unter 62 EUR'), 'ROT'),
-    ('BF-Tabelle ganz entfernt', BF,
-     lambda h: re.sub(r'<table[^>]*class="bf-table".*?</table>', '', h, flags=re.S),
-     'ROT'),
-    ('LEGITIM BF-Schwelle 1 € gerundet', BF,
-     lambda h: h.replace('<strong>unter 54 €</strong>', '<strong>unter 55 €</strong>'),
-     'GRUEN'),
-    ('LEGITIM eine BF-Zeile ganz geloescht', BF,
-     lambda h: re.sub(r'<tr><td><a href="/controller/universal/razer-kishi-v3-review/".*?</tr>\n',
-                      '', h, flags=re.S), 'GRUEN'),
+    # ---- §A5 Deal-Schwellen auf /black-friday/ (06.10.2026, seit 30.12.2026 aus sync_deals.py) ----
+    # Die Seite nennt ihre eigene Rechenregel ("rund 20 Prozent unter dem Regulaerpreis") und hat sie um das Fuenffache verfehlt, weil den Regulaerpreis der
+    # Preis-Sync nachzog und die Schwelle niemand. Jeder Eingriff in die Seite faellt auch dem Abgleich mit dem Skript auf. Ob die Rechnung selbst greift, zeigen
+    # die drei Faelle, die das Skript aendern und die Liste neu schreiben lassen.
+    ('BF-Schwelle 2 € neben der Regel', BF, lambda h: h.replace('<b>unter 54&nbsp;€</b>', '<b>unter 56&nbsp;€</b>'), 'ROT'),
+    ('BF-Regulaerpreis vom Datenkern geloest', BF, lambda h: h.replace('regulär 68&nbsp;€', 'regulär 80&nbsp;€'), 'ROT'),
+    ('BF-Deal-Regel aus dem Text entfernt', BF, lambda h: h.replace('rund 20 Prozent unter dem Regulärpreis', 'deutlich unter dem Regulärpreis'), 'ROT'),
+    ('BF-Regel auf 25 Prozent, Schwellen bleiben', BF, lambda h: h.replace('rund 20 Prozent unter dem Regulärpreis', 'rund 25 Prozent unter dem Regulärpreis'), 'ROT'),
+    ('EINE BF-Zeile unlesbar gemacht (Teil-Ausfall)', BF, lambda h: h.replace('<b>unter 62&nbsp;€</b>', '<b>unter 62 EUR</b>'), 'ROT'),
+    ('BF-Liste ganz entfernt', BF, lambda h: re.sub(r'<ul class="deal-liste">.*?</ul>', '', h, flags=re.S), 'ROT'),
+    ('BF-Kaufknopf mit fremder ASIN', BF, lambda h: h.replace('data-asin="B0CXHVCTW9"', 'data-asin="B0F2JFWSJ5"'), 'ROT'),
+    ('BF-Rechnung im Skript auf 10 Prozent', 'scripts/sync_deals.py', lambda h: h.replace('RABATT = 20', 'RABATT = 10'), 'ROT_NACH_SYNC'),
+    ('BF-Skript nennt keine Handys mehr', 'scripts/sync_deals.py',
+     lambda h: h.replace('{" ".join(f"<span>{satz(x)}</span>" for x in passt)}', ''), 'ROT_NACH_SYNC'),
+    ('BF-Skript setzt auch ohne Empfehlung einen Knopf', 'scripts/sync_deals.py', lambda h: h.replace("<small>Affiliate-Link</small>' if empfehlbar(p)", "<small>Affiliate-Link</small>' if True"), 'ROT_NACH_SYNC'),
+    ('BF-Skript laesst das „ab 15“ beim iPhone weg', 'scripts/sync_deals.py',
+     lambda h: h.replace('<span>{satz(x)}</span>', '<span>{satz(x.replace(" ab 15", ""))}</span>'), 'ROT_NACH_SYNC'),
+    ('BF-Skript schreibt nur den halben Namen', 'scripts/sync_deals.py', lambda h: h.replace('{esc(voller_name(p))}</a>\\n', '{esc(text(p, "brand"))}</a>\\n'), 'ROT_NACH_SYNC'),
+    ('BF-Texttabelle von Hand zurueck', BF,
+     lambda h: h.replace('<!-- DEALS:START', '<table class="bf-table"><tr><td>GameSir G8 Galileo</td><td>unter 60 €</td></tr></table>\n<!-- DEALS:START', 1), 'ROT'),
+    ('LEGITIM BF-Geraet der Liste nur noch gebraucht', PRODUKTJSON,
+     lambda j: j.replace('    "price": "190 €",\n    "stock": "nein",', '    "price": "190 €",\n    "stock": "gebraucht",', 1), 'GRUEN_NACH_SYNC'),
+    # ---- P-24 Kaufknopf des Siegers auf /vergleich/ (30.12.2026) ----
+    ('Uebersicht laesst das „ab 15“ beim iPhone weg', 'scripts/duelle.py',
+     lambda h: h.replace('Läuft mit <b>{esc(laeuft_mit(p))}</b>', 'Läuft mit <b>{esc(laeuft_mit(p).replace(" ab 15", ""))}</b>'), 'ROT_NACH_SYNC'),
+    ('Uebersicht verkauft den Verlierer', 'scripts/duelle.py', lambda h: h.replace('_kauf(by[d["sieger"]])', '_kauf(by[d["b"] if d["sieger"] == d["a"] else d["a"]])'), 'ROT_NACH_SYNC'),
+    ('Uebersicht verschweigt die Handys', 'scripts/duelle.py', lambda h: h.replace('Läuft mit <b>{esc(laeuft_mit(p))}</b>', 'Unser Sieger'), 'ROT_NACH_SYNC'),
+    ('Uebersicht ohne Kaufknopf', 'scripts/duelle.py', lambda h: h.replace('{karte}{_kauf(by[d["sieger"]])}', '{karte}'), 'ROT_NACH_SYNC'),
+    # ---- §C2 Affiliate-Hinweis am Kaufknopf (30.12.2026) ----
+    ('§C2 Kaufkarten ohne Hinweis', 'scripts/artikelkarten.py', lambda h: h.replace('Kaufen →</a><small>Affiliate-Link</small></div></div>', 'Kaufen →</a></div></div>'), 'ROT_NACH_SYNC'),
+    ('§C2 Siegerkasten im Duell ohne Hinweis', 'scripts/gen_vergleich.py',
+     lambda h: h.replace('<p class="kauf-notiz">Affiliate-Links · keine Zusatzkosten für dich</p>', '').replace('<p class="ring-notiz">Affiliate-Links · keine Zusatzkosten für dich</p>', ''),
+     'ROT_NACH_SYNC'),
+    ('§C2 erste Wahl im Hub ohne Hinweis', 'scripts/anschluss.py', lambda h: h.replace('<div class="hub-wahl-affi">Affiliate-Link</div>', ''), 'ROT_NACH_SYNC'),
+    ('§C2 Produktkarten ohne Hinweis', 'scripts/produktkarte.py', lambda h: h.replace("'      <p class=\"pcard-affi\">Affiliate-Link zu Amazon</p>',", "'',"), 'ROT_NACH_SYNC'),
+    ('§C2 Hinweis auf den Kaufkarten versteckt', 'scripts/artikelkarten.py',
+     lambda h: h.replace('Kaufen →</a><small>Affiliate-Link</small></div></div>', 'Kaufen →</a><small hidden>Affiliate-Link</small></div></div>'), 'ROT_NACH_SYNC'),
+    ('§C2 Knopf ohne Hinweis neben einer Karte mit Hinweis', 'index.html',
+     lambda h: h.replace('</main>', '<p><a class="btn btn-primary" data-asin="B0CXHVCTW9" data-product="gamesir-g8-galileo" href="#">Kaufen →</a></p></main>'), 'ROT'),
+    ('§C2 Skript in der Seite baut einen Knopf ohne Hinweis', 'controller/ios/index.html',
+     lambda h: h.replace('</main>', '</main><script>const k = `<a class="btn" data-asin="${a}" href="#">Kaufen</a>`;</script>'), 'ROT'),
+    ('§C2 Karte aus finder.js ohne Hinweis', 'assets/js/finder.js', lambda h: h.replace('<p class="pcard-affi">Affiliate-Link zu Amazon</p>', ''), 'ROT'),
+    # Die Zeile „PS5 am Handy?" im Kasten „Passt an" (scripts/remoteplay.py)
+    ('PS5-Zeile verspricht Android', 'scripts/remoteplay.py', lambda h: h.replace('am iPhone, unter Android nicht. Welche', 'am iPhone und unter Android. Welche'), 'ROT_NACH_SYNC'),
+    ('PS5-Zeile ohne die Quelle', 'scripts/remoteplay.py', lambda h: h.replace("'PS Remote Play geht laut Sony am iPhone.'", "'PS Remote Play geht am iPhone.'"), 'ROT_NACH_SYNC'),
+    ('PS5-Zeile verspricht jedes Handy', 'scripts/remoteplay.py', lambda h: h.replace("'PS Remote Play geht laut Sony am iPhone.'", "'PS Remote Play geht laut Sony am iPhone. Es läuft auf jedem Handy.'"), 'ROT_NACH_SYNC'),
+    ('PS5-Zeile beruft sich auf einen Test, den es nicht gibt', 'scripts/remoteplay.py',
+     lambda h: h.replace("Einen Test dazu kennen wir nicht, probier es gleich nach dem Auspacken aus.'", "Laut einem Test klappt es.'"), 'ROT_NACH_SYNC'),
+    ('PS5-Zeile fehlt auf allen Produktseiten', 'scripts/kompat.py', lambda h: h.replace('        if ps5:\n', '        if False:\n'), 'ROT_NACH_SYNC'),
     # Die QUELLE aendern, nicht die generierte Seite: Ein Edit am Output wird vom
     # Zeichenvergleich (verify 6c) rot, und der Fall haette das Generator-Gate bewiesen
     # statt die Verneinungs-Ausnahme. Genau so war meine erste Fassung falsch.
@@ -681,6 +701,11 @@ def fall(arbeit, etikett, datei, mutation, soll):
         # Bis zum 23.12.2026 standen hier 12 von 26 Skripten.
         ruf('nachziehen.py', frist=600)
         erwartet = 'GRUEN'
+
+    if soll == 'ROT_NACH_SYNC':
+        # Der Fehler steckt im Generator, Seite und `--check` sind sich also einig. Rot werden muss die Regel, die die fertige Seite nachrechnet.
+        ruf('nachziehen.py', frist=600)
+        erwartet = 'ROT'
 
     art, wie = lauf(arbeit)
     ok = art == erwartet

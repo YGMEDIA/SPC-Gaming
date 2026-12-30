@@ -733,6 +733,10 @@ Sterne stehen nie im Satz.
 „Nicht für". Es steht auf der Kaufkarte, in der schmalen Zeile oben im Artikel (P-28), ganz auf der großen Produktkarte,
 also auch im Finder, und im Kopf der Produktseite. Nur im Text reicht nicht: Der Finder nannte den abxylute S8 „Bester Match" für Android und verschwieg
 das Galaxy S25 Ultra.
+**Ist die Karte selbst ein Link [30.12.2026],** steht der Knopf darunter im selben Rahmen, nicht darin: Ein Link im Link ist ungültig, der Browser zerlegt die Karte. So auf `/vergleich/`, dort
+gehört der Knopf dem Sieger des Duells, mit Preis und Handys.
+**Steht eine Deal-Schwelle daneben,** heißt der Knopf „Preis prüfen": Der Leser will erst wissen, was es gerade kostet. Die Schwelle rechnet `sync_deals.py`, die Regel dazu steht im Text der Seite.
+**Unter dem Preis** steht klein „Affiliate-Link" [30.12.2026]. Das gilt für jede Form von Kaufknopf, vom Streifen im Hub bis zum Duell (§C2).
 **Das Schild** sagt, für wen die Karte ist („Für unterwegs", „Schritt 2: Finger Sleeves"). Haken und Kreuz nur, wenn es
 wertet.
 **Menge:** eine bis vier Karten. Mehr ist eine Bestenliste, und die gibt es schon. Ausnahme: Jede Karte beantwortet eine
@@ -794,7 +798,7 @@ steht, wofür sie da sind, daneben „Mehr dazu ↓" zu den Kaufkarten, die sage
 Datenkern (PS5 nur am iPhone), sagt die Zeile das Engere.
 **Das Schild steht hier ohne seine Überschrift.** Klingt es allein falsch, bekommt es in `VORAB` ein eigenes.
 **Wo nicht:** wo erst eine Warnung oder Hilfe kommen muss. Dort führt ein Link zu den Karten, der Grund steht in `OHNE_VORAB`.
-**Startseite, `/zubehoer/`, `/zubehoer/trigger/` und `/produkte/`:** höchstens 200 Wörter vor dem ersten Kaufknopf. Auf der Startseite kommen die Bestseller direkt nach dem Hero,
+**Startseite, `/zubehoer/`, `/zubehoer/trigger/`, `/produkte/`, `/vergleich/` und `/black-friday/`:** höchstens 200 Wörter vor dem ersten Kaufknopf. Auf der Startseite kommen die Bestseller direkt nach dem Hero,
 auf `/zubehoer/` unter den Kacheln die erste Karte jeder Kategorie, auf `/zubehoer/trigger/` je Wunsch eine Zeile (P-3), auf `/produkte/` unter den Kacheln unsere erste Wahl.
 **Prüfung:** `artikelkarten.befunde()`, `sortiment.befunde()` und `zubehoer_pruefung.wahl_fehler()` lesen die fertige Seite und rechnen gegen `products.json`. Wie viele Pixel es am
 Handy sind, misst nur ein Browser.
@@ -805,4 +809,4 @@ Handy sind, misst nur ein Browser.
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v7.8 · 2026-12-30*
+*SPC Pattern-Katalog v7.9 · 2026-12-30*

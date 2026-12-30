@@ -22,17 +22,33 @@
   <meta name="twitter:title" content="Black Friday für Handy-Controller: ab welchem Preis es lohnt">
   <meta name="twitter:description" content="Ab welchem Preis ist ein Handy-Controller im Angebot wirklich günstig? Preisschwellen aus belegten Regulärpreisen, dazu drei Fallen bei Rabatten. Für jeden Sale.">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/black-friday.jpg">
-  <link rel="stylesheet" href="/assets/css/style.css?v=cc7a7db3">
+  <link rel="stylesheet" href="/assets/css/style.css?v=59a5e9d7">
   <style>
-.bf-table{width:100%;border-collapse:collapse;margin:16px 0}
-.bf-table th,.bf-table td{padding:12px 14px;font-size:14px;text-align:left;border-bottom:1px solid var(--line)}
-.bf-table th{font-weight:800;color:var(--ink-dim);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.bf-table td strong{white-space:nowrap}
-@media(max-width:480px){.bf-table th,.bf-table td{padding:10px 7px}}
+.bf-text{color:var(--ink-soft);line-height:1.7}
+.bf-text+h3{margin-top:24px}
+.deal-liste{display:grid;gap:12px;margin:14px 0 28px;padding:0;list-style:none}
+.deal-liste li{display:grid;grid-template:"bild name name" auto "bild handys handys" 1fr "preis preis knopf" auto/72px 1fr auto;gap:0 14px;margin:0;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+.deal-liste .vorab-bild .duell-bild{--bild:72px;margin:0;padding:5px}
+.deal-liste small{grid-area:handys;margin-top:3px;font-size:13px;line-height:1.5;color:var(--ink-soft)}
+.deal-liste small span{display:block}
+.deal-preis{grid-area:preis;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:max-content;margin-top:12px}
+.deal-preis span{font-size:13px;color:var(--ink-soft)}
+.deal-preis b{position:relative;padding:5px 14px 5px 30px;border-radius:8px 16px 16px 8px;background:var(--good-bg);color:var(--good);font-size:18px;font-weight:800;line-height:1.35;white-space:nowrap}
+.deal-preis b::before{content:"";position:absolute;left:12px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--surface)}
+.deal-knopf{grid-area:knopf;align-self:end}
+.deal-knopf .btn{min-height:44px;padding:10px 16px;font-size:14.5px;white-space:normal}
+.deal-knopf small{display:block;font-size:12px;text-align:center}
+@media(max-width:374px){.deal-liste li{column-gap:8px}.deal-preis b{padding:5px 10px 5px 24px;font-size:16px}.deal-preis b::before{left:9px}.deal-knopf .btn{padding:10px 11px;font-size:14px}}
+@media(min-width:800px){
+.deal-liste li{grid-template:"bild name preis knopf" auto "bild handys preis knopf" 1fr/84px minmax(0,1fr) 9.2em 8.9em;gap:0 18px;padding:14px 18px}
+.deal-liste .vorab-bild .duell-bild{--bild:84px}
+.deal-preis{align-self:center;min-width:0;margin:0}
+.deal-knopf{align-self:center}
+}
 .bf-note{background:var(--blue-bg);border:1px solid var(--blue-dim);border-radius:var(--radius-lg);padding:18px 22px;margin:24px 0;font-size:14px;line-height:1.65;color:var(--ink-soft)}
   </style>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://smartphone-controller.com/"}, {"@type": "ListItem", "position": 2, "name": "Black Friday", "item": "https://smartphone-controller.com/black-friday/"}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wann ist der nächste Black Friday?", "acceptedAnswer": {"@type": "Answer", "text": "Am Freitag, 26. November 2027. Der Cyber Monday folgt am 29. November. Amazon startet die Rabatt-Woche erfahrungsgemäß schon einige Tage früher."}}, {"@type": "Question", "name": "Woher stammen die Referenzpreise auf dieser Seite?", "acceptedAnswer": {"@type": "Answer", "text": "Aus unserer Produktdatenbank mit den regulären Amazon-Preisen (letzter Voll-Abgleich: 6. Oktober 2026). Historische Tiefstpreise behaupten wir nicht, weil wir sie nicht belegen können."}}, {"@type": "Question", "name": "Sind Black-Friday-Rabatte auf Controller echt?", "acceptedAnswer": {"@type": "Answer", "text": "An der Prozentzahl erkennst du das nicht, sie hängt davon ab, womit verglichen wird. Halte den Angebotspreis gegen den Regulärpreis in unserer Tabelle. Vorsicht bei hohen Prozenten auf unbekannte Marken und bei Vorgänger-Generationen, die als Schnäppchen beworben werden."}}, {"@type": "Question", "name": "Wie waren die Preise am Black Friday 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Das können wir nicht sagen: Wir hatten angekündigt, sie an diesem Wochenende zu erfassen, und haben es nicht getan. Zahlen ohne Beleg nennen wir nicht. Die Schwellen in der Tabelle gelten unabhängig davon."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wann ist der nächste Black Friday?", "acceptedAnswer": {"@type": "Answer", "text": "Am Freitag, 26. November 2027. Der Cyber Monday folgt am 29. November. Amazon startet die Rabatt-Woche erfahrungsgemäß schon einige Tage früher."}}, {"@type": "Question", "name": "Woher stammen die Referenzpreise auf dieser Seite?", "acceptedAnswer": {"@type": "Answer", "text": "Aus unserer Produktdatenbank mit den regulären Amazon-Preisen (letzter Voll-Abgleich: 6. Oktober 2026). Historische Tiefstpreise behaupten wir nicht, weil wir sie nicht belegen können."}}, {"@type": "Question", "name": "Sind Black-Friday-Rabatte auf Controller echt?", "acceptedAnswer": {"@type": "Answer", "text": "An der Prozentzahl erkennst du das nicht, sie hängt davon ab, womit verglichen wird. Halte den Angebotspreis gegen den Regulärpreis in unserer Liste. Vorsicht bei hohen Prozenten auf unbekannte Marken und bei Vorgänger-Generationen, die als Schnäppchen beworben werden."}}, {"@type": "Question", "name": "Wie waren die Preise am Black Friday 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Das können wir nicht sagen: Wir hatten angekündigt, sie an diesem Wochenende zu erfassen, und haben es nicht getan. Zahlen ohne Beleg nennen wir nicht. Die Schwellen in der Liste gelten unabhängig davon."}}]}</script>
 </head>
 <body>
 <header class="site-header" id="site-header" data-active="/produkte/">
@@ -70,21 +86,83 @@
   <div class="container" style="max-width:820px"><figure class="article-hero-img"><picture><source type="image/webp" srcset="/assets/img/black-friday-480.webp 480w, /assets/img/black-friday-800.webp 800w, /assets/img/black-friday-1200.webp 1200w" sizes="(max-width: 800px) 100vw, 760px"><img src="/assets/img/black-friday.jpg" width="1600" height="900" alt="Handy-Controller mit leerem Preisschild-Anhänger auf dunklem Navy mit blauem Akzentlicht" loading="lazy"></picture></figure></div>
   <section class="section"><div class="container" style="max-width:820px">
 
-    <div class="bf-note"><strong>Transparenz:</strong> Hier stehen Preisschwellen, keine aktuellen Angebote. Gerechnet sind sie aus den regulären Amazon-Preisen in unserer Produktdatenbank (Voll-Abgleich 06.10.2026), nicht aus Streichpreisen.</div>
-
-    <h2>Die Schwellen-Matrix: ab wann ist es ein Deal?</h2>
-    <p style="color:var(--ink-soft);line-height:1.7">Unsere Faustregel: Ein Angebot ist stark, wenn es rund 20 Prozent unter dem Regulärpreis liegt. Für unsere Top-Empfehlungen heißt das konkret:</p>
-    <table class="bf-table" aria-label="Preisschwellen für Angebote">
-      <tr><th>Modell</th><th>Regulärpreis</th><th>Starker Deal</th></tr>
-<tr><td><a href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo (Testsieger)</a></td><td>68 €</td><td><strong>unter 54 €</strong></td></tr>
-<tr><td><a href="/controller/universal/razer-kishi-v3-review/">Razer Kishi V3</a></td><td>78 €</td><td><strong>unter 62 €</strong></td></tr>
-<tr><td><a href="/controller/universal/8bitdo-ultimate-2c-review/">8BitDo Ultimate 2C</a></td><td>28 €</td><td><strong>unter 22 €</strong> (selten nötig, regulär schon stark)</td></tr>
-<tr><td><a href="/controller/universal/gamesir-x5-lite-review/">GameSir X5 Lite</a></td><td>36 €</td><td><strong>unter 29 €</strong></td></tr>
-<tr><td><a href="/controller/ios/backbone-pro-review/">Backbone Pro</a></td><td>190 €</td><td><strong>unter 152 €</strong> (derzeit bei Amazon nicht verfügbar)</td></tr>
-<tr><td><a href="/controller/universal/razer-kishi-v3-pro-review/">Razer Kishi V3 Pro</a></td><td>124 €</td><td><strong>unter 99 €</strong></td></tr>
-<tr><td><a href="/produkte/risoka-finger-sleeves/">RISOKA Finger Sleeves</a></td><td>14 €</td><td><strong>unter 11 €</strong></td></tr>
-    </table>
-    <p style="color:var(--ink-soft);font-size:13px">Alle Regulärpreise: Amazon.de, Stand 06.10.2026. Vollständige Übersicht aller 42 Produkte in der <a href="/produkte/">Produktübersicht</a>.</p>
+    <h2 id="kaufen">Ab diesem Preis ist es ein Deal</h2>
+    <p class="bf-text">Unsere Faustregel: Ein Angebot ist stark, wenn es rund 20 Prozent unter dem Regulärpreis liegt. Hier stehen Schwellen, keine laufenden Angebote. Was ein Gerät gerade kostet, siehst du bei Amazon. Der Knopf bringt dich hin, er ist ein Affiliate-Link und kostet dich nichts extra.</p>
+<!-- DEALS:START (scripts/sync_deals.py) -->
+<h3>Zehn Controller aus unserer Bestenliste</h3>
+<ul class="deal-liste">
+<li><a class="vorab-bild" href="/controller/universal/gamesir-g8-galileo-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61FUXjnhfXL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/universal/gamesir-g8-galileo-review/">GameSir G8 Galileo</a>
+<small><span>iPhone ab 15, Android</span> <span>★ 4,2 (705)</span></small>
+<div class="deal-preis"><span>regulär 68&nbsp;€, Deal:</span> <b>unter 54&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0CXHVCTW9" data-product="gamesir-g8-galileo" href="#" aria-label="Preis prüfen: GameSir G8 Galileo">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/universal/gamesir-x5-lite-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/71oJVM3GuOL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/universal/gamesir-x5-lite-review/">GameSir X5 Lite</a>
+<small><span>iPhone ab 15, Android, kleine Tablets</span> <span>★ 4,2 (1.977)</span></small>
+<div class="deal-preis"><span>regulär 36&nbsp;€, Deal:</span> <b>unter 29&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0DXPMVCWC" data-product="gamesir-x5-lite" href="#" aria-label="Preis prüfen: GameSir X5 Lite">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/universal/razer-kishi-v3-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/618HoYQQUrL._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/universal/razer-kishi-v3-review/">Razer Kishi V3</a>
+<small><span>iPhone ab 15, Android</span> <span>★ 4,4 (157)</span></small>
+<div class="deal-preis"><span>regulär 78&nbsp;€, Deal:</span> <b>unter 62&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0F2JFWSJ5" data-product="razer-kishi-v3" href="#" aria-label="Preis prüfen: Razer Kishi V3">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/ios/backbone-one-2-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61gf0Hn9VJL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/ios/backbone-one-2-review/">Backbone One (2. Gen)</a>
+<small><span>iPhone ab 15, Android</span> <span>★ 4,3 (58)</span></small>
+<div class="deal-preis"><span>regulär 63&nbsp;€, Deal:</span> <b>unter 50&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0CTJ45GLG" data-product="backbone-one-2" href="#" aria-label="Preis prüfen: Backbone One (2. Gen)">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/universal/8bitdo-ultimate-2c-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61lvnaOk4kL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/universal/8bitdo-ultimate-2c-review/">8BitDo Ultimate 2C Wired</a>
+<small><span>Android am Kabel, ohne Halterung fürs Handy</span> <span>★ 4,6 (2.205)</span></small>
+<div class="deal-preis"><span>regulär 28&nbsp;€, Deal:</span> <b>unter 22&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0D72WYT8Z" data-product="8bitdo-ultimate-2c" href="#" aria-label="Preis prüfen: 8BitDo Ultimate 2C Wired">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/universal/gamesir-g8-plus-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61WGrvXwEWL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/universal/gamesir-g8-plus-review/">GameSir G8 Plus</a>
+<small><span>iPhone ab 15, Android, kleine Tablets</span> <span>★ 4,1 (564)</span></small>
+<div class="deal-preis"><span>regulär 72&nbsp;€, Deal:</span> <b>unter 58&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0FYQ1SHHS" data-product="gamesir-g8-plus" href="#" aria-label="Preis prüfen: GameSir G8 Plus">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/universal/razer-kishi-v3-pro-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/71+GwlwjuOL._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/universal/razer-kishi-v3-pro-review/">Razer Kishi V3 Pro</a>
+<small><span>iPhone ab 15, Android, kleine Tablets</span> <span>★ 4,2 (152)</span></small>
+<div class="deal-preis"><span>regulär 124&nbsp;€, Deal:</span> <b>unter 99&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0F2JGV9NK" data-product="razer-kishi-v3-pro" href="#" aria-label="Preis prüfen: Razer Kishi V3 Pro">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/universal/gamesir-x2s-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/51iuRzRtbBL._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/universal/gamesir-x2s-review/">GameSir X2s Bluetooth</a>
+<small><span>iPhone, Android</span> <span>★ 3,9 (103)</span></small>
+<div class="deal-preis"><span>regulär 53&nbsp;€, Deal:</span> <b>unter 42&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0D5GTM2PL" data-product="gamesir-x2s" href="#" aria-label="Preis prüfen: GameSir X2s Bluetooth">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/android/asus-rog-tessen-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/71Pdt30bo3L._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/android/asus-rog-tessen-review/">ASUS ROG Tessen</a>
+<small><span>Android</span> <span>★ 3,9 (134)</span></small>
+<div class="deal-preis"><span>regulär 83&nbsp;€, Deal:</span> <b>unter 66&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0BRYX6RQR" data-product="asus-rog-tessen" href="#" aria-label="Preis prüfen: ASUS ROG Tessen">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/controller/ios/backbone-pro-review/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/71JsC-tarML._SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎮</span></span></a>
+<a class="vorab-name" href="/controller/ios/backbone-pro-review/">Backbone Pro</a>
+<small><span>iPhone, Android</span> <span>★ 4,4 (459)</span></small>
+<div class="deal-preis"><span>regulär 190&nbsp;€, Deal:</span> <b>unter 152&nbsp;€</b></div>
+<div class="deal-knopf"><span class="duell-weg">nicht verfügbar</span></div></li>
+</ul>
+<h3>Zubehör</h3>
+<ul class="deal-liste">
+<li><a class="vorab-bild" href="/produkte/risoka-finger-sleeves/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/91D6F+hPFvL._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🧤</span></span></a>
+<a class="vorab-name" href="/produkte/risoka-finger-sleeves/">RISOKA Gaming Finger Sleeves (10er-Set)</a>
+<small><span>Zehn Stück in einer Größe</span> <span>★ 4,4 (3.167)</span></small>
+<div class="deal-preis"><span>regulär 14&nbsp;€, Deal:</span> <b>unter 11&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0BN98QRK2" data-product="risoka-finger-sleeves" href="#" aria-label="Preis prüfen: RISOKA Gaming Finger Sleeves (10er-Set)">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/produkte/ozkak-trigger-set/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/61XjzG2nwrL._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">🎯</span></span></a>
+<a class="vorab-name" href="/produkte/ozkak-trigger-set/">Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger)</a>
+<small><span>Handys von 69 bis 90 mm Breite, samt Hülle unter 12 mm dick</span> <span>★ 4,2 (478)</span></small>
+<div class="deal-preis"><span>regulär 27&nbsp;€, Deal:</span> <b>unter 22&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B086JPTLDD" data-product="ozkak-trigger-set" href="#" aria-label="Preis prüfen: Ozkak AK77 Controller-Grip (Lüfter + 4 Trigger)">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+<li><a class="vorab-bild" href="/produkte/black-shark-funcooler/" tabindex="-1" aria-hidden="true"><span class="duell-bild"><img class="karten-foto" src="https://m.media-amazon.com/images/I/71qZ04OnZ-L._AC_SL480_.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="karten-zeichen">❄️</span></span></a>
+<a class="vorab-name" href="/produkte/black-shark-funcooler/">Black Shark FunCooler 6</a>
+<small><span>Hält nur per Magnet: MagSafe oder Magnetring</span> <span>★ 4,2 (195)</span></small>
+<div class="deal-preis"><span>regulär 30&nbsp;€, Deal:</span> <b>unter 24&nbsp;€</b></div>
+<div class="deal-knopf"><a class="btn btn-primary" data-asin="B0GWL9QDRG" data-product="black-shark-funcooler" href="#" aria-label="Preis prüfen: Black Shark FunCooler 6">Preis prüfen →</a><small>Affiliate-Link</small></div></li>
+</ul>
+<p class="kauf-notiz">Affiliate-Links · keine Zusatzkosten für dich</p>
+<!-- DEALS:ENDE -->
+    <div class="bf-note"><strong>Woher die Zahlen kommen:</strong> Gerechnet aus den regulären Amazon-Preisen in unserer Produktdatenbank (Voll-Abgleich 06.10.2026), nicht aus Streichpreisen.</div>
 
     <h2>Drei Fallen bei Rabatten</h2>
     <p style="color:var(--ink-soft);line-height:1.7;margin-bottom:12px"><strong>1. Die Vorgänger-Falle:</strong> Im Sale tauchen gern Vorgänger-Generationen wie der Razer Kishi V2 oder der GameSir X2 als "Deal" auf. Unsere <a href="/produkte/razer-kishi-v1/">Datenblätter zu den Altgeräten</a> zeigen, warum die aktuellen Modelle das bessere Geschäft sind, auch mit weniger Rabatt.</p>
@@ -92,7 +170,7 @@
     <p style="color:var(--ink-soft);line-height:1.7"><strong>3. Die Anschluss-Falle:</strong> Gerade bei Geschenken: USB-C-Teleskop-Controller passen erst ab iPhone 15, Lightning-Modelle nur bis iPhone 14. Vor dem Deal-Klick kurz unseren <a href="/blog/geschenke-fuer-mobile-gamer/">Geschenk-Ratgeber</a> gegenprüfen.</p>
 
     <h2>So nutzt du diese Seite</h2>
-    <p style="color:var(--ink-soft);line-height:1.7">Such dir dein Modell in der Tabelle und merk dir die Zahl ganz rechts. Liegt der Preis bei Amazon darunter, ist das Angebot gut, egal ob am Black Friday, am Prime Day oder an einem gewöhnlichen Dienstag. Dein Modell steht nicht in der Tabelle? Den Regulärpreis findest du in der <a href="/produkte/">Produktübersicht</a>, die Faustregel ist dieselbe. Du suchst ein Geschenk? Dann hilft der <a href="/geschenke/">Geschenke-Guide</a>.</p>
+    <p style="color:var(--ink-soft);line-height:1.7">Such dir dein Modell in der Liste und tipp auf „Preis prüfen“. Steht bei Amazon weniger als auf dem grünen Schild, ist das Angebot gut, egal ob am Black Friday, am Prime Day oder an einem gewöhnlichen Dienstag. Dein Modell steht nicht in der Liste? Den Regulärpreis findest du in der <a href="/produkte/">Produktübersicht</a>, die Faustregel ist dieselbe. Du suchst ein Geschenk? Dann hilft der <a href="/geschenke/">Geschenke-Guide</a>.</p>
 
   </div></section>
   <section class="section"><div class="container" style="max-width:820px">
@@ -100,8 +178,8 @@
     <div class="faq-list">
 <details class="faq-item"><summary>Wann ist der nächste Black Friday?</summary><div class="faq-a">Am Freitag, 26. November 2027. Der Cyber Monday folgt am 29. November. Amazon startet die Rabatt-Woche erfahrungsgemäß schon einige Tage früher.</div></details>
 <details class="faq-item"><summary>Woher stammen die Referenzpreise auf dieser Seite?</summary><div class="faq-a">Aus unserer Produktdatenbank mit den regulären Amazon-Preisen (letzter Voll-Abgleich: 6. Oktober 2026). Historische Tiefstpreise behaupten wir nicht, weil wir sie nicht belegen können.</div></details>
-<details class="faq-item"><summary>Sind Black-Friday-Rabatte auf Controller echt?</summary><div class="faq-a">An der Prozentzahl erkennst du das nicht, sie hängt davon ab, womit verglichen wird. Halte den Angebotspreis gegen den Regulärpreis in unserer Tabelle. Vorsicht bei hohen Prozenten auf unbekannte Marken und bei Vorgänger-Generationen, die als Schnäppchen beworben werden.</div></details>
-<details class="faq-item"><summary>Wie waren die Preise am Black Friday 2026?</summary><div class="faq-a">Das können wir nicht sagen: Wir hatten angekündigt, sie an diesem Wochenende zu erfassen, und haben es nicht getan. Zahlen ohne Beleg nennen wir nicht. Die Schwellen in der Tabelle gelten unabhängig davon.</div></details>
+<details class="faq-item"><summary>Sind Black-Friday-Rabatte auf Controller echt?</summary><div class="faq-a">An der Prozentzahl erkennst du das nicht, sie hängt davon ab, womit verglichen wird. Halte den Angebotspreis gegen den Regulärpreis in unserer Liste. Vorsicht bei hohen Prozenten auf unbekannte Marken und bei Vorgänger-Generationen, die als Schnäppchen beworben werden.</div></details>
+<details class="faq-item"><summary>Wie waren die Preise am Black Friday 2026?</summary><div class="faq-a">Das können wir nicht sagen: Wir hatten angekündigt, sie an diesem Wochenende zu erfassen, und haben es nicht getan. Zahlen ohne Beleg nennen wir nicht. Die Schwellen in der Liste gelten unabhängig davon.</div></details>
     </div>
   </div></section>
 </main>

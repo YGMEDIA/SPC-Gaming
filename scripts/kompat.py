@@ -271,6 +271,11 @@ def kompat_html(p, esc):
     duo = duo_satz(p, ja) if p.get('type') == 'controller' else ''
     if duo:
         zeilen.append(f'<p class="kompat-hinweis"><strong>iPhone Duo?</strong> {duo}</p>')
+    if p.get('type') == 'controller':
+        import remoteplay                       # erst hier, remoteplay liest selbst kompat
+        ps5 = remoteplay.zeile(p)
+        if ps5:
+            zeilen.append(f'<p class="kompat-hinweis"><strong>PS5 am Handy?</strong> {ps5}</p>')
     if p.get('platform') in WEG:
         adresse, wort = WEG[p['platform']]
         zeilen.append(f'<p class="kompat-hinweis"><a href="{adresse}">{esc(wort)}</a></p>')

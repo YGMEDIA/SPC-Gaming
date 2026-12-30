@@ -329,7 +329,7 @@ def build(prod, c, lesezeit):
   <meta name="twitter:title" content="{esc(kurztitel)}">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=cc7a7db3">
+  <link rel="stylesheet" href="/assets/css/style.css?v=59a5e9d7">
   <style>
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
 .specs-table tr{{border-bottom:1px solid var(--line)}}

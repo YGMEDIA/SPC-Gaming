@@ -116,6 +116,7 @@ def karte(p, ebene='h2', klasse='', schild='', zusatz='', sofort=False):
         f'      <div class="pcard-actions"><a href="{esc(ziel(p))}" class="btn-detail">{esc(detail_label(ziel(p)))}</a>'
         f'<a class="btn-amazon{"" if kaufbar(p) else " leise"}" data-asin="{esc(text(p, "asin"))}" data-product="{esc(slug)}" '
         f'href="#">{KAUFEN if kaufbar(p) else ANSEHEN}</a></div>',
+        '      <p class="pcard-affi">Affiliate-Link zu Amazon</p>',
         '    </div>',
         '  </div>',
         '</article>']
@@ -266,6 +267,8 @@ def karten_befunde(datei, html, nach_slug):
             yield f'{wo} sagt „Kaufen" zu einem Modell, das es nicht regulär gibt oder das wir nicht empfehlen'
         if zu_haben and 'Kaufen →' not in lesbar:
             yield f'{wo} hat keinen Knopf „Kaufen →"'
+        if not re.search(r'</a></div>\s*<p class="pcard-affi">Affiliate-Link zu Amazon</p>', k):
+            yield f'{wo} sagt unter den Knöpfen nicht, dass „{ANSEHEN if not zu_haben else KAUFEN}" ein Affiliate-Link ist (§C2)'
         if 'pcard-badge' in k and re.search(r'erste Wahl', lesbar) and not zu_haben:
             yield f'{wo} nennt ein Modell „erste Wahl", das es nicht regulär gibt'
     for tag in re.findall(r'<(?!article\b)(\w+)\b[^>]*\bclass="pcard[\s"]', html):

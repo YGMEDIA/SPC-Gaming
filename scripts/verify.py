@@ -3140,6 +3140,11 @@ for _f in pages:
     if _fehlt:
         err(f"§A2/§C2: {_f} zeigt ohne JavaScript nicht: {', '.join(_fehlt)}")
 
+# §C2: An jedem Kaufknopf steht sichtbar „Affiliate-Link", nicht nur im Footer. Was zaehlt und was das nicht sieht, steht in scripts/kaufknopf.py.
+import kaufknopf as _kaufknopf
+for _x in _kaufknopf.befunde([_f for _f in pages if not _f.startswith('brain')]):
+    err(f'§C2: {_x}')
+
 # Preis direkt hinter einem Produktlink (§A1). Die zwoelfte Datenquelle: Beide Audits
 # binden Preise ueber NAMEN und Aliase an Produkte. Ein Preis, der ueber
 # href="/produkte/<slug>/" an ein Produkt gebunden ist, war fuer beide unsichtbar --
@@ -6237,78 +6242,17 @@ for _f in pages:
                 f"stock={_pfeld(_p, 'stock')!r} gehoert "
                 f"\"{_STOCK_SCHEMA.get(_stock(_p))}\" — Google liest das Schema")
 
-# Die Schwellen-Matrix auf /black-friday/ ist eine RECHNUNG, nicht ein Text: Die Seite
-# nennt ihre Regel selbst ("stark, wenn er rund 20 Prozent unter dem Regulärpreis liegt")
-# und leitet daraus pro Produkt eine Deal-Schwelle ab. Beim Vollabgleich am 06.10.2026
-# waren sechs der sieben Schwellen gekippt, und zwar stumm: Der Regulärpreis in Spalte 2
-# wurde vom Preis-Sync nachgezogen, die daraus berechnete Spalte 3 nicht. Beim G8 Galileo
-# stand "68 € regulär, starker Deal unter 65 €" -- das sind 4 Prozent, nicht 20. Eine
-# Kaufempfehlung, die den eigenen Maßstab um das Fuenffache verfehlt.
-# Das Fliesstext-Audit kann das nicht finden: Schwellenwerte gehoeren zu keinem Produkt
-# und werden dort bewusst nur als Hinweis gefuehrt (sie standen als 6 von 54 darin).
+# Die Deal-Schwellen auf /black-friday/ sind eine RECHNUNG, nicht ein Text: Die Seite nennt ihre Regel selbst ("stark, wenn es rund 20 Prozent unter dem
+# Regulärpreis liegt"). Beim Vollabgleich am 06.10.2026 waren sechs von sieben Schwellen gekippt, und zwar stumm: Den Regulärpreis zog der Preis-Sync nach, die
+# daraus gerechnete Spalte tippte jemand. Beim G8 Galileo stand "68 € regulär, starker Deal unter 65 €", das sind 4 Prozent. Seit dem 30.12.2026 schreibt
+# sync_deals.py die Liste. Geprueft wird die fertige Seite: Regel aus dem Text, Preis und ASIN aus dem Datenkern, Knopf nur, wo wir empfehlen, jede Zeile lesbar.
 _BF = 'black-friday/index.html'
-if os.path.exists(_BF):
-    _bf = open(_BF, encoding='utf-8').read()
-    # Die Regel aus der Seite lesen, nicht hier zweitfuehren: Steht dort eines Tages 25
-    # Prozent, prueft dieses Gate ab dann 25 Prozent.
-    _rm = re.search(r'rund (\d+) Prozent unter dem Regul(?:ä|ae)rpreis', _bf)
-    if not _rm:
-        err(f"§A5: {_BF} nennt seine Deal-Regel nicht mehr in Prozent — die "
-            f"Schwellen-Matrix ist damit aus keiner Regel mehr nachrechenbar")
-    else:
-        _rabatt = int(_rm.group(1)) / 100
-        # ALLE Tabellen mit dieser Klasse, nicht nur die erste. `re.search` hat genau
-        # eine genommen; eine zweite, widersprechende Matrix daneben blieb ungeprueft
-        # (vom Pruefer am 06.10.2026 gemessen und bestaetigt).
-        # class="bf-table deal" ist dieselbe Tabelle. Das exakte Muster hat eine
-        # zweite, widersprechende Matrix mit Zusatzklasse uebersehen (Pruefbericht
-        # Runde 2, Befund c) -- und die Zeilen-Gegenzaehlung merkt es nicht, weil sie
-        # nur ueber die GEFUNDENEN Tabellen laeuft.
-        _tabs = re.findall(r'<table[^>]*class="[^"]*\bbf-table\b[^"]*".*?</table>',
-                           _bf, re.S)
-        _zeilen = [z for _t in _tabs
-                   for z in re.findall(r'<tr><td><a href="([^"]+)"[^>]*>([^<]+)</a></td>'
-                                       r'<td>(\d+)\s*€</td><td><strong>unter (\d+)\s*€',
-                                       _t)]
-        # ANZAHL gegen die Tabelle halten, nicht nur "mindestens eine gefunden". Die erste
-        # Fassung las 6 von 7 Zeilen und schwieg: Eine Zeile, deren Schwelle nicht in
-        # <strong>…€</strong> endet, fiel aus dem Muster und damit aus der Pruefung. Die
-        # Rot/Gruen-Probe hat genau das gezeigt -- bei zerstoertem Markup blieb EINE
-        # lesbare Zeile uebrig, die stimmte, und das Gate meldete nichts. Das ist die
-        # Klasse "Deckung statt Rolle": zaehlen, was man findet, und das fuer vollstaendig
-        # erklaeren.
-        if not _tabs:
-            err(f"§A5: {_BF} hat keine table.bf-table mehr — die Schwellen-Matrix ist "
-                f"damit aus keiner Struktur mehr nachrechenbar")
-        else:
-            _soll_n = sum(len(re.findall(r'<tr\b', _t)) - 1 for _t in _tabs)
-            if len(_zeilen) != _soll_n:
-                err(f"§A5: {_BF} hat {_soll_n} Schwellen-Zeile(n), lesbar sind "
-                    f"{len(_zeilen)} — die uebrigen laufen ungeprueft durch "
-                    f"(Muster: Link, Regulaerpreis in €, <strong>unter N €</strong>)")
-        for _ziel, _label, _regulaer, _schwelle in _zeilen:
-            # Regulaerpreis gegen den Datenkern, ueber das Linkziel aufgeloest.
-            _p = next((x for x in items
-                       if (x.get('detail') or '').strip('/') == _ziel.strip('/')), None)
-            if _p is None:
-                err(f"§A5: {_BF} fuehrt \"{_label}\" mit Ziel {_ziel}, das zu keinem "
-                    f"Produkt in products.json gehoert")
-                continue
-            _soll_r = _preis_zahl(_p)
-            if _soll_r is not None and int(_regulaer) != _soll_r:
-                err(f"§A5: {_BF} nennt fuer {_p['slug']} den Regulaerpreis "
-                    f"{_regulaer} €, products.json sagt {_p['price']}")
-                continue
-            # Die Schwelle darf runden, aber nicht die Regel verfehlen. Erlaubt ist ein
-            # Euro Spiel nach oben und unten um den gerechneten Wert -- die Seite schreibt
-            # bewusst lesbare Zahlen ("unter 54 €" statt "unter 54,40 €").
-            _soll_s = int(_regulaer) * (1 - _rabatt)
-            if abs(int(_schwelle) - _soll_s) > 1:
-                err(f"§A5: {_BF} nennt fuer {_p['slug']} die Deal-Schwelle "
-                    f"\"unter {_schwelle} €\"; {_rm.group(1)} Prozent unter "
-                    f"{_regulaer} € sind {_soll_s:.0f} € — das sind "
-                    f"{(1 - int(_schwelle) / int(_regulaer)) * 100:.0f} Prozent "
-                    f"statt {_rm.group(1)}")
+try:
+    import sync_deals as _deals
+    for _befund in _deals.befunde():
+        err(f'§A5: {_befund}')
+except Exception as _e:                                       # pragma: no cover
+    err(f'§A5: scripts/sync_deals.py brach ab, die Deal-Schwellen sind UNGEPRUEFT: {type(_e).__name__}: {_e}')
 
 # Der naechste Black Friday ist eine Rechnung: der Tag nach dem vierten Donnerstag im November.
 # Bis zum 22.12.2026 kuendigte die Seite fuer den 27.11.2026 Live-Preise an, die nie kamen,
@@ -6768,18 +6712,39 @@ if _s8 and os.path.exists(_s8_seite):
     if 'Galaxy S25 Ultra' not in _s8_raus or 'Galaxy Z Fold7' not in _s8_raus:
         err("§A5: abxylute-s8: Im Feld „Nicht für\" fehlen das Galaxy S25 Ultra oder das Galaxy Z Fold7. Ein Bild im Angebot fuehrt "
             "beide unter „Unvereinbar\" (Beleg: 03-research/raw/amazon/2026-12-22-kaufkarten-belege.md)")
-    # Dieselbe Regel fuer den 8BitDo Ultimate Mobile: Das Angebot nennt Handys von 100 bis 170 mm (Amazon-Abzug vom 08.07.2026, ASIN B0DK36N98Q)
-    _8b_seite = 'produkte/8bitdo-ultimate-mobile/index.html'
-    if os.path.exists(_8b_seite):
-        _8b_roh = open(_8b_seite, encoding='utf-8').read()
-        _8b_roh = _KARTE_BLOCK.sub(' ', _ohne_kaufkarten(_8b_roh[_8b_roh.find('<main'):_8b_roh.find('</main>')]))
-        _8b_masse = set(re.findall(r'(?:(\d+(?:,\d+)?) (?:bis|und) )?(\d+(?:,\d+)?)[ \u00a0-]?(Zoll|mm|cm)\b', _text_und_metas(_8b_roh)))
-        if not {('100', '170', 'mm')} <= _8b_masse <= {('100', '170', 'mm'), ('', '170', 'mm')}:
-            err(f"§A5: {_8b_seite} nennt die Masse {sorted(_8b_masse)}, das Angebot nennt Handys von 100 bis 170 mm (Amazon-Abzug vom 08.07.2026)")
     if 'tablet' not in (_s8.get('worksOn') or []):
         err("§A1: abxylute-s8 fuehrt kein 'tablet' in worksOn, sein Listing nennt aber "
             "Tablets bis 216 mm/8,8 Zoll (Amazon-Abzug vom 08.07.2026). Ohne das Tag "
             "fehlt er auf /controller/tablet/")
+
+# Dieselbe Regel fuer den 8BitDo Ultimate Mobile: Das Angebot nennt Handys von 100 bis 170 mm (Amazon-Abzug vom 08.07.2026, ASIN B0DK36N98Q). Auch hier wird jedes andere Mass
+# rot, selbst ein wahres („das S25 Ultra misst 162,8 mm"): Handymasse stehen in den Handy-Artikeln.
+_8b_seite = 'produkte/8bitdo-ultimate-mobile/index.html'
+if os.path.exists(_8b_seite):
+    from artikelkarten import ohne_bloecke as _ohne_kaufkarten
+    _8b_roh = open(_8b_seite, encoding='utf-8').read()
+    _8b_roh = _KARTE_BLOCK.sub(' ', _ohne_kaufkarten(_8b_roh[_8b_roh.find('<main'):_8b_roh.find('</main>')]))
+    _8b_masse = set(re.findall(r'(?:(\d+(?:,\d+)?) (?:bis|und) )?(\d+(?:,\d+)?)[ \u00a0-]?(Zoll|mm|cm)\b', _text_und_metas(_8b_roh)))
+    if not {('100', '170', 'mm')} <= _8b_masse <= {('100', '170', 'mm'), ('', '170', 'mm')}:
+        err(f"§A5: {_8b_seite} nennt die Masse {sorted(_8b_masse)}, das Angebot nennt Handys von 100 bis 170 mm (Amazon-Abzug vom 08.07.2026)")
+
+# Der Xbox Game Pass geht mit dem S8 laut XiaomiToday nur unter Android (30.12.2026). Der Cloud-Gaming-Artikel empfahl ihn genau dafuer am iPhone. Jeder Satz, der beide nennt, sagt
+# die Grenze dazu, ebenso jeder Satz zum Game Pass auf seiner Seite und auf seinen Kaufkarten. Was es nicht sieht: ein „nicht", das zu etwas anderem im selben Satz gehoert.
+# Ein Satz, der Android nennt und weder iPhone noch iPad, sagt die Grenze schon.
+_GP_GRENZE = re.compile(r'(?i)\bnichts?\b|\bnur\b|\bohne Game Pass\b|\bkein\w*\b|\bstatt\b|\bausschließ\w*\b'
+                        r'|\b(?:am Android-Handy|unter Android) (?:für den|mit dem) (?:Xbox )?Game Pass\b')
+from artikelkarten import KAUFKARTE as _KAUFKARTE
+for _f in pages:
+    _roh = open(_f, encoding='utf-8').read()
+    if 'Game Pass' not in _roh or not re.search(r'\bS8\b', _roh):
+        continue
+    _s8_karten = [_k for _k in _KAUFKARTE.findall(_roh) if 'data-asin="B0FJ1GGMMZ"' in _k]
+    _rest = _KAUFKARTE.sub(' ', _roh)
+    for _stueck, _nur_mit_name in [(_k, False) for _k in _s8_karten] + [(_rest, _f != _s8_seite)]:
+        for _satz in re.split(r'(?<=[.!?])\s|\u00b6', _text_und_metas(_stueck)):
+            if 'Game Pass' in _satz and (not _nur_mit_name or re.search(r'\bS8\b', _satz)) and not _GP_GRENZE.search(_satz) \
+                    and ('Android' not in _satz or re.search(r'\biPhone|\biPad|\biOS\b', _satz)):
+                err(f"§A5: {_f} nennt den abxylute S8 und den Xbox Game Pass ohne die Grenze: \"{_satz.strip()[:140]}\" — laut XiaomiToday geht das nur unter Android, nicht an iPhone und iPad")
 
 for _f in pages:
     for _satz in re.split(r'(?<=[.!?])\s', _ohne_ipad_air(_text_und_metas(open(_f, encoding='utf-8').read()))):
@@ -7611,7 +7576,8 @@ try:
     import artikelkarten as _ak
     for _befund in _ak.befunde():
         err(f'§A1/§A6: {_befund}')
-    for _pf, _wo in (('index.html', 'der Startseite'), ('zubehoer/index.html', 'der Zubehoer-Uebersicht')):
+    for _pf, _wo in (('vergleich/index.html', 'der Vergleichs-Uebersicht'), ('black-friday/index.html', 'der Black-Friday-Seite'),
+                     ('index.html', 'der Startseite'), ('zubehoer/index.html', 'der Zubehoer-Uebersicht')):       # /zubehoer/ zuletzt, _st wird unten gebraucht
         _st = re.sub(r'<!--.*?-->', ' ', open(_pf, encoding='utf-8').read(), flags=re.S)
         _sk = re.search(r'<a\b[^>]*\bdata-asin=', _st)
         _sw = _ak.woerter_davor(_st, _sk.start()) if _sk else None
@@ -8175,7 +8141,7 @@ for _p in [*_zu_pruefen, *(p for p in ('404.html', 'assets/data/products.json') 
 def _foto_karten():
     import aehnliche as _ae
     import duelle as _du
-    from kompat import kompat as _passt_an
+    from kompat import ausschluss_kurz as _raus, kompat as _passt_an, laeuft_mit as _laeuft
     import produktdaten as _pd
     from gen_vergleich import VERGLEICHE as _alle_duelle
     from hublinks import _rumpf as _du_rumpf, ist_stub as _ist_stub
@@ -8260,6 +8226,31 @@ def _foto_karten():
                     != [_stock(_d['by'][_s]) != 'ja' for _s in _paar if _s in _d['by']]):
                 err(f"§A5: {_f} zeigt in der Duell-Karte nach {_x['url']} den Lieferstatus nicht so, "
                     f"wie er im Datenkern steht")
+
+        # Uebersicht: Unter jedem Duell steht der Kaufknopf des Siegers, mit Preis und Handys, sofern wir ihn empfehlen (P-24, 30.12.2026).
+        _paare = re.split(r'<div class="duell-paar\b[^"]*">', _h)[1:]
+        if _f == _du.UEBERSICHT and len(_paare) != len(_d['duelle']):
+            err(f"P-24: {_f} zeigt {len(_paare)} Duelle mit Kaufbereich, es gibt {len(_d['duelle'])}")
+        for _t in _paare:
+            _ziel = re.search(r'<a class="duell-karte[^"]*" href="([^"]*)"', _t)
+            _x = _nach_url.get(html.unescape(_ziel.group(1))) if _ziel else None
+            _s = _d['by'].get(_x['sieger']) if _x else None
+            if _s is None:
+                err(f"P-24: {_f} hat einen Kaufbereich ohne Duell aus gen_vergleich.VERGLEICHE")
+                continue
+            _ein = _t.partition('<div class="duell-kauf">')[2].partition('</div>')[0]
+            _text = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', _ein))).replace('\xa0', ' ').strip()
+            _knoepfe = re.findall(r'<a\b[^>]*\bdata-asin="([^"]*)"', _t.partition('<div class="duell-paar')[0])
+            if not _ae.empfehlbar(_s):
+                if _knoepfe or _ein:
+                    err(f"§A6: {_f} bietet unter {_x['url']} {_s['slug']} zum Kauf an, wir empfehlen es gerade nicht")
+                continue
+            if _knoepfe != [_s.get('asin')]:
+                err(f"P-24: {_f} fuehrt unter {_x['url']} zu den ASINs {_knoepfe}, der Sieger {_s['slug']} hat {_s.get('asin')}")
+            # Der ganze Text, nicht nur die Woerter: „iPhone, Android“ statt „iPhone ab 15, Android“ schickt Besitzer eines iPhone 14 zum falschen Geraet.
+            _soll = ' · '.join(_y for _y in (f'Läuft mit {_laeuft(_s)}', _raus(_s)) if _y) + f" Affiliate-Link zu Amazon {_s.get('name')} für {_s.get('price')} kaufen"
+            if _text != _soll:
+                err(f"P-24: {_f} sagt unter {_x['url']} „{_text}“, richtig ist „{_soll}“")
 
         # Podest: Die ersten drei Plaetze stehen in der ItemList der verlinkten Bestenliste.
         for _m in re.finditer(r'<a class="duell-karte podest-karte" href="/([^"]*)">(.*?)</a>', _h, re.S):

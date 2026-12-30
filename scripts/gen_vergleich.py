@@ -49,6 +49,7 @@ import json
 import os
 import re
 import sys
+from html import unescape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -78,7 +79,18 @@ _MESSZAHL = re.compile(r'(\d+(?:[.,]\d+)?)\s*(?:€|EUR\b|Euro\b|g\b|Gramm|mAh|m
                        r'Stunden?|Std|h\b|Minuten?|Prozent|%|Sterne?n?\b|'
                        r'Bewertungen?)')
 
-_ABSTAND = re.compile(r'(?<![\d.,])(\d+)(?:\s|&nbsp;)?(?:€|Euro)\s+(?:mehr|weniger|günstiger|teurer|billiger)\b')
+# „5 € mehr", „46 € Unterschied", „Aufpreis von 5 €", „vier Euro teurer". Steht die Zahl in Worten, ist es auf einer Duellseite immer der Abstand: Preise stehen dort in Ziffern.
+_WORTZAHL = ('null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn',
+             'achtzehn', 'neunzehn', 'zwanzig')
+_ABSTAND = re.compile(r'(?i)(?<![\d.,])(\d+)\s?(?:€|Euro)\s+(?:mehr|weniger|günstiger|teurer|billiger|(?:Preis)?(?:unterschied|abstand|differenz)|Aufpreis|Aufschlag|Ersparnis)\b'
+                      r'|\b(?:(?:Preis)?(?:unterschied|abstand|differenz)|Aufpreis|Aufschlag|Ersparnis)\s+(?:von\s+|beträgt\s+)?(\d+)\s?(?:€|Euro)|\b(' + '|'.join(_WORTZAHL[1:]) + r')(?:en)?\s+(?:€|Euro)\b')
+
+
+def abstaende(text):
+    """Jeder Preisabstand, der in diesem Text steht, in Ziffern oder in Worten, als Zahl."""
+    klar = unescape(re.sub(r'<[^>]+>', ' ', text))
+    return [int(a or b) if a or b else _WORTZAHL.index(wort.lower()) for a, b, wort in _ABSTAND.findall(klar)]
+
 
 # Markennamen, die genau einem Geraet gehoeren. Wer sie auf einer Vergleichsseite nennt,
 # an der das Geraet nicht teilnimmt, schreibt ein Merkmal dem falschen Produkt zu.
@@ -435,6 +447,11 @@ def abgeleitete_zeilen(a, b):
     return zeilen
 
 
+def _fest(s):
+    """„10 €" bricht am Zeilenende nicht auseinander."""
+    return s.replace(' €', '&nbsp;€')
+
+
 def gegenrede(a, b, sieger):
     """Was in den DATEN gegen den gewaehlten Sieger spricht (P-14, Pflicht).
 
@@ -620,9 +637,10 @@ def block(v, by):
             f'      <div style="font-size:11px;font-weight:800;color:var(--good);'
             f'text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">'
             f'🏆 Sieger dieses Vergleichs</div>\n'
-            f'      <h2>{esc(pfeld(s, "name"))}</h2><p>{v["urteil"]}</p>\n'
-            f'      {gegenrede(a, b, v["sieger"])}\n'
+            f'      <h2>{esc(pfeld(s, "name"))}</h2><p>{_fest(v["urteil"])}</p>\n'
+            f'      {_fest(gegenrede(a, b, v["sieger"]))}\n'
             f'      <div class="cta-pair">\n        {kaufen}\n      </div>\n'
+            f'      <p class="kauf-notiz">Affiliate-Links · keine Zusatzkosten für dich</p>\n'
             f'    </div>\n'
             f'    {END}')
 
@@ -1036,12 +1054,14 @@ def main():
         # „für 5 € mehr": Der Abstand stand von Hand im Urteil und waere nach der naechsten Preisrunde
         # falsch gewesen, auf der Duellseite direkt neben dem gerechneten (30.12.2026).
         _pa, _pb = (preis_zahl(by.get(v[s], {}) or {}) for s in ('a', 'b'))
+        # Auch der Text, den nur die Seite kennt (Beschreibung im Kopf, Abschnitte der ersten Duelle): „die fünf Euro fallen nicht ins Gewicht" las bis dahin niemand.
         if _pa is not None and _pb is not None:
-            for feld in ('lead', 'kurzurteil', 'urteil', 'abschnitte'):
-                for zahl in _ABSTAND.findall(re.sub(r'<[^>]+>', ' ', v.get(feld, ''))):
-                    if int(zahl) != abs(_pa - _pb):
-                        befunde.append(f"{v['datei']}: {feld} nennt {zahl} € Unterschied, zwischen {v['a']} "
-                                       f"({_pa} €) und {v['b']} ({_pb} €) liegen {abs(_pa - _pb)} €")
+            von_hand = re.sub(rf'{re.escape(START)}.*?{re.escape(END)}|{re.escape(KOPF_START)}.*?{re.escape(KOPF_END)}|<style\b.*?</style>', ' ', h, flags=re.S)
+            stellen = [(feld, v.get(feld, '')) for feld in ('beschreibung', 'lead', 'kurzurteil', 'urteil', 'abschnitte')]
+            stellen += [('die Beschreibung im Kopf', ' '.join(re.findall(r'<meta\b[^>]*\bcontent="([^"]*)"', von_hand))), ('der Text der Seite', von_hand)]
+            for wo, text in stellen:
+                for zahl in sorted(set(abstaende(text)) - {abs(_pa - _pb)}):
+                    befunde.append(f"{v['datei']}: {wo} nennt {zahl} € Unterschied, zwischen {v['a']} ({_pa} €) und {v['b']} ({_pb} €) liegen {abs(_pa - _pb)} €")
 
         # Beide Produktseiten muessen von hier erreichbar sein. Auf drei von sieben
         # Seiten verlinkte nur der VERLIERER seinen Test -- auf einer Seite, deren Zweck

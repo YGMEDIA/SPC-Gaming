@@ -1,3 +1,43 @@
+## 30.12.2026 (Recht): „Affiliate-Link" an jedem Kaufknopf
+
+Protokoll: `05-protokoll/2026-12-30-recht-affiliate-hinweis-am-knopf.md`.
+
+Der Hinweis steht jetzt direkt am Knopf: auf Produktkarten, Kaufkarten, im Streifen „Unsere erste Wahl", unter den Duellen und in der Deal-Liste. Vorher stand er auf 20 von 96 Seiten nur im Footer.
+
+**Gate §C2:** `scripts/kaufknopf.py`. Der Hinweis muss sichtbar sein, zu diesem Knopf gehören und höchstens 30 Wörter entfernt stehen.
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** Der abxylute S8 am Android-Handy mit der PS5 (LOOP-STATE, content-loop, „als Nächstes“). Danach die Reste aus der Prüfung zum iPhone Duo. Nächste Messung ab Mitte
+Januar, Checkliste in `04-loops/gsc-loop.md`.
+
+## 30.12.2026 (Content): „PS5 am Handy?" auf 15 Produktseiten
+
+Protokoll: `05-protokoll/2026-12-30-content-ps5-zeile-produktseiten.md`.
+
+Im Kasten „Passt an" steht jetzt, ob der Controller mit PS Remote Play läuft, für welches Handy und wer das sagt, mit Link in den Artikel. Wo wir nichts gefunden haben, steht nichts.
+
+**Gate §A6:** `remoteplay.zeilen_fehler()` hält jede Zeile auf der fertigen Seite gegen `WISSEN`. **Gate §A1:** `gen_vergleich.py` rechnet auf den Duellseiten auch Preisabstände in Worten nach.
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** erledigt, siehe oben.
+
+## 30.12.2026 (Design): Kaufknöpfe auf `/vergleich/` und `/black-friday/`
+
+Protokoll: `05-protokoll/2026-12-30-design-kaufknoepfe-vergleich-deals.md`.
+
+Beide Seiten hatten keinen einzigen Kaufknopf. Unter jedem Duell steht jetzt der Knopf des Siegers, mit Preis und passenden Handys. Aus der Texttabelle auf `/black-friday/` ist eine Liste mit
+13 Geräten geworden: Foto, Regulärpreis, Deal-Schwelle auf einem Preisschild und „Preis prüfen".
+
+Dazu steht am abxylute M4 überall „Nicht für: faltbare Handys" (Protokoll `2026-12-30-content-ausschluss-m4-m15.md`).
+
+**Gate §A5:** `sync_deals.py` schreibt die Schwellen, `verify.py` rechnet sie an der fertigen Seite nach. **Gate P-24:** Der Knopf unter einem Duell gehört dem Sieger.
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** erledigt, siehe oben.
+
 ## 30.12.2026 (Content): Was fünf Tests zum 8BitDo Ultimate Mobile und vier zum abxylute S8 sagen
 
 Protokoll: `05-protokoll/2026-12-30-content-testlage-8bitdo-abxylute.md`.
@@ -16,7 +56,7 @@ festlegen, und falsche Maße auf seiner Seite. `galaxy.py` bindet jede Zahl im S
 
 **Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
 
-**Nächster geplanter Schritt:** Kaufknöpfe auf `/black-friday/` und `/vergleich/`. Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+**Nächster geplanter Schritt:** erledigt, siehe oben.
 
 ## 30.12.2026 (Content): `/gaming-phones/` sagt jetzt, ob sich ein Gaming-Handy lohnt
 

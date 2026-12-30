@@ -2,7 +2,7 @@
 """Welcher unserer Controller mit PS Remote Play läuft, für /blog/ps5-auf-dem-handy-spielen/. Aus Quellen, nicht aus eigenen Tests.
 
 Daraus entstehen drei Bausteine, sync_remoteplay.py setzt sie in den Artikel: die Übersicht je Controller, die Balken zur Verzögerung und die Preiszeile
-im Vergleich mit dem PlayStation Portal. Beleg: brain/03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md. Wer hier etwas ändert, ändert
+im Vergleich mit dem PlayStation Portal. Dazu kommt zeile() für den Kasten „Passt an" auf den Produktseiten (kompat.py). Beleg: brain/03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md. Wer hier etwas ändert, ändert
 zuerst die Zeile dort.
 
 Geprüft wird (befunde(), aufgerufen von verify.py):
@@ -17,6 +17,9 @@ Geprüft wird (befunde(), aufgerufen von verify.py):
      nicht mit, steht im Satz darunter „Android … nicht".
   3. Auf allen Seiten und in llms.txt: Ein Satz, der PS Remote Play und einen unserer Controller nennt, sagt auch, woher das kommt („laut", „nennt",
      „schreibt", eine Quelle beim Namen). Fragen sind ausgenommen. „Jeder Controller geht mit PS Remote Play" ist immer falsch.
+  4. Im Kasten „Passt an" jeder Produktseite steht die Zeile „PS5 am Handy?" genau dort, wo WISSEN etwas hergibt. Sie sagt zu iPhone und Android
+     dasselbe wie WISSEN, nennt, wer es sagt, und führt zum passenden Abschnitt des Artikels. Sagt ein Satz, dass es geht, läuft oder klappt, nennt er dazu eine
+     Quelle aus der Belegzeile. „Wirbt mit PS Remote Play" steht nur, wo der Händler laut Belegzeile die PlayStation nennt.
 
 Was das nicht sieht:
   * ob die Belegdatei die Quelle richtig wiedergibt
@@ -50,7 +53,7 @@ WISSEN = {
     'backbone-one-2': (JA, NEIN, 'laut TechRadar, die Generation steht dort nicht. Passt ab iPhone 15'),
     'scuf-nomad': (JA, FREMD, 'laut Test von GamingBible'),
     'razer-kishi-ultra': (OFFEN, UMWEG, 'Tasten erst zuweisen, laut PlayStation LifeStyle, getestet am Android-Handy. Am iPad mini lief es laut Gamereactor, die App steht dort nicht'),
-    'abxylute-s8': (HAENDLER, HAENDLER, 'läuft laut einer Rezension zur blauen Fassung, Handy unbekannt'),
+    'abxylute-s8': (HAENDLER, HAENDLER, 'PS5-Spiele auf dem Handy laut einer Rezension zur blauen Fassung, App und Handy unbekannt'),
     'gamesir-x2s': (HAENDLER, HAENDLER, ''),
     'shanwan-bt-white': (HAENDLER, HAENDLER, ''),
     'shanwan-teleskop-black': (HAENDLER, HAENDLER, ''),
@@ -75,6 +78,23 @@ WISSEN = {
     'marsgaming-mgp-bt2': (OFFEN, OFFEN, ''),
     'turtle-beach-atom': (FREMD, OFFEN, ''),
 }
+# Die Zeile „PS5 am Handy?" im Kasten „Passt an" der Produktseite. Wer nur beim Händler etwas dazu findet, bekommt den Satz unter ''
+AUF_DER_SEITE = {
+    '': 'Der Händler wirbt mit PS Remote Play. Einen Test dazu kennen wir nicht, probier es gleich nach dem Auspacken aus.',
+    'backbone-one-ps': 'PS Remote Play geht laut Sony am iPhone.',
+    'backbone-one-2': 'PS Remote Play geht laut TechRadar am iPhone, unter Android nicht. Welche Generation gemeint ist, steht dort nicht.',
+    'scuf-nomad': 'PS Remote Play geht laut einem Test von GamingBible am iPhone.',
+    'razer-kishi-ultra': 'Unter Android geht PS Remote Play laut PlayStation LifeStyle nur mit einem Umweg: Du musst die Tasten erst zuweisen. Fürs iPhone haben wir '
+                         'keinen Beleg gefunden.',
+    'gamesir-g8-plus': 'Unter Android geht PS Remote Play laut einer Rezension nur mit einem Umweg: Du musst die Tasten erst zuweisen. Fürs iPhone haben wir keinen Beleg '
+                       'gefunden.',
+    'abxylute-s8': 'Der Händler wirbt mit PS Remote Play. Laut einer Rezension zur blauen Fassung laufen PS5-Spiele damit auf dem Handy. Welche App und welches Handy, steht dort nicht.',
+    'backbone-pro': 'Der Händler wirbt mit Remote Play von der Konsole. PS Remote Play läuft laut einer Rezension, das Handy steht dort nicht.',
+    'marsgaming-mgpxpro': 'Der Händler wirbt mit den Remote-Play-Apps deiner Konsole, die PlayStation nennt er dabei nicht. Einen Test dazu kennen wir nicht.',
+    'trust-gxt-rgb': 'Der Händler wirbt mit PS Remote Play. Unter Android soll es laut einer Rezension nicht gehen.',
+    'hellcool-controller': 'PS Remote Play geht laut Händler nur in der Fassung mit PlayStation-Tasten. Unser Link führt zur Fassung mit Xbox-Tasten.',
+}
+WEITER = {JA: ('#einrichten', 'So richtest du es ein'), UMWEG: ('#android', 'Warum Android Ärger macht'), HAENDLER: ('#sortiment', 'Bei welchen es belegt ist')}
 # So steht der Stand in der Tabelle: (Klasse, Zeichen, Wort)
 ZELLE = {JA: ('ja', '✓', 'geht'), HAENDLER: ('frage', '?', 'laut Händler'), UMWEG: ('teils', '±', 'mit Umweg'), NEIN: ('nein', '✗', 'geht nicht'),
          OFFEN: ('leer', '–', 'offen'), FREMD: ('leer', '–', 'passt nicht')}
@@ -105,6 +125,15 @@ def wissen(p):
     if p['slug'] not in WISSEN:
         raise ValueError(f'scripts/remoteplay.py: {p["slug"]} fehlt in WISSEN, ohne ihn lässt sich die Übersicht nicht bauen')
     return WISSEN[p['slug']]
+
+
+def zeile(p):
+    """Was auf der Produktseite zu PS Remote Play steht, mit Link in den Artikel. '' heißt: Wir haben nichts gefunden, also steht nichts da."""
+    staende = WISSEN.get(p.get('slug'), (OFFEN, OFFEN, ''))[:2]
+    if set(staende) <= {OFFEN, FREMD}:
+        return ''
+    anker, wort = next(WEITER[x] for x in (JA, UMWEG, HAENDLER) if x in staende)
+    return f'{AUF_DER_SEITE.get(p["slug"], AUF_DER_SEITE[""])} <a href="/{os.path.dirname(ARTIKEL)}/{anker}">{wort}</a>'
 
 
 def uebersicht(wurzel='.'):
@@ -297,6 +326,41 @@ def artikel_fehler(seite, produkte, wurzel='.'):
             yield f'{ARTIKEL}: Die Kaufkarte zu {slug} sagt nicht, dass er unter Android nicht mitmacht'
 
 
+def zeilen_fehler(datei, seite, p, belegt):
+    """Die Zeile „PS5 am Handy?" auf der fertigen Produktseite gegen WISSEN und die Belegzeile, ohne zeile() und AUF_DER_SEITE."""
+    iphone, android, notiz = WISSEN.get(p['slug'], (OFFEN, OFFEN, ''))
+    kasten = re.search(r'<div class="kompat-box".*?</div>\s*\n</div>|<div class="kompat-box".*?\n</div>', seite, re.S)
+    zeilen = re.findall(r'<strong>PS5 am Handy\?</strong>(.*?)</p>', kasten.group(0) if kasten else '', re.S)
+    if len(re.findall(r'PS5 am Handy\?', seite)) != len(zeilen) or len(zeilen) != (0 if {iphone, android} <= {OFFEN, FREMD} else 1):
+        yield f'{datei}: Die Zeile „PS5 am Handy?" steht {len(zeilen)} Mal im Kasten „Passt an", zu {p["slug"]} ist belegt: iPhone {iphone}, Android {android}'
+        return
+    if not zeilen:
+        return
+    text = _glatt(re.sub(r'<a\b.*?</a>', ' ', zeilen[0], flags=re.S))
+    soll = {(JA, 0): r'\bgeht laut [^.,]*\bam iPhone\b', (HAENDLER, 0): r'\bHändler\b', (OFFEN, 0): r'\biPhone haben wir keinen Beleg', (NEIN, 1): r'(?i)\bunter Android\b[^.]*\bnicht\b',
+            (UMWEG, 1): r'\bUnter Android geht [^.]*\bnur mit einem Umweg\b', (HAENDLER, 1): r'\bHändler\b'}
+    for i, stand in enumerate((iphone, android)):
+        if (stand, i) in soll and not re.search(soll[stand, i], text):
+            yield f'{datei}: „PS5 am Handy?" sagt zu {WELTEN[i]} nicht, was belegt ist ({stand}): „{text}"'
+    if iphone != JA and re.search(r'\bgeht\b[^.]*\biPhone\b', text) or android not in (UMWEG, NEIN) and 'Android' in text:
+        yield f'{datei}: „PS5 am Handy?" behauptet mehr, als belegt ist (iPhone {iphone}, Android {android}): „{text}"'
+    for wer in re.findall(r'laut (?:Test von |einer )?([^,.]+)', notiz.split('. ')[0]):      # der zweite Satz einer Notiz steht nur in der Übersicht
+        if wer not in text:
+            yield f'{datei}: „PS5 am Handy?" sagt nicht, dass es von „{wer}" kommt: „{text}"'
+    for satz in _SATZ.split(text):
+        wer = re.findall(r'\b[Ll]aut (?:eine[mr] |dem |der )?(?:Test von )?([\w-]+)', satz)
+        if re.search(r'(?i)\b(?:geht|gehen|läuft|laufen|klappt|klappen|funktionier\w*)\b', satz) and not re.search(r'(?i)\bob\b', satz) and (
+                not wer or any(w not in belegt and not (w == 'Händler' and HAENDLER in (iphone, android)) for w in wer)):
+            yield f'{datei}: „PS5 am Handy?" sagt, dass es geht, ohne eine Quelle aus der Belegzeile: „{satz}"'
+    if re.search(r'\bwirbt mit (?:PS|PlayStation)\b', text) and not re.search(r'\bPlayStation\b|\bPS(?:\s?[45])?\b', belegt):
+        yield f'{datei}: „PS5 am Handy?" sagt, der Händler werbe mit PS Remote Play. Die Belegzeile nennt keine PlayStation: „{belegt}"'
+    if 'nur mit PlayStation-Tasten' in notiz and not re.search(r'\bnur\b[^.]*\bPlayStation-Tasten\b.*\bXbox-Tasten\b', text):
+        yield f'{datei}: „PS5 am Handy?" sagt nicht, dass unser Link zur falschen Fassung führt: „{text}"'
+    ziel = 'einrichten' if JA in (iphone, android) else 'android' if UMWEG in (iphone, android) else 'sortiment'
+    if re.findall(r'href="([^"]*)"', zeilen[0]) != [f'/blog/ps5-auf-dem-handy-spielen/#{ziel}']:
+        yield f'{datei}: „PS5 am Handy?" führt nicht zu #{ziel} im Artikel'
+
+
 _PS = r'\b(?:PS\s?[45]?|PlayStation(?:\s?[45])?|Sonys?)\b'
 _REMOTE = re.compile(rf'(?i){_PS}[^.!?]{{0,100}}\bRemote(?:[\s-]*Play)?\b|\bRemote[\s-]*Play\b[^.!?]{{0,100}}{_PS}')
 _NAME = re.compile(r'(?i)\b(?:G8(?:[\s-](?:Plus|Galileo))?|X5[\s-]Lite|X2s|X3[\s-]Pro|GameSir|Kishi\w*|Backbone\w*|abxylute|S8|M4[\s-]Snap\w*|EasySMX|M15|8BitDo|Ultimate[\s-](?:2C|Mobile)|VITURE'
@@ -365,6 +429,13 @@ def befunde(wurzel='.'):
         yield from pruefe(texte[datei])
     if len(texte) == 2:
         yield from tempo_fehler(texte[ARTIKEL], texte[BELEG])
+    belegt = {zellen[0]: zellen[3] for z in texte.get(BELEG, '').splitlines() if z.startswith('|')
+              for zellen in [[x.strip() for x in z.strip().strip('|').split('|')]] if len(zellen) == 4}
+    for p in produkte:
+        datei = f'{p["detail"].strip("/")}/index.html'
+        if os.path.exists(os.path.join(wurzel, datei)):
+            with open(os.path.join(wurzel, datei), encoding='utf-8') as f:
+                yield from zeilen_fehler(datei, f.read(), p, belegt.get(p['slug'], ''))
     for pfad in sorted(glob.glob(os.path.join(wurzel, '**', '*.html'), recursive=True)) + [os.path.join(wurzel, 'llms.txt')]:
         datei = os.path.relpath(pfad, wurzel)
         if datei.split(os.sep)[0] in ('SPC-Gaming-Visuals', 'brain', '.git') or not os.path.exists(pfad):

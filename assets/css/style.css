@@ -527,6 +527,7 @@ ul, ol { list-style: none; }
   color: var(--ink);
   text-decoration: none;
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  scroll-margin-top: calc(var(--head-h) + 62px);   /* mit der Tab-Taste angesprungen, läge sie sonst unter der Kopfleiste */
 }
 .duell-karte:hover {
   transform: translateY(-3px);
@@ -601,6 +602,22 @@ ul, ol { list-style: none; }
 .duell-uebersicht .duell-bilder { padding-top: 32px; }
 .duell-uebersicht .duell-seite { --bild: 92px; }
 .duell-ecke { font-size: 13px; font-weight: 700; line-height: 1.3; }
+/* Karte und Kaufknopf des Siegers in einem Rahmen (30.12.2026). Der Knopf kann nicht in der Karte stehen, sie ist selbst ein Link. */
+.duell-paar {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.duell-paar:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--blue-dim); }
+.duell-paar .duell-karte { flex: 1; border-color: transparent; background: none; box-shadow: none; }
+.duell-paar .duell-karte:hover { transform: none; }
+.duell-kauf { display: grid; gap: 9px; margin: 0 14px; padding: 12px 0 14px; border-top: 1px solid var(--line); }
+.duell-kauf small { font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+.duell-kauf small span { display: block; }
 .podest-liste + .duell-text { margin: 24px 0 0; }
 @media (min-width: 640px) {
   .duell-uebersicht { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
@@ -619,6 +636,9 @@ ul, ol { list-style: none; }
   .duell-vorn .duell-seite { --bild: 150px; }
   .duell-vorn .duell-ecke { font-size: 15px; }
   .duell-vorn .duell-seite > b { font-size: 20px; }
+  .duell-paar.vorn { grid-column: 1 / -1; }
+  .vorn .duell-kauf { display: flex; align-items: center; justify-content: flex-end; gap: 22px; margin: 0 18px; padding: 14px 0 16px; }
+  .vorn .duell-kauf small { font-size: 14px; }
 }
 @media (min-width: 1000px) {
   .duell-uebersicht { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -750,8 +770,8 @@ ul, ol { list-style: none; }
   .rc-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .duell-karte, .related-card, .karten-foto { transition: none; }
-  .duell-karte:hover, .related-card:hover, .duell-karte:hover .karten-foto,
+  .duell-karte, .duell-paar, .related-card, .karten-foto { transition: none; }
+  .duell-karte:hover, .duell-paar:hover, .related-card:hover, .duell-karte:hover .karten-foto,
   .related-card:hover .karten-foto, .ring-geraet:hover .karten-foto { transform: none; }
 }
 
@@ -797,9 +817,11 @@ ul, ol { list-style: none; }
 .kauf-name { display: block; font-size: 17px; font-weight: 800; line-height: 1.3; }
 .kauf-wertung { font-size: 13.5px; color: var(--ink-soft); }
 .kauf-karte .kauf-satz { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
-.kauf-fuss { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 6px; }
-.kauf-fuss b { font-size: 21px; font-weight: 800; white-space: nowrap; }
-.kauf-fuss .btn { white-space: nowrap; }
+/* Preis und Kennzeichnung links, der Knopf rechts über beide Zeilen: Der Hinweis kostet so keine Höhe. */
+.kauf-fuss { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; margin-top: auto; padding-top: 6px; }
+.kauf-fuss b { align-self: end; font-size: 21px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+.kauf-fuss small { grid-area: 2 / 1; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+.kauf-fuss .btn { grid-area: 1 / 2 / span 2; align-self: center; white-space: nowrap; }
 .kauf-notiz { margin: 10px 0 18px; font-size: 12.5px; color: var(--ink-soft); }
 .stimmen-liste { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
 .stimme {
@@ -873,9 +895,11 @@ ul, ol { list-style: none; }
 .vorab-name { grid-area: name; align-self: end; font-size: 15.5px; font-weight: 800; line-height: 1.3; }
 .vorab small { grid-area: handys; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
 .vorab small span { display: block; }
+.vorab-name, .vorab small { overflow-wrap: anywhere; }   /* sonst schiebt sich „PlayStation" bei großer Schrift unter den Knopf */
 .vorab-kauf { grid-area: kauf; align-self: center; display: grid; gap: 5px; justify-items: end; }
 .vorab-kauf b { font-size: 19px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 .vorab-kauf .btn { min-height: 44px; padding: 9px 14px; font-size: 14.5px; white-space: nowrap; }
+.vorab-affi { justify-self: center; font-size: 12px; line-height: 1.3; color: var(--ink-soft); }
 .vorab .kauf-notiz { margin: 8px 0 0; }
 .vorab-sprung { margin: 14px 0 0; font-weight: 600; }
 @media (max-width: 339px) { .vorab li { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 8px; } .vorab-bild .duell-bild { --bild: 44px; padding: 3px; } }
@@ -887,8 +911,10 @@ ul, ol { list-style: none; }
   .vorab small { font-size: 13.5px; }
   .vorab small span { display: inline; }
   .vorab small span + span::before { content: "· "; }
-  .vorab-kauf { grid-auto-flow: column; align-items: center; gap: 16px; }
-  .vorab-kauf b { font-size: 21px; }
+  .vorab-kauf { grid-template: "preis knopf" auto ". affi" auto / auto auto; align-items: center; gap: 4px 16px; }
+  .vorab-kauf b { grid-area: preis; font-size: 21px; }
+  .vorab-kauf .btn { grid-area: knopf; }
+  .vorab-affi { grid-area: affi; }
 }
 
 /* ---------- Anleitungen und Entscheidungen im Artikel (23.12.2026) ----------
@@ -1074,6 +1100,7 @@ ul, ol { list-style: none; }
 .out-stock, .used-stock { color: var(--ink-dim); }
 .out-stock::before, .used-stock::before { background: var(--ink-dim); }
 .pcard-actions { display: flex; gap: 8px; }
+.pcard-affi { margin-top: 8px; font-size: 12px; line-height: 1.4; text-align: right; color: var(--ink-soft); }
 :where(.pcard-actions) > a { flex: 1 1 auto; }
 .btn-detail {
   flex: 1 1 auto;
@@ -1753,8 +1780,9 @@ html:has(.mit-kacheln) { scroll-behavior: auto; }
 .hub-wahl b { display: block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--blue); }
 .hub-wahl > div > a:not(.btn-amazon) { display: inline-block; font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--blue); }
 .hub-wahl > div > span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
-.hub-wahl-kauf { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.hub-wahl-kauf .btn-amazon { min-width: 150px; }
+.hub-wahl-kauf { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+.hub-wahl-affi { grid-area: 2 / 1; align-self: start; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+.hub-wahl-kauf .btn-amazon { grid-area: 1 / 2 / span 2; min-width: 150px; }
 .hub-regel { margin: 14px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
 .hub-regel strong { color: var(--ink); }
 .hub-gruppe { margin-top: 44px; }
@@ -1773,7 +1801,7 @@ html:has(.mit-kacheln) { scroll-behavior: auto; }
   .hub-wahl { grid-template-columns: 76px minmax(0, 1fr); gap: 10px 14px; padding: 12px; }
   .hub-wahl .duell-bild { --bild: 64px; }
   .hub-wahl-kauf { grid-column: 1 / -1; }
-  .hub-wahl-kauf .btn-amazon { flex: 0 1 200px; }
+  .hub-wahl-kauf .btn-amazon { width: min(200px, 50vw); }
   .hub-gruppe { margin-top: 28px; }
   .hub-gruppe > h2, .pf-gruppe > h2 { font-size: 23px; }
   :where(.hub-gruppe) > p { margin: 6px 0 16px; }
@@ -2303,6 +2331,7 @@ main > .hub-faq { margin-bottom: 64px; }
 main .vs-table tr td.winner { background: var(--good-bg); color: var(--good); }
 /* Kauf-Knopf-Paar in der winner-box der Vergleichsseiten */
 .cta-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.winner-box .kauf-notiz{margin:10px 0 0;font-size:12.5px}
 /* Zweite Knopfreihe der Vergleichsseiten (Test-Links) */
 .cta-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
 
@@ -2329,7 +2358,6 @@ main .vs-table tr td.winner { background: var(--good-bg); color: var(--good); }
    und wo der Browser keine kennt, bricht ein langes Wort um. */
 @media (max-width: 480px) {
   main table.vs-table th, main table.vs-table td,
-  main table.bf-table th, main table.bf-table td,
   main table.pr-tabelle th, main table.pr-tabelle td,
   main table.specs-table td {
     padding: 9px 8px;

@@ -62,6 +62,7 @@ from aehnliche import empfehlbar
 from datenstand import MONAT
 from fotokarte import esc, foto, krone, lieferstatus, satz, sterne, voller_name
 from hublinks import ist_stub, taxonomie_karte
+from kompat import ausschluss_kurz, laeuft_mit
 from produktdaten import text
 from seitenbau import gross, mz
 
@@ -196,6 +197,25 @@ def _karte(d, by, uebersicht=False, klasse=''):
             + '<span class="duell-mehr">Zum Direktvergleich →</span></a>')
 
 
+def _kauf(p):
+    """Unter der Karte auf der Uebersicht: an welche Handys der Sieger passt, und sein Kaufknopf (P-24). '' wenn wir ihn gerade nicht empfehlen (§A6).
+
+    Er steht neben der Karte und nicht darin: Die Karte ist selbst ein Link, und ein Link im Link ist ungueltig.
+    """
+    if not empfehlbar(p):
+        return ''
+    raus = ausschluss_kurz(p)
+    return (f'<div class="duell-kauf"><small>Läuft mit <b>{esc(laeuft_mit(p))}</b>{" · " + esc(raus) if raus else ""} <span>Affiliate-Link zu Amazon</span></small>'
+            f'<a class="btn btn-primary" data-asin="{esc(text(p, "asin"))}" data-product="{esc(text(p, "slug"))}" href="#">'
+            f'{satz(text(p, "name"))} für {satz(text(p, "price"))} kaufen</a></div>')
+
+
+def _paar(d, by, vorn=False):
+    """Eine Karte der Uebersicht mit dem Kaufknopf des Siegers darunter, oder ''."""
+    karte = _karte(d, by, True, ' duell-vorn' if vorn else '')
+    return f'<div class="duell-paar{" vorn" if vorn else ""}">{karte}{_kauf(by[d["sieger"]])}</div>' if karte else ''
+
+
 def karten_html(eintraege, by, ueberschrift):
     """Ueberschrift plus eine Karte je Duell, oder '' ohne Duelle."""
     karten = [k for k in (_karte(d, by) for d in eintraege) if k]
@@ -259,8 +279,7 @@ def html_uebersicht(liste, listen, by):
         'nennt einen Sieger und sagt auch, was gegen ihn spricht. '
         f'Preise und Bewertungen: Amazon, Stand {MONAT}.</p>\n'
         '<div class="duell-liste duell-uebersicht">\n'
-        + '\n'.join([_karte(d, by, True, ' duell-vorn') for d in vorn]
-                    + [_karte(d, by, True) for d in rest])
+        + '\n'.join([_paar(d, by, True) for d in vorn] + [_paar(d, by) for d in rest])
         + '\n</div>\n</div></section>\n'
         '<section class="section duell-listen"><div class="container">\n'
         '<h2>Noch keine zwei Favoriten? Die Bestenlisten</h2>\n'

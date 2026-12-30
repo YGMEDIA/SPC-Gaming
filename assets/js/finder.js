@@ -112,7 +112,7 @@
     if (!da) {
       return `<article class="pcard" data-product="${esc(p.slug)}" data-ersatz="ja"><div class="pcard-body">` +
         `<a href="${esc(p.detail)}">${esc(p.brand)} ${esc(p.name)}</a> ` +
-        `<a data-asin="${esc(p.asin)}" data-product="${esc(p.slug)}" href="#">Zu Amazon</a></div></article>`;
+        `<a data-asin="${esc(p.asin)}" data-product="${esc(p.slug)}" href="#">Zu Amazon</a><p class="pcard-affi">Affiliate-Link zu Amazon</p></div></article>`;
     }
     const html = da.outerHTML.replace(/^<article class="[^"]*"/, `<article class="pcard${erste ? ' featured' : ''}"`);
     return erste

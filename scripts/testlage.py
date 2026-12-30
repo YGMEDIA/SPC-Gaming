@@ -24,7 +24,8 @@ Absatz oder in derselben Tabellenzeile wie der Name.
 Was das nicht sieht: ob ein Test den Punkt wirklich nennt oder einer fehlt, ob ein Punkt in der richtigen Spalte steht, ob ein Urteil oder ein Fall im Streit
 fair zusammengefasst ist, ob das Stylesheet die Zeile auf den Übersichten versteckt, und ob eine Zahl im Fließtext zum richtigen Punkt gehört. Nennen vier Tests
 den einen und fünf den anderen, geht „vier Tests" bei beiden durch. Eigene Erfahrung erkennt es nur an den üblichen Wendungen („in unserem Test", „wir haben ihn
-gespielt", „bei uns lief"), „Uns gefielen die Sticks" geht durch. Dafür liest jemand die Belegdatei und jeden Satz mit einer Zahl oder einem „wir"."""
+gespielt", „bei uns lief"), „Uns gefielen die Sticks" geht durch. Umgekehrt meldet es auf der Seite eines Modells auch eine wahre Zahl zu einem anderen („zum 8BitDo haben wir
+fünf Tests gelesen"). Dafür liest jemand die Belegdatei und jeden Satz mit einer Zahl oder einem „wir"."""
 import glob
 import html as _html
 import os
@@ -485,6 +486,14 @@ def seiten_fehler(datei, html, beleg):
     for punkt in soll:
         if punkt not in da:
             yield f'{datei}: „{punkt}" steht in der Belegdatei, aber nicht auf der Seite'
+    # Der Preis von damals, im Absatz unter der Zählung: In der Zeile „Preis" der Belegdatei steht er hinter dem Kürzel desselben Tests
+    dazu = _text((re.search(r'<div class="testlage">.*?</ul></div>\s*</div>\s*<p>(.*?)</p>', haupt, re.S) or ['', ''])[1])
+    preise = (re.search(r'^\| Preis \|(.*)$', beleg, re.M) or ['', ''])[1]
+    for m in re.finditer(r'(\d+(?:,\d+)?) (€|Dollar|Pfund)', dazu):
+        davor = re.findall('|'.join(re.escape(v[0]) for v in tests.values()), dazu[:m.start()])
+        kurz = next((k for k, v in tests.items() if davor and v[0] == davor[-1]), '?')
+        if not re.search(rf'\b{re.escape(kurz)} \([^)]*(?<![\d,]){re.escape(m[1])} {m[2]}', preise):
+            yield f'{datei}: „{davor[-1] if davor else "Ohne Namen"}: {m[0]}" steht so nicht in der Zeile „Preis" der Belegdatei'
     zeilen = [_html.unescape(z) for z in re.findall(r'<li>(<a\b.*?)</li>', (re.search(r'<ul class="tl-tests">(.*?)</ul>', haupt, re.S) or ['', ''])[1], re.S)]
     for name, adr, tag, urteil in tests.values():
         z = next((z for z in zeilen if f'href="{adr}"' in z), None)
@@ -601,13 +610,14 @@ UEBERSICHTEN = {'controller/ios/index.html': 'gen_hubs.py', 'controller/android/
 
 
 def _wege(stand):
-    """In jeder Übersicht, in der das Modell steht, führt eine Zeile zu den fremden Tests."""
+    """In jeder Übersicht, in der das Modell steht, führt eine Zeile zu den fremden Tests. Die zugeklappte Gruppe „Nicht regulär lieferbar" zählt nicht: anschluss.py
+    schreibt die Zeile nur für Modelle, die es zu kaufen gibt, sonst bliebe das Gate nach einem Ausverkauf für immer rot."""
     for datei, skript in UEBERSICHTEN.items():
         pfad = os.path.join(ROOT, datei)
         if not os.path.exists(pfad):
             continue
         with open(pfad, encoding='utf-8') as f:
-            roh = f.read()
+            roh = re.sub(r'<details class="hub-rest">.*?</details>', ' ', f.read(), flags=re.S)
         zeilen = re.findall(r'<p class="hub-test">(.*?)</p>', roh, re.S)
         for name, m in stand.items():
             if f'data-asin="{m["asin"]}"' in roh and not any(f'href="{m["ziel"]}"' in z for z in zeilen):

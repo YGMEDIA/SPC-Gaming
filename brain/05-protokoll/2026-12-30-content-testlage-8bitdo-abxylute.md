@@ -19,13 +19,18 @@ Zwei Modelle, die wir nicht getestet haben, zeigen jetzt gezählt, was Magazine 
 **Vom Prüfer gefunden und vor dem Hochladen behoben:**
 
 * **S8, iPhone und Xbox Game Pass:** Der Artikel über Cloud Gaming empfahl den S8 „für Handys ohne USB-C“ mit dem Schild „Händler nennt den Game Pass“. In der Tabelle von XiaomiToday geht der Game Pass
-  damit am iPhone nicht. Es steht jetzt an beiden Kaufknöpfen im Artikel und auf der Produktseite unter „Für wen“, bei den Schwächen und in drei Antworten.
+  damit am iPhone nicht. Es steht jetzt an seinem Kaufknopf im Artikel und auf der Produktseite unter „Für wen“, bei den Schwächen und in drei Antworten.
 * **Koppeln an der Switch:** Dort gibt es keine Bluetooth-Einstellungen. Jetzt steht der Weg über das HOME-Menü da ([Nintendo](https://www.nintendo.com/de-at/Support/Fehlersuche/Nintendo-Switch-Pro-Controller-synchronisieren-1497998.html)).
   Das Angebot nennt nur die Tasten, wofür sie gut sind, schreibt XiaomiToday.
 * **Kunststoff:** Pocket Tactics bemängelt beim S8 nur die Trigger. Der Punkt zählt jetzt einmal statt zweimal, dafür ist „Stabil gebaut“ neu: alle vier.
 * **8BitDo:** Amazons Hinweis „Häufig zurückgegebener Artikel“ fehlte. Alle 44 Abzüge sind darauf durchsucht, er steht bei drei Geräten, und jetzt sagen es alle drei Seiten. Der Akku stand nur bei den
   Stärken, zwei Tests führen ihn oder die Ladezeit als Minuspunkt.
 * **M4 und Hülle:** Der Rat fehlte im Mini-Gamepad-Hub.
+
+**Nachgezogen im nächsten Commit, aus den Vorschlägen des Prüfers:**
+
+* **iPhone-Übersicht:** Für iPhone 14 und älter stand dort als Beispiel nur der S8. Jetzt steht der Trust GXT 735G daneben, und beide Stellen sagen, dass der Xbox Game Pass mit dem S8 am iPhone nicht geht.
+* **S8-Seite:** Wer am iPad mini mit Game Pass spielt, fand unter den drei Alternativen keine passende. Der GameSir X5 Lite sagt jetzt, dass sein Angebot das iPad mini 6 und 7 nennt.
 
 ## Wie
 
@@ -48,7 +53,9 @@ Zwei Modelle, die wir nicht getestet haben, zeigen jetzt gezählt, was Magazine 
   braucht ein Maß aus einem fremden Test dessen Namen im selben Satz oder Listenpunkt. Auf der 8BitDo-Seite sind nur 100 und 170 mm erlaubt.
 * Testzahlen zum S8 prüft `testlage.py` jetzt auch dort, wo er „abxylute S8“ heißt, also auf allen anderen Seiten.
 * Noten fremder Tests in der Testliste zählen nicht mehr als Sternwert unseres Produkts, überall sonst schon.
-* **Gegenprobe:** 21 eingebaute Fehler werden rot, eine erlaubte Fassung bleibt grün.
+* **Gate §A5, Game Pass:** Jeder Satz, der den S8 und den Xbox Game Pass nennt, sagt die Grenze dazu. Auf seiner Seite und seinen Kaufkarten gilt das für jeden Satz mit „Game Pass“.
+* **Gate §A6, Preis von damals:** Der Betrag unter der Zählung steht in der Belegdatei hinter demselben Magazin.
+* **Gegenprobe:** 21 eingebaute Fehler werden rot, eine erlaubte Fassung bleibt grün. Zu den zwei letzten Regeln zehn weitere Fälle, davon zwei erlaubte.
 * **Was es nicht sieht:** einen Satz über den 8BitDo ohne seinen Namen auf einer fremden Seite, falsche Monate bei den Streitfällen, eine fremde Note in der FAQ und Zahlen in den Zeichnungen. Steht im selben
   Satz ein Gerät, das wirklich nur mit Android läuft, meldet die Regel auch wahre Sätze.
 

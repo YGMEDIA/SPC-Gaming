@@ -229,8 +229,9 @@ def block_bauen(bericht, produkte):
     for s in empfehlbar:
         raus = ausschluss_kurz(nach_slug[s]).removeprefix('Nicht für: ')
         if raus:
-            erklaerung += (f' Beim {esc(anzeigename(nach_slug[s]))} schließt das Angebot einige Geräte aus, zum Beispiel '
-                           f'{esc(raus.removesuffix(" und andere").replace(", ", " und "))}. Die ganze Liste steht unten auf seiner Karte.')
+            namen, mehr = esc(raus.removesuffix(' und andere').replace(', ', ' und ')), raus.endswith(' und andere')
+            erklaerung += f' Beim {esc(anzeigename(nach_slug[s]))} schließt das Angebot ' + (
+                f'einige Geräte aus, zum Beispiel {namen}. Die ganze Liste steht unten auf seiner Karte.' if mehr else f'{namen} aus.')
 
     th = ''.join(f'<th scope="col">{esc(s)}</th>' for s in spalten)
     return f'''<div class="finder-statik" style="max-width:980px;margin:48px auto 0">

@@ -81,7 +81,7 @@ PASST = {
     'trust-gxt-rgb': 'Koppelt per Bluetooth mit iPhone und Android. L2 und R2 sind laut einer Rezension einfache '
                      'Tasten, das stört in Rennspielen.',
     # Der Rat zur Hülle steht nur in einem Galeriebild: „Verwenden Sie das Gerät nicht ohne Hülle, um Herunterfallen zu vermeiden" (gelesen am 30.12.2026)
-    'abxylute-m4-snapon': 'Koppelt per Bluetooth mit iPhone und Android, an faltbare Handys passt er nicht. Hält nur per Magnet, der Hersteller '
+    'abxylute-m4-snapon': 'Koppelt per Bluetooth mit iPhone und Android. Laut Angebot nicht für faltbare Handys. Hält nur per Magnet, der Hersteller '
                           'rät zu einer Hülle. Gebaut für Retro-Spiele, in 3D-Spielen fehlt den Sticks laut einer Rezension die Genauigkeit.',
     'risoka-finger-sleeves': 'Zehn Stück in einer Größe. Am Anfang sitzen sie laut einer Rezension sehr eng.',
     'wllhyf-sleeves': 'Zehn Stück in einer Größe. In einer Rezension aus den USA waren sie nach mehreren Einsätzen '
@@ -138,7 +138,7 @@ KARTEN = {
             ('8bitdo-ultimate-mobile', 'wahl', 'Kabellos am Galaxy S25 Ultra', 'Bei Pocket Tactics saß das S25 Ultra samt fester Hülle darin. Auch er hat Hall-Sticks und zwei Rücktasten.'),
             ('gamesir-g8-galileo', 'wahl', 'Lädt das Handy beim Spielen',
              'Er steckt per USB-C am Handy und hat Rücktasten und eine Kopfhörerbuchse. Bei einem Käufer läuft damit am iPhone 15 Pro Max auch Xbox Cloud Gaming.'),
-            ('gamesir-x5-lite', 'wahl', 'Klein und günstig', 'Auch er hat Hall-Sticks. Er steckt direkt am Handy, das beim Spielen laden kann.'),
+            ('gamesir-x5-lite', 'wahl', 'Auch fürs iPad mini', 'Auch er hat Hall-Sticks. Er steckt direkt am Gerät, das beim Spielen laden kann. Das Angebot nennt auch das iPad mini 6 und 7.'),
         ],
     },
     'blog/controller-fuer-call-of-duty-mobile/index.html': {
@@ -395,9 +395,9 @@ KARTEN = {
              'die meisten Spiele nicht.'),
             ('backbone-one-2', 'gut', 'NVIDIA nennt Backbone One',
              'Der Name steht in der Liste für Android, die Generation nicht. Auch Xbox nennt Backbone.'),
-            # XiaomiToday, Tabelle „Gaming Scenario": Xbox Game Pass am Android-Handy ja, an iPhone und iPad nein. GeForce NOW an beiden (gelesen am 30.12.2026)
             ('trust-gxt-rgb', 'wahl', 'Für iPhones ohne USB-C',
              'Ein Käufer der schwarzen Fassung spielt damit am iPhone 16 über Xbox Cloud Gaming. PS Remote Play soll unter Android nicht gehen, schreibt ein anderer.'),
+            # XiaomiToday, Tabelle „Gaming Scenario": Xbox Game Pass am Android-Handy ja, an iPhone und iPad nein. GeForce NOW an beiden (gelesen am 30.12.2026)
             ('abxylute-s8', 'geteilt', 'An iPhone und iPad ohne Game Pass',
              'Laut XiaomiToday geht der Xbox Game Pass damit nur mit Android, GeForce NOW auch an iPhone und iPad. Ein kleines Tablet bis 8,8 Zoll passt hinein.'),
         ],
@@ -536,7 +536,7 @@ def karte_kaufen(p, art, wort, warum):
             f'<p class="kauf-satz">{satz(kaufsatz(text(p, "slug"), warum))}</p>\n'
             f'<div class="kauf-fuss"><b>{satz(text(p, "price"))}</b>'
             f'<a class="btn btn-primary" data-asin="{esc(text(p, "asin"))}" '
-            f'data-product="{esc(text(p, "slug"))}" href="#">Kaufen →</a></div></div>')
+            f'data-product="{esc(text(p, "slug"))}" href="#">Kaufen →</a><small>Affiliate-Link</small></div></div>')
 
 
 def karte_stimme(p, art, wort, was):
@@ -634,7 +634,7 @@ def zeile_vorab(p, art, wort, *passt, name=''):
             f'<a class="vorab-name" href="{esc(ziel(p))}">{esc(name or voller_name(p))}</a>\n'
             f'<small>{"".join(f"<span>{satz(x)}</span> " for x in passt)}<span>{esc(sterne(p, kurz=True))}</span></small>\n'
             f'<div class="vorab-kauf"><b>{satz(text(p, "price"))}</b><a class="btn btn-primary vorab-knopf" data-asin="{esc(text(p, "asin"))}" '
-            f'data-product="{esc(text(p, "slug"))}" href="#">Kaufen →</a></div></li>')
+            f'data-product="{esc(text(p, "slug"))}" href="#">Kaufen →</a><span class="vorab-affi">Affiliate-Link</span></div></li>')
 
 
 def vorab(seite, s, by):
@@ -920,9 +920,10 @@ def _handys_vorab(p, zeile):
     """Sagt die schmale Zeile, an welche Handys der Controller passt, und verspricht sie keins zu viel?"""
     klein = re.search(r'<small>(.*?)</small>', zeile, re.S)
     sagt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', klein.group(1))) if klein else ''
-    ja = re.sub(r'(?i)\b(?:an|am|fürs|für) (?:Android|iPhone) nicht\b[^.★]*|\bnicht (?:an|am|fürs|für) (?:Android|iPhone)\b', ' ', sagt)
+    ja = re.sub(r'(?i)\b(?:an|am|fürs|für) (?:Android|iPhone|Tablets?) nicht\b[^.★]*|\bnicht (?:an|am|fürs|für) (?:Android|iPhone|Tablets?)\b|\bkeine? Tablets?\b'
+                r'|\bTablets nennt das Angebot nicht\b', ' ', sagt)
     kann, verb = liste(p, 'worksOn'), _spez(p, 'Verb')
-    aus = [f'nennt {wort}, laut products.json passt er dort nicht' for wort, plattform in (('iPhone', 'ios'), ('Android', 'android'))
+    aus = [f'nennt {wort}, laut products.json passt er dort nicht' for wort, plattform in (('iPhone', 'ios'), ('Android', 'android'), ('Tablet', 'tablet'))
            if wort in ja and plattform not in kann]
     if 'iPhone' not in ja and 'Android' not in ja:
         aus.append('sagt nicht, an welche Handys er passt')
