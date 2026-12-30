@@ -416,6 +416,8 @@ products.json und wird bei jedem Lauf neu gerechnet.
 Verfügbarkeit · Sticks · Verbindung · Plattformen · die Häkchen · die Kauf-Knöpfe mit
 Preis und ASIN. Redaktionelle Zeilen (Design, Abo-Modell, Bauform) stehen in der
 Definition und tragen ihre Häkchen im Text, weil ein „Premium-Look" keine Messung ist.
+**Aus Tests anderer, seit dem 30.12.2026:** die Zeile „PS5 am Handy" und ihr Teil der
+Gegenrede. Beides schreibt `scripts/remoteplay.py`, je Handy mit dem, der es sagt.
 
 **Pflicht-Mechanismus 1 · Die Gegenrede.** Was in den DATEN gegen den gewählten Sieger
 spricht, steht auf der Seite: höherer Preis, schwächere Bewertung, dünnere Datenbasis,

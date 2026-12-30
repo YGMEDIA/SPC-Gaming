@@ -1,3 +1,15 @@
+## 30.12.2026 (Content): „PS5 am Handy" in allen sieben Duellen
+
+Protokoll: `05-protokoll/2026-12-30-content-ps5-zeile-duelle.md`.
+
+Die Vergleichstabellen sagen jetzt, an welchem Handy die PS5 mitmacht und wer das sagt. Steht der Verlierer an einem Handy besser da als der Sieger, steht es in „Was gegen den Sieger spricht".
+
+**Gate §A6:** `remoteplay.duell_fehler()` hält Zeile und Gegenrede auf der fertigen Seite gegen `WISSEN`, mit Handy, Tester, PS-Modus und jedem Vorbehalt.
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** Die zwei Lücken aus der Prüfung der Duelle (LOOP-STATE): der Tag auf den Produktseiten und „ab iPhone 15" in der Zeile „Plattformen". Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 30.12.2026 (Recht): Amazons Pflichtsatz auf jeder Seite
 
 Protokoll: `05-protokoll/2026-12-30-recht-pflichtsatz-amazon.md`. „Als Amazon-Partner verdiene ich an qualifizierten Verkäufen." steht im Footer und auf `/affiliate-hinweis/`. **Gate §C2:** auf jeder Seite, sichtbar, mindestens 13 px.
@@ -15,8 +27,7 @@ Android: GGRecon hat am iPhone gespielt, nennt aber keinen Modus.
 
 **Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
 
-**Nächster geplanter Schritt:** Eine Zeile „PS5 am Handy" in den sieben Duellen (`gen_vergleich.py`, Werte aus `remoteplay.WISSEN`). Danach die Reste aus der Prüfung zum iPhone Duo. Nächste Messung
-ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+**Nächster geplanter Schritt:** erledigt, siehe oben.
 
 ## 30.12.2026 (SEO): Keine Sterne von Amazon mehr in den Daten für Google
 

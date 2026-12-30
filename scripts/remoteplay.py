@@ -2,13 +2,14 @@
 """Welcher unserer Controller mit PS Remote Play läuft, für /blog/ps5-auf-dem-handy-spielen/. Aus Quellen, nicht aus eigenen Tests.
 
 Daraus entstehen drei Bausteine, sync_remoteplay.py setzt sie in den Artikel: die Übersicht je Controller, die Balken zur Verzögerung und die Preiszeile
-im Vergleich mit dem PlayStation Portal. Dazu kommt zeile() für den Kasten „Passt an" auf den Produktseiten (kompat.py). Beleg: brain/03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md. Wer hier etwas ändert, ändert
-zuerst die Zeile dort.
+im Vergleich mit dem PlayStation Portal. Dazu kommen zeile() für den Kasten „Passt an" auf den Produktseiten (kompat.py) und duell() und nachteil() für die
+Duelle unter /vergleich/ (gen_vergleich.py). Beleg: brain/03-research/raw/spiele/2026-12-23-ps5-auf-dem-handy.md. Wer hier etwas ändert, ändert zuerst die Zeile dort.
 
 Geprüft wird (befunde(), aufgerufen von verify.py):
   0. WISSEN nennt jeden Controller aus products.json genau einmal, und in der Belegdatei steht zu jedem derselbe Stand. Wer hinter „laut" steht, steht
      auch in dieser Zeile, ebenso das Handy, für das der PS-Modus belegt ist („Android im PS-Modus", „Beide im PS-Modus"). „passt nicht" steht genau dort,
-     wo der Controller laut products.json nicht an dieses Handy passt. Die Zahlen aus TEMPO und PORTAL_PREIS stehen in der Zeile zu GIGA.
+     wo der Controller laut products.json nicht an dieses Handy passt. Nennt der Händler die PlayStation nicht, sagt es die Notiz. Die Zahlen aus TEMPO
+     und PORTAL_PREIS stehen in der Zeile zu GIGA.
   1. Die Bausteine stehen so im Artikel, wie dieses Skript sie baut. Dazu wird jeder ohne die Funktionen oben aus der fertigen Seite gelesen: Jeder
      Controller steht einmal da, mit dem belegten Stand für iPhone und Android, und was es gerade nicht regulär gibt, trägt „derzeit". Jeder Balken
      nennt die Zahlen aus der Zeile zu GIGA, und alle Balken haben denselben Maßstab. Die Preiszeile nennt den kleinsten und den größten Preis der
@@ -26,6 +27,10 @@ Geprüft wird (befunde(), aufgerufen von verify.py):
      Quelle aus der Belegzeile. „Wirbt mit PS Remote Play" steht nur, wo der Händler laut Belegzeile die PlayStation nennt, eine Rezension zählt nicht. Der
      PS-Modus steht genau dort, wo ihn WISSEN nennt, und nur für das Handy, für das er belegt ist. Lässt ein Tester laut WISSEN etwas offen („nennt
      GGRecon nicht"), steht das auch auf der Seite.
+  5. In der Tabelle eines Duells steht die Zeile „PS5 am Handy" genau dort, wo WISSEN zu einem der beiden etwas hergibt. Je Handy steht da das belegte
+     Zeichen, der PS-Modus, wo er nötig ist, und wer es sagt, darunter jeder Vorbehalt aus der Notiz. Dafür steht jedes Stück einer Notiz in VORBEHALT oder
+     in OHNE_ZEILE. Steht der Verlierer an einem Handy besser da als der Sieger, sagt es „Was gegen den Sieger spricht", mit beiden Namen und dem, was zu
+     jedem belegt ist. Alles andere zur PS5 wird dort gemeldet, auch wenn es stimmt: Der Absatz kommt ganz aus gen_vergleich.py.
 
 Was das nicht sieht:
   * ob die Belegdatei die Quelle richtig wiedergibt
@@ -33,6 +38,8 @@ Was das nicht sieht:
     getestet hat
   * die Tabelle „Welcher Controller macht mit?" und den übrigen Text im Artikel, auch die Zeichnungen und was unter #ps-modus nicht fett ist. Beides ist
     von Hand
+  * was der Abschnitt „Und für die PS5?" im Duell Backbone One gegen G8 Galileo sagt und die Antwort auf „Geht der GameSir G8 Galileo mit der PS5?" auf
+    seiner Testseite. Auch das ist von Hand, geprüft ist dort nur 3
   * bei 2 ein Handy unter anderem Namen („iPhone und Galaxy")
   * bei 2 und 4 einen Bezug über zwei Sätze („Unter Android schaltest du in den PS-Modus. Das gilt auch fürs iPhone.")
   * bei 3 einen Satz, in dem zwischen „PS5" und „Remote Play" mehr als 100 Zeichen stehen
@@ -70,11 +77,11 @@ WISSEN = {
     'shanwan-teleskop-black': (HAENDLER, HAENDLER, ''),
     'shanwan-metallic': (HAENDLER, HAENDLER, ''),
     'marsgaming-mgpx': (HAENDLER, HAENDLER, ''),
-    'marsgaming-mgpxpro': (HAENDLER, HAENDLER, ''),
+    'marsgaming-mgpxpro': (HAENDLER, HAENDLER, 'der Händler nennt die PlayStation nicht'),
     'trust-gxt-rgb': (HAENDLER, NEIN, 'soll unter Android nicht gehen, laut einer Rezension'),
-    'gamesir-g8-plus': (OFFEN, UMWEG, 'Tasten erst zuweisen, laut einer Rezension'),
+    'gamesir-g8-plus': (OFFEN, UMWEG, 'Tasten erst zuweisen, laut einer Rezension, gespielt am Android-Tablet'),
     'hellcool-controller': (HAENDLER, HAENDLER, 'nur mit PlayStation-Tasten, unser Link führt zur Fassung mit Xbox-Tasten'),
-    'backbone-pro': (JA, HAENDLER, "laut Tom's Guide, getestet am iPhone 15 Pro"),
+    'backbone-pro': (JA, HAENDLER, "laut Tom's Guide, getestet am iPhone 15 Pro, der Händler nennt die PlayStation nicht"),
     'gamesir-g8-galileo': (JA, JA, 'Android im PS-Modus laut GamesRadar+, iPhone laut GGRecon. App und Modus nennt GGRecon nicht'),
     'gamesir-x5-lite': (OFFEN, UMWEG, 'nur über die App GameHub, laut GadgetMatch. Mit Sonys App verträgt er sich nicht, laut PocketGamer'),
     'razer-kishi-v3': (OFFEN, OFFEN, ''),
@@ -97,8 +104,8 @@ AUF_DER_SEITE = {
     'scuf-nomad': 'PS Remote Play geht laut einem Test von GamingBible am iPhone.',
     'razer-kishi-ultra': 'Unter Android geht PS Remote Play laut PlayStation LifeStyle nur mit einem Umweg: Du musst die Tasten erst zuweisen. Fürs iPhone haben wir '
                          'keinen Beleg gefunden.',
-    'gamesir-g8-plus': 'Unter Android geht PS Remote Play laut einer Rezension nur mit einem Umweg: Du musst die Tasten erst zuweisen. Fürs iPhone haben wir keinen Beleg '
-                       'gefunden.',
+    'gamesir-g8-plus': 'Unter Android geht PS Remote Play laut einer Rezension nur mit einem Umweg: Du musst die Tasten erst zuweisen. Gespielt wurde dort am Tablet. '
+                       'Fürs iPhone haben wir keinen Beleg gefunden.',
     'abxylute-s8': 'PS Remote Play geht laut XiaomiToday am iPhone und unter Android, sobald er im PS-Modus ist. Getestet wurde dort mit Android-Handys, von einem iPhone im Test steht dort nichts.',
     'gamesir-g8-galileo': 'PS Remote Play geht laut GamesRadar+ unter Android und laut GGRecon am iPhone. Unter Android schaltest du ihn vorher in den PS-Modus. '
                           'Fürs iPhone nennt GGRecon weder App noch Modus.',
@@ -113,6 +120,16 @@ AUF_DER_SEITE = {
 WEITER = {JA: ('#einrichten', 'So richtest du es ein'), UMWEG: ('#android', 'Warum Android Ärger macht'), HAENDLER: ('#sortiment', 'Bei welchen es belegt ist'),
           NEIN: ('#android', 'Warum Android Ärger macht')}
 PS_MODUS = 'im PS-Modus'                    # Steht das in der Notiz, muss man den Controller erst umschalten. „Android im PS-Modus laut …" gilt nur für Android
+OHNE_PS = 'der Händler nennt die PlayStation nicht'
+GELESEN = '23. und 30. Dezember 2026'          # Constitution §A6: Die Seite nennt den Tag, an dem wir nachgesehen haben. Steht so im Kopf der Belegdatei
+# Jedes Stück einer Notiz steht hier oder in OHNE_ZEILE. Ein Vorbehalt bekommt im Duell unter den Handys eine eigene Zeile
+VORBEHALT = ('bis iPhone 14', 'die Generation steht dort nicht', 'nur mit PlayStation-Tasten, unser Link führt zur Fassung mit Xbox-Tasten', OHNE_PS, 'gespielt am Android-Tablet',
+             'App und Modus nennt GGRecon nicht', 'Getestet wurde dort mit Android-Handys', 'Mit Sonys App verträgt er sich nicht, laut PocketGamer',
+             'Auch GamesRadar+ hat es mit Controllern von Razer nie hinbekommen')
+# Das steht im Duell schon im Zeichen, betrifft ein Gerät außerhalb der Zelle oder nennt nur das Handy aus dem Test
+OHNE_ZEILE = ('Passt ab iPhone 15', 'Tasten erst zuweisen', 'nur über die App GameHub', 'soll unter Android nicht gehen', 'die App wollte einen DualSense',
+              'getestet am iPhone 15 Pro', 'getestet am Android-Handy', 'ein Modell steht nicht dabei',
+              'Am iPad mini lief es laut Gamereactor', 'die App steht dort nicht')
 # So steht der Stand in der Tabelle: (Klasse, Zeichen, Wort)
 ZELLE = {JA: ('ja', '✓', 'geht'), HAENDLER: ('frage', '?', 'laut Händler'), UMWEG: ('teils', '±', 'mit Umweg'), NEIN: ('nein', '✗', 'geht nicht'),
          OFFEN: ('leer', '–', 'offen'), FREMD: ('leer', '–', 'passt nicht')}
@@ -160,6 +177,42 @@ def zeile(p):
     if PS_MODUS in WISSEN[p['slug']][2]:
         anker, wort = '#ps-modus', 'So schaltest du ihn um'
     return f'{AUF_DER_SEITE.get(p["slug"], AUF_DER_SEITE[""])} <a href="/{os.path.dirname(ARTIKEL)}/{anker}">{wort}</a>'
+
+
+def nichts_belegt(p):
+    return set(wissen(p)[:2]) <= {OFFEN, FREMD}
+
+
+def _belegt(slug):
+    """Je Handy: (Handy, Stand, „laut …", „ im PS-Modus" oder '')."""
+    *staende, notiz = WISSEN[slug]
+    einer, je_welt = re.search(r'laut [^,.]+', notiz), dict(_je_welt(notiz))
+    return [(w, x, f'laut {je_welt[w]}' if w in je_welt else 'laut Händler' if x == HAENDLER else einer.group(0) if einer else '',
+             f' {PS_MODUS}' if w in modus_welten(slug) else '') for w, x in zip(WELTEN, staende)]
+
+
+def duell(p):
+    """Die Zelle „PS5 am Handy" in der Tabelle eines Duells: je Handy eine Zeile, darunter jeder Vorbehalt."""
+    wort = {JA: '✓ {}{}, {}', NEIN: '✗ {}{}, {}', UMWEG: '± {}{} nur mit Umweg, {}', HAENDLER: '? {}{}, {}', OFFEN: '? {}, nichts gefunden', FREMD: '– {}, passt nicht'}
+    if set(wissen(p)[:2]) == {OFFEN}:
+        return 'nichts gefunden'
+    return '<br>'.join([wort[x].format(w, modus, wer) if x not in (OFFEN, FREMD) else wort[x].format(w) for w, x, wer, modus in _belegt(p['slug'])]
+                       + [f'({v})' for v in VORBEHALT if v in WISSEN[p['slug']][2]])
+
+
+def nachteil(s, v):
+    """Für „Was gegen den Sieger spricht": je Handy ein Stück, an dem der Verlierer v bei der PS5 besser dasteht als der Sieger s."""
+    from fotokarte import esc
+    rang = {JA: 2, UMWEG: 1, HAENDLER: 1, OFFEN: 1, NEIN: 0}
+    wort = {JA: 'mit dem {} {}{}', UMWEG: 'mit dem {} {} nur mit Umweg', NEIN: 'mit dem {} {} nicht'}
+    satz = lambda p, w, x, wer, modus: wort[x].format(esc(p['name']), wer, modus) if x in wort else f'zum {esc(p["name"])} kennen wir dazu keinen Test'
+    stuecke = []
+    for (w, x, *von_s), (_, y, *von_v) in zip(_belegt(s['slug']), _belegt(v['slug'])):
+        if FREMD not in (x, y) and rang[y] > rang[x]:
+            paar = [satz(v, w, y, *von_v), satz(s, w, x, *von_s)]
+            ort = 'am iPhone' if w == 'iPhone' else 'unter Android'
+            stuecke.append((f'{ort} gehen sie ' if stuecke else f'PS5-Spiele gehen {ort} per PS Remote Play ') + ', '.join(paar if y in wort else paar[::-1]))
+    return stuecke
 
 
 def uebersicht(wurzel='.'):
@@ -223,6 +276,12 @@ def _glatt(s):
     return ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', s)).split())
 
 
+def _haendler_nennt_ps(zeile):
+    """Nennt das Angebot laut Belegzeile die PlayStation? Eine Rezension („S. 3 Rezension …") zählt nicht."""
+    angebot = ' '.join(t for t in re.split(r'(?=\bS\. \d)', zeile.replace('PlayStation steht nicht dabei', '')) if re.match(r'S\. \d', t) and 'Rezension' not in t)
+    return bool(re.search(r'\bPlayStation\b|\bPS(?:\s?[45])?\b', angebot))
+
+
 def beleg_fehler(text, produkte):
     zeilen, belegt = {}, {}
     for z in text.splitlines():
@@ -248,6 +307,14 @@ def beleg_fehler(text, produkte):
         modus = [w for w in WELTEN if f'Beide {PS_MODUS}' in zeile or f'{w} {PS_MODUS}' in zeile]
         if modus_welten(slug) != modus:
             yield f'scripts/remoteplay.py: {slug} braucht laut Notiz den PS-Modus für {modus_welten(slug)}, in der Belegdatei steht er für {modus}'
+        if HAENDLER in (iphone, android) and _haendler_nennt_ps(zeile) == (OHNE_PS in notiz):
+            yield f'scripts/remoteplay.py: {slug}, laut Belegdatei nennt der Händler die PlayStation {"nicht" if OHNE_PS not in notiz else "doch"}, die Notiz sagt es anders'
+        rest = notiz
+        for x in VORBEHALT:
+            rest = rest.replace(x, '')
+        for x in re.split(r', |\. ', rest):
+            if x not in OHNE_ZEILE and not re.fullmatch(rf'(?:(?:iPhone|Android) )?(?:{PS_MODUS} ?)?(?:laut .+)?', x):
+                yield f'scripts/remoteplay.py: {slug}, „{x}" steht weder in VORBEHALT noch in OHNE_ZEILE. In einem Duell fehlte es still'
         if zeilen.get(slug) != [[iphone, android]]:
             yield f'{BELEG}: Die Zeile zu {slug} fehlt oder sagt etwas anderes als scripts/remoteplay.py ({iphone}, {android})'
     import kompat
@@ -461,8 +528,7 @@ def zeilen_fehler(datei, seite, p, belegt):
         if re.search(r'(?i)\b(?:geht|gehen|läuft|laufen|klappt|klappen|funktionier\w*)\b', satz) and not re.search(r'(?i)\bob\b', satz) and (
                 not wer or any(w not in belegt and not (w == 'Händler' and HAENDLER in (iphone, android)) for w in wer)):
             yield f'{datei}: „PS5 am Handy?" sagt, dass es geht, ohne eine Quelle aus der Belegzeile: „{satz}"'
-    angebot = ' '.join(t for t in re.split(r'(?=\bS\. \d)', belegt.replace('PlayStation steht nicht dabei', '')) if re.match(r'S\. \d', t) and 'Rezension' not in t)
-    if re.search(r'\bwirbt\b[^.]*\bmit (?:PS|PlayStation)\b', text) and not re.search(r'\bPlayStation\b|\bPS(?:\s?[45])?\b', angebot):
+    if re.search(r'\bwirbt\b[^.]*\bmit (?:PS|PlayStation)\b', text) and not _haendler_nennt_ps(belegt):
         yield f'{datei}: „PS5 am Handy?" sagt, der Händler werbe mit PS Remote Play. Aus dem Angebot nennt die Belegzeile keine PlayStation: „{belegt}"'
     if 'nur mit PlayStation-Tasten' in notiz and not re.search(r'\bnur\b[^.]*\bPlayStation-Tasten\b.*\bXbox-Tasten\b', text):
         yield f'{datei}: „PS5 am Handy?" sagt nicht, dass unser Link zur falschen Fassung führt: „{text}"'
@@ -480,6 +546,55 @@ def zeilen_fehler(datei, seite, p, belegt):
             'sortiment' if HAENDLER in (iphone, android) else 'android')
     if re.findall(r'href="([^"]*)"', zeilen[0]) != [f'/blog/ps5-auf-dem-handy-spielen/#{ziel}']:
         yield f'{datei}: „PS5 am Handy?" führt nicht zu #{ziel} im Artikel'
+
+
+def duell_fehler(datei, seite, sieger, a, b, namen):
+    """Zeile „PS5 am Handy" und Gegenrede auf der fertigen Duellseite gegen WISSEN, ohne duell() und nachteil()."""
+    zeilen = re.findall(r'<tr><td>(?:<a href="([^"]*)">)?PS5 am Handy(?:</a>)?</td><td[^>]*>(.*?)</td><td[^>]*>(.*?)</td></tr>', seite)
+    soll_zeile = any(x not in (OFFEN, FREMD) for slug in (a, b) for x in WISSEN[slug][:2])
+    if len(zeilen) != soll_zeile:
+        yield f'{datei}: Die Zeile „PS5 am Handy" steht {len(zeilen)} Mal in der Tabelle, erwartet {int(soll_zeile)}'
+        return
+    def tester(slug, welt):
+        notiz = WISSEN[slug][2]
+        return dict(_je_welt(notiz)).get(welt) or (re.findall(r'laut ([^,.]+)', notiz) or [''])[0]
+    for slug, zelle in zip((a, b), zeilen[0][1:] if zeilen else ()):
+        *staende, notiz = WISSEN[slug]
+        soll = []
+        for welt, stand in zip(WELTEN, staende):
+            hier = welt + (' im PS-Modus' if welt in modus_welten(slug) else '')
+            soll += [{JA: f'✓ {hier}, laut {tester(slug, welt)}', NEIN: f'✗ {hier}, laut {tester(slug, welt)}', UMWEG: f'± {hier} nur mit Umweg, laut {tester(slug, welt)}',
+                      HAENDLER: f'? {hier}, laut Händler', OFFEN: f'? {welt}, nichts gefunden', FREMD: f'– {welt}, passt nicht'}[stand]]
+        soll += [f'({x})' for x in VORBEHALT if x in notiz]
+        ist = [_glatt(t) for t in zelle.split('<br>')]
+        if ist != (['nichts gefunden'] if staende == [OFFEN, OFFEN] else soll):
+            yield f'{datei}: „PS5 am Handy" sagt zu {slug} {ist}, belegt ist {soll}'
+    if zeilen and f'Die Tests zur PS5 haben wir am {GELESEN} gelesen.' not in _glatt(seite):
+        yield f'{datei}: Die Seite sagt nicht, dass wir die Tests zur PS5 am {GELESEN} gelesen haben'
+    if zeilen and zeilen[0][0] != '/blog/ps5-auf-dem-handy-spielen/#sortiment':
+        yield f'{datei}: „PS5 am Handy" führt nicht zur Übersicht im Artikel, sondern zu „{zeilen[0][0]}"'
+    rede = re.search(r'Was gegen den Sieger spricht:</strong>(.*?)</p>', seite, re.S)
+    rede = _glatt(rede.group(1)) if rede else ''
+    for slug in sorted((a, b), key=lambda x: -len(namen[x])):          # der längere Name zuerst, „Kishi V3" steckt in „Kishi V3 Pro"
+        rede = rede.replace(namen[slug], f'«{slug}»')
+    andere = a if sieger == b else b
+    zur_ps5, gelesen = [x.strip() for x in re.split(r'; (?:und )?|\. ', rede) if re.search(r'\bPS\s?5|PlayStation|\bPS Remote|\bgehen sie\b', x)], []
+    for welt, ort, oben, unten in zip(WELTEN, ('am iPhone', 'unter Android'), WISSEN[andere], WISSEN[sieger]):
+        dagegen = unten == NEIN and oben in (JA, UMWEG, HAENDLER, OFFEN) or oben == JA and unten in (UMWEG, HAENDLER, OFFEN)
+        anfang = f'{ort} gehen sie ' if gelesen else f'PS5-Spiele gehen {ort} per PS Remote Play '
+        da = [x for x in zur_ps5 if x.startswith(anfang)]
+        gelesen += da
+        if len(da) != dagegen:
+            yield f'{datei}: „Was gegen den Sieger spricht" {"verschweigt" if dagegen else "behauptet"}, dass {andere} bei der PS5 {ort} besser dasteht als {sieger}'
+        elif dagegen:
+            teile = [{JA: f'mit dem «{slug}» laut {tester(slug, welt)}{" im PS-Modus" if welt in modus_welten(slug) else ""}', NEIN: f'mit dem «{slug}» laut {tester(slug, welt)} nicht',
+                      UMWEG: f'mit dem «{slug}» laut {tester(slug, welt)} nur mit Umweg'}.get(stand, f'zum «{slug}» kennen wir dazu keinen Test')
+                     for slug, stand in ((andere, oben), (sieger, unten))]
+            if da[0] not in (anfang + ', '.join(teile), anfang + ', '.join(teile[::-1])):
+                yield f'{datei}: „Was gegen den Sieger spricht" sagt {ort} etwas anderes, als belegt ist ({andere}: {oben}, {sieger}: {unten}): „{da[0]}"'
+    for x in zur_ps5:
+        if x not in gelesen:
+            yield f'{datei}: „Was gegen den Sieger spricht" sagt zur PS5 etwas, das WISSEN nicht hergibt oder das hier niemand prüft: „{x}"'
 
 
 def modus_fehler(seite, produkte, wurzel='.'):
@@ -516,7 +631,7 @@ _WER = re.compile(r'(?i)\blaut\b|\bnenn|\bnannte|\bschreib|\bschrieb|\bbericht|\
 _JEDER = re.compile(r'(?i)\b(?:jede[rnms]?|alle[nr]?|sämtliche[nr]?|beliebige[nr]?|egal,?\s+welche[rnms]?)\s+(?!(?:mit|ohne)\b)(?:(?-i:[a-zäöüß\d])[\w-]*\s+){0,3}(?:[\w-]+\s+)?(?:[\w-]+-)?(?:controller(?!s\b)|gamepad|pad|modell)\w*')
 _NICHT = re.compile(r'(?i)\bnicht\s+(?!nur\b)(?:\w+\s+){0,2}$')   # nur direkt davor: „nicht mit jedem", „nicht alle"
 _STUECK = re.compile(r'</?(?:p|li|tr|td|th|h[1-6]|div|dt|dd|summary|figcaption|title|ul|ol|table|details|small)\b[^>]*>|\n\s*\n|\n(?=[ \t]*[-*+#] )')   # am Ende: Listenzeilen in llms.txt
-_SATZ = re.compile(r'(?<=[.!?])\s+(?=[A-ZÄÖÜ„])')
+_SATZ = re.compile(r'(?<=[.!?])(?<!\(\d\.)\s+(?=[A-ZÄÖÜ„])')      # „Backbone One (2. Gen)" ist kein Satzende
 
 
 def satz_fehler(satz):
@@ -582,6 +697,11 @@ def befunde(wurzel='.'):
         if os.path.exists(os.path.join(wurzel, datei)):
             with open(os.path.join(wurzel, datei), encoding='utf-8') as f:
                 yield from zeilen_fehler(datei, f.read(), p, belegt.get(p['slug'], ''))
+    from gen_vergleich import VERGLEICHE        # erst hier, gen_vergleich liest selbst remoteplay
+    for v in VERGLEICHE:
+        if os.path.exists(os.path.join(wurzel, v['datei'])):
+            with open(os.path.join(wurzel, v['datei']), encoding='utf-8') as f:
+                yield from duell_fehler(v['datei'], f.read(), v['sieger'], v['a'], v['b'], {p['slug']: p['name'] for p in produkte})
     for pfad in sorted(glob.glob(os.path.join(wurzel, '**', '*.html'), recursive=True)) + [os.path.join(wurzel, 'llms.txt')]:
         datei = os.path.relpath(pfad, wurzel)
         if datei.split(os.sep)[0] in ('SPC-Gaming-Visuals', 'brain', '.git') or not os.path.exists(pfad):

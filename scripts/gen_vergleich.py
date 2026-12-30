@@ -33,7 +33,8 @@ Was redaktionell bleibt
 Die PAARUNG, der SIEGER und das URTEIL. Das sind Entscheidungen, keine Rechnungen, und
 sie gehoeren einem Menschen. Alles andere -- Preis, Bewertung, Verfuegbarkeit, Sticks,
 Verbindung, Plattformen, die Haekchen, der Preisabstand und die Gegenrede -- kommt aus
-products.json und wird bei jedem Lauf neu gerechnet.
+products.json und wird bei jedem Lauf neu gerechnet. Nur "PS5 am Handy" kommt aus Tests
+anderer: scripts/remoteplay.py schreibt die Zeile und ihren Teil der Gegenrede.
 
 Die Gegenrede ist der Pflicht-Mechanismus aus P-14: Was in den DATEN gegen den
 gewaehlten Sieger spricht, steht auf der Seite. Ohne sie ist ein Duell eine Behauptung
@@ -443,6 +444,14 @@ def abgeleitete_zeilen(a, b):
     nb = len([t for s, t in PLATTFORM_TEXT if s in pliste(b, 'worksOn')])
     zeilen.append(_zeile('Plattformen', la, lb,
                          'a' if na > nb else ('b' if nb > na else None)))
+
+    # Aus Tests, nicht aus products.json: scripts/remoteplay.py. Das Zeichen steht dort am
+    # Handy, deshalb ohne winner-Klasse. Ist zu beiden nichts belegt, faellt die Zeile weg.
+    import remoteplay
+    if not (remoteplay.nichts_belegt(a) and remoteplay.nichts_belegt(b)):
+        zeilen.append(f'<tr><td><a href="/{os.path.dirname(remoteplay.ARTIKEL)}/#sortiment">'
+                      f"PS5 am Handy</a></td><td class=''>{remoteplay.duell(a)}</td>"
+                      f"<td class=''>{remoteplay.duell(b)}</td></tr>")
     return zeilen
 
 
@@ -503,6 +512,9 @@ def gegenrede(a, b, sieger):
     if drift(v) and not drift(s):
         punkte.append(f'er führt keine Sticks mit Hall-Effect oder TMR, der '
                       f'{esc(pfeld(v, "name"))} schon')
+
+    import remoteplay
+    punkte += remoteplay.nachteil(s, v)
 
     if not punkte:
         return (f'<p><strong>Was gegen den Sieger spricht:</strong> In den Daten nichts. '
@@ -615,6 +627,9 @@ def block(v, by):
                          if not any(w in _label(z) for w in begriffe))
                + ''.join(eigene)
                + '</table>')
+    import remoteplay
+    if 'PS5 am Handy' in tabelle:
+        tabelle += f'\n    <p class="kompat-hinweis">Die Tests zur PS5 haben wir am {remoteplay.GELESEN} gelesen.</p>'
 
     kaufen = ''.join(
         f'<a class="btn {kl}" data-asin="{esc(pfeld(p, "asin"))}" '
