@@ -16,7 +16,7 @@ Lies gezielt (INDEX → relevante Seite → Links), nie den ganzen Vault (Framew
 - **products.json ist die einzige Produkt-Wahrheit** (§A1). Preise/Specs/ASINs werden dort gepflegt; HTML wird generiert oder per Script gesynct — nie divergent von Hand.
 - **Statik zuerst (GEO, §A2):** Jede Seite zeigt ihren vollen Inhalt ohne JavaScript. JS hydratisiert nur. Nach Umbauten: No-JS-Check via `scripts/verify.py`.
 - **Produktdaten NUR aus Yasins Amazon-Screenshots** (§A5). Amazon blockt jeden programmatischen Zugriff (403) — web_fetch auf Amazon ist zwecklos. Nie Preise/Bewertungen erfinden oder "aktualisieren" ohne Beleg.
-- **Schema-Gesetz (§A4):** aggregateRating immer 5er-Skala (`bestRating: "5"`), `reviewCount` > 1, jeder Schema-Wert steht sichtbar im Seitentext. Verstoß = Rich-Results-Risiko + manuelle Maßnahme.
+- **Schema-Gesetz (§A4):** Keine Sterne im Schema: `aggregateRating` ist verboten, die Zahlen gehören Amazon und stehen nur sichtbar auf der Seite. Jedes Product trägt `offers` oder `review`, und jeder Schema-Wert steht sichtbar im Seitentext. Verstoß = Rich-Results-Risiko + manuelle Maßnahme.
 - **Tracking (§A8):** Custom Events NUR als `dataLayer.push({event: '...'})` mit den GTM-DLV-Namen (product_name, destination, platform, budget, prio). NIE `gtag('event', ...)`.
 - **Affiliate-Links** entstehen ausschließlich in main.js aus `data-asin` → `amazon.de/dp/[ASIN]?tag=ygmedia-21`. Buttons tragen `href="#"` + data-asin, nie harte Amazon-URLs.
 - **Ehrliche Reviews (§A6):** Jedes Review nennt ≥2 echte Schwächen. Schwache Produkte (Rating < 3,8) bekommen explizite Warnung statt Kaufempfehlung.

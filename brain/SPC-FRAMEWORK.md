@@ -84,7 +84,7 @@ Pflichtfelder je Produkt: `slug` (sprechend, einmalig) · `asin` (einmalig, B0�
 # TEIL V · QUERSCHNITT
 
 **Design:** Heller Shop-Look (weiß/navy/blau, Cyberport-Klasse), globales style.css (~735 Zeilen) + seitenlokale <style>-Blöcke. Bewusst KEIN Scroll-Fade-in. Emotion über echte Testfotos (products-real/), nicht über Stock.
-**Schema:** Product (5er-Skala, sichtbare Werte), FAQPage, BreadcrumbList (sitewide), ItemList (Hubs/Pillar), Organization + WebSite (Home). 124+ Blöcke, verify.py validiert jeden.
+**Schema:** Product (Preis und Verfügbarkeit, auf den 13 Testseiten dazu unser Test, keine Sterne, §A4), FAQPage, BreadcrumbList (sitewide), ItemList (Hubs/Pillar), Organization + WebSite (Home). 124+ Blöcke, verify.py validiert jeden.
 **Recht:** Impressum/Datenschutz mit echten YG-MEDIA-Daten · Affiliate-Kennzeichnung sitewide · Consent vor Tracking (§C) · Bildrechte: nur Amazon-CDN-URLs (per Rechtsklick geliefert) oder eigene Fotos · Rechtstexte: anwaltliche Endabnahme offen.
 **Qualität:** `scripts/verify.py` als maschinelles Gate — JSON-LD-Validierung, interner Link-Check, Sitemap-XML + Datei-Abgleich, No-JS-Statik-Check, Invarianten (CNAME, .nojekyll, kein /ratgeber/, keine Steuerzeichen), products.json-Integrität.
 

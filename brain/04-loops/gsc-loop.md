@@ -1,7 +1,7 @@
 # GSC-LOOP (wöchentlich)
 
 **Zweck:** Datenbasierte Steuerung — was rankt, entscheidet, was gebaut wird (Leitprinzip 1, P-8).
-**Input:** Seit Lauf 9 liest Claude selbst in Yasins Chrome, nur ansehen, nichts beantragen und nichts herunterladen. Ohne Zugang: Screenshots von Yasin.
+**Input:** Seit Lauf 9 liest Claude selbst in Yasins Chrome: ansehen, nichts herunterladen. Beantragt wird nur, was Yasin freigibt. Ohne Zugang: Screenshots von Yasin.
 * **Search Console** (zweites Google-Konto, Pfad `/u/1/`): Leistung 7 und 28 Tage mit Positions-Spalte, Suchanfragen und Seiten, der Bericht „Generative KI", Indexierung mit Gründen, Links, Crawl-Statistik.
 * **GA4** (seit Lauf 10 Pflicht): Sitzungen nach „Quelle/Medium", Zielseiten je Quelle, `affiliate_click` nach Seite und Quelle. Ohne diesen Teil blieb ChatGPT seit September unbemerkt.
 * **Pinterest:** Impressionen, Klicks, Zielgruppe. Der voreingestellte Zeitraum hinkt zwölf Tage nach, deshalb „Letzte 14 Tage" wählen.
@@ -19,6 +19,11 @@
 5. **Pinterest:** Sehen andere Leute die Pins? Zielgruppe über 1, Impressionen ohne den 21.12.
 6. **Die vier neuen Artikel** (GTA 6, PS5, Call of Duty Mobile, Samsung Galaxy): erste Impressionen?
 7. **Ende Januar:** `affiliate_click` vier Wochen vor und nach dem 23.12. Im Dezember waren es bis zum 28. zwei, beide am 03.12.
+
+8. **Sind die beantragten Seiten im Index?** Die Liste steht in LOOP-STATE unter dem 30.12.2026.
+9. **Rezensions-Snippets dürfen sinken.** Seit dem 30.12. steht `aggregateRating` auf keiner Seite mehr, damit fallen die Seiten unter `/produkte/` dort heraus. Die 13 Testseiten bleiben gültig. Ein Hinweis, dass `aggregateRating` fehlt, ist gewollt.
+
+**Aufnahme beantragen, so geht es:** Adresse oben ins Suchfeld, Enter, zehn Sekunden warten und prüfen, ob die richtige Adresse dasteht. „Indexierung beantragen“, rund 30 Sekunden warten, „Schließen“, drei Sekunden warten. Wer schneller tippt, trifft mit Enter „Noch einmal beantragen“. Am 30.12. war nach zehn Anträgen Schluss, das Kontingent gilt pro Tag.
 
 **Checkliste Lauf 9, beantwortet am 21.12.:** „backbone vs gamesir" stand im Drei-Monats-Fenster auf 39,5, Titel sind dort noch egal. `/zubehoer/handy-kuehler/` ist aus dem 28-Tage-Fenster gefallen. Die Duelle `g8-galileo-vs-g8-plus` und `kishi-v3-vs-kishi-v3-pro` hat Google nie abgerufen, `g8-galileo-vs-kishi-v3` wieder verworfen. Die Startseite steht bei einer Impression. `/black-friday/` und `/geschenke/` hat Google nie abgerufen. „Gefunden, nicht indexiert" ist auf 38 gestiegen.
 Erwartet & kein Befund: Rechtstext-/Affiliate-Hinweis-Seiten mit 1-2 Impressionen = Brand-Suchen.

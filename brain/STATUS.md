@@ -1,3 +1,19 @@
+## 30.12.2026 (SEO): Keine Sterne von Amazon mehr in den Daten für Google
+
+Protokoll: `05-protokoll/2026-12-30-seo-sterne-aus-dem-schema.md`.
+
+Google will in diesen Daten keine Bewertungen von anderen Websites. Yasin hat zugestimmt, sie sind auf allen 42 Produktseiten weg. Auf den Seiten selbst stehen die Sterne weiter, auf jeder
+mindestens einmal mit „Amazon" daneben. Googles Testwerkzeug findet am G8 Galileo ohne sie vier gültige Elemente und keinen Fehler.
+
+**Gate §A4:** `testschema.py` meldet einen Durchschnitt aus Bewertungen auf jeder Seite. `verify.py` verlangt an jedem Product `offers` oder `review`.
+
+**Bei Google beantragt:** acht von zehn Seiten, mit Yasins Ja. Die letzten zwei am 31.12. (LOOP-STATE).
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** Der abxylute S8 am Android-Handy mit der PS5 (LOOP-STATE, content-loop, „als Nächstes“). Danach die Reste aus der Prüfung zum iPhone Duo. Nächste Messung ab Mitte
+Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 30.12.2026 (Recht): „Affiliate-Link" an jedem Kaufknopf
 
 Protokoll: `05-protokoll/2026-12-30-recht-affiliate-hinweis-am-knopf.md`.
@@ -8,8 +24,7 @@ Der Hinweis steht jetzt direkt am Knopf: auf Produktkarten, Kaufkarten, im Strei
 
 **Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
 
-**Nächster geplanter Schritt:** Der abxylute S8 am Android-Handy mit der PS5 (LOOP-STATE, content-loop, „als Nächstes“). Danach die Reste aus der Prüfung zum iPhone Duo. Nächste Messung ab Mitte
-Januar, Checkliste in `04-loops/gsc-loop.md`.
+**Nächster geplanter Schritt:** erledigt, siehe oben.
 
 ## 30.12.2026 (Content): „PS5 am Handy?" auf 15 Produktseiten
 

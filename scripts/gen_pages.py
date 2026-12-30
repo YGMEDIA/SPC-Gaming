@@ -182,7 +182,6 @@ def build(prod, c, lesezeit):
     slug = prod['slug']
     url = f"{DOMAIN}/produkte/{slug}/"
     full_name = prod['name'] if prod['brand'].lower() in prod['name'].lower() else f"{prod['brand']} {prod['name']}"
-    rating_val, rating_cnt, rating_raw = parse_rating(prod.get('specs'))
     p_num = price_num(prod.get('price'))
     typ_label, typ_url = TYPE_CRUMB[prod['type']]
     hub_url, hub_label = PLATFORM_HUB.get(prod['platform'], (typ_url, typ_label))
@@ -209,7 +208,7 @@ def build(prod, c, lesezeit):
         lage = testlage.abschnitte(slug, full_name, f'{start}\n{karten}\n{ende}') + '\n\n          '
     desc = c['verdict'][:158].rsplit(' ', 1)[0] + ' …' if len(c['verdict']) > 158 else c['verdict']
 
-    # --- Product Schema (Rating nur wenn sichtbar auf der Seite) ---
+    # --- Product Schema (ohne Sterne, §A4) ---
     schema_prod = {
         "@context": "https://schema.org", "@type": "Product",
         "name": full_name,
@@ -229,9 +228,7 @@ def build(prod, c, lesezeit):
         schema_prod["offers"] = {"@type": "Offer", "price": p_num, "priceCurrency": "EUR",
                                  "availability": STOCK_SCHEMA[stock(prod)],
                                  "url": f"https://www.amazon.de/dp/{prod['asin']}?tag=ygmedia-21"}
-    if rating_val and rating_cnt and int(rating_cnt) > 1:
-        schema_prod["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": rating_val,
-                                          "bestRating": "5", "reviewCount": rating_cnt}
+    # Die Sterne von Amazon stehen seit dem 30.12.2026 nur noch sichtbar auf der Seite, nicht mehr hier (§A4).
     schema_bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": DOMAIN + "/"},
         {"@type": "ListItem", "position": 2, "name": typ_label, "item": DOMAIN + typ_url},

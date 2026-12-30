@@ -25,8 +25,7 @@ hat (die lagen bei 123-190 Woertern). Dazu dieselben Befunde wie dort:
     kaufbar sind und eines davon (Backbone Pro) in einem Duell steht.
   · Keine Seite trug ein ItemList- oder Product-Schema, nur BreadcrumbList. Das
     bleibt so, und zwar bewusst: Ein Product-Schema gehoert der Produktseite, nicht
-    einem Duell, und eine aggregateRating-Angabe auf einer Vergleichsseite waere
-    genau die Doppelung, die §A4 verhindern soll. Geschlossen wurde dafuer, dass
+    einem Duell, und die Sterne von Amazon gehoeren in kein Schema (§A4). Geschlossen wurde dafuer, dass
     jede Seite GENAU EINE BreadcrumbList traegt (vorher: keine mehr als eine).
 
 Was redaktionell bleibt

@@ -392,7 +392,7 @@ def audit(products, mit_text=True):
             # Rekursiv ueber @graph: Ein Block ohne eigenen @type haelt die Product-Knoten
             # in einer Liste. Die flache Pruefung liess genau die vier @graph-Seiten
             # ungeprueft (G8 Galileo, X5 Lite, Kishi V3, Backbone One 2. Gen) - dort
-            # liefen ratingValue, reviewCount und offers/price frei durch alle Gates.
+            # liefen offers/price und damals auch die Sterne frei durch alle Gates.
             for obj in (obj.get('@graph') if isinstance(obj.get('@graph'), list) else [obj]):
               # @type kann eine Liste sein. Der Stringvergleich liess sich mit
               # "@type": ["Product"] abschalten: Schema-Preis und -Bewertung liefen
@@ -424,27 +424,15 @@ def audit(products, mit_text=True):
                   # Bewertung darin ungeprueft durch. Jetzt wird es gemeldet.
                   fehler.append(f'{rel}: Product-Schema "{obj.get("name")}" laesst sich '
                                 f'keinem Produkt eindeutig zuordnen (weder ueber detail '
-                                f'noch ueber die data-asin) — Preis und Bewertung darin '
-                                f'bleiben ungeprueft')
+                                f'noch ueber die data-asin) — der Preis darin '
+                                f'bleibt ungeprueft')
                   continue
               p = treffer[0]
               offers = obj.get('offers') or {}
               if isinstance(offers, dict) and offers.get('price'):
                   if str(offers['price']).replace('.00', '') != preis_zahl(p['price']):
                       fehler.append(f'{rel}: Schema-Preis "{offers["price"]}", products.json sagt "{preis_zahl(p["price"])}"')
-              agg = obj.get('aggregateRating') or {}
-              bew = spec(p, 'Bew')
-              if agg and bew:
-                  mm = re.match(r'([\d,]+)\s*\(([\d.]+)\)', bew)
-                  if mm:
-                      soll_r = mm.group(1).replace(',', '.')
-                      soll_c = mm.group(2).replace('.', '')
-                      if agg.get('ratingValue') and str(agg['ratingValue']) != soll_r:
-                          fehler.append(f'{rel}: Schema ratingValue "{agg["ratingValue"]}", products.json sagt "{soll_r}"')
-                      if agg.get('reviewCount') and str(agg['reviewCount']).replace('.', '') != soll_c:
-                          fehler.append(f'{rel}: Schema reviewCount "{agg["reviewCount"]}", products.json sagt "{soll_c}"')
-                      if '.' in str(agg.get('reviewCount', '')):
-                          fehler.append(f'{rel}: Schema reviewCount "{agg["reviewCount"]}" enthält einen Tausenderpunkt und wird als Kommazahl gelesen')
+              # Sterne gibt es im Schema seit dem 30.12.2026 nicht mehr, testschema.py verbietet sie (§A4).
 
     if mit_text:
         # 2b. Fliesstext, Vergleichstabellen, Cross-Sell-Kacheln und llms.txt.
@@ -546,9 +534,9 @@ def produkt_der_seite(rel, html, products):
 
 
 def sync_schemas(rel, html, products):
-    """Preis, Bewertung und Verfuegbarkeit im Product-Schema auf products.json setzen.
+    """Preis und Verfuegbarkeit im Product-Schema auf products.json setzen.
 
-    Vorgeschichte: Das Audit oben MELDET diese vier Werte seit dem 30.09.2026, aber
+    Vorgeschichte: Das Audit oben MELDET falsche Schema-Werte seit dem 30.09.2026, aber
     niemand hat sie geschrieben. Beim Vollabgleich am 06.10. standen dadurch auf 13
     handgepflegten Review-Seiten 15 veraltete Schema-Werte -- Preis "45", waehrend die
     Seite sichtbar 36 € zeigte. Google liest das Schema, nicht den Absatz (§A4).
@@ -556,19 +544,13 @@ def sync_schemas(rel, html, products):
     Geschrieben wird TEXTUELL, nicht ueber json.dumps: Die Bloecke sind von Hand
     formatiert, und ein Neuserialisieren wuerde jede Seite unnoetig umschreiben und den
     Zeichenvergleich der Generator-Gates zerstoeren. Die Schluessel kommen auf jeder der
-    42 Produktseiten genau einmal vor (gemessen am 23.12.2026; bis dahin stand ratingValue
-    auf neun Testseiten zweimal und wurde dort nie geschrieben). Wo das nicht gilt, wird
-    nichts geschrieben.
+    42 Produktseiten genau einmal vor (gemessen am 30.12.2026). Wo das nicht gilt, wird
+    nichts geschrieben. `aggregateRating` steht seit dem 30.12.2026 in keinem Schema mehr (§A4).
     """
     p = produkt_der_seite(rel, html, products)
     if not p:
         return html, 0
     soll = {'price': _preis_str(p), 'availability': STOCK_SCHEMA.get(stock(p))}
-    bew = spec(p, 'Bew')
-    mm = re.match(r'([\d,]+)\s*\(([\d.]+)\)', bew) if bew else None
-    if mm:
-        soll['ratingValue'] = mm.group(1).replace(',', '.')
-        soll['reviewCount'] = mm.group(2).replace('.', '')
     n = 0
     for schluessel, wert in soll.items():
         if not wert:

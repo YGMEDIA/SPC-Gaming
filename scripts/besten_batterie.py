@@ -326,8 +326,7 @@ def fall(arbeit, etikett, datei, mutation, soll):
         # nicht pruefen (P-13 Mechanismus 7), also liest die Probe den Text.
         #
         # VOLLE Nachzieh-Kette, nicht nur der eine Generator: Eine geaenderte
-        # Bewertung steht auch im Schema der Produktseite, in den Marken-Hubs und
-        # in den Karten. Die erste Fassung dieser Probe lief nur
+        # Bewertung steht auch in den Marken-Hubs und in den Karten. Die erste Fassung dieser Probe lief nur
         # gen_bestenliste.py und wurde dann an `produkte/trust-gxt-rgb/:
         # Schema ratingValue "4.2"` rot -- ein Fall, der aus dem falschen Grund
         # rot wird, beweist nichts (dieselbe Lehre wie ROT_B6, eine Runde spaeter

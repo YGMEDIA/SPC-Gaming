@@ -377,22 +377,19 @@ schema_count = 0
 for p in pages:
     s = open(p, encoding='utf-8').read()
     if '\x02' in s: err(f"Steuerzeichen \\x02 in {p}")
+    # Alle Pruefungen lesen JSON-LD nur in genau diesem Tag. Ein Block mit weiteren Angaben (id=...) waere fuer sie unsichtbar.
+    if len(re.findall(r'(?i)<script\b[^>]*ld\+json', s)) != s.count('<script type="application/ld+json">'):
+        err(f'{p}: Ein JSON-LD-Block steht nicht in <script type="application/ld+json">. In einem anderen Tag prueft ihn hier niemand (§A4)')
     for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
         schema_count += 1
         try:
             data = json.loads(m.group(1))
-            blob = json.dumps(data)
-            if '"aggregateRating"' in blob:
-                if '"bestRating": "5"' not in blob and '"bestRating":"5"' not in blob:
-                    err(f"Schema ohne bestRating 5 in {p} (§A4)")
-                for rc in re.findall(r'"reviewCount":\s*"?(\d+)"?', blob):
-                    if int(rc) <= 1: err(f"reviewCount ≤1 in {p} (§A4)")
-            # §A4-Invariante (GSC WNC-10030322): jedes Product braucht offers, review
-            # oder aggregateRating — sonst kritischer Produkt-Snippets-Fehler.
+            # §A4-Invariante (GSC WNC-10030322): Google verlangt an jedem Product offers, review oder
+            # aggregateRating. Das dritte ist seit dem 30.12.2026 verboten (testschema.py), es bleiben zwei.
             def _prod_check(o):
                 if isinstance(o, dict):
-                    if 'Product' in _typen_von(o) and not any(k in o for k in ('offers', 'review', 'aggregateRating')):
-                        err(f"Product-Schema ohne offers/review/aggregateRating in {p} (§A4/GSC)")
+                    if 'Product' in _typen_von(o) and not any(k in o for k in ('offers', 'review')):
+                        err(f"Product-Schema ohne offers und ohne review in {p} (§A4/GSC)")
                     for v in o.values(): _prod_check(v)
                 elif isinstance(o, list):
                     for x in o: _prod_check(x)
@@ -1356,7 +1353,7 @@ for _ld in _B6_LISTEN:
 # Abschnitt 6 prüft nur die vier Marken-Hubs. Dieses Audit deckt das ab, was zwischen
 # den Generator-Markern NICHT geprüft wird und wo am 30.09. elf Abweichungen lagen:
 # jede Produktkarte auf allen Seiten (Preis und alle Spec-Chips), die Schema-Werte
-# (offers/price, ratingValue, reviewCount) und die Hub-Zugehörigkeit gegen worksOn.
+# (offers/price) und die Hub-Zugehörigkeit gegen worksOn.
 if os.path.exists('scripts/sync_product_values.py'):
     import subprocess
     _a = subprocess.run([sys.executable, 'scripts/sync_product_values.py', '--audit'],
@@ -1580,6 +1577,7 @@ for _f in pages:
             _obj = json.loads(_sm.group(1))
         except Exception:
             continue
+        if isinstance(_obj, list): _obj = {'@graph': _obj}   # eine Liste an der Wurzel ist gueltiges JSON-LD
         for _node in (_obj.get('@graph') if isinstance(_obj.get('@graph'), list) else [_obj]):
             if not isinstance(_node, dict) or 'ItemList' not in _typen_von(_node):
                 continue
@@ -1606,6 +1604,7 @@ for _f in pages:
             _obj = json.loads(_sm.group(1))
         except Exception:
             continue
+        if isinstance(_obj, list): _obj = {'@graph': _obj}   # eine Liste an der Wurzel ist gueltiges JSON-LD
         for _node in (_obj.get('@graph') if isinstance(_obj.get('@graph'), list)
                       else [_obj]):
             if not isinstance(_node, dict):

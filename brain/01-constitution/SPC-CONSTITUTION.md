@@ -19,8 +19,9 @@ Jede Seite zeigt ihren vollen Inhalt ohne JavaScript (KI-Crawler führen kein JS
 Links entstehen ausschließlich in main.js aus `data-asin` → `amazon.de/dp/[ASIN]?tag=ygmedia-21`, mit `rel="nofollow sponsored noopener"`. Buttons im HTML tragen nie harte Amazon-URLs. Tag-Änderung = eine Stelle.
 
 ### §A4 · Schema = sichtbare Wahrheit [bewiesen]
-aggregateRating immer `bestRating: "5"`, `reviewCount` > 1, jeder Schema-Wert (Preis, Rating, Count) steht sichtbar im Seitentext. Keine 10er-Skalen, keine erfundenen Counts (Historie: 4 Seiten mit 10er-Skala + count 1 — behoben 10.07.). Geschätzte Counts sind als Befund zu führen (aktuell: 5 Seiten Gruppe A mit gerundeten Werten — offen, valide aber zu präzisieren).
-**Zusatz [bewiesen 20.07.]:** Ein Product-Schema trägt IMMER mindestens eins von `offers`, `review`, `aggregateRating` — sonst meldet Google einen kritischen Produkt-Snippets-Fehler (GSC-Mail WNC-10030322: 10 Longtail-Datenblätter mit "ehrlichem" Minimal-Product). Gibt es dafür keine belegbaren Daten (§A5), dann KEIN Product-Schema (Breadcrumb + FAQ genügen). Maschinell erzwungen in verify.py.
+Jeder Wert im Schema (Preis, Verfügbarkeit, Vor- und Nachteile) steht sichtbar im Seitentext.
+**Sterne von Amazon stehen in keinem Schema als Bewertung [Yasins Ja, 30.12.2026].** Google schreibt zu Rezensions-Snippets, man solle keine Bewertungen anderer Websites übernehmen. `aggregateRating` ist deshalb auf jeder Seite verboten, auch in Mikrodaten (`testschema.py`). Sichtbar bleiben die Sterne, auf jeder Produktseite mindestens einmal mit „Amazon“ daneben. Bis dahin trugen es alle 42 Produktseiten, und das Gate verlangte dafür sogar die richtige Skala.
+**Zusatz [bewiesen 20.07.]:** Ein Product-Schema trägt IMMER `offers` oder `review`, sonst meldet Google einen kritischen Produkt-Snippets-Fehler (GSC-Mail WNC-10030322: 10 Longtail-Datenblätter mit "ehrlichem" Minimal-Product). Gibt es dafür keine belegbaren Daten (§A5), dann KEIN Product-Schema (Breadcrumb + FAQ genügen). Maschinell erzwungen in verify.py.
 **Unter `review` steht unser Test, ohne Note [bewiesen 23.12.2026].** Nur die 13 Testseiten tragen es: wer getestet hat, dazu die Vor- und Nachteile Wort für Wort von der Seite. Neun Seiten gaben dort die Sterne von Amazon als unsere Note aus, und jedes Gate war grün, weil die Zahl ja auf der Seite stand. Gebaut und geprüft in `scripts/testschema.py`.
 
 ### §A5 · Produktdaten nur mit Beleg [bewiesen]
@@ -162,13 +163,14 @@ Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung s
 | Befund | Gesetz | Status |
 |---|---|---|
 | /ratgeber/-Duplikat live + .nojekyll fehlte im Repo | §B2 | im Brain-Commit behoben — **Deploy ausstehend** |
-| 5 Reviews mit geschätzten reviewCounts (Gruppe A) | §A4 | offen, bei nächsten Screenshots präzisieren |
+| 5 Reviews mit geschätzten reviewCounts (Gruppe A) | §A4 | geschlossen am 21.07., seit dem 30.12. steht keine Bewertung mehr im Schema |
 | Rechtstexte ohne anwaltliche Abnahme | §C4 | offen (Yasin) |
 | Alt-Texte generisch, nur 1 Bild pro Produkt | §A6/Block H | geplant (Spec folgt) |
 
 ## Änderungslog
 | Datum | Änderung |
 |---|---|
+| 2026-12-30 | v1.34: §A4: **Sterne von Amazon stehen in keinem Schema**, unter Gate. Anlass: Google will dort keine Bewertungen anderer Websites, sie standen auf allen 42 Produktseiten. |
 | 2026-12-30 | v1.33: §C2: **Der Affiliate-Hinweis steht am Kaufknopf.** Anlass: Auf 20 von 96 Seiten mit Kaufknopf stand er nur im Footer. |
 | 2026-12-30 | v1.32: §A5: **Eine Grenze gehört dem, der sie nennt.** Anlass: „nur für Android“ über den 8BitDo Ultimate Mobile, das sagt nur das Angebot. |
 | 2026-12-30 | v1.31: §A5: **Ein Angebot besteht auch aus Bildern.** Anlass: Wir empfahlen den abxylute S8 fürs Galaxy Z Fold7, das zweite Bild im Angebot führt es unter „Unvereinbar“. |

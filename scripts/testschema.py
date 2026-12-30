@@ -4,7 +4,7 @@
 sync_testschema.py setzt es in die Seiten, verify.py ruft befunde() auf.
 
 WOHER DIE WERTE KOMMEN
-  Name, Marke, Bild, Preis, Verfügbarkeit, Sterne bei Amazon   assets/data/products.json
+  Name, Marke, Bild, Preis, Verfügbarkeit                      assets/data/products.json
   Beschreibung                                                 die Direkt-Antwort auf der Seite
   Vorteile und Nachteile                                       die beiden Listen auf der Seite. Ein Link am Ende fällt weg, wenn davor ein Doppelpunkt oder ein
                                                                fertiger Satz steht
@@ -16,17 +16,20 @@ Amazon. Google zeigt Vor- und Nachteile bei redaktionellen Tests, auch auf Deuts
 
 NUR DIE TESTSEITEN: Die Seiten unter /produkte/ bekommen kein `review`. Diese Geräte haben wir nicht getestet.
 
+WARUM DIE STERNE VON AMAZON FEHLEN: Bis zum 30.12.2026 standen sie auf allen 42 Produktseiten unter `aggregateRating`. Google will dort keine Bewertungen von anderen
+Websites (https://developers.google.com/search/docs/appearance/structured-data/review-snippet). Auf den Seiten selbst stehen sie weiter, auf jeder mindestens einmal mit „Amazon" daneben.
+
 Geprüft wird (befunde()):
   1. Jede Testseite trägt das Schema, das dieses Skript baut.
   2. Auf jeder Seite, aus dem fertigen HTML gelesen und ohne die Funktionen, die es bauen: `review` steht nur auf einer Testseite. Es nennt keine Note, und es nennt
      den Namen aus „Getestet von …". Seine Vor- und Nachteile sind die Punkte aus den Listen der Seite, alle und in derselben Reihenfolge, und von jeder Liste gibt
      es nur eine. Eine Rezension an anderer Stelle im JSON-LD, als eigener Knoten oder an einem anderen Typ, ist auf jeder Seite ein Fehler.
+  3. Sterne oder ein Durchschnitt stehen auf keiner Seite in den unsichtbaren Daten, weder im JSON-LD noch in Mikrodaten.
 
 Was das nicht sieht:
   * ob ein Vorteil stimmt. Verglichen werden nur Seite und Schema
-  * eine Rezension in Mikrodaten (itemprop) statt in JSON-LD. Heute trägt keine Seite welche
+  * eine Rezension ohne Sterne in Mikrodaten (itemprop) statt in JSON-LD. Heute trägt keine Seite welche
   * ob Google die Angaben zeigt
-  * Sterne von Amazon unter `aggregateRating`. Die prüft sync_product_values.py gegen den Datenkern
 
 Aufruf: python3 scripts/testschema.py    druckt Befunde, Exit 1 bei Fehlern"""
 import glob
@@ -39,7 +42,7 @@ from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fotokarte import voller_name
-from produktdaten import STOCK_SCHEMA, bewertung, preis_zahl, stock
+from produktdaten import STOCK_SCHEMA, preis_zahl, stock
 from schema_util import typen_von
 
 DOMAIN = 'https://smartphone-controller.com'
@@ -68,15 +71,13 @@ def product(seite, p):
     von = re.search(r'Getestet von\s*<a href="(/[^"]*)">([^<]+)</a>', seite)
     antwort = re.search(r'(?s)<div class="vb-text">(.*?)</div>', seite)
     vor, nach = list(_punkte(seite, 'pro')), list(_punkte(seite, 'con'))
-    wert, anzahl = bewertung(p)
-    fehlt = [name for name, da in (('„Getestet von …"', von), ('die Direkt-Antwort', antwort), ('die Vorteile', vor), ('die Nachteile', nach), ('die Bewertung', wert),
+    fehlt = [name for name, da in (('„Getestet von …"', von), ('die Direkt-Antwort', antwort), ('die Vorteile', vor), ('die Nachteile', nach),
                                    ('ein lesbarer Preis', preis_zahl(p)), ('ein gültiger Bestand', stock(p) in STOCK_SCHEMA)) if not da]
     if fehlt:
         raise ValueError(f'{p["slug"]}: Für das Schema fehlt {", ".join(fehlt)}')
     liste = lambda punkte: {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': n, 'name': x} for n, x in enumerate(punkte, 1)]}
     return {'@type': 'Product', 'name': voller_name(p), 'image': [p['img']], 'description': _text(antwort.group(1)), 'brand': {'@type': 'Brand', 'name': p['brand']},
             'offers': {'@type': 'Offer', 'price': str(preis_zahl(p)), 'priceCurrency': 'EUR', 'availability': STOCK_SCHEMA[stock(p)], 'url': DOMAIN + p['detail']},
-            'aggregateRating': {'@type': 'AggregateRating', 'ratingValue': str(wert), 'reviewCount': str(anzahl), 'bestRating': '5'},
             'review': {'@type': 'Review', 'author': {'@type': 'Person', 'name': von.group(2), 'url': DOMAIN + von.group(1)}, 'positiveNotes': liste(vor), 'negativeNotes': liste(nach)}}
 
 
@@ -145,17 +146,25 @@ def _knoten(o):
         yield from _knoten(kind)
 
 
+_STERNE = ('aggregateRating', 'AggregateRating')
+_MIKRO = re.compile(r'''(?i)\b(?:item(?:prop|type)|property|typeof)\s*=\s*["']?[^"'>]*(?:aggregateRating|ratingValue|reviewCount|ratingCount)''')
+
+
 def seiten_fehler(datei, seite, test):
-    """Was am `review` einer fertigen Seite nicht stimmt. `test`: Ist es eine unserer Testseiten?"""
-    reviews, fremd = [], False
+    """Was an `review` und an fremden Sternen einer fertigen Seite nicht stimmt. `test`: Ist es eine unserer Testseiten?"""
+    reviews, fremd, sterne = [], False, bool(_MIKRO.search(seite))
     for block in _LD.findall(seite):
+        sterne |= bool(re.search(r'(?i)aggregateRating"\s*:', block))         # auch wenn der Block kaputt ist
         try:
             knoten = list(_knoten(json.loads(block)))
         except ValueError:
             continue
+        sterne |= any(name in k or name in typen_von(k) for k in knoten for name in _STERNE)
         hier = [k['review'] for k in knoten if 'Product' in typen_von(k) and 'review' in k]
         reviews += hier
         fremd |= any('Product' not in typen_von(k) and ('review' in k or any(t.endswith('Review') for t in typen_von(k))) and not any(k is r for r in hier) for k in knoten)
+    if sterne:
+        yield f'{datei}: In den unsichtbaren Daten steht ein Durchschnitt aus Bewertungen (`aggregateRating`). Unsere Zahlen stammen von Amazon, Google will dort keine fremden'
     if fremd:
         yield f'{datei}: Im Schema steht eine Rezension, die nicht als `review` an einem Product hängt. Unser Test steht nur dort, eine fremde gar nicht'
     if len(reviews) != test or (test and not isinstance(reviews[0], dict)):
@@ -191,7 +200,10 @@ FAELLE = (('', '', True, 0), ('', '', False, 1), ('"review"', '"rezension"', Tru
           ('"Eva Muster"', '"smartphone-controller.com"', True, 1), ('"Hall-Sticks"', '"TMR-Sticks"', True, 1), ('{"name":"Teuer."}', '', True, 1), ('"Teuer."', '"Teuer. Mehr dazu"', True, 1),
           ('✗ Teuer.', '✗ Teuer und schwer.', True, 1), ('✓ <a href="/x/">Hall</a>-Sticks', '✓ Leicht</li><li class="pro-item">✓ Hall-Sticks', True, 1), ('"@type":"Product"', '"@type":["Product"]', False, 1),
           ('"@type":"Product"', '"@type":"SoftwareApplication"', False, 1), ('</ul><ul>', '</ul><ul><li class="pro-item">✓ Fremd</li></ul><ul>', True, 2),
-          ('</script>', '</script><script id="b" type="application/ld+json">{"@type":"Review","reviewRating":{"ratingValue":"4.1"}}</script>', True, 1))
+          ('</script>', '</script><script id="b" type="application/ld+json">{"@type":"Review","reviewRating":{"ratingValue":"4.1"}}</script>', True, 1),
+          ('"review"', '"aggregateRating":{"ratingValue":"4.3","bestRating":"5","reviewCount":"273"},"review"', True, 1), ('"@type":"Product",', '"@type":"Product","aggregateRating":{},', True, 1),
+          ('</script>', '</script><script type="application/ld+json">{"@type":"AggregateRating","ratingValue":"4.3"}</script>', True, 1),
+          ('<ul>', '<div itemprop="aggregateRating" itemscope></div><ul>', True, 1), ('<ul>', '<p>4,3 von 5 Sternen bei Amazon, 273 Bewertungen</p><ul>', True, 0))
 
 
 def befunde(wurzel='.'):
