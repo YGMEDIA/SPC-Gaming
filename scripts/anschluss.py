@@ -175,7 +175,7 @@ def html(plattform, produkte, bestenliste, listenseite):
         rest = (f'\n<details class="hub-rest"><summary>Nicht regulär lieferbar oder keine Empfehlung: <strong>{esc(_namen(hinten))}'
                 f'</strong></summary>\n<div class="grid-auto">\n{_karten(hinten, bestenliste)}\n</div>\n</details>' if hinten else '')
         teile.append(f'<section class="hub-gruppe" aria-labelledby="{art}">\n<h2 id="{art}">{esc(texte[art][2])} '
-                     f'<span class="hub-zahl">{modelle(len(g))}</span></h2>\n<p>{esc(_satz(plattform, art, g))}</p>{AUSNAHME.get((plattform, art), "")}{"".join(map(hinweis, vorn))}\n'
+                     f'<span class="hub-zahl">{modelle(len(g))}</span></h2>\n<p>{esc(_satz(plattform, art, g))}</p>{AUSNAHME.get((plattform, art), "")}{hinweis(*vorn)}\n'
                      f'<div class="grid-auto">\n{_karten(vorn, bestenliste)}\n</div>{rest}\n</section>')
     return '\n'.join(teile)
 

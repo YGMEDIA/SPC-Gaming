@@ -508,7 +508,7 @@ def tabelle(rows):
         '    <p class="tab-note">Gelistet sind die Controller, die unser Datenkern '
         'ausdrücklich als tablet-tauglich führt. Preise und Bewertungen stammen aus '
         'unserem letzten Amazon-Abgleich.</p>\n'
-        + ''.join(f'    {testlage.hinweis(r["p"]).strip()}\n' for r in rows if testlage.hinweis(r['p']))
+        + ''.join(f'    {z}\n' for z in testlage.hinweis(*(r['p'] for r in rows)).splitlines() if z)
     )
 
 

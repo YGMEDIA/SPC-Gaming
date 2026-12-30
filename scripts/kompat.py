@@ -94,6 +94,15 @@ def _zubehoer(p):
     return ja, nein, hinweis
 
 
+# Weder „Passt an" noch „Passt nicht an": Das Angebot bei Amazon nennt nur Android, der Hersteller auf der eigenen Seite auch das iPhone, und die Tests
+# sind uneins. Der Satz verweist auf den Streitpunkt weiter unten auf der Seite (testlage.py). Nennt ein neuer Abzug des Angebots das iPhone, kommt `ios`
+# in worksOn und der Eintrag hier weg. Beleg: brain/03-research/raw/messwerte/2026-12-30-8bitdo-ultimate-mobile-tests.md
+IPHONE_OFFEN = {
+    '8bitdo-ultimate-mobile': 'Beim iPhone gehen die Angaben auseinander: Das Angebot bei Amazon nennt nur Android, 8BitDo selbst inzwischen auch das iPhone. '
+                              'Was die Tests dazu schreiben, steht weiter unten.',
+}
+
+
 def kompat(p):
     """(passt_an, passt_nicht_an, hinweis) oder None, wenn die Daten nichts hergeben.
 
@@ -136,9 +145,10 @@ def kompat(p):
             nein.append('iPhone 14 und älter (Lightning)')
         else:
             ja.append('iPhone')
+    elif p.get('slug') in IPHONE_OFFEN:
+        hinweis = IPHONE_OFFEN[p['slug']]
     else:
-        # Bei einem Funk-Controller ist "passt nicht" zu hart: Ein Kaeufer des 8BitDo Ultimate
-        # Mobile berichtet, er laufe an seinem iPhone 16. Vorgesehen ist es nicht.
+        # Bei einem Funk-Controller ist "passt nicht" ohne Zusatz zu hart.
         nein.append('iPhone' + (' (vom Hersteller nicht vorgesehen)' if hat_bt else ''))
 
     # Alle Controller mit 'tablet' sind heute Klammern bis zur iPad-mini-Klasse (22.12.2026:
@@ -151,7 +161,7 @@ def kompat(p):
     if stecker_fest:
         hinweis = ('Bluetooth kann er auch, der USB-C-Stecker sitzt aber fest im Rahmen. Ein '
                    'iPhone mit Lightning passt deshalb nicht hinein.')
-    elif not nein and hat_bt:
+    elif not nein and hat_bt and not hinweis:
         hinweis = ('Der Controller koppelt per Bluetooth und ist damit an keine '
                    'Anschlussart gebunden.')
     # Erst hier: Der Satz zu Bluetooth oben haengt daran, dass keine Plattform wegfaellt.

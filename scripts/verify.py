@@ -880,7 +880,7 @@ if _B11_M:
         # stehen und die Eigenschaft gilt weiter. Gemessen am 05.10.2026 -- diese Form
         # wurde nur ueber den Zeichenvergleich des Sync-Skripts rot, nicht ueber §B11.
         _txt11 = _t11
-        for _nm11 in sorted({_pfeld(_p, 'name') for _p in items}, key=len, reverse=True):
+        for _nm11 in sorted({_pfeld(_p, _k) for _p in items for _k in ('name', 'brand')}, key=len, reverse=True):
             if _nm11:
                 _txt11 = _txt11.replace(_nm11, ' ')
         _txt11 = re.sub(r'\b(iPhone|iPad|iOS|Android|Galaxy|Generation|Gen\.?)\s*\d+',
@@ -3100,6 +3100,15 @@ if os.path.exists('sitemap.xml'):
                 and _um.group(2) < _DS_ISO:
             err(f"§B: sitemap.xml fuehrt fuer /{_um.group(1)} lastmod {_um.group(2)}, "
                 f"die Seite weist aber {DATENSTAND_MONAT} aus")
+
+# Und lastmod ist nicht aelter als der Text: Aendert sich eine Seite gegenueber dem letzten Commit um mehr als ein Prozent ihrer Woerter, traegt sie den Tag.
+# Am 30.12.2026 standen 43 Seiten zu alt da. Im CI gibt es keinen Unterschied zum Commit, dort sieht diese Regel nichts. Grenzen: scripts/sync_lastmod.py
+try:
+    import sync_lastmod as _sync_lastmod
+    for _befund in _sync_lastmod.befunde():
+        err(f'§B: {_befund}')
+except Exception as _e:                                                                  # noqa: BLE001
+    err(f'§B: scripts/sync_lastmod.py brach ab. UNGEPRUEFT: ob sitemap.xml den Tag der letzten Aenderung nennt ({type(_e).__name__}: {_e})')
 
 # "Preise woechentlich geprueft" ist eine Prozessbehauptung, die der eigene Verlauf
 # widerlegt: letzte Preispflege 21.07., naechste 30.09., also zehn Wochen. Solche
@@ -6743,14 +6752,30 @@ if _s8 and os.path.exists(_s8_seite):
             f"und haelt das Geraet selbst (Amazon-Abzug vom 08.07.2026, ASIN "
             f"B0FJ1GGMMZ). Ursache in scripts/gen_content.py beheben, dann "
             f"'python3 scripts/gen_pages.py --regen abxylute-s8'")
-    _masse = set(re.findall(r'(\d+(?:,\d+)?)[ \u00a0-]?(Zoll|mm|cm)\b', _s8_text))
+    # Seit 30.12.2026 steht dort auch, was fremde Tests schreiben (testlage.py): Die Zaehlung und die Faelle prueft testlage.py, ein Satz mit dem
+    # Namen eines der Tests darf dessen Mass nennen, und die Kaufkarten gehoeren anderen Modellen. Alles andere ist unser Satz ueber den S8.
+    _s8_roh = open(_s8_seite, encoding='utf-8').read()
+    from artikelkarten import ohne_bloecke as _ohne_kaufkarten
+    _s8_roh = _KARTE_BLOCK.sub(' ', _ohne_kaufkarten(_s8_roh[_s8_roh.find('<main'):_s8_roh.find('</main>')]))
+    _s8_roh = re.sub(r'<div class="testlage">.*?</ul></div>\s*</div>|<ul class="tl-(?:tests|faelle)">.*?</ul>', ' ', _s8_roh, flags=re.S)
+    # Getrennt wird auch am ¶ zwischen zwei Bloecken: Listenpunkte enden ohne Punkt, sonst gilt die ganze Liste als ein Satz und ein Testname darin nimmt sie aus.
+    _s8_eigen = [_x for _x in re.split(r'(?<=[.!?])\s|\u00b6', _ohne_ipad_air(_text_und_metas(_s8_roh))) if not re.search(r'Pocket Tactics|XiaomiToday|EnosTech|console-portable\.fr', _x)]
+    _masse = set(re.findall(r'(\d+(?:,\d+)?)[ \u00a0-]?(Zoll|mm|cm)\b', ' '.join(_s8_eigen)))
     if _masse != {('216', 'mm'), ('8,8', 'Zoll')}:
         err(f"§A5: {_s8_seite} nennt die Masse {sorted(_masse)}, das Listing nennt fuer "
-            f"Tablets 216 mm und 8,8 Zoll (Amazon-Abzug vom 08.07.2026)")
+            f"Tablets 216 mm und 8,8 Zoll (Amazon-Abzug vom 08.07.2026). Ein Mass aus einem fremden Test braucht dessen Namen im selben Satz")
     _s8_raus = dict(_spec_paare(_s8)).get('Nicht für', '')
     if 'Galaxy S25 Ultra' not in _s8_raus or 'Galaxy Z Fold7' not in _s8_raus:
         err("§A5: abxylute-s8: Im Feld „Nicht für\" fehlen das Galaxy S25 Ultra oder das Galaxy Z Fold7. Ein Bild im Angebot fuehrt "
             "beide unter „Unvereinbar\" (Beleg: 03-research/raw/amazon/2026-12-22-kaufkarten-belege.md)")
+    # Dieselbe Regel fuer den 8BitDo Ultimate Mobile: Das Angebot nennt Handys von 100 bis 170 mm (Amazon-Abzug vom 08.07.2026, ASIN B0DK36N98Q)
+    _8b_seite = 'produkte/8bitdo-ultimate-mobile/index.html'
+    if os.path.exists(_8b_seite):
+        _8b_roh = open(_8b_seite, encoding='utf-8').read()
+        _8b_roh = _KARTE_BLOCK.sub(' ', _ohne_kaufkarten(_8b_roh[_8b_roh.find('<main'):_8b_roh.find('</main>')]))
+        _8b_masse = set(re.findall(r'(?:(\d+(?:,\d+)?) (?:bis|und) )?(\d+(?:,\d+)?)[ \u00a0-]?(Zoll|mm|cm)\b', _text_und_metas(_8b_roh)))
+        if not {('100', '170', 'mm')} <= _8b_masse <= {('100', '170', 'mm'), ('', '170', 'mm')}:
+            err(f"§A5: {_8b_seite} nennt die Masse {sorted(_8b_masse)}, das Angebot nennt Handys von 100 bis 170 mm (Amazon-Abzug vom 08.07.2026)")
     if 'tablet' not in (_s8.get('worksOn') or []):
         err("§A1: abxylute-s8 fuehrt kein 'tablet' in worksOn, sein Listing nennt aber "
             "Tablets bis 216 mm/8,8 Zoll (Amazon-Abzug vom 08.07.2026). Ohne das Tag "
@@ -7427,6 +7452,14 @@ _ANDROID_NAME = {
 _IPHONE = re.compile(r'(?<![\w-])(?:iPhones?|iOS|iPads?)(?![\w])')
 _IPHONE_NEIN = re.compile(r'(?i)\b(?:kein\w*|nicht|ohne|weder|nichts|statt|nur (?:für |mit |an )?Android|'
                           r'ausschließlich|nur mit Android)\b')
+# Beim 8BitDo Ultimate Mobile sagt nur das Angebot bei Amazon „Android". 8BitDo fuehrt ihn seit 2026 auch fuer Apple-Geraete, GameStar hatte ihn an einem
+# iPhone. „Nur für Android gebaut" und „vom Hersteller nicht vorgesehen" sind damit falsch, „laut Angebot" ist richtig (gelesen am 30.12.2026, Beleg:
+# brain/03-research/raw/messwerte/2026-12-30-8bitdo-ultimate-mobile-tests.md). Nicht gesehen wird ein Satz ohne den Namen des Modells.
+# Steht im selben Satz ein zweites Geraet, das wirklich nur mit Android laeuft (ROG Tessen, VITURE-Edition, Ultimate 2C), meldet die Regel auch wahre Saetze: Satz teilen.
+_NUR_ANDROID_BEHAUPTET = re.compile(r'(?i)\b(?:nur|ausschließlich|allein)\b[^.?]{0,20}\bAndroid|\breine[rsn]?\b[^.?]{0,12}\bAndroid|vom Hersteller nicht|'
+                                    r'\b(?:nicht|kein\w*|nichts)\b[^.?]{0,40}\b(?:iPhone|iOS)|\b(?:iPhone|iOS)\b[^.?]{0,60}\b(?:nicht|kein\w*|nichts)\b')
+_NACH_WEM = re.compile(r'(?i)\b(?:Angebot\w*|Listings?|laut|nenn\w+|Magazin\w*|GameStar|TechRadar|Retro Handhelds|Pocket Gamer|Pocket Tactics|Loot Level Chill)\b|'
+                       r'\bTests? (?:schreib|sag|schließ)')
 _android_seiten = {}
 for _slug in _ANDROID_NAME:
     _p = next((p for p in items if isinstance(p, dict) and p.get('slug') == _slug), None)
@@ -7444,6 +7477,10 @@ for _f in _zu_pruefen:
     for _teil, _eigen in _teile:
         for _satz in _G8P_SATZ.split(_text_und_metas(_teil) if _html else _quellsaetze(_teil)):
             for _stueck in _satz.split('\u00b6'):
+                if (_ANDROID_NAME['8bitdo-ultimate-mobile'].search(_stueck) and _NUR_ANDROID_BEHAUPTET.search(_stueck)
+                        and not _NACH_WEM.search(_stueck) and not _stueck.strip().endswith('?')):
+                    err(f"§A5: {_f} schreibt den 8BitDo Ultimate Mobile fest auf Android: \"{_stueck.strip()[:140]}\" — das sagt nur das Angebot bei Amazon, "
+                        f"8BitDo selbst nennt inzwischen auch das iPhone. Schreib dazu, wer es sagt")
                 if not _IPHONE.search(_stueck) or _IPHONE_NEIN.search(_stueck) or _stueck.strip().endswith('?'):
                     continue
                 _wer = next((k for k, m in _ANDROID_NAME.items() if m.search(_stueck)), None)
@@ -7686,7 +7723,9 @@ _QUELLEN_JE_SEITE = {
         'playstation.com/de-de/remote-play/', 'xbox.com/de-DE/cloud-gaming', 'xbox.com/de-DE/consoles/remote-play',
         'support/games/ps4-remote-play-connection-troubleshooting/', 'xbox.com/en-US/xbox-on-mobile',
         'nvidia.com/de-de/geforce-now/', 'support/games/playstation-remote-play-on-mobile-devices/',
-        '2026/04/21/xbox-game-pass-ultimate-preisupdate/'),
+        '2026/04/21/xbox-game-pass-ultimate-preisupdate/', 'xiaomitoday.com/abxylute-s8-wireless-mobile-controller-review'),
+    # Game Pass mit dem abxylute S8 am iPad (brain/03-research/raw/messwerte/2026-12-30-abxylute-s8-tests.md)
+    'blog/controller-fuer-tablet/index.html': ('xiaomitoday.com/abxylute-s8-wireless-mobile-controller-review',),
     'produkte/scuf-nomad/index.html': (
         'gamestar.de/artikel/scuf-nomad-test', 'gamingtrend.com/reviews/scuf-nomad-mobile-gaming-controller-review', 'macwelt.de/article/2446991/',
         'gameswelt.de/scuf-nomad/test/', 'techradar.com/gaming/scuf-nomad-review', 'androidcentral.com/accessories/scuf-nomad-review',

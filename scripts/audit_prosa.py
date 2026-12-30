@@ -546,7 +546,8 @@ def pruefe_seitenwerte():
         else:
             sterne = {bewertung(p)[0] for p in ps if bewertung(p)[0]} | global_sterne
             anzahlen = {bewertung(p)[1] for p in ps if bewertung(p)[1]} | global_anzahlen
-        text = re.sub(r'<[^>]+>', ' ', roh) + '\n' + attribut_text(roh)
+        # Die Noten in der Liste fremder Tests gehören den Magazinen, nicht dem Datenkern. testlage.py hält jede gegen die Belegdatei.
+        text = re.sub(r'<[^>]+>', ' ', re.sub(r'<ul class="tl-tests">.*?</ul>', ' ', roh, flags=re.S)) + '\n' + attribut_text(roh)
         # Auch die nackte Klammerform "Bewertung (3,8)" zaehlt: Sie stand vier Prüfrunden
         # lang falsch auf der X2s-Seite, weil jedes Muster das Wort "Stern" verlangte.
         for m in re.finditer(r'(?:Bewertung|Rating)\s*\((\d[.,]\d)\)'

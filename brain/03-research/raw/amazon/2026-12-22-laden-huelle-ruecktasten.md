@@ -144,7 +144,7 @@ Eine Turbo-Funktion und eine Klinke nennt der Abzug nicht. „Turbo-Funktion ein
 | ShanWan, Rezensionen | B0D1KFNLLM | 21.10.2023: passt samt Hülle. 24.04.2026: Kamera-Aussparung passt mit Hülle nicht mehr. Die Rezension vom 24.04. gehört zur Farbe Metallisch, die vom 21.10. zur weißen | S. 5 |
 | Trust GXT 735G | B0DVLTX8SX | Galaxy S25 Ultra samt Rugged Case (31.08.2025), S26 Ultra mit Hülle (20.03.2026), iPhone 16 mit Hülle (07.09.2025) | S. 5 und 6 |
 | 8BitDo Ultimate Mobile | B0DK36N98Q | Handy passt samt Schutzhülle (09.03.2026), Handy und Hülle nicht genannt | S. 3 |
-| abxylute M4 | B0FWBYDF8Y | Magnetring für Handy oder Hülle liegt bei, bei Hülle eine mit MagSafe | S. 1 |
+| abxylute M4 | B0FWBYDF8Y | Magnetring für Handy oder Hülle liegt bei, bei Hülle eine mit MagSafe. Ein Galeriebild (`71gpzMUGtkL`, gelesen am 30.12.2026) ist strenger: Hülle empfohlen, Ring auf die Hülle, Gerät nicht ohne Hülle verwenden, damit nichts herunterfällt | S. 1 und Galeriebild |
 | VITURE × 8BitDo | B0F5WRZ3LJ | Standard- und schlanke Hüllen ja, dicke Quad-Lock-Hülle nein (27.05.2025) | S. 8 |
 | GameSir X2s | B0D5GTM2PL | Hüllen bis 1 mm, laut Messdaten des Herstellers | S. 2 |
 | EasySMX M15 | B0D97VQGFT | Empfehlung, ohne Hülle zu spielen; Schaubild „Entfernen Sie die Handyhülle" | S. 1 und 3 |

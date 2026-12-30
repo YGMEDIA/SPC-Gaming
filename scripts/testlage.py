@@ -12,11 +12,12 @@ Neues Modell eintragen:
 
 Regeln (§A6): Mindestens drei Tests. Gezählt wird, wer einen Punkt nennt. Wer ihn nicht nennt, hat ihn nicht bestritten, das steht dabei. Ließ sich ein Test
 nur zum Teil lesen, steht sein Kürzel unter `teilweise` und in der Belegdatei hinter „Nur zum Teil gelesen:", und die Seite sagt es zweimal: unter der Liste der Tests und dort, wo
-sie den leeren Punkt erklärt. Kein Satz
-klingt nach einem eigenen Test. Fremde Noten stehen nie im Schema, die gehören den anderen.
+sie den leeren Punkt erklärt. Steht in der Belegdatei beim Urteil „vom Händler …" oder „Selbst gekauft", steht es unter `herkunft` und unter der Liste. Hat ein Test kein
+Datum, heißt sein Tag „ohne Datum", und unter der Liste steht, bei wem es fehlt. Was eine Zählung nicht zeigt (jemand sieht es anders, zwei Texte gleichen sich, der Preis
+von damals), steht unter `dazu`. Kein Satz klingt nach einem eigenen Test. Fremde Noten stehen nie im Schema, die gehören den anderen.
 
 Geprüft wird (befunde(), aufgerufen von verify.py) an der fertigen Seite: Zahl der vollen Punkte, „8 von 10" und Namen gegen die Tabelle in der
-Belegdatei, jeder Test mit Link, Tag und Note, wer das Gerät vom Hersteller hatte, die Zahl der Tests in Titel, Überschrift und Text. Direkt über der Zählung
+Belegdatei, jeder Test mit Link, Tag und Note, woher das Gerät kam, von wann bis wann die Tests sind, die Zahl der Tests in Titel, Überschrift und Text. Direkt über der Zählung
 steht, dass wir das Modell nicht hatten und was ein leerer Punkt heißt. Auf den anderen Seiten: der Weg aus den Übersichten und jede Zahl von Tests im selben
 Absatz oder in derselben Tabellenzeile wie der Name.
 
@@ -33,12 +34,16 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fotokarte import esc, satz, voller_name, ziel          # noqa: E402
+from galaxy import KURZ                # noqa: E402
 from produktdaten import text          # noqa: E402
 
 ZAHLWORT = ('null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf')
 MINDESTENS = 3
 MONATE = ('Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember')
 ZEICHEN = {'gut': '✓', 'geteilt': '±', 'schlecht': '✗'}
+OHNE_TAG = 'ohne Datum'
+# Woher das Gerät kam, wenn nicht vom Hersteller: Muster im Urteil der Belegdatei -> Satz auf der Seite hinter dem Namen
+HERKUNFT = ((r'vom Händler ([\w.-]*\w)', 'hatte das Gerät kostenlos vom Händler {}'), (r'\b[Ss]elbst gekauft\b', 'hat das Gerät selbst gekauft'))
 
 TESTLAGEN = {
     'scuf-nomad': {
@@ -176,6 +181,132 @@ TESTLAGEN = {
             'schluss': 'Schläft neben dir jemand, wiegt das Urteil von Macwelt schwerer als die anderen fünf.',
         },
     },
+    '8bitdo-ultimate-mobile': {
+        'beleg': '2026-12-30-8bitdo-ultimate-mobile-tests.md',
+        'zeitraum': 'Die Tests sind von März 2025 bis Oktober 2026.',
+        'tests': {
+            'GS': ('GameStar', 'https://www.gamestar.de/artikel/8bitdo-ultimate-mobile-controller-test,3429962.html', '24. März 2025', 'deutsch',
+                   'Keine Note, aber ein Preis-Leistungs-Tipp. Gehört dort zur Spitze.'),
+            'RH': ('Retro Handhelds', 'https://retrohandhelds.gg/8bitdo-ultimate-mobile-gaming-controller-review/', '7. Oktober 2026', 'englisch',
+                   'Keine Note. Gut, wenn dir das Nötigste reicht.'),
+            'PG': ('Pocket Gamer', 'https://www.pocketgamer.com/hardware-reviews/8bitdo-ultimate-mobile-gaming-controller/', '20. April 2026', 'englisch',
+                   '3,5 von 5 Sternen. Solide und bezahlbar, ein paar Funktionen fehlen.'),
+            'LL': ('Loot Level Chill', 'https://lootlevelchill.com/reviews/8bitdo-ultimate-mobile-gaming-controller-review/', '17. Mai 2025', 'englisch',
+                   'Eine 9, die Skala steht nicht dabei. Lohnt sich, wenn du viel am Android-Handy spielst.'),
+            'PT': ('Pocket Tactics', 'https://www.pockettactics.com/8bitdo-ultimate-mobile-gaming-controller-review', '19. März 2025', 'englisch',
+                   '7 von 10 Punkten. Wenig Neues, aber stark für den Preis.'),
+        },
+        'herkunft': {'GS': 'hatte das Gerät kostenlos vom Händler Decky.net', 'RH': 'hat das Gerät selbst gekauft'},
+        'dazu': 'Retro Handhelds findet die Griffe kurz, große Hände können sich daran stören. Bei Loot Level Chill lag er in großen Händen sehr bequem. Mit Hülle wurde es bei Retro Handhelds knapp. Beim Preis gingen GameStar von 45 € und Loot '
+                'Level Chill von knapp 40 Pfund aus.',
+        'fuer_wen': 'Er passt zu dir, wenn dein Android-Handy höchstens 170 mm lang ist, du kabellos spielen und die Hülle dranlassen willst. Hast du ein iPhone, ein '
+                    'längeres Gerät oder soll das Handy beim Spielen laden, schau dir diese drei an.',
+        'dafuer': [
+            ('Sticks mit Hall-Sensoren', 'GS RH PG LL PT'),
+            ('Zwei belegbare Rücktasten', 'GS RH PG LL PT'),
+            ('Liegt bequem in der Hand', 'GS PG LL PT'),
+            ('Tasten mit gutem Druckpunkt', 'GS PG LL PT'),
+            ('Viel fürs Geld', 'GS PG LL PT'),
+            ('Das Handy sitzt fest', 'RH PG LL PT'),
+            ('Gut verarbeitet', 'GS RH PT'),
+            ('Das Handy passt samt Hülle hinein', 'RH PG PT'),
+        ],
+        'dagegen': [
+            ('Kein Stecker, nur Bluetooth', 'GS PG PT'),
+            ('Fürs iPhone nicht vorgesehen', 'PG LL PT'),
+            ('Kann wenig Besonderes', 'RH PG PT'),
+            ('Akku oder Ladezeit enttäuschen', 'LL PT'),
+            ('App karg oder verwirrend', 'LL PT'),
+        ],
+        'zeichnung': [
+            ('8bitdo-ultimate-mobile-vorn', 'Zeichnung des 8BitDo Ultimate Mobile von vorn mit eingespanntem Handy. 1: Das Handy darf höchstens 170 mm lang sein. 2: rechter Griff '
+                                            'ohne Stecker fürs Handy. 3: Steuerkreuz unter dem linken Stick.'),
+            ('8bitdo-ultimate-mobile-hinten', 'Zeichnung des 8BitDo Ultimate Mobile von hinten. 4: zwei Rücktasten bei den Mittelfingern. 5: USB-C-Buchse oben in der Mitte.'),
+        ],
+        'stellen': [
+            ('Bei 170 mm ist Schluss.', 'Für Retro Handhelds ist das die schwächste Stelle: Das Pixel 8 Pro ging samt Hülle gerade so hinein. Bei Pocket Tactics saß ein Galaxy S25 '
+                                        'Ultra mit fester Hülle gut darin.'),
+            ('Hier fehlt ein Stecker.', 'Das Handy hängt nur über Bluetooth dran und lädt beim Spielen nicht. GameStar fand eine Ausnahme: Das ROG Phone 9 Pro hat eine zweite '
+                                        'Buchse an der Seite.'),
+            ('Das Steuerkreuz ist genau und klickt.', 'GameStar lobt es für Kampfspiele und 2D-Spiele. Retro Handhelds findet es steifer und lauter als beim Ultimate 2C.'),
+            ('Zwei Rücktasten bei den Mittelfingern.', 'Du belegst sie am Controller oder in der App. Die richtige heißt Ultimate Software V2, die ohne V2 gehört zu einem anderen Modell.'),
+            ('USB-C oben lädt nur den Controller.', 'Voll ist er laut Pocket Tactics nach rund 90 Minuten.'),
+        ],
+        'streit': {
+            'titel': 'Läuft der 8BitDo Ultimate Mobile am iPhone?',
+            'vorweg': 'Sechs Magazine schreiben etwas dazu. Drei sagen nein, bei einem lief er, und die zwei neuesten nennen auch iOS.',
+            'faelle': [
+                ('schlecht', 'Pocket Tactics, März 2025', 'Kein iPhone, das ist dort ein Minuspunkt.'),
+                ('schlecht', 'Loot Level Chill, Mai 2025', 'Zurzeit kein iPhone, nur Android.'),
+                ('schlecht', 'Pocket Gamer, April 2026', 'Kein iPhone, das steht dort schon in der Überschrift.'),
+                ('gut', 'GameStar, März 2025', 'Lief an einem iPhone SE 3 mit iOS 18.1 ohne Probleme, obwohl die technischen Daten iOS nicht nennen.'),
+                ('geteilt', 'Retro Handhelds, Oktober 2026', 'Die Tabelle nennt iOS. Als Testgerät steht dort aber nur ein Pixel 8 Pro.'),
+                ('geteilt', 'TechRadar, Juli 2026', 'Hatte die Fassung für Xbox am iPhone 17 Pro. Die ohne Xbox passt laut TechRadar inzwischen an dieselben Geräte. Ob sie dort ausprobiert wurde, steht nicht da.'),
+            ],
+            'schluss': '8BitDo selbst führt ihn inzwischen in seiner Liste für Apple-Geräte. Im Angebot bei Amazon stand im Juli 2026 nur Android. Kaufst du fürs iPhone, nimm einen '
+                       'Controller, bei dem es im Angebot steht.',
+        },
+    },
+    'abxylute-s8': {
+        'beleg': '2026-12-30-abxylute-s8-tests.md',
+        'zeitraum': 'Die Tests sind von September 2025 bis Juni 2026, bei console-portable.fr steht kein Datum.',
+        'tests': {
+            'PT': ('Pocket Tactics', 'https://www.pockettactics.com/abxylute-s8-wireless-controller-review', '19. September 2025', 'englisch',
+                   '8 von 10 Punkten. Stark fürs Geld, nur die Trigger wirken billig. Im Test steht ein Rabattcode für den Shop des Herstellers.'),
+            'XT': ('XiaomiToday', 'https://xiaomitoday.com/abxylute-s8-wireless-mobile-controller-review-hall-effect-gaming-for-switch-android-and-iphone/',
+                   '17. Juni 2026', 'englisch', 'Eine 9,2, die Skala steht nicht dabei. Viel Lob, und im Test stehen Kaufknöpfe zu Amazon.'),
+            'ET': ('EnosTech', 'https://www.enostech.com/abxylute-s8-wireless-mobile-controller-review/', '2. April 2026', 'englisch',
+                   'Keine Note, viel Lob. Etwas ganz Neues bringt er dort nicht.'),
+            'CP': ('console-portable.fr', 'https://console-portable.fr/en/controller/abxylute-s8', 'ohne Datum', 'englisch',
+                   'Keine Note. Viel fürs Geld und gut gebaut, der Kunststoff wirkt aber nicht edel. Das gestellte Gerät könne das Urteil beeinflusst haben, steht dort.'),
+        },
+        'gestellt': ('ET', 'CP'),
+        'dazu': 'Die Texte von XiaomiToday und EnosTech gleichen sich im Abschnitt zum Gerät Absatz für Absatz. Zähl sie dort eher als eine Stimme. Beim Preis ging Pocket Tactics '
+                'von 55 Dollar aus.',
+        'fuer_wen': 'Er passt zu dir, wenn du kabellos an mehreren Geräten spielst, zum Beispiel an iPhone, Android-Handy und Switch, und große Sticks magst. Nichts für dich ist er '
+                    'am Galaxy S25 Ultra, an iPhone oder iPad mit dem Xbox Game Pass oder wenn dein Handy beim Spielen laden soll. Dann schau dir diese drei an.',
+        'dafuer': [
+            ('Hall-Sticks in voller Größe', 'PT XT ET CP'),
+            ('Gute Tasten', 'PT XT ET CP'),
+            ('Stabil gebaut', 'PT XT ET CP'),
+            ('Liegt bequem in der Hand', 'PT XT ET'),
+            ('Verzögerung nicht zu spüren', 'PT XT ET'),
+            ('Akku reicht für lange Runden', 'PT XT ET'),
+            ('Viel fürs Geld', 'PT XT CP'),
+            ('Nützliche Rücktasten', 'XT ET CP'),
+            ('Steuerkreuz zum Tauschen', 'XT ET CP'),
+        ],
+        'dagegen': [
+            ('Zu klein für Tablets ab 10 Zoll', 'PT CP'),
+            ('Kann wenig Besonderes', 'PT ET'),
+            ('Kunststoff wirkt nicht edel', 'CP'),
+        ],
+        'zeichnung': [
+            ('abxylute-s8-vorn', 'Zeichnung des abxylute S8 von vorn mit eingespanntem Tablet. 1: Platz für Geräte bis 216 mm. 2: Steuerkreuz mit Kappe zum Tauschen. 3: tief sitzender '
+                                 'rechter Stick.'),
+            ('abxylute-s8-hinten', 'Zeichnung des abxylute S8 von hinten. 4: zwei Rücktasten bei den Mittelfingern. 5: USB-C-Buchse unten am Griff.'),
+        ],
+        'zeichnung_notiz': 'Eigene Zeichnung nach dem Produktfoto und Fotos aus den Tests, nicht maßstabsgetreu.',
+        'stellen': [
+            ('Hinein passen Geräte bis 216 mm.', 'Das reicht für Tablets bis 8,8 Zoll. Ein iPad mit 10,9 Zoll war bei Pocket Tactics rund einen Zoll zu groß.'),
+            ('Das Steuerkreuz kannst du tauschen.', 'Eine runde Kappe liegt bei. Drei Tests finden das praktisch.'),
+            ('Der rechte Stick sitzt tief.', 'Der Daumen muss sich dafür krümmen, schreibt console-portable.fr. Pocket Tactics lobt beide Sticks als griffig.'),
+            ('Zwei Rücktasten bei den Mittelfingern.', 'Du belegst sie am Controller oder in der App. Pocket Tactics findet sie etwas flach.'),
+            ('USB-C unten lädt nur den Controller.', 'Dein Handy lädt beim Spielen nicht mit, und eine Klinke fürs Headset fehlt.'),
+        ],
+        'streit': {
+            'titel': 'Taugen die Trigger des abxylute S8?',
+            'vorweg': 'Vier Magazine beschreiben sie. Dreien gefallen sie, eines findet sie billig.',
+            'faelle': [
+                ('schlecht', 'Pocket Tactics', 'Sie wirken nach Plastik, der Weg ist kurz, und in Rennspielen fehlt der Widerstand.'),
+                ('gut', 'XiaomiToday', 'Sie laufen weich und lassen sich genau dosieren.'),
+                ('gut', 'EnosTech', 'In Asphalt und Need for Speed ließ sich damit gut Gas geben und bremsen.'),
+                ('gut', 'console-portable.fr', 'Sie sind geriffelt und angenehm. Wer lieber klickt, schaltet sie um.'),
+            ],
+            'schluss': 'Fährst du viele Rennspiele und willst einen festen Druck am Gas, wiegt der Einwand von Pocket Tactics am schwersten. Zum Vergleich steht dort der Pro '
+                       'Controller der Switch 2.',
+        },
+    },
 }
 
 
@@ -196,13 +327,16 @@ def ueberschrift(slug, name):
     return f'{name} im Test: Das sagen {zahl(len(TESTLAGEN[slug]["tests"]))} Magazine'
 
 
-def hinweis(p):
-    """Zeile über den Karten einer Übersicht. Leer, wenn wir zu dem Modell keine fremden Tests gelesen haben."""
-    slug = text(p, 'slug')
-    if slug not in TESTLAGEN:
+def hinweis(*modelle):
+    """Eine Zeile über den Karten einer Übersicht, für alle Modelle darunter zusammen. Leer, wenn wir zu keinem fremde Tests gelesen haben."""
+    da = [p for p in modelle if text(p, 'slug') in TESTLAGEN]
+    if not da:
         return ''
-    return (f'\n<p class="hub-test"><strong>Nicht selbst getestet, aber nachgelesen:</strong> '
-            f'<a href="{esc(ziel(p))}">{esc(ueberschrift(slug, voller_name(p)))}</a></p>')
+    if len(da) == 1:
+        links = f'<a href="{esc(ziel(da[0]))}">{esc(ueberschrift(text(da[0], "slug"), voller_name(da[0])))}</a>'
+    else:
+        links = _aufzaehlung([f'<a href="{esc(ziel(p))}">{esc(voller_name(p))} im Test</a> ({zahl(len(TESTLAGEN[text(p, "slug")]["tests"]))} Magazine)' for p in da])
+    return f'\n<p class="hub-test"><strong>Nicht selbst getestet, aber nachgelesen:</strong> {links}</p>'
 
 
 def methode(produkte):
@@ -234,7 +368,8 @@ def zaehlung(slug):
     for klasse, titel, liste in (('dafuer', 'Dafür spricht', t['dafuer']), ('dagegen', 'Dagegen spricht', t['dagegen'])):
         zeilen = '\n'.join(_zeile(p, w, t['tests'], gesamt) for p, w in sorted(liste, key=lambda x: -len(kuerzel(x[1]))))
         spalten += f'<div class="tl-spalte {klasse}"><h3>{titel}</h3>\n<ul>\n{zeilen}\n</ul></div>\n'
-    return f'<div class="testlage">\n{spalten}</div>'
+    dazu = f'\n<p>{satz(t["dazu"])}</p>' if t.get('dazu') else ''
+    return f'<div class="testlage">\n{spalten}</div>{dazu}'
 
 
 def zeichnung(slug):
@@ -266,7 +401,8 @@ def tabelle(slug):
     gestellt = _aufzaehlung([t['tests'][k][0] for k in t.get('gestellt', ())] or [''])
     gestellt = f' Bei {esc(gestellt)} hat der Hersteller das Gerät gestellt, das steht dort dabei.' if gestellt else ''
     halb = f' Den Test von {_teilweise(t)} konnten wir nur zum Teil lesen.' if t.get('teilweise') else ''
-    return f'<ul class="tl-tests">\n{zeilen}\n</ul>\n<p class="tl-notiz">{esc(t["zeitraum"])}{gestellt}{halb}</p>'
+    woher = ''.join(f' {esc(t["tests"][k][0])} {esc(satzteil)}.' for k, satzteil in t.get('herkunft', {}).items())
+    return f'<ul class="tl-tests">\n{zeilen}\n</ul>\n<p class="tl-notiz">{esc(t["zeitraum"])}{gestellt}{woher}{halb}</p>'
 
 
 def abschnitte(slug, name, karten):
@@ -307,7 +443,14 @@ def gezaehlt(beleg):
 
 def namen_im_beleg(beleg):
     """{Kürzel: (Name, Adresse, Tag, Urteil)} aus der ersten Tabelle der Belegdatei."""
-    return {k: rest for k, *rest in re.findall(r'^\| ([A-Z]{2}) \| \[([^\]]+)\]\(([^)]+)\) \| ([\d.]+) \| ([^|]*) \|', beleg, re.M)}
+    return {k: rest for k, *rest in re.findall(r'^\| ([A-Z]{2}) \| \[([^\]]+)\]\(([^)]+)\) \| ([\d.]+|ohne Datum) \| ([^|]*) \|', beleg, re.M)}
+
+
+def zeitraum_soll(tests):
+    """„von März 2025 bis Oktober 2026" aus den Tagen der Belegdatei. Im selben Jahr steht es nur einmal: „von April bis Dezember 2024"."""
+    tage = sorted((int(j), int(m)) for _, m, j in (tag.split('.') for _, _, tag, _ in tests.values() if tag != OHNE_TAG))
+    (j1, m1), (j2, m2) = tage[0], tage[-1]
+    return f'von {MONATE[m1 - 1]}{"" if j1 == j2 else f" {j1}"} bis {MONATE[m2 - 1]} {j2}'
 
 
 def seiten_fehler(datei, html, beleg):
@@ -348,17 +491,35 @@ def seiten_fehler(datei, html, beleg):
         if z is None:
             yield f'{datei}: Der Test von {name} ist nicht verlinkt'
             continue
-        t, m, j = tag.split('.')
+        if tag == OHNE_TAG:
+            datum = OHNE_TAG
+        else:
+            t, m, j = tag.split('.')
+            datum = f'{int(t)}. {MONATE[int(m) - 1]} {j}'
         note, hier = re.match(r'[\d,]+ von \d+', urteil), _text((re.search(r'<span>(.*?)</span>', z, re.S) or ['', ''])[1])
         erfunden = set(re.findall(r'\d+(?:,\d+)?', hier)) - set(re.findall(r'\d+(?:,\d+)?', urteil))
-        for was, da in (('der Name', f'>{name}</a>' in z), ('der Tag', f'<small>{int(t)}. {MONATE[int(m) - 1]} {j},' in z), ('die Note', (not note or note.group(0) in hier) and not erfunden)):
+        for was, da in (('der Name', f'>{name}</a>' in z), ('der Tag', f'<small>{datum},' in z), ('die Note', (not note or note.group(0) in hier) and not erfunden)):
             if not da:
                 yield f'{datei}: Beim Test von {name} stimmt {was} nicht mit der Belegdatei überein ({tag}, {urteil[:40].strip()})'
     notiz = _text((re.search(r'<p class="tl-notiz">(.*?)</p>', haupt, re.S) or ['', ''])[1])
-    vom_hersteller = (re.search(r'\bBei ([^.]*?) hat der Hersteller das Gerät gestellt', notiz) or ['', ''])[1]
+    vom_hersteller = (re.search(r'\bBei ((?:[^.]|\.(?=\w))*?) hat der Hersteller das Gerät gestellt', notiz) or ['', ''])[1]
     for name, _, _, urteil in tests.values():
         if ('gestellt' in urteil) != (name in vom_hersteller):
             yield f'{datei}: Ob {name} das Gerät vom Hersteller hatte, steht auf der Seite anders als in der Belegdatei'
+    for muster, satzteil in HERKUNFT:
+        soll_woher = {f'{name} {satzteil.format(*m.groups())}.' for name, _, _, urteil in tests.values() if (m := re.search(muster, urteil))}
+        gefunden = re.finditer(r'(?:(?<=\. )|^)([^.]*?(?:\.\w+)?) ' + re.escape(satzteil).replace(r'\{\}', r'([\w.-]*\w)') + r'\.', notiz)
+        ist_woher = {f'{m.group(1)} {satzteil.format(*m.groups()[1:])}.' for m in gefunden}
+        for fehlt in sorted(soll_woher - ist_woher):
+            yield f'{datei}: Unter der Liste der Tests fehlt „{fehlt}", so steht es in der Belegdatei'
+        for zuviel in sorted(ist_woher - soll_woher):
+            yield f'{datei}: Unter der Liste der Tests steht „{zuviel}", in der Belegdatei nicht'
+    if zeitraum_soll(tests) not in notiz:
+        yield f'{datei}: Laut Belegdatei sind die Tests {zeitraum_soll(tests)}, unter der Liste steht „{notiz[:80]}"'
+    ohne_tag = sorted(name for name, _, tag, _ in tests.values() if tag == OHNE_TAG)
+    gesagt_ohne = (re.search(r'\bbei (.+?) steht kein Datum\b', notiz) or ['', ''])[1]
+    if sorted(re.split(r', | und ', gesagt_ohne) if gesagt_ohne else []) != ohne_tag:
+        yield f'{datei}: Ohne Datum sind laut Belegdatei {", ".join(ohne_tag) or "keine"}, unter der Liste steht {gesagt_ohne or "nichts davon"}'
     if len(zeilen) != gesamt:
         yield f'{datei}: Die Liste zeigt {len(zeilen)} Tests, in der Belegdatei stehen {gesamt}'
     halb = re.search(r'^Nur zum Teil gelesen: ([A-Z, ]+)$', beleg, re.M)
@@ -460,20 +621,22 @@ _ALLE_NACH = re.compile(r'\s*(?:\)|ausgewertet\b|haben\b[^.!?]{0,60}?\b(?:getest
 
 def _anderswo(stand):
     """Nennen andere Seiten eine Zahl von Tests zu einem dieser Modelle, dann eine, die noch stimmt. Stehen zwei Modelle im selben Absatz, gelten die
-    Zahlen von beiden."""
+    Zahlen von beiden, auf der Seite eines Modells auch dessen eigene."""
     for pfad in sorted(glob.glob(os.path.join(ROOT, '**/index.html'), recursive=True)) + [os.path.join(ROOT, 'llms.txt')]:
         datei = os.path.relpath(pfad, ROOT).replace(os.sep, '/')
         if datei.startswith('brain/') or not os.path.exists(pfad):
             continue
         with open(pfad, encoding='utf-8') as f:
             roh = f.read()
-        fremd = {name: m for name, m in stand.items() if name in roh and m['datei'] != datei}
+        fremd = [m for m in stand.values() if m['datei'] != datei and any(n in roh for n in m['namen'])]
+        eigen = [m for m in stand.values() if m['datei'] == datei]
         if not fremd:
             continue
         for stueck in re.split(r'</(?:p|li|tr|div|h\d|script)>|\n', roh):
-            hier = [m for name, m in fremd.items() if name in stueck]
+            hier = [m for m in fremd if any(n in stueck for n in m['namen'])]
             if not hier:
                 continue
+            hier += eigen
             alle, einzelne = {m['gesamt'] for m in hier}, set().union(*(m['anzahlen'] for m in hier))
             lesbar = _text(stueck)
             for m in re.finditer(r'\b(?:(\w+) (?:von|der) (?:den )?)?(\w+) (?:Tests|Magazinen?)\b', lesbar):
@@ -505,7 +668,7 @@ def befunde():
             fremd = [k for k in kuerzel(wer) if k not in t['tests']]
             if fremd or len(set(kuerzel(wer))) != len(kuerzel(wer)):
                 yield f'testlage.py: {slug}, „{punkt}": {", ".join(fremd) or "ein Kürzel steht doppelt"}'
-        for feld, wer in (('gestellt', t.get('gestellt', ())), ('teilweise', kuerzel(t.get('teilweise', '')))):
+        for feld, wer in (('gestellt', t.get('gestellt', ())), ('teilweise', kuerzel(t.get('teilweise', ''))), ('herkunft', t.get('herkunft', {}))):
             for k in wer:
                 if k not in t['tests']:
                     yield f'testlage.py: {slug}, `{feld}`: Einen Test mit dem Kürzel {k} gibt es dort nicht'
@@ -516,7 +679,7 @@ def befunde():
         with open(pfad, encoding='utf-8') as f, open(os.path.join(ROOT, datei), encoding='utf-8') as g:
             beleg = f.read()
             yield from seiten_fehler(datei, g.read(), beleg)
-        stand[text(p, 'name')] = {'asin': text(p, 'asin'), 'ziel': ziel(p), 'datei': datei, 'gesamt': len(namen_im_beleg(beleg)),
+        stand[text(p, 'name')] = {'namen': {text(p, 'name'), KURZ.get(slug, voller_name(p))}, 'asin': text(p, 'asin'), 'ziel': ziel(p), 'datei': datei, 'gesamt': len(namen_im_beleg(beleg)),
                                   'anzahlen': {len(x) for x in (gezaehlt(beleg) or {}).values()} | {len(t.get('streit', {}).get('faelle', ()))}}
     yield from _wege(stand)
     yield from _anderswo(stand)

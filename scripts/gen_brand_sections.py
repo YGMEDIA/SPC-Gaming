@@ -318,8 +318,11 @@ def erfahrung_text(s, allst, L):
             f'der Bauform. Der {L.link("8bitdo-ultimate-2c")} ist ein klassisches Gamepad mit Kabel '
             f'und hält das Handy nicht: Du brauchst einen Ständer oder eine Halterung dazu. Der '
             f'{L.link("8bitdo-ultimate-mobile")} nimmt ein Android-Handy zwischen zwei ausziehbare '
-            f'Griffe und koppelt per Bluetooth. Fürs iPhone ist keiner der beiden vorgesehen, dort '
-            f'bist du bei GameSir, Razer oder Backbone richtig.</p>\n'
+            f'Griffe und koppelt per Bluetooth. Ein iPhone nennt keins der beiden Angebote, '
+            f'dafür bist du bei GameSir, Razer oder Backbone richtig.</p>\n'
+            f'<p><strong>Was andere dazu schreiben:</strong> Zum Ultimate Mobile haben wir '
+            f'<a href="{L._by_slug["8bitdo-ultimate-mobile"]["detail"]}">'
+            f'{testlage.zahl(len(testlage.TESTLAGEN["8bitdo-ultimate-mobile"]["tests"]))} Tests gelesen und gezählt</a>, wer was lobt und wer was bemängelt.</p>\n'
         )
 
     # Backbone
@@ -413,10 +416,13 @@ def plattform_text(s, L):
             f'Amazon-Listing Handys von {L.spec("8bitdo-ultimate-mobile", "Handylänge")} Länge.</li>\n'
             '  <li><strong>Am PC:</strong> für den '
             '<a href="/controller/universal/8bitdo-ultimate-2c-review/">Ultimate 2C</a> gibt '
-            '8BitDo Windows ausdrücklich an, beim Ultimate Mobile steht nur Android.</li>\n'
+            '8BitDo Windows ausdrücklich an. Beim Ultimate Mobile steht im Angebot nur Android, GameStar hat ihn '
+            'trotzdem auch am PC benutzt.</li>\n'
             '</ul>\n'
-            '<p><strong>Ans iPhone passt keiner der beiden.</strong> Die Listings nennen nur Android, '
-            'beim Ultimate 2C dazu Windows. Für iPhone-Nutzer sind der '
+            '<p><strong>Ein iPhone nennt keins der beiden Angebote.</strong> Dort steht nur Android, '
+            'beim Ultimate 2C dazu Windows. Den Ultimate Mobile führt 8BitDo auf der eigenen Seite inzwischen auch für '
+            'Apple-Geräte, die Tests sind sich <a href="/produkte/8bitdo-ultimate-mobile/">darüber uneins</a>. '
+            'Für iPhone-Nutzer sind der '
             '<a href="/controller/ios/backbone-one-2-review/">Backbone One</a> oder die '
             'Teleskop-Modelle von <a href="/marken/gamesir/">GameSir</a> die sichere Wahl.</p>\n'
             '<p>Für den Ultimate 2C brauchst du am Handy einen Ständer, einen Tisch oder eine '
@@ -492,8 +498,8 @@ def extra_faqs(s, allst, L):
              f'Von der Bewertung her ja: {de(s["avg"])} von 5 Sternen aus {de(s["reviews"])} '
              f'Bewertungen sind der beste Markenschnitt in unserem Sortiment. Für unterwegs nimmst '
              f'du den Ultimate Mobile, er hält das Android-Handy zwischen den Griffen. Der Ultimate '
-             f'2C hält es nicht und spielt seine Stärken am Tisch und am PC aus. Fürs iPhone ist '
-             f'keiner der beiden vorgesehen.'),
+             f'2C hält es nicht und spielt seine Stärken am Tisch und am PC aus. Ein iPhone nennt '
+             f'keins der beiden Angebote.'),
             ('Warum ist der 8BitDo Ultimate 2C so günstig?',
              f'Weil er weglässt, was ein Handy-Controller zusätzlich braucht: Einen Auszug fürs '
              f'Handy, Funk und Akku hat er nicht, nur ein Kabel. An der Sensorik wird trotzdem '
@@ -725,11 +731,11 @@ def check_claims(allst, L, products):
         fehler.append('ein weiterer GameSir hat tablet bekommen, die Tablet-Zeile nennt nur X5 Lite und G8 Plus')
     if not {'razer-kishi-ultra', 'razer-kishi-v3-pro'} <= tablet_soll:
         fehler.append('Kishi Ultra oder V3 Pro hat kein tablet mehr, der Razer-Text nennt beide')
-    # 8BitDo-Text seit 22.12.2026: "Fürs iPhone ist keiner der beiden vorgesehen", und nur der
+    # 8BitDo-Text seit 30.12.2026: "Ein iPhone nennt keins der beiden Angebote", und nur der
     # Ultimate Mobile haelt das Handy (er hat eine Handylaenge, der 2C keine).
     for r in eb['ctrl']:
         if 'ios' in r['works']:
-            fehler.append(f'{r["p"]["slug"]} hat ios in worksOn, der 8BitDo-Text schliesst iPhones aus')
+            fehler.append(f'{r["p"]["slug"]} hat ios in worksOn, der 8BitDo-Text sagt, dass kein Angebot das iPhone nennt')
     if [r['p']['slug'] for r in eb['ctrl'] if L.spec(r['p']['slug'], 'Handylänge')] != ['8bitdo-ultimate-mobile']:
         fehler.append('nicht mehr genau der Ultimate Mobile traegt eine Handylaenge, der '
                       '8BitDo-Text unterscheidet die beiden Modelle aber daran')

@@ -37,7 +37,7 @@ import html
 import os
 import re
 
-from galaxy import KURZ, LINKS, PROBE, RECHTS, RUFNAME, _KEIN_ENDE, _N, _ZAHLWORT, _anteil, _text, _zahlen, ganz, klemmen, komma, produkte, zahl_fehler
+from galaxy import KURZ, LINKS, PROBE, RECHTS, RUFNAME, _KEIN_ENDE, _N, _ZAHLWORT, _anteil, _text, _zahlen, bindung, ganz, klemmen, komma, produkte, zahl_fehler
 from galaxy import masse as galaxy_masse
 from produktdaten import anschluss, preis_zahl, spec
 
@@ -441,17 +441,8 @@ def _saetze(text):
 
 
 def zahlen_fehler(artikel, text, wurzel='.'):
-    """Jede Zahl an ihrem Satz geprüft und dann gestrichen. Was übrig bleibt, hat keine Regel oder ist der Preis eines Produkts."""
-    aus = []
-    for satz, rechnung in ZAHLEN[artikel]:
-        muster = satz.replace('#', r'(\d+(?:[.,]\d+)*)')
-        treffer = list(re.finditer(muster, text))
-        try:
-            soll = rechnung(wurzel) if treffer else None
-            aus += [f'{artikel}: Dort steht „{m.group(0)}", richtig ist {" und ".join(soll) or "keine Zahl"}' for m in treffer if m.groups() != soll]
-        except LookupError as e:
-            aus.append(f'{artikel}: {e.args[0]}. Dort steht noch „{treffer[0].group(0)}"')
-        text = re.sub(muster, '·', text)
+    """Was nach bindung() übrig bleibt, hat keine Regel oder ist der Preis eines Produkts."""
+    aus, text = bindung(artikel, ZAHLEN[artikel], text, wurzel)
     fremd = sorted(_zahlen(text)) + sorted(set(re.findall(r'\d+ (?:\w+ )?Spielen?\b', text)))
     if fremd:
         aus.append(f'{artikel}: Zu {", ".join(fremd)} gibt es keine Regel in ZAHLEN (scripts/iphone.py)')
@@ -579,7 +570,7 @@ def seiten_fehler(datei, seite, wurzel='.'):
     for muster, soll, wort in _ANZAHL:
         aus += zahl_fehler(datei, muster, soll(wurzel), wort, text)
     if _UNKLAR.search(text):
-        aus.append(f'{datei}: „{_UNKLAR.search(text).group(0)}" zählt falsch: Der EasySMX M15 kann beides, beim Trust fehlt das Maß, bei zwei Klemmen von Mars Gaming stehen nur Zoll, der 8BitDo Ultimate Mobile läuft nur unter Android. Schreib „regulär lieferbare Klemmen ohne Stecker fürs iPhone, zu denen das Angebot eine Handylänge in Millimetern nennt"')
+        aus.append(f'{datei}: „{_UNKLAR.search(text).group(0)}" zählt falsch: Der EasySMX M15 kann beides, beim Trust fehlt das Maß, bei zwei Klemmen von Mars Gaming stehen nur Zoll, das Angebot zum 8BitDo Ultimate Mobile nennt nur Android. Schreib „regulär lieferbare Klemmen ohne Stecker fürs iPhone, zu denen das Angebot eine Handylänge in Millimetern nennt"')
     return list(dict.fromkeys(aus))
 
 

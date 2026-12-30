@@ -778,8 +778,12 @@ eigenen Worten. Wo die Tests sich widersprechen, je Fall eine Zeile mit ✓, ± 
 Beim zweiten Mal jeden Test gegen alle Punkte lesen, sonst fällt nicht auf, wer fehlt.
 **Regeln:** Der leere Punkt ist erklärt. Kein Bild aus den Tests, keine Zitate über einen Halbsatz. Zeichnungen sind selbst gemacht. Ein Test, der sich nur zum Teil
 lesen ließ, zählt nur, wo er den Punkt nennt, und steht unter `teilweise`. Ein Urteil über den Preis nennt den Preis von damals.
+**Woher das Gerät kam, steht dabei:** vom Hersteller gestellt (`gestellt`), vom Händler oder selbst gekauft (`herkunft`). Ein Test ohne Datum heißt „ohne Datum“, und der Satz zum
+Zeitraum sagt es. Beides prüft `testlage.py` gegen die Belegdatei.
+**Was die Zählung verschweigt, steht darunter (`dazu`):** Ein Test sieht den Punkt ausdrücklich anders, zwei Texte gleichen sich Absatz für Absatz, der Preis hinter „Viel fürs Geld“.
+**Mehrere Modelle in einer Übersicht** bekommen eine gemeinsame Zeile, nicht je eine (`testlage.hinweis(*modelle)`).
 **Prüfung:** `testlage.befunde()` in `verify.py`, rechnet an der fertigen Seite gegen die Belegdatei. Zahlen auf anderen Seiten prüft es mit.
-**Vorlage:** `scripts/testlage.py`, `/produkte/scuf-nomad/`, `/produkte/razer-kishi-ultra/`.
+**Vorlage:** `scripts/testlage.py`, `/produkte/scuf-nomad/`, `/produkte/razer-kishi-ultra/`, `/produkte/8bitdo-ultimate-mobile/`, `/produkte/abxylute-s8/`.
 **Gesetze:** §A2, §A4, §A6, §C3.
 
 ## P-28 · Empfehlung-vorab-Pattern [bewiesen 23.12.2026]
@@ -801,4 +805,4 @@ Handy sind, misst nur ein Browser.
 - Outreach-Vorlagen-Pattern (Block F — Blogger-Anschreiben)
 - Scheduled-Loop-Pattern (Automatisierung via Claude-Desktop-Schedule — erst nach 2–3 manuellen Läufen je Loop)
 
-*SPC Pattern-Katalog v7.7 · 2026-12-29*
+*SPC Pattern-Katalog v7.8 · 2026-12-30*

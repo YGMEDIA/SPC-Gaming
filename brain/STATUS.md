@@ -1,3 +1,23 @@
+## 30.12.2026 (Content): Was fünf Tests zum 8BitDo Ultimate Mobile und vier zum abxylute S8 sagen
+
+Protokoll: `05-protokoll/2026-12-30-content-testlage-8bitdo-abxylute.md`.
+
+Zwei Modelle, die wir nicht getestet haben, zeigen jetzt gezählt und verlinkt, was Magazine schreiben, mit eigenen Zeichnungen und je drei Kaufkarten für alle, zu denen sie nicht passen.
+Berichtigt: Der 8BitDo ist nicht „nur für Android gebaut“, das sagt nur das Angebot bei Amazon. 8BitDo selbst nennt inzwischen auch das iPhone, die Tests sind uneins. In `worksOn` bleibt er bei
+Android, bis ein neuer Abzug das iPhone nennt, und Amazons Hinweis „Häufig zurückgegebener Artikel“ steht jetzt dabei. Der abxylute M4 soll laut einem Bild im Angebot nicht ohne Hülle benutzt
+werden, das steht jetzt auf seiner Seite, im Mini-Gamepad-Hub und in den Artikeln am Kaufknopf. Auf den kurzen Karten in Finder und Übersichten fehlt es. Der abxylute S8 ist im
+Cloud-Gaming-Artikel nicht mehr der Vorschlag für den Xbox Game Pass an iPhone und iPad, das geht laut XiaomiToday nicht. Dort steht jetzt der Trust GXT 735G.
+
+**Gate §A6:** `testlage.py` prüft jetzt auch, woher ein Testgerät kam, Tests ohne Datum und den Zeitraum. **Gate §A5:** `verify.py` meldet Sätze, die den 8BitDo ohne Absender auf Android
+festlegen, und falsche Maße auf seiner Seite. `galaxy.py` bindet jede Zahl im Samsung-Artikel an ihren Satz.
+
+**Sitemap:** 44 Seiten standen mit einem zu alten Tag darin, zum Teil mit fast ganz neuem Text. `scripts/sync_lastmod.py` trägt den Tag ab jetzt selbst ein, `nachziehen.py` ruft es zuletzt auf,
+**Gate §B** in `verify.py` meldet es, wenn es fehlt. Protokoll: `05-protokoll/2026-12-30-dev-sitemap-tage.md`.
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** Kaufknöpfe auf `/black-friday/` und `/vergleich/`. Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 30.12.2026 (Content): `/gaming-phones/` sagt jetzt, ob sich ein Gaming-Handy lohnt
 
 Protokoll: `05-protokoll/2026-12-29-content-gaming-handy-nachruesten.md`.
@@ -9,8 +29,7 @@ hat sechs Kaufknöpfe. Auf `/zubehoer/` führt ein breites Bildband dorthin.
 
 **Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
 
-**Nächster geplanter Schritt:** Testlage für den abxylute S8 und den 8BitDo Ultimate Mobile, danach Kaufknöpfe auf `/black-friday/`. Nächste Messung ab Mitte Januar, Checkliste in
-`04-loops/gsc-loop.md`.
+**Nächster geplanter Schritt:** erledigt, siehe oben.
 
 ## 30.12.2026 (Content): Der abxylute S8 passt laut Angebot nicht an jedes Galaxy
 

@@ -73,14 +73,16 @@ PASST = {
                    'Galaxy S25 Ultra, Galaxy Z Fold7, einige Xiaomi Ultra und Android 9 oder älter. Dein Handy lädt er beim Spielen nicht.',
     '8bitdo-ultimate-2c': 'Läuft am Kabel mit Android und Windows, nicht am iPhone. Eine Halterung fürs Handy hat er '
                           'nicht.',
-    '8bitdo-ultimate-mobile': 'Nur für Android-Handys von 100 bis 170 mm Länge, nicht fürs iPhone. Koppelt per '
+    # „Nur für Android gebaut" stimmt nicht mehr: 8BitDo nennt inzwischen auch das iPhone, das Angebot bei Amazon nicht (kompat.IPHONE_OFFEN)
+    '8bitdo-ultimate-mobile': 'Für Android-Handys von 100 bis 170 mm Länge, ein iPhone nennt das Angebot nicht. Koppelt per '
                               'Bluetooth. Eine Rezension klagt über verzögerte Tasten und driftende Sticks.',
     'marsgaming-mgp-bt2': 'Koppelt per Bluetooth mit iPhone und Android. Hall-Sticks nennt das Angebot nicht, und in '
                           'einer Rezension aus Deutschland gingen drei Tasten nicht.',
     'trust-gxt-rgb': 'Koppelt per Bluetooth mit iPhone und Android. L2 und R2 sind laut einer Rezension einfache '
                      'Tasten, das stört in Rennspielen.',
-    'abxylute-m4-snapon': 'Koppelt per Bluetooth mit iPhone und Android, an faltbare Handys passt er nicht. Gebaut für '
-                          'Retro-Spiele, in 3D-Spielen fehlt den Sticks laut einer Rezension die Genauigkeit.',
+    # Der Rat zur Hülle steht nur in einem Galeriebild: „Verwenden Sie das Gerät nicht ohne Hülle, um Herunterfallen zu vermeiden" (gelesen am 30.12.2026)
+    'abxylute-m4-snapon': 'Koppelt per Bluetooth mit iPhone und Android, an faltbare Handys passt er nicht. Hält nur per Magnet, der Hersteller '
+                          'rät zu einer Hülle. Gebaut für Retro-Spiele, in 3D-Spielen fehlt den Sticks laut einer Rezension die Genauigkeit.',
     'risoka-finger-sleeves': 'Zehn Stück in einer Größe. Am Anfang sitzen sie laut einer Rezension sehr eng.',
     'wllhyf-sleeves': 'Zehn Stück in einer Größe. In einer Rezension aus den USA waren sie nach mehreren Einsätzen '
                       'verschlissen.',
@@ -122,6 +124,21 @@ KARTEN = {
              'Auch er hat Rücktasten, dazu eine Kopfhörerbuchse. Cult of Mac fand ihn in langen Runden bequemer als den Nomad, dafür ist er größer.'),
             ('abxylute-s8', 'wahl', 'Kabellos für weniger Geld', 'Auch er hat Hall-Sticks.'),
             ('gamesir-x5-lite', 'wahl', 'Klein und günstig', 'Auch er hat Hall-Sticks und steckt direkt am Handy.'),
+        ],
+    },
+    'produkte/8bitdo-ultimate-mobile/index.html': {
+        'kaufen': [
+            ('abxylute-s8', 'wahl', 'Kabellos, auch fürs iPhone', 'Er nimmt Geräte bis 216 mm. Auch er hat Hall-Sticks und zwei Rücktasten, dazu ein Steuerkreuz zum Tauschen.'),
+            ('gamesir-g8-galileo', 'wahl', 'Lädt das Handy beim Spielen', 'GameStar nennt ihn als Alternative mit Stecker. Er hat Rücktasten und eine Kopfhörerbuchse.'),
+            ('gamesir-x5-lite', 'wahl', 'Klein und günstig', 'Auch er hat Hall-Sticks. Er steckt direkt am Handy, das beim Spielen laden kann.'),
+        ],
+    },
+    'produkte/abxylute-s8/index.html': {
+        'kaufen': [
+            ('8bitdo-ultimate-mobile', 'wahl', 'Kabellos am Galaxy S25 Ultra', 'Bei Pocket Tactics saß das S25 Ultra samt fester Hülle darin. Auch er hat Hall-Sticks und zwei Rücktasten.'),
+            ('gamesir-g8-galileo', 'wahl', 'Lädt das Handy beim Spielen',
+             'Er steckt per USB-C am Handy und hat Rücktasten und eine Kopfhörerbuchse. Bei einem Käufer läuft damit am iPhone 15 Pro Max auch Xbox Cloud Gaming.'),
+            ('gamesir-x5-lite', 'wahl', 'Klein und günstig', 'Auch er hat Hall-Sticks. Er steckt direkt am Handy, das beim Spielen laden kann.'),
         ],
     },
     'blog/controller-fuer-call-of-duty-mobile/index.html': {
@@ -221,7 +238,7 @@ KARTEN = {
             ('gamesir-x5-lite', 'wahl', 'Kleine Tablets am USB-C',
              'Hält Geräte bis 213 mm, das Angebot nennt auch das iPad mini 6 und 7.'),
             ('abxylute-s8', 'wahl', 'Bis 8,8 Zoll, kabellos',
-             'Hält Geräte bis 216 mm und hat Hall-Sticks.'),
+             'Hält Geräte bis 216 mm und hat Hall-Sticks. Am iPad läuft der Xbox Game Pass damit laut XiaomiToday nicht.'),
         ],
         'gamepad': [
             ('marsgaming-mgp-bt2', 'wahl', 'Für große Tablets',
@@ -237,7 +254,7 @@ KARTEN = {
              'Hall-Sticks im Teleskop-Format, und dein Handy lädt beim Spielen weiter.'),
             ('abxylute-s8', 'wahl', 'Bluetooth: iPhone und Android',
              'Mit Hall-Sticks, auch für kleine Tablets bis 8,8 Zoll.'),
-            ('8bitdo-ultimate-mobile', 'wahl', 'Bluetooth: nur Android',
+            ('8bitdo-ultimate-mobile', 'wahl', 'Bluetooth: für Android',
              'Hall-Sticks und Hall-Trigger, dazu zwei Rücktasten.'),
         ],
     },
@@ -291,7 +308,7 @@ KARTEN = {
             ('trust-gxt-rgb', 'wahl', 'Auch mit dicker Hülle',
              'In einer Rezension passte ein Galaxy S25 Ultra samt Rugged Case.'),
             ('abxylute-m4-snapon', 'wahl', 'Mit MagSafe-Hülle',
-             'Hält per Magnet. Ohne MagSafe klebst du den beiliegenden Ring auf Handy oder Hülle.'),
+             'Hat deine Hülle kein MagSafe, klebst du den beiliegenden Ring darauf.'),
             ('marsgaming-mgp-bt2', 'wahl', 'Handy in der Halterung',
              'Kein Stecker muss durch die Hülle. Die Halterung fasst Handys bis 7 Zoll.'),
         ],
@@ -378,8 +395,11 @@ KARTEN = {
              'die meisten Spiele nicht.'),
             ('backbone-one-2', 'gut', 'NVIDIA nennt Backbone One',
              'Der Name steht in der Liste für Android, die Generation nicht. Auch Xbox nennt Backbone.'),
-            ('abxylute-s8', 'offen', 'Händler nennt Game Pass und GeForce NOW',
-             'Unser Vorschlag für Handys ohne USB-C. Auch ein kleines Tablet bis 8,8 Zoll passt hinein.'),
+            # XiaomiToday, Tabelle „Gaming Scenario": Xbox Game Pass am Android-Handy ja, an iPhone und iPad nein. GeForce NOW an beiden (gelesen am 30.12.2026)
+            ('trust-gxt-rgb', 'wahl', 'Für iPhones ohne USB-C',
+             'Ein Käufer der schwarzen Fassung spielt damit am iPhone 16 über Xbox Cloud Gaming. PS Remote Play soll unter Android nicht gehen, schreibt ein anderer.'),
+            ('abxylute-s8', 'geteilt', 'An iPhone und iPad ohne Game Pass',
+             'Laut XiaomiToday geht der Xbox Game Pass damit nur mit Android, GeForce NOW auch an iPhone und iPad. Ein kleines Tablet bis 8,8 Zoll passt hinein.'),
         ],
     },
     # Was Kaeufer mit dem Controller spielen, gelesen an den Abzuegen vom Juli 2026
@@ -549,8 +569,7 @@ def inhalt(name, karten, by):
 # Artikel an weniger Handys laeuft, als der Datenkern nennt, `schild`, weil das Schild ohne die Ueberschrift seiner Karte in der Luft haengt.
 VORAB = {
     'gaming-phones/index.html': ('Zum Nachrüsten', ['ozkak-trigger-set', 'gamesir-g8-galileo', 'black-shark-funcooler']),
-    'blog/cloud-gaming-smartphone/index.html': ('Passend, laut Käufern und Händler', [
-        'gamesir-g8-galileo', 'gamesir-x5-lite', ('abxylute-s8', {'schild': 'Händler nennt den Game Pass'})]),
+    'blog/cloud-gaming-smartphone/index.html': ('Passende Controller', ['gamesir-g8-galileo', 'gamesir-x5-lite', 'trust-gxt-rgb']),
     'blog/controller-fuer-call-of-duty-mobile/index.html': ('Passende Controller', ['backbone-one-2', 'backbone-one-ps']),
     'blog/controller-fuer-tablet/index.html': ('Passende Controller', [
         'gamesir-x5-lite', 'abxylute-s8', ('marsgaming-mgp-bt2', {'passt': 'iPhone, Android. Tablets nennt das Angebot nicht, ein Ständer fehlt'})]),
@@ -742,7 +761,7 @@ def handys(p, lesbar):
     kann = liste(p, 'worksOn')
     verb = _spez(p, 'Verb')
     aus = []
-    if 'ios' not in kann and not re.search(r'nicht (?:am|fürs|ans) iPhone', lesbar):
+    if 'ios' not in kann and not re.search(r'nicht (?:am|fürs|ans) iPhone|ein iPhone nennt das Angebot nicht', lesbar):
         aus.append('passt laut products.json nicht ans iPhone, die Kaufkarte sagt es nicht')
     if 'android' not in kann and not re.search(r'An Android[^.]*passt er nicht', lesbar):
         aus.append('passt laut products.json nicht an Android, die Kaufkarte sagt es nicht')

@@ -11,8 +11,8 @@ Geprüft wird (befunde(), aufgerufen von verify.py):
   2. Der Artikel sagt, dass jedes Galaxy der S- und A-Reihe der Länge nach in jeden Controller mit Klemmweite passt. Stimmt das
      nicht mehr, ist das ein Fehler. Ebenso die Aufzählungen in AUSSAGEN: für welche Controller das zugeklappte Z Fold8 zu kurz ist,
      bei welchen es knapp wird, welche an ein Tab A9 reichen und zu welchen das Angebot keine Untergrenze nennt.
-  3. Jede Zahl vor mm, Millimeter, cm oder Zentimeter im Artikel ist ein Maß aus MODELLE, eine Klemmweite, der Platz daneben oder
-     steht in EXTRA. Zahlwörter bis zwanzig zählen mit.
+  3. Jede Zahl vor mm, Millimeter, cm oder Zentimeter im Fließtext des Artikels hat in ZAHLEN ihren Satz und den einen Wert, der dort stehen
+     muss, aus MODELLE und products.json gerechnet. Eine Zahl ohne Regel ist ein Fehler. Zahlwörter bis zwanzig zählen mit.
   4. Auf allen Seiten und in llms.txt: Nennt ein Satz oder eine Tabellenzeile ein Galaxy und dazu ein Maß, gehört die Zahl zu einem
      genannten Modell. Trennt ein Komma zwei Modelle, gilt das für jeden Teil. „Z Fold 7", „Fold7" und „S25 Plus" zählen mit. Ein Galaxy,
      das nicht in MODELLE steht, hat kein Maß, bis es mit Beleg dazukommt, auch ohne „Galaxy" davor („S21 FE", „A15", „XCover7").
@@ -28,7 +28,7 @@ Die Falltabelle läuft auf PROBE, sonst würde sie rot, sobald ein Controller ni
 
 Was das nicht sieht:
   * ob die Belegdatei Samsung richtig wiedergibt, und ob ein Controller an einem Handy wirklich sitzt: Hülle und Kamera misst niemand mit
-  * bei 3 und 4 eine Zahl, die zufällig auch eine Klemmweite ist („Das S25 ist 168 mm lang"), und Zahlen ohne Einheit dahinter
+  * bei 4 eine Zahl, die zufällig auch eine Klemmweite ist („Das S25 ist 168 mm lang"), und überall Zahlen ohne Einheit dahinter
   * einen zweiten Satz ohne Modellnamen („Das S25 Ultra passt. Es ist 165,1 mm lang.")
   * welches Maß gemeint ist („Das Z Fold8 ist zugeklappt 161,4 mm lang"), zwei vertauschte Klemmweiten und zwei vertauschte Maße ohne
     Komma dazwischen („Das S26+ misst 163,6 mm und das S26 Ultra 158,4 mm")
@@ -308,11 +308,58 @@ def aussagen_fehler(text, kl):
             ist = {name for _a, name, *_ in kl if re.search(RUFNAME.get(name) or re.escape(name) + r'(?![\w])', s)}
             if ist != soll:
                 aus.append(f'{ARTIKEL}: Controller, {wort}, sind {", ".join(sorted(soll)) or "keine"}. Der Satz nennt {", ".join(sorted(ist)) or "keinen"}: „{s[:160]}"')
-    unten = min(von for _a, _n, von, _b in kl if von)
-    for z in re.findall(r'beginnen frühestens bei (\d+) mm', text):
-        if int(z) != unten:
-            aus.append(f'{ARTIKEL}: „frühestens bei {z} mm", die kleinste Klemmweite ist {unten} mm')
     return aus
+
+
+def _reicht(name, wurzel):
+    """(von, bis) eines regulär lieferbaren Controllers, None heißt: ohne Untergrenze."""
+    treffer = [k[2:] for k in klemmen(wurzel) if k[1] == name]
+    if not treffer:
+        raise LookupError(f'{name} ist nicht mehr regulär lieferbar oder ohne Handylänge im Datenkern')
+    return treffer[0]
+
+
+def _gleich(*werte):
+    """Der Satz nennt eine Zahl für mehrere Geräte. Sind die Werte nicht mehr gleich, passt keine."""
+    return tuple(sorted(set(werte)))
+
+
+# (Satzstück, was an den mit # markierten Stellen stehen muss). Jede Zahl vor mm und cm im Fließtext des Artikels braucht hier eine Zeile
+ZAHLEN = (
+    ('sich immer ähnlich, # bis # mm', lambda w: (ganz(min(m[3] for m in reihe('S', 'A'))), ganz(max(m[3] for m in reihe('S', 'A'))))),
+    (r'Ein S26 Ultra \(# mm\) passt hinein', lambda w: (komma(masse('S26 Ultra')[0]),)),
+    ('Das S25 Ultra misst # mm, das S26 Ultra # mm', lambda w: (komma(masse('S25 Ultra')[0]), komma(masse('S26 Ultra')[0]))),
+    ('Für Android-Handys von # bis # mm Länge', lambda w: tuple(map(str, _reicht('8BitDo Ultimate Mobile', w)))),
+    (r'Z Fold7 und Z Fold8 Ultra, zugeklappt: # mm lang, genau wie ein S26\+',
+     lambda w: _gleich(komma(masse('Z Fold7', 'zu')[0]), komma(masse('Z Fold8 Ultra', 'zu')[0]), komma(masse('S26+')[0]))),
+    (r'Das Z Fold6 \(# mm\) passt der Länge nach auch, es ist zugeklappt aber # mm dick', lambda w: (komma(masse('Z Fold6', 'zu')[0]), komma(masse('Z Fold6', 'zu')[2]))),
+    ('Z Fold8 ohne Ultra, zugeklappt: nur # mm lang', lambda w: (komma(masse(*SONDERFALL)[0]),)),
+    ('Das Z Fold8 ohne Ultra ist zugeklappt nur # mm lang', lambda w: (ganz(masse(*SONDERFALL)[0]),)),
+    (r'GameSir G8 Plus \(ab # mm\)', lambda w: (str(_reicht('GameSir G8 Plus', w)[0]),)),
+    (r'die beiden ShanWan \(ab # mm\)', lambda w: _gleich(*(str(k[2]) for k in klemmen(w) if k[1].startswith('ShanWan')))),
+    ('beginnen frühestens bei # mm', lambda w: (str(min(k[2] for k in klemmen(w) if k[2])),)),
+    ('Das Tab A9 und das Tab A11 sind # mm lang', lambda w: _gleich(ganz(masse('Tab A9')[0]), ganz(masse('Tab A11')[0]))),
+    (r'abxylute S8 \(bis # mm\)', lambda w: (str(_reicht('abxylute S8', w)[1]),)),
+    (r'GameSir G8 Plus \(bis # mm\)', lambda w: (str(_reicht('GameSir G8 Plus', w)[1]),)),
+    (r'GameSir X5 Lite \(bis # mm\)', lambda w: (str(_reicht('GameSir X5 Lite', w)[1]),)),
+    (r'Razer Kishi V3 Pro \(bis # mm\) sind beide etwas zu lang', lambda w: (str(_reicht('Razer Kishi V3 Pro', w)[1]),) if _reicht('Razer Kishi V3 Pro', w)[1] < masse('Tab A9')[0] else ()),
+    (r'Das Tab A9\+ ist mit # mm für alle zu lang', lambda w: (ganz(masse('Tab A9+')[0]),) if masse('Tab A9+')[0] > max(k[3] for k in klemmen(w)) else ()),
+)
+
+
+def bindung(datei, regeln, text, wurzel='.'):
+    """Jede Zahl an ihrem Satz geprüft und dann gestrichen: (Fehler, was vom Text übrig bleibt). Eine Zahl im Rest hat keine Regel."""
+    aus = []
+    for satz, rechnung in regeln:
+        muster = satz.replace('#', r'(\d+(?:[.,]\d+)*)')
+        treffer = list(re.finditer(muster, text))
+        try:
+            soll = rechnung(wurzel) if treffer else None
+            aus += [f'{datei}: Dort steht „{m.group(0)}", richtig ist {" und ".join(soll) or "keine Zahl"}' for m in treffer if m.groups() != soll]
+        except LookupError as e:
+            aus.append(f'{datei}: {e.args[0]}. Dort steht noch „{treffer[0].group(0)}"')
+        text = re.sub(muster, '·', text)
+    return aus, text
 
 
 def artikel_fehler(seite, wurzel='.'):
@@ -334,11 +381,10 @@ def artikel_fehler(seite, wurzel='.'):
     haupt, dazu = _haupt(seite)
     text = _text(haupt)
     aus += aussagen_fehler(text + ' ' + dazu, kl) + zahl_fehler(ARTIKEL, _GRAFIK, len(kl), 'Controller aus der Grafik', text + ' ' + dazu)
-    erlaubt = {f(m[i]) for m in MODELLE for i in (3, 4, 5) for f in (komma, ganz)} | {str(z) for k in kl for z in k[2:] if z} | EXTRA
-    erlaubt |= {ganz(k[3] - m[3]) for k in kl for m in reihe('S', 'A', 'Z') if k[3] >= m[3]}
-    fremd = sorted(_zahlen(text + ' ' + dazu) - erlaubt)
-    if fremd:
-        aus.append(f'{ARTIKEL}: {", ".join(fremd)} mm ist weder ein Maß noch eine Klemmweite noch der Platz daneben (scripts/galaxy.py)')
+    falsch, rest = bindung(ARTIKEL, ZAHLEN, text + ' ' + dazu, wurzel)
+    aus += list(dict.fromkeys(falsch))      # Seite und Schema sagen dasselbe
+    if _zahlen(rest):
+        aus.append(f'{ARTIKEL}: Zu {", ".join(sorted(_zahlen(rest)))} mm gibt es keine Regel in ZAHLEN (scripts/galaxy.py)')
     for _k, (adresse, name) in QUELLEN.items():
         if f'href="{adresse}"' not in seite:
             aus.append(f'{ARTIKEL} verlinkt die Samsung-Seite zu {name} nicht ({adresse})')
@@ -426,7 +472,7 @@ def seiten_fehler(datei, seite, wurzel='.'):
 
 
 # Was ein Angebot ausschließt (Feld „Nicht für"). Gelesen wird je Absatz, denn „Er" im nächsten Satz meint denselben Controller
-_AUSSCHLUSS = re.compile(r'(?i)\bunvereinbar|\bschließt\b[^.]*\baus\b|\blaut Angebot nicht\b|\bAngebot sagt nein\b|\bnicht für:')
+_AUSSCHLUSS = re.compile(r'(?i)\bunvereinbar|\bschließt\b[^.]*\baus\b|\blaut Angebot nicht\b|\blaut Angebot passt (?:\w+ ){0,4}nicht\b|\bAngebot sagt nein\b|\bnicht für:')
 _DIESES = re.compile(r'(?i)\bdieses (?:Handy|Modell|Gerät)\b')
 _NUR = re.compile(r'(?i)\b(?:nur|lediglich|einzig|allein) (?:ans?|am|fürs?|beim?|das|den|die)\b')
 _ALLE = re.compile(r'(?i)\ballen? (?:\d+|' + '|'.join(_ZAHLWORT[2:]) + r')\b')

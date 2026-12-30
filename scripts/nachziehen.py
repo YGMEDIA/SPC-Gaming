@@ -9,7 +9,7 @@ preis-loop, in P-17, in besten_batterie.py und in links_batterie.py, und jeder L
 
 WARUM DIESE REIHENFOLGE: sync_header.py kommt zuerst, denn es schreibt den Datenstand aus main.js auch in die Generatoren. Danach kommen die Übersichten. Aus ihren
 Karten lesen gen_pages.py, sync_guenstiger.py und sync_duelle.py, welches Gerät wo steht. Liefen die drei vorher, fehlte einem neuen Gerät nach dem ersten Lauf der
-Link dorthin.
+Link dorthin. sync_lastmod.py kommt zuletzt, es liest den fertigen Text jeder Seite.
 
 WARUM ES BEI EINEM FEHLER WEITERLÄUFT: Einige Skripte schreiben ihre Seiten und melden zugleich eine Stelle, die ein Mensch entscheiden muss. Bräche der Lauf dort
 ab, blieben alle Seiten danach auf dem alten Preis.
@@ -32,7 +32,7 @@ KETTE = ('sync_header.py', 'gen_longtail.py', 'gen_hubs.py', 'gen_brand_sections
          'gen_zubehoer_sections.py', 'gen_pages.py --regen', 'gen_preisfrage.py', 'gen_vergleich.py', 'sync_aehnliche.py',
          'sync_guenstiger.py', 'sync_kaufbox.py', 'sync_duelle.py', 'gen_bestenliste.py', 'gen_finder.py', 'sync_product_values.py',
          'sync_testschema.py', 'sync_artikelkarten.py', 'sync_remoteplay.py', 'sync_hall_liste.py', 'sync_galaxy.py', 'sync_iphone.py', 'sync_kompat.py', 'sync_hublinks.py',
-         'sync_lesezeit.py', 'sync_positionierung.py', 'bump_asset_version.py')
+         'sync_lesezeit.py', 'sync_positionierung.py', 'bump_asset_version.py', 'sync_lastmod.py')
 NICHT = {
     'gen_content.py': 'hält nur Texte, gen_pages.py liest sie',
     'gen_favicon.py': 'hängt an der Bildmarke',
