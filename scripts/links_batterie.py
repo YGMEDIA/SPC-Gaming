@@ -612,12 +612,18 @@ FAELLE = [
     ('§C2 Skript in der Seite baut einen Knopf ohne Hinweis', 'controller/ios/index.html',
      lambda h: h.replace('</main>', '</main><script>const k = `<a class="btn" data-asin="${a}" href="#">Kaufen</a>`;</script>'), 'ROT'),
     ('§C2 Karte aus finder.js ohne Hinweis', 'assets/js/finder.js', lambda h: h.replace('<p class="pcard-affi">Affiliate-Link zu Amazon</p>', ''), 'ROT'),
+    ('Backbone Pro verspricht wieder jedes iPhone', 'assets/data/products.json',
+     lambda h: re.sub(r'("4,4 \(459\)"\s*\]),\s*\[\s*"iPhone",\s*"15\+"\s*\]', r'\1', h, count=1), 'ROT_NACH_SYNC'),
+    # Amazons Pflichtsatz im Footer (scripts/pflichtsatz.py)
+    ('§C2 Pflichtsatz über eine fremde Regel ausgeblendet', 'assets/css/style.css', lambda h: h + '\n.site-footer strong { display: none; }\n', 'ROT_NACH_SYNC'),
+    ('LEGITIM CSS-Regel für einen anderen Text als den Pflichtsatz (kein Fehlalarm)', 'assets/css/style.css', lambda h: h + '\n.pcard p + p strong { display: none; }\n', 'GRUEN_NACH_SYNC'),
     # Die Zeile „PS5 am Handy?" im Kasten „Passt an" (scripts/remoteplay.py)
     ('PS5-Zeile verspricht Android', 'scripts/remoteplay.py', lambda h: h.replace('am iPhone, unter Android nicht. Welche', 'am iPhone und unter Android. Welche'), 'ROT_NACH_SYNC'),
     ('PS5-Zeile ohne die Quelle', 'scripts/remoteplay.py', lambda h: h.replace("'PS Remote Play geht laut Sony am iPhone.'", "'PS Remote Play geht am iPhone.'"), 'ROT_NACH_SYNC'),
     ('PS5-Zeile verspricht jedes Handy', 'scripts/remoteplay.py', lambda h: h.replace("'PS Remote Play geht laut Sony am iPhone.'", "'PS Remote Play geht laut Sony am iPhone. Es läuft auf jedem Handy.'"), 'ROT_NACH_SYNC'),
     ('PS5-Zeile beruft sich auf einen Test, den es nicht gibt', 'scripts/remoteplay.py',
      lambda h: h.replace("Einen Test dazu kennen wir nicht, probier es gleich nach dem Auspacken aus.'", "Laut einem Test klappt es.'"), 'ROT_NACH_SYNC'),
+    ('PS5-Zeile nennt den falschen Tag', 'scripts/remoteplay.py', lambda h: h.replace('"23. Dezember 2026")}. \'', '"30. Dezember 2026")}. \''), 'ROT_NACH_SYNC'),
     ('PS5-Zeile fehlt auf allen Produktseiten', 'scripts/kompat.py', lambda h: h.replace('        if ps5:\n', '        if False:\n'), 'ROT_NACH_SYNC'),
     # Die QUELLE aendern, nicht die generierte Seite: Ein Edit am Output wird vom
     # Zeichenvergleich (verify 6c) rot, und der Fall haette das Generator-Gate bewiesen

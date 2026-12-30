@@ -449,7 +449,7 @@ def plattform_text(s, L):
         '</ul>\n'
         '<p>Vor dem Kauf lohnt der Blick auf den eigenen Anschluss: Bei den eingespannten Modellen '
         'entscheidet Lightning oder USB-C über passt oder passt nicht, und ein Adapter löst das '
-        'nicht. Nur beim Pro gibt es mit Bluetooth einen zweiten Weg.</p>\n'
+        'nicht.</p>\n'
     )
 
 

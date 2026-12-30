@@ -413,7 +413,7 @@ Korrekturen entstanden. Die fünf Formen, jede einmal passiert:
 products.json und wird bei jedem Lauf neu gerechnet.
 
 **Was abgeleitet wird:** Preis mit Abstand in Euro · Amazon-Bewertung mit Anzahl ·
-Verfügbarkeit · Sticks · Verbindung · Plattformen · die Häkchen · die Kauf-Knöpfe mit
+Verfügbarkeit · Sticks · Verbindung · Plattformen, so wie auf der Produktkarte · die Häkchen · die Kauf-Knöpfe mit
 Preis und ASIN. Redaktionelle Zeilen (Design, Abo-Modell, Bauform) stehen in der
 Definition und tragen ihre Häkchen im Text, weil ein „Premium-Look" keine Messung ist.
 **Aus Tests anderer, seit dem 30.12.2026:** die Zeile „PS5 am Handy" und ihr Teil der
@@ -421,7 +421,7 @@ Gegenrede. Beides schreibt `scripts/remoteplay.py`, je Handy mit dem, der es sag
 
 **Pflicht-Mechanismus 1 · Die Gegenrede.** Was in den DATEN gegen den gewählten Sieger
 spricht, steht auf der Seite: höherer Preis, schwächere Bewertung, dünnere Datenbasis,
-fehlende Plattform, keine driftfreien Sticks, nicht kaufbar. Spricht nichts dagegen,
+fehlende Plattform, ein iPhone, mit dem nur der Verlierer geht, keine driftfreien Sticks, nicht kaufbar. Spricht nichts dagegen,
 steht das ausdrücklich da. Beleg für den Wert: In **vier von sieben** Duellen ist der
 gewählte Sieger der schwächer bewertete — das stand vorher auf keiner dieser Seiten.
 

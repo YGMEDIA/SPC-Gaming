@@ -15,7 +15,7 @@ Block entsteht deshalb ausschliesslich aus Feldern von products.json. Bei Contro
   worksOn      welche Plattformen das Produkt bedient
   Verb.        die Anschlussart (Spec-Feld)
   iPhone       "15+", wenn das Listing nur iPhones mit USB-C nennt (Spec-Feld, seit 22.12.2026
-               auch fuer Modelle mit Bluetooth: beim EasySMX M15 sitzt der Stecker im Rahmen)
+               auch fuer Modelle mit Bluetooth: beim EasySMX M15 und beim Backbone Pro sitzt der Stecker im Rahmen)
   Handylänge   die Klemmweite aus dem Listing in Millimetern (Spec-Feld, 22.12.2026). Fehlt sie,
                fehlt die Zeile: Aus einer Bildschirmdiagonale in
                Zoll rechnen wir sie nicht, und wir schaetzen nicht.
@@ -47,7 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # Derselbe Leser wie in verify.py. Die eigene Fassung hier hat verify.py am 02.10. mit
 # ValueError abbrechen lassen, sobald `specs` ein Objekt statt einer Liste war: Dieses
 # Modul ist Teil des Gates, weil verify.py es importiert.
-from produktdaten import spec as _spec, liste as _liste, anschluss   # noqa: E402
+from produktdaten import spec as _spec, liste as _liste   # noqa: E402
 from iphone import DUO   # noqa: E402
 
 
@@ -118,8 +118,8 @@ def kompat(p):
     lightning = 'Lightning' in verb
     usb_nur = ('USB' in verb) and not hat_bt
     # Bluetooth UND ein Stecker, der fest im Rahmen sitzt: Dann entscheidet der Stecker, welches
-    # iPhone hineinpasst. Nur der Datenkern kann das sagen ("BT/USB-C" steht auch beim Backbone
-    # Pro, den man lose neben das Handy legen darf), deshalb haengt es am Feld `iPhone`.
+    # iPhone hineinpasst. Das sagt der Datenkern im Feld `iPhone`, verify.py verlangt es (30.12.2026:
+    # Beim Backbone Pro fehlte es, seine Seite versprach jedes iPhone).
     stecker_fest = hat_bt and str(_spec(p, 'iPhone') or '').strip() == '15+'
 
     if p.get('type') == 'zubehoer':
@@ -212,7 +212,7 @@ _DUO_GETESTET = {'backbone-pro': 'Im Praxistest ging es quer auch zugeklappt nic
 
 def duo_satz(p, ja):
     """Was das faltbare iPhone Duo an diesem Controller tut, mit Link. '' heißt: Wir wissen es nicht, also steht nichts da."""
-    if 'iPhone ab 15 (USB-C)' in ja or 'iPhone' in ja and anschluss(p) == 'beides':      # auch der Backbone Pro hat den Stecker im Griff
+    if 'iPhone ab 15 (USB-C)' in ja:
         return (f'Hältst du es aufgeklappt und quer, trifft der Stecker den Anschluss nicht. {_DUO_GETESTET.get(p.get("slug"), "")}'
                 f'<a href="{_DUO_SEITE}">Was stattdessen geht</a>')
     m = re.fullmatch(r'(?:(\d+) )?bis (\d+) mm', handylaenge(p))

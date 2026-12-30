@@ -8,9 +8,8 @@ oben als eigener Absatz. Vorher stand auf 118 Seiten nur eine eigene Fassung, un
 ## Wie
 
 * Quelle ist `buildFooter()` in `main.js`, dazu die drei Generatoren mit eigener Kopie. `sync_footer.py` hat 118 Seiten gesetzt.
-* **Gate §C2:** `verify.py` verlangt den Satz auf jeder Seite, nicht nur als Kommentar, und in `style.css` mindestens 13 px, auch auf dem Handy. Für den Absatz und den Satz sind dort nur die
-  Angaben erlaubt, die in `verify.py` stehen. So fällt jeder Weg auf, ihn auszublenden, zu verschieben oder mit einer genaueren Regel zu verkleinern. Nicht gesehen werden die Farbe und
-  alles über dem Absatz.
+* **Gate §C2:** `verify.py` verlangt den Satz auf jeder Seite, nicht nur als Kommentar, und in `style.css` mindestens 13 px, auch auf dem Handy. Diese erste Fassung sah nur Regeln mit der Klasse des Hinweises.
+  Sie ist am selben Tag durch `scripts/pflichtsatz.py` ersetzt, siehe `2026-12-30-content-tag-und-iphone-ab-15.md`.
 * `/affiliate-hinweis/`: Der Titel trug den Namen der Website doppelt und einen Gedankenstrich, beides ist weg.
 
 ## Warum so

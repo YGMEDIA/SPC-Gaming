@@ -208,6 +208,7 @@ Widerspruch.
 
 | Merkmal | Fundstelle |
 |---|---|
+| Backbone Pro: passt an Android-Handys und die neuesten iPhones (15 und 16), dazu iPads, PC und Fernseher; USB-C oder Bluetooth Low Energy. Ein iPhone mit Lightning nennt das Angebot nicht | B0DQM23MLZ, S. 1 |
 | Backbone Pro: ALPS-Sticks mit reibungsarmen Ringen | B0DQM23MLZ, S. 1 |
 | Backbone Pro, Rezension vom 07.05.2026: kein Hall-Effect | B0DQM23MLZ, S. 2 |
 | Backbone One: „Analogsticks", keine Technik genannt | B0CTJ45GLG, S. 1 |

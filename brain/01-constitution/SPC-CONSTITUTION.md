@@ -135,7 +135,7 @@ Kennzeichnung sitewide (Footer + Affiliate-Hinweis-Seite + cta-note an Kaufboxen
 
 **Der Hinweis steht am Knopf [30.12.2026]:** Wer kaufen tippt, hat „Affiliate-Link" am Knopf oder in seinem Block gelesen. Der Footer allein reicht uns nicht. Gate: `scripts/kaufknopf.py` zählt nur einen sichtbaren Hinweis, der zu diesem Knopf gehört und höchstens 30 Wörter entfernt steht, und prüft auch Knöpfe, die JavaScript baut.
 
-**Amazons Pflichtsatz [30.12.2026]:** „Als Amazon-Partner verdiene ich an qualifizierten Verkäufen." steht im Footer jeder Seite, sichtbar und mindestens 13 px groß. Gate: `verify.py`. Bleibt das PartnerNet-Konto zu, muss er weg.
+**Amazons Pflichtsatz [30.12.2026]:** „Als Amazon-Partner verdiene ich an qualifizierten Verkäufen." steht im Footer jeder Seite, gut lesbar. Gate: `scripts/pflichtsatz.py`, dort steht auch, wie er aussehen darf. Bleibt das PartnerNet-Konto zu, muss er weg.
 
 ### §C3 · Bildrechte [bewiesen]
 Nur offizielle Amazon-CDN-URLs (SiteStripe/Rechtsklick), eigene Fotos oder, seit 22.12.2026, erzeugte Symbolbilder nach §A7. Keine Pressebilder, keine fremden Reviews-Fotos. PA-API nicht verfügbar (Konto ohne qualifizierte Verkäufe).

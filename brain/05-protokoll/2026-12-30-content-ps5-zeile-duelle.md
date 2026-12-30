@@ -38,10 +38,9 @@ Auf der Testseite des G8 Galileo steht eine neue Frage: „Geht der GameSir G8 G
 * **Auch ein Händler wird nur mit dem zitiert, was er schreibt.** Der Prüflauf fand „mit dem Backbone Pro nur laut Händler". Im Angebot steht Remote Play von der Konsole, die PlayStation nennt dort
   nur eine Rezension.
 * **„(2. Gen)" ist kein Satzende.** Der Satzteiler in `remoteplay.py` schnitt dort ab und fand dann im Rest keine Quelle.
-* **Eine Regel gilt auch für eine Tabellenzeile.** Der Tag fehlte in den Duellen, der Prüflauf fand es in der dritten Runde. Auf den Produktseiten fehlt er bei „PS5 am Handy?" noch (LOOP-STATE).
+* **Eine Regel gilt auch für eine Tabellenzeile.** Der Tag fehlte in den Duellen, der Prüflauf fand es in der dritten Runde. Auf den Produktseiten fehlte er auch.
 
 ## Offen
 
-* **Der Tag fehlt auf 17 Produkt- und Testseiten** in der Zeile „PS5 am Handy?". Dort führt bisher nur der Link zum Artikel, der ihn nennt.
-* **In den Duellen steht bei „Plattformen" nur „iPhone"**, auch wenn ein Controller erst ab iPhone 15 passt.
+* Der Tag auf den Produktseiten und „iPhone ab 15" in der Zeile „Plattformen": beides am selben Tag erledigt, siehe `2026-12-30-content-tag-und-iphone-ab-15.md`.
 * Der Absatz im Duell und die Antwort auf der Testseite sind von Hand. Das Gate prüft dort nur, dass eine Quelle genannt ist (Liste „Was das nicht sieht" in `remoteplay.py`).

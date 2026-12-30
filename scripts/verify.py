@@ -184,7 +184,8 @@ from produktdaten import spec_wie as _spec_wie    # (Docstring dort: warum nicht
 from produktdaten import spec_paare as _spec_paare
 from produktdaten import preis_zahl as _preis_zahl
 from produktdaten import bewertung as _bewertung, sterne_text as _sterne_text
-from produktdaten import formfehler as _formfehler
+from produktdaten import formfehler as _formfehler, anschluss as _anschluss
+from kompat import laeuft_mit as _laeuft_mit
 # Namen bewusst eindeutig: `_txt`/`_liste` kollidieren mit lokalen Variablen
 # in diesem Lauf (Zeile 344, 471, 1906) und wurden dadurch ueberschrieben --
 # derselbe Fehler, den `_klartext` eine Runde vorher gemacht hat.
@@ -3135,15 +3136,15 @@ for _f in pages:
     _h = re.sub(r'<!--.*?-->', '', _h, flags=re.S)
     _fehlt = [_n for _n, _p in (('Impressum-Link', r'href="/impressum/"'),
                                 ('Datenschutz-Link', r'href="/datenschutz/"'),
-                                ('Affiliate-Hinweis', r'Transparenz-Hinweis'),
-                                # Amazon verlangt ihn klar und deutlich auf der Website. Erlaubt ist auch ein frueher erlaubter aehnlicher Satz, wir nehmen
-                                # den heutigen. Wie gross er ist, prueft §C2 weiter unten bei style.css
-                                ('Amazons Pflichtsatz', r'<p class="foot-affiliate">\s*<strong>Als Amazon-Partner verdiene ich an qualifizierten Verkäufen\.</strong>'))
+                                ('Affiliate-Hinweis', r'Transparenz-Hinweis'))
               if not re.search(_p, _h)]
     if _fehlt:
         err(f"§A2/§C2: {_f} zeigt ohne JavaScript nicht: {', '.join(_fehlt)}")
-    if _h.count('foot-affiliate') > 1:
-        err(f"§C2: {_f} nennt \"foot-affiliate\" noch einmal. Der Hinweis im Footer bekommt sein Aussehen nur aus style.css, sonst liesse er sich dort ausblenden")
+
+# §C2: Amazon verlangt den Pflichtsatz klar und deutlich auf der Website. Dass er dasteht und keine CSS-Regel ihn unlesbar macht: scripts/pflichtsatz.py.
+import pflichtsatz as _pflichtsatz
+for _x in _pflichtsatz.befunde([_f for _f in pages if not _f.startswith('brain')]):
+    err(f'§C2: {_x}')
 
 # §C2: An jedem Kaufknopf steht sichtbar „Affiliate-Link", nicht nur im Footer. Was zaehlt und was das nicht sieht, steht in scripts/kaufknopf.py.
 import kaufknopf as _kaufknopf
@@ -6452,18 +6453,6 @@ def _feste_hoehe(_wert):
         re.fullmatch(r'\d+(?:\.\d+)?px', _w) for _w, _ in _def)
 
 if _stil_regeln is not None:
-    # §C2: Amazons Pflichtsatz im Footer bleibt zu sehen und zu lesen, auf dem Handy wie am Rechner. Hier steht, was erlaubt ist. Eine Liste
-    # des Verbotenen uebersah den Absatz drumherum, genauere Selektoren und das Verschieben. Nicht gesehen: die Farbe und alles ueber dem Absatz
-    _satz_css = {'.foot-affiliate': {'font-size', 'color', 'line-height', 'padding'},
-                 '.foot-affiliate strong': {'display', 'margin-bottom', 'font-size', 'font-weight', 'color'}}
-    _px = [_w for _w, _ in _css_werte('.foot-affiliate strong', 'font-size')]
-    _klein = [_w for _w in _px if not re.fullmatch(r'\d+(?:\.\d+)?px', _w) or float(_w[:-2]) < 13]
-    _fremd = [f'{_x.strip()} {{ {_n}: {_w.strip()} }}' for _s, _d, _q, _bed in _stil_regeln for _x in _s.split(',') if 'foot-affiliate' in _x
-              for _n, _w in re.findall(r'([\w-]+)\s*:\s*([^;]+)', _d)
-              if _n not in _satz_css.get(_x.strip(), ()) or _n == 'display' and _w.strip() != 'block']
-    if not _px or _klein or _fremd:
-        err(f"§C2: Amazons Pflichtsatz im Footer muss sichtbar und mindestens 13 px gross sein, erlaubt ist in style.css nur, was hier in verify.py steht. "
-            f"Gefunden: {', '.join(_klein + _fremd) or '.foot-affiliate strong ohne font-size'}")
     for _sel in ('.trust-strip', '.header-main', '.nav-link'):
         _hoehen = _css_werte(_sel, 'height')
         if not any(not _b for _, _b in _hoehen) or not all(_feste_hoehe(_w) for _w, _ in _hoehen):
@@ -7384,6 +7373,8 @@ _LISTING = {
     'razer-kishi-v3-pro':     ('B0F2JGV9NK', False, 'bis 210 mm', '266 g'),
 }
 _LISTING_BELEG = 'brain/03-research/raw/amazon/2026-12-22-controller-gegen-listing.md'
+# Das Angebot nennt nur iPhones mit USB-C, und der Stecker sitzt fest im Griff. Der Beleg zum G8 Galileo steht in 2026-12-22-juli-abzuege-teil-2.md
+_AB_IPHONE_15 = {'easysmx-m15': 'B0D97VQGFT', 'gamesir-g8-galileo': 'B0CXHVCTW9', 'backbone-pro': 'B0DQM23MLZ'}
 for _slug, (_asin, _nur_android, _laenge, _gewicht) in _LISTING.items():
     _p = next((p for p in items if isinstance(p, dict) and p.get('slug') == _slug), None)
     if _p is None:
@@ -7411,6 +7402,13 @@ for _p in items:
         if _spec(_p, _feld) and _slug not in _LISTING:
             err(f"§A5: {_slug} fuehrt {_feld} \"{_spec(_p, _feld)}\", _LISTING kennt dazu keinen Beleg. "
                 f"Beleg ablegen und das Modell dort eintragen")
+    # "iPhone" ohne Zusatz heisst: alte und neue. Sitzt ein USB-C-Stecker im Griff, stimmt das nicht, auch wenn der Controller Bluetooth kann.
+    _ab15 = '15+' if _AB_IPHONE_15.get(_slug) == _pfeld(_p, 'asin') else ''
+    if _spec(_p, 'iPhone') != _ab15:
+        err(f"§A5: {_slug} fuehrt im Feld iPhone \"{_spec(_p, 'iPhone')}\", belegt ist {_ab15 or 'nichts'} fuer {_pfeld(_p, 'asin')} ({_LISTING_BELEG})")
+    if 'ios' in _plattform and _anschluss(_p) in ('beides', 'usb-c') and 'iPhone ab 15' not in _laeuft_mit(_p):
+        err(f"§A5: {_slug} steckt per USB-C am Handy, die Produktkarte sagt aber nicht \"iPhone ab 15\". Sitzt der Stecker im Griff: "
+            f"Feld iPhone \"15+\". Ist es nur ein Kabel fuer PC und Konsole: Feld Am Handy")
     # "universal" heisst: mindestens zwei Plattformen. Android und iPhone, oder der Datenkern
     # nennt die zweite im Feld Multi (der 8BitDo Ultimate 2C: "PC + Android").
     if 'universal' in _plattform and not {'android', 'ios'} <= _plattform and not _spec(_p, 'Multi'):

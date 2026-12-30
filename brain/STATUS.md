@@ -1,3 +1,16 @@
+## 30.12.2026 (Content): Der Tag zur PS5-Zeile, „iPhone ab 15" in den Duellen und beim Backbone Pro
+
+Protokoll: `05-protokoll/2026-12-30-content-tag-und-iphone-ab-15.md`.
+
+Die Zeile „PS5 am Handy?" sagt auf 18 Produktseiten, wann wir zuletzt nach Belegen gesucht haben. In den Duellen steht bei „Plattformen" dasselbe wie auf der Produktkarte.
+**Korrigiert:** Der Backbone Pro passt erst ans iPhone 15. Seine Seite versprach jedes iPhone, weil er Bluetooth kann.
+
+**Gates:** §A6 (Tag gegen die Belegdatei), §A5 (Feld `iPhone` an die ASIN gebunden), §C2 (`scripts/pflichtsatz.py` liest jede CSS-Regel, die Amazons Pflichtsatz treffen kann).
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** Die Reste aus der Prüfung zum iPhone Duo (LOOP-STATE). Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+
 ## 30.12.2026 (Content): „PS5 am Handy" in allen sieben Duellen
 
 Protokoll: `05-protokoll/2026-12-30-content-ps5-zeile-duelle.md`.
@@ -8,7 +21,7 @@ Die Vergleichstabellen sagen jetzt, an welchem Handy die PS5 mitmacht und wer da
 
 **Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
 
-**Nächster geplanter Schritt:** Die zwei Lücken aus der Prüfung der Duelle (LOOP-STATE): der Tag auf den Produktseiten und „ab iPhone 15" in der Zeile „Plattformen". Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+**Nächster geplanter Schritt:** erledigt, siehe oben.
 
 ## 30.12.2026 (Recht): Amazons Pflichtsatz auf jeder Seite
 

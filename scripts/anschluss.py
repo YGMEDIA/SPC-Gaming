@@ -67,9 +67,8 @@ def _satz(plattform, art, gruppe):
     satz = TEXTE[plattform][art][3].replace('{n}', 'ein Modell' if len(gruppe) == 1 else modelle(len(gruppe)))
     fest = _feste_stecker(gruppe) if art == 'beides' and plattform != 'android' else []
     if fest:
-        namen = ' und '.join(f"{text(p, 'brand')} {text(p, 'name')}" for p in fest)
-        satz += (f' Beim {namen} sitzt der Stecker fest im Rahmen, er passt deshalb erst ab dem iPhone 15.' if len(fest) == 1
-                 else f' Bei {namen} sitzt der Stecker fest im Rahmen, sie passen deshalb erst ab dem iPhone 15.')
+        namen = ' und '.join(f'beim {voller_name(p)}' for p in fest)
+        satz += f' B{namen[1:]} sitzt der Stecker fest im Rahmen, {"er passt" if len(fest) == 1 else "sie passen"} deshalb erst ab dem iPhone 15.'
     return satz
 
 

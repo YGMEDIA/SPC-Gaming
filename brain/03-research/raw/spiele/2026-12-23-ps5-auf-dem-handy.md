@@ -69,6 +69,7 @@ der Tester ist, liegt nahe, steht aber nirgends. Deshalb nennt die Site keine Fa
 
 Eine Zeile je Controller. `scripts/remoteplay.py` liest die Spalten iPhone und Android und vergleicht sie mit `WISSEN`. Seitenzahlen gehören zu den
 Abzügen der Amazon-Seiten vom Juli 2026. „passt nicht" heißt, der Controller passt an dieses Handy gar nicht.
+Nach Belegen gesucht haben wir zuletzt am Tag oben, wo in der Zeile kein anderer steht.
 
 | slug | iPhone | Android | Beleg |
 |---|---|---|---|
@@ -76,7 +77,7 @@ Abzügen der Amazon-Seiten vom Juli 2026. „passt nicht" heißt, der Controller
 | backbone-one-2 | geht | geht nicht | TechRadar, Januar 2024: unter iOS beide Fassungen, unter Android nur die PlayStation Edition. Die Generation steht nicht dabei |
 | scuf-nomad | geht | passt nicht | GamingBible, Juli 2024: iPhone per Remote Play mit der PS5 verbunden, kein PS5-Spiel genannt |
 | razer-kishi-ultra | offen | umweg | PlayStation LifeStyle, April 2024: Für Sonys App muss man die Tasten auf dem Bild erst zuweisen. Der Autor nennt ein Samsung Note 10+ als sein Handy. Gamereactor, April 2024: am iPad mini zu Hause von der PS5 gestreamt, die App steht nicht da. Dass ein iPhone passt, schreiben beide. Dass PS Remote Play damit lief, schreibt keiner |
-| abxylute-s8 | geht | geht | XiaomiToday, Juni 2026: lief im Test gut, dort mit Android-Handys, ohne Modell. Für iPhone und iPad steht es in der Tabelle und im Text, von einem iPhone im Test steht dort nichts. Beide im PS-Modus. Im Angebot S. 1 eigener PS-Modus (B und Home), S. 4 im Bild das Logo von PS Remote Play. S. 9 Rezension zur blauen Fassung, USA, 19.03.2026: spielt PS5-Spiele damit auf dem Handy, welches, steht nicht da |
+| abxylute-s8 | geht | geht | XiaomiToday, Juni 2026: lief im Test gut, dort mit Android-Handys, ohne Modell. Für iPhone und iPad steht es in der Tabelle und im Text, von einem iPhone im Test steht dort nichts. Beide im PS-Modus. Im Angebot S. 1 eigener PS-Modus (B und Home), S. 4 im Bild das Logo von PS Remote Play. S. 9 Rezension zur blauen Fassung, USA, 19.03.2026: spielt PS5-Spiele damit auf dem Handy, welches, steht nicht da. Zuletzt gesucht 30.12.2026 |
 | gamesir-x2s | händler | händler | S. 1 PS Remote Play in den Stichpunkten |
 | shanwan-bt-white | händler | händler | S. 1 PS Remote Play im Titel |
 | shanwan-teleskop-black | händler | händler | S. 1 PS Remote Play im Titel |
@@ -84,13 +85,13 @@ Abzügen der Amazon-Seiten vom Juli 2026. „passt nicht" heißt, der Controller
 | marsgaming-mgpx | händler | händler | S. 1 Remote-Play-Apps der Konsole, PS4 und PS5 |
 | marsgaming-mgpxpro | händler | händler | S. 1 Remote-Play-Apps der Konsole |
 | trust-gxt-rgb | händler | geht nicht | S. 1 Remote Play von PlayStation. S. 7 Rezension: soll angeblich nur unter iOS gehen, nicht mit Android |
-| gamesir-g8-plus | offen | umweg | S. 5 Rezension aus Deutschland, 11.04.2026, Android-Tablet: geht nicht von sich aus, der Controller hat keinen PlayStation-Modus. Mit einem Umweg blitzen bei jedem Tastendruck die Tasten auf dem Bild auf. Keine Erfahrung mit iOS |
+| gamesir-g8-plus | offen | umweg | S. 5 Rezension aus Deutschland, 11.04.2026, Android-Tablet: geht nicht von sich aus, der Controller hat keinen PlayStation-Modus. Mit einem Umweg blitzen bei jedem Tastendruck die Tasten auf dem Bild auf. Keine Erfahrung mit iOS. Zuletzt gesucht 30.12.2026 |
 | hellcool-controller | händler | händler | S. 4 Tabelle: PS Remote Play nur in der Fassung mit PlayStation-Tasten, bei Xbox und Switch „Not Supported". Unter unserer ASIN ist im Abzug die mit Xbox-Tasten ausgewählt (`2026-12-22-juli-abzuege-teil-2.md`) |
-| backbone-pro | geht | händler | Tom's Guide, August 2025: iPhone 15 Pro. Im Angebot S. 1 Remote Play von der Konsole. S. 3 Rezension aus den USA, 30.07.2025: läuft mit PlayStation Remote Play, das Handy steht nicht da |
-| gamesir-g8-galileo | geht | geht | Android im PS-Modus (View und Menu): GamesRadar+, Januar 2024, geprüft Oktober 2025, Galaxy S22+. CGMagazine, Januar 2024, einziges Handy im Test ein Pixel 6. iPhone: GGRecon, iPhone 15 Pro Max, App und Modus stehen dort nicht. Im Angebot S. 1 „Remote Play" und Apple MFi, PlayStation steht nicht dabei |
-| gamesir-x5-lite | offen | umweg | GadgetMatch, April 2025: unter Android nur über die App GameHub. PocketGamer, April 2025: mit Sonys App nicht verträglich, ohne eigenen Versuch. Im Angebot S. 1 „Remote Play" und Apple MFi, PlayStation steht nicht dabei |
+| backbone-pro | geht | händler | Tom's Guide, August 2025: iPhone 15 Pro. Im Angebot S. 1 Remote Play von der Konsole. S. 3 Rezension aus den USA, 30.07.2025: läuft mit PlayStation Remote Play, das Handy steht nicht da. Zuletzt gesucht 30.12.2026 |
+| gamesir-g8-galileo | geht | geht | Android im PS-Modus (View und Menu): GamesRadar+, Januar 2024, geprüft Oktober 2025, Galaxy S22+. CGMagazine, Januar 2024, einziges Handy im Test ein Pixel 6. iPhone: GGRecon, iPhone 15 Pro Max, App und Modus stehen dort nicht. Im Angebot S. 1 „Remote Play" und Apple MFi, PlayStation steht nicht dabei. Zuletzt gesucht 30.12.2026 |
+| gamesir-x5-lite | offen | umweg | GadgetMatch, April 2025: unter Android nur über die App GameHub. PocketGamer, April 2025: mit Sonys App nicht verträglich, ohne eigenen Versuch. Im Angebot S. 1 „Remote Play" und Apple MFi, PlayStation steht nicht dabei. Zuletzt gesucht 30.12.2026 |
 | razer-kishi-v3 | offen | offen | S. 1 und 3 nur „PC Remote Play", das ist eine Funktion von Razer für PC-Spiele |
-| razer-kishi-v3-pro | offen | geht nicht | Showmetech, April 2026, Galaxy A54 und JOVI V70: Sonys App verlangte einen DualSense. GamesRadar+, Juni 2025: mit Controllern von Razer nie hinbekommen, das Handy steht nicht da. Im Angebot S. 1 und 3 nur „PC Remote Play" |
+| razer-kishi-v3-pro | offen | geht nicht | Showmetech, April 2026, Galaxy A54 und JOVI V70: Sonys App verlangte einen DualSense. GamesRadar+, Juni 2025: mit Controllern von Razer nie hinbekommen, das Handy steht nicht da. Im Angebot S. 1 und 3 nur „PC Remote Play". Zuletzt gesucht 30.12.2026 |
 | easysmx-m15 | offen | offen | nichts gefunden |
 | 8bitdo-ultimate-2c | passt nicht | offen | nichts gefunden |
 | abxylute-m4-snapon | offen | offen | nichts gefunden |

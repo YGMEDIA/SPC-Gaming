@@ -26,7 +26,7 @@ Geprüft wird (befunde(), aufgerufen von verify.py):
      dasselbe wie WISSEN, nennt, wer es sagt, und führt zum passenden Abschnitt des Artikels. Sagt ein Satz, dass es geht, läuft oder klappt, nennt er dazu eine
      Quelle aus der Belegzeile. „Wirbt mit PS Remote Play" steht nur, wo der Händler laut Belegzeile die PlayStation nennt, eine Rezension zählt nicht. Der
      PS-Modus steht genau dort, wo ihn WISSEN nennt, und nur für das Handy, für das er belegt ist. Lässt ein Tester laut WISSEN etwas offen („nennt
-     GGRecon nicht"), steht das auch auf der Seite.
+     GGRecon nicht"), steht das auch auf der Seite. Der Tag, an dem wir zuletzt gesucht haben, ist der aus der Belegzeile, sonst der oben in der Datei.
   5. In der Tabelle eines Duells steht die Zeile „PS5 am Handy" genau dort, wo WISSEN zu einem der beiden etwas hergibt. Je Handy steht da das belegte
      Zeichen, der PS-Modus, wo er nötig ist, und wer es sagt, darunter jeder Vorbehalt aus der Notiz. Dafür steht jedes Stück einer Notiz in VORBEHALT oder
      in OHNE_ZEILE. Steht der Verlierer an einem Handy besser da als der Sieger, sagt es „Was gegen den Sieger spricht", mit beiden Namen und dem, was zu
@@ -121,7 +121,9 @@ WEITER = {JA: ('#einrichten', 'So richtest du es ein'), UMWEG: ('#android', 'War
           NEIN: ('#android', 'Warum Android Ärger macht')}
 PS_MODUS = 'im PS-Modus'                    # Steht das in der Notiz, muss man den Controller erst umschalten. „Android im PS-Modus laut …" gilt nur für Android
 OHNE_PS = 'der Händler nennt die PlayStation nicht'
-GELESEN = '23. und 30. Dezember 2026'          # Constitution §A6: Die Seite nennt den Tag, an dem wir nachgesehen haben. Steht so im Kopf der Belegdatei
+# Constitution §A6: Die Seite nennt den Tag, an dem wir nachgesehen haben. GELESEN steht unter der Tabelle eines Duells, GESUCHT auf der Produktseite, sonst 23.
+GELESEN = '23. und 30. Dezember 2026'
+GESUCHT = dict.fromkeys(('abxylute-s8', 'backbone-pro', 'gamesir-g8-galileo', 'gamesir-g8-plus', 'gamesir-x5-lite', 'razer-kishi-v3-pro'), '30. Dezember 2026')
 # Jedes Stück einer Notiz steht hier oder in OHNE_ZEILE. Ein Vorbehalt bekommt im Duell unter den Handys eine eigene Zeile
 VORBEHALT = ('bis iPhone 14', 'die Generation steht dort nicht', 'nur mit PlayStation-Tasten, unser Link führt zur Fassung mit Xbox-Tasten', OHNE_PS, 'gespielt am Android-Tablet',
              'App und Modus nennt GGRecon nicht', 'Getestet wurde dort mit Android-Handys', 'Mit Sonys App verträgt er sich nicht, laut PocketGamer',
@@ -134,6 +136,7 @@ OHNE_ZEILE = ('Passt ab iPhone 15', 'Tasten erst zuweisen', 'nur über die App G
 ZELLE = {JA: ('ja', '✓', 'geht'), HAENDLER: ('frage', '?', 'laut Händler'), UMWEG: ('teils', '±', 'mit Umweg'), NEIN: ('nein', '✗', 'geht nicht'),
          OFFEN: ('leer', '–', 'offen'), FREMD: ('leer', '–', 'passt nicht')}
 WELTEN = ('iPhone', 'Android')
+MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split()
 _OHNE_MODUS = re.compile(r'(?i)^(?!.*\bohne (?:den )?PS-Modus\b.*\b(?:nicht|nichts|kein\w*)\b).*(?:\b(?:ohne|keinen?|nicht)\b[^.,:]{0,20}PS-Modus|'
                          r'PS-Modus\b[^.,:]*\b(?:nicht|nie|unnötig|überflüssig|fehlt)\b)')
 _PS5 = re.compile(r'\bPS\s?5\b|\bPS Remote\b|\bPlayStation\b(?! Edition|-Tasten)')
@@ -176,7 +179,8 @@ def zeile(p):
     anker, wort = next(WEITER[x] for x in (JA, UMWEG, HAENDLER, NEIN) if x in staende)
     if PS_MODUS in WISSEN[p['slug']][2]:
         anker, wort = '#ps-modus', 'So schaltest du ihn um'
-    return f'{AUF_DER_SEITE.get(p["slug"], AUF_DER_SEITE[""])} <a href="/{os.path.dirname(ARTIKEL)}/{anker}">{wort}</a>'
+    return (f'{AUF_DER_SEITE.get(p["slug"], AUF_DER_SEITE[""])} Nach Belegen gesucht haben wir zuletzt am {GESUCHT.get(p["slug"], "23. Dezember 2026")}. '
+            f'<a href="/{os.path.dirname(ARTIKEL)}/{anker}">{wort}</a>')
 
 
 def nichts_belegt(p):
@@ -499,8 +503,8 @@ def _je_welt(notiz):
     return [(w, m.group(1)) for w in WELTEN for m in [re.search(rf'\b{w}(?: {PS_MODUS})? laut ([^,.]+)', notiz)] if m]
 
 
-def zeilen_fehler(datei, seite, p, belegt):
-    """Die Zeile „PS5 am Handy?" auf der fertigen Produktseite gegen WISSEN und die Belegzeile, ohne zeile() und AUF_DER_SEITE."""
+def zeilen_fehler(datei, seite, p, belegt, tag):
+    """Die Zeile „PS5 am Handy?" auf der fertigen Produktseite gegen WISSEN und die Belegzeile, ohne zeile() und AUF_DER_SEITE. tag: der aus dem Kopf der Belegdatei."""
     iphone, android, notiz = WISSEN.get(p['slug'], (OFFEN, OFFEN, ''))
     kasten = re.search(r'<div class="kompat-box".*?</div>\s*\n</div>|<div class="kompat-box".*?\n</div>', seite, re.S)
     zeilen = re.findall(r'<strong>PS5 am Handy\?</strong>(.*?)</p>', kasten.group(0) if kasten else '', re.S)
@@ -510,6 +514,9 @@ def zeilen_fehler(datei, seite, p, belegt):
     if not zeilen:
         return
     text = _glatt(re.sub(r'<a\b.*?</a>', ' ', zeilen[0], flags=re.S))
+    tag = (re.findall(r'\bZuletzt gesucht (\d\d\.\d\d\.\d{4})', belegt) or [tag])[0]
+    if [f'{int(d):02}.{MONATE.index(m) + 1:02}.{j}' for d, m, j in re.findall(rf'\bNach Belegen gesucht haben wir zuletzt am (\d+)\. ({"|".join(MONATE)}) (\d{{4}})\.', text)] != [tag]:
+        yield f'{datei}: „PS5 am Handy?" sagt nicht, dass wir zuletzt am {tag} gesucht haben, so steht es in der Belegdatei: „{text}"'
     soll = {(JA, 0): r'\bgeht laut [^.,]*\bam iPhone\b(?![^.,]*\b(?:nicht|nie|kaum)\b)', (HAENDLER, 0): r'\bHändler\b',
             (JA, 1): r'\bgeht laut [^.,]*\bunter Android\b(?![^.]*\b(?:nur|nicht|nie|kaum)\b)',
             (OFFEN, 0): r'\biPhone haben wir keinen Beleg', (NEIN, 1): r'(?i)\bunter Android\b[^.,:]*\bnicht\b(?!\s+nur\b)',
@@ -692,11 +699,12 @@ def befunde(wurzel='.'):
         yield from tempo_fehler(texte[ARTIKEL], texte[BELEG])
     belegt = {zellen[0]: zellen[3] for z in texte.get(BELEG, '').splitlines() if z.startswith('|')
               for zellen in [[x.strip() for x in z.strip().strip('|').split('|')]] if len(zellen) == 4}
+    tag = (re.findall(r'(?m)^Gelesen am (\d\d\.\d\d\.\d{4}), wo nichts anderes steht', texte.get(BELEG, '')) or [''])[0]
     for p in produkte:
         datei = f'{p["detail"].strip("/")}/index.html'
         if os.path.exists(os.path.join(wurzel, datei)):
             with open(os.path.join(wurzel, datei), encoding='utf-8') as f:
-                yield from zeilen_fehler(datei, f.read(), p, belegt.get(p['slug'], ''))
+                yield from zeilen_fehler(datei, f.read(), p, belegt.get(p['slug'], ''), tag)
     from gen_vergleich import VERGLEICHE        # erst hier, gen_vergleich liest selbst remoteplay
     for v in VERGLEICHE:
         if os.path.exists(os.path.join(wurzel, v['datei'])):

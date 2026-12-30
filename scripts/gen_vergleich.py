@@ -374,11 +374,16 @@ VERGLEICHE = [
 
 # ---------------------------------------------------------------- Ableitungen
 
+def _geraete(p):
+    """Woran er laut Produktkarte passt, als Menge. „iPhone" ohne Zusatz gibt es nur per Bluetooth und heisst: alte und neue."""
+    from kompat import laeuft_mit
+    return {y for x in laeuft_mit(p).split(', ') if x for y in (('iPhone ab 15', 'iPhone bis 14') if x == 'iPhone' else (x,))}
+
+
 def _plattformen(p):
-    """Die Plattformen eines Produkts als Text, aus worksOn."""
-    w = pliste(p, 'worksOn')
-    namen = [t for s, t in PLATTFORM_TEXT if s in w]
-    return ', '.join(namen) if namen else 'keine Angabe'
+    """Dieselbe Antwort wie auf der Produktkarte, also „iPhone ab 15", wenn der Stecker USB-C ist."""
+    from kompat import laeuft_mit
+    return laeuft_mit(p) or 'keine Angabe'
 
 
 def _zelle(wert, gewinnt):
@@ -436,14 +441,12 @@ def abgeleitete_zeilen(a, b):
         zeilen.append(_zeile('Verbindung', va or 'keine Angabe', vb or 'keine Angabe',
                              None))
 
-    # ZAHL der Plattformen vergleichen, nicht die Zeichenlaenge des Textes. Die erste
-    # Fassung nahm `len(la) > len(lb)` -- damit gewann "keine Angabe" (12 Zeichen) gegen
-    # "Android" (7). Heute folgenlos, in einem Generator, der wachsen soll, eine Mine.
-    la, lb = _plattformen(a), _plattformen(b)
-    na = len([t for s, t in PLATTFORM_TEXT if s in pliste(a, 'worksOn')])
-    nb = len([t for s, t in PLATTFORM_TEXT if s in pliste(b, 'worksOn')])
-    zeilen.append(_zeile('Plattformen', la, lb,
-                         'a' if na > nb else ('b' if nb > na else None)))
+    # Vorn liegt nur, wer alles kann, was der andere kann, und noch etwas. Gezaehlt gewaenne
+    # "iPhone ab 15, Android, kleine Tablets" auch gegen ein Modell mit Bluetooth, das an jedem
+    # iPhone laeuft.
+    ga, gb = _geraete(a), _geraete(b)
+    zeilen.append(_zeile('Plattformen', _plattformen(a), _plattformen(b),
+                         'a' if ga > gb else ('b' if gb > ga else None)))
 
     # Aus Tests, nicht aus products.json: scripts/remoteplay.py. Das Zeichen steht dort am
     # Handy, deshalb ohne winner-Klasse. Ist zu beiden nichts belegt, faellt die Zeile weg.
@@ -507,6 +510,12 @@ def gegenrede(a, b, sieger):
         if 'Tablet' in fehlt:
             punkte.append(f'wir führen ihn nicht als Tablet-Controller, den '
                           f'{esc(pfeld(v, "name"))} schon')
+
+    alter = {'iPhone ab 15': 'iPhone 15 oder neuer', 'iPhone bis 14': 'iPhone 14 oder älter'}
+    for x in alter if 'ios' in ws & wv else ():
+        if x in _geraete(v) - _geraete(s):
+            punkte.append(f'mit einem {alter[x]} geht der {esc(pfeld(s, "name"))} nicht, der {esc(pfeld(v, "name"))} '
+                          f'{"per Bluetooth " if set(alter) <= _geraete(v) else ""}schon')
 
     drift = lambda p: 'Hall' in spec_wie(p, 'Sticks') or 'TMR' in spec_wie(p, 'Sticks')
     if drift(v) and not drift(s):
