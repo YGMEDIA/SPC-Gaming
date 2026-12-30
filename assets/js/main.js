@@ -211,7 +211,7 @@
       <a href="/zubehoer/finger-sleeves/">Finger Sleeves</a>
       <a href="/zubehoer/trigger/">Trigger & Auslöser</a>
       <a href="/zubehoer/handy-kuehler/">Handy-Kühler</a>
-      <a href="/gaming-phones/">Gaming Phones</a>
+      <a href="/gaming-phones/">Gaming-Handy nachrüsten</a>
       <a href="/geschenke/">Geschenke</a>
     </div>
     <div class="foot-col">

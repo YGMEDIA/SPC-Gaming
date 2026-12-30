@@ -184,8 +184,8 @@ def nachziehen(html, nach_slug):
 
 
 # ---------------------------------------------------------------- Prüfen
-# Diese Seite führt ein Handy, das nicht im Datenkern steht.
-OHNE_PRODUKT = {'gaming-phones/index.html': 1}
+# Seite -> Zahl der Karten ohne Produkt im Datenkern. Bis zum 29.12.2026 stand hier /gaming-phones/ mit dem ROG Phone 9 Pro.
+OHNE_PRODUKT = {}
 _AUFFORDERUNG = re.compile(r'(?i)\b(?:kauf|bestell|jetzt\b|sicher|hol|schnapp|greif)')
 
 

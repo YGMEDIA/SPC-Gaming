@@ -89,7 +89,7 @@ PASST = {
     'ozkak-trigger-l1r1': 'Passt an Handys von 5 bis 13 mm Dicke, die Hülle zählt mit. Fürs iPad ist er nicht '
                           'gedacht.',
     'ozkak-trigger-set': 'Passt an Handys von 69 bis 90 mm Breite, die samt Hülle unter 12 mm dick sind. Er wiegt '
-                         '350 g.',
+                         '350 g.',
     'ozkak-mini-portable': 'Passt nur an Handys ohne Hülle, 5 bis 9 mm dick.',
     'black-shark-funcooler': 'Hält nur per Magnet: Dein Handy braucht MagSafe, einen Magnetring oder einen '
                              'Magnetaufkleber. Er braucht Strom aus einem Netzteil oder einer Powerbank, und das '
@@ -98,6 +98,16 @@ PASST = {
 
 # Seite -> Block -> [(slug, Art des Schilds, Schild, warum in diesem Artikel)]
 KARTEN = {
+    # Belege: brain/03-research/raw/messwerte/2026-12-29-gaming-handys.md
+    'gaming-phones/index.html': {
+        'kaufen': [
+            ('ozkak-trigger-set', 'wahl', 'Lüfter, Auslöser und Akku in einem',
+             'Griff, Lüfter und ein 4.000-mAh-Akku, der dein Handy beim Spielen lädt. Die vier Auslöser klappst du hoch, wenn du sie nicht brauchst.'),
+            ('gamesir-g8-galileo', 'wahl', 'Unsere erste Wahl als Controller',
+             'Hall-Sticks, belegbare Rücktasten und eine Klinke fürs Headset. Dein Handy kann beim Spielen laden.'),
+            ('black-shark-funcooler', 'wahl', 'Nur kühlen', 'Wird mit einem Peltier-Element richtig kalt, statt nur zu pusten.'),
+        ],
+    },
     # Produktseiten, gebaut von gen_pages.py mit testlage.py
     'produkte/razer-kishi-ultra/index.html': {
         'kaufen': [
@@ -538,6 +548,7 @@ def inhalt(name, karten, by):
 # Ein Eintrag ist ein Slug oder (Slug, {'passt': …, 'schild': …}), wenn die Zeile hier etwas anderes sagen muss: `passt`, weil das Geraet in diesem
 # Artikel an weniger Handys laeuft, als der Datenkern nennt, `schild`, weil das Schild ohne die Ueberschrift seiner Karte in der Luft haengt.
 VORAB = {
+    'gaming-phones/index.html': ('Zum Nachrüsten', ['ozkak-trigger-set', 'gamesir-g8-galileo', 'black-shark-funcooler']),
     'blog/cloud-gaming-smartphone/index.html': ('Passend, laut Käufern und Händler', [
         'gamesir-g8-galileo', 'gamesir-x5-lite', ('abxylute-s8', {'schild': 'Händler nennt den Game Pass'})]),
     'blog/controller-fuer-call-of-duty-mobile/index.html': ('Passende Controller', ['backbone-one-2', 'backbone-one-ps']),
@@ -568,6 +579,7 @@ VORAB = {
 KURZ = {
     '8bitdo-ultimate-2c': 'Android am Kabel, ohne Halterung fürs Handy',
     'black-shark-funcooler': 'Hält nur per Magnet: MagSafe oder Magnetring',
+    'ozkak-trigger-set': 'Handys von 69 bis 90 mm Breite, samt Hülle unter 12 mm dick',
     'risoka-finger-sleeves': 'Zehn Stück in einer Größe',
     'wllhyf-sleeves': 'Zehn Stück in einer Größe',
 }

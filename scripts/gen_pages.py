@@ -329,7 +329,7 @@ def build(prod, c, lesezeit):
   <meta name="twitter:title" content="{esc(kurztitel)}">
   <meta name="twitter:description" content="{esc(desc)}">
   <meta name="twitter:image" content="{esc(img)}">
-  <link rel="stylesheet" href="/assets/css/style.css?v=ee0996ed">
+  <link rel="stylesheet" href="/assets/css/style.css?v=cc7a7db3">
   <style>
 .specs-table{{width:100%;border-collapse:collapse;margin:16px 0}}
 .specs-table tr{{border-bottom:1px solid var(--line)}}
@@ -528,7 +528,7 @@ def build(prod, c, lesezeit):
       <a href="/zubehoer/finger-sleeves/">Finger Sleeves</a>
       <a href="/zubehoer/trigger/">Trigger &amp; Auslöser</a>
       <a href="/zubehoer/handy-kuehler/">Handy-Kühler</a>
-      <a href="/gaming-phones/">Gaming Phones</a>
+      <a href="/gaming-phones/">Gaming-Handy nachrüsten</a>
       <a href="/geschenke/">Geschenke</a>
     </div>
     <div class="foot-col">
@@ -570,7 +570,7 @@ def build(prod, c, lesezeit):
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=9933385d"></script>
+<script src="/assets/js/main.js?v=55ddfb46"></script>
 </body></html>'''
 
 def build_fertig(prod, c):

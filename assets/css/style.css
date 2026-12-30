@@ -1171,6 +1171,22 @@ ul, ol { list-style: none; }
 .cat-foto:hover .cat-bild img { transform: scale(1.05); }
 .cat-zeile { display: flex; align-items: center; gap: 10px; padding: 13px 16px 14px; }
 .cat-raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* Dunkle Bildkachel mit Text (29.12.2026): zwei nebeneinander auf der Startseite, eine breite auf /zubehoer/. */
+.handy-streifen { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); border-radius: 18px; overflow: hidden; background: var(--navy); color: #dbe7f5; box-shadow: 0 10px 28px rgba(11,37,64,.16); transition: transform .18s ease, box-shadow .18s ease; }
+.handy-streifen:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(11,37,64,.24); }
+.streifen-bild, .streifen-bild img { display: block; width: 100%; height: 100%; }
+.streifen-bild img { min-height: 200px; object-fit: cover; }
+.streifen-text { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 22px 24px; font-size: 16px; line-height: 1.5; }
+.streifen-text strong { font-size: clamp(20px, 2.1vw, 25px); line-height: 1.2; letter-spacing: -.02em; color: #fff; }
+.streifen-text b { color: #9ed0ff; }
+.band-bild img { min-height: 260px; }
+@media (max-width: 640px) {
+  .handy-streifen { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .streifen-bild img { min-height: 0; height: auto; aspect-ratio: 16 / 9; }
+  .streifen-text { justify-content: flex-start; padding: 16px 18px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .handy-streifen, .handy-streifen:hover { transform: none; transition: none; } }
 @media (max-width: 860px) { .cat-raster { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
 @media (max-width: 480px) {
   .cat-zeile { padding: 10px 12px 12px; }

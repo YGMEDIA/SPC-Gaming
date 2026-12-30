@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """SPC Verify-Suite (P-7). Pflicht-Gate vor jedem "fertig". Exit 0 = grün, 1 = Befunde.
 Prüft: Invarianten, products.json-Integrität, JSON-LD, interne Links, Sitemap, No-JS-Statik."""
+import datetime
 import html
 import json, os, re, sys, glob
 # subprocess stand bisher nur als lokaler Import INNERHALB des audit_prosa-Guards. Fehlt
@@ -16,6 +17,7 @@ os.chdir(ROOT)
 # beim Bau der Bestenlisten, fast eine vierte). Jetzt eine Quelle; die JS-Fassung wird
 # weiter unten GEGEN diese geprueft, weil sie im Browser laeuft und nicht importieren kann.
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import gaminghandy as _gaminghandy                 # /gaming-phones/ nennt den Preis eines Handys, das wir nicht fuehren
 from produktdaten import A6_SCHWELLE
 ERRORS, WARN = [], []
 def err(msg): ERRORS.append(msg)
@@ -685,8 +687,8 @@ else:
 # Kategorie-Hub, und die erste B7-Messung hat das verdeckt statt es zu finden -- sie zaehlte
 # jeden Link, auch den aus einem Vergleichssatz, und fand deshalb "jedes Produkt haengt an
 # mindestens einer Uebersicht".
-# Nur Karten MIT data-product: Eine Karte ohne (etwa das ROG Phone 9 Pro auf
-# /gaming-phones/) hat kein bekanntes Ziel; das ist ein eigener, redaktioneller Befund.
+# Nur Karten MIT data-product: Eine Karte ohne hat kein bekanntes Ziel. Die einzige (ROG Phone 9 Pro
+# auf /gaming-phones/) ist seit dem 29.12.2026 weg, neue meldet produktkarte.OHNE_PRODUKT.
 for _f in pages:
     _h = open(_f, encoding='utf-8').read()
     _u = '/' if _f == 'index.html' else '/' + os.path.dirname(_f).replace(os.sep, '/') + '/'
@@ -3226,12 +3228,14 @@ for _p in items:
 # die ganze Ueberschrift, damit waere "Controller ab 5 Euro" im selben h2 unsichtbar
 # geworden.
 _BANDTITEL = re.compile(r'(<h[1-4][^>]*>\s*)(?:Ab|ab)\s+\d+\s*(?:€|Euro)')
+# Preis eines Geraets, das wir nicht fuehren. Dass er an seinem Satz steht und belegt ist, prueft das Modul daneben
+_FREMDPREIS = {_gaminghandy.SEITE: _gaminghandy.BELEG['RedMagic, Preis'][0]}
 for _f in pages:
     _h = re.sub(r'<[^>]*>', ' ', _BANDTITEL.sub(r'\1', _lies(_f)))
     # `(?:€|Euro)\b` griff nie vor einem Leerzeichen, gelesen wurden 11 von 63 Stellen (30.12.2026). „Preisklasse ab 80 €" benennt wie die
     # Überschriften oben ein Segment, kein Angebot.
     for _m in re.finditer(r'(?<!Preisklasse )\bab\s+(?:ca\.\s*)?(?:€\s*)?(\d+)\s*(?:€|Euro\b)', _h, re.I):
-        if _m.group(1) not in _PREISE_ROH:
+        if _m.group(1) not in _PREISE_ROH and _m.group(1) not in _FREMDPREIS.get(_f, ()):
             err(f"§A5: {_f} behauptet \"{_m.group(0).strip()}\", aber kein Produkt in "
                 f"products.json kostet {_m.group(1)} € — eine Untergrenze muss ein Preis "
                 f"sein, den wir tatsaechlich fuehren")
@@ -7598,6 +7602,10 @@ except Exception as _e:                                       # pragma: no cover
 # und brain/03-research/raw/spiele/2026-12-23-gta-6-cloud-und-spieleliste.md, zu Sticks und Koppeln in
 # brain/03-research/raw/messwerte/. Die Messseiten von Gamepadla prueft scripts/verzoegerung.py.
 _QUELLEN_JE_SEITE = {
+    # brain/03-research/raw/messwerte/2026-12-29-gaming-handys.md
+    'gaming-phones/index.html': (
+        'gamestar.de/artikel/redmagic-11s-pro-test,3454580', 'smartzone.de/redmagic-11s-pro-test/', 'deskmodder.de/blog/2026/09/28/redmagic-11s-pro',
+        'heise.de/-11129296', 'techradar.com/pro/asus-will-no-longer-add-new-mobile-phone-models'),
     # brain/03-research/raw/messwerte/2026-12-23-razer-kishi-ultra-tests.md
     'produkte/razer-kishi-ultra/index.html': (
         'macwelt.de/article/2318113/', 'pockettactics.com/razer-kishi-ultra-review', 'techradar.com/gaming/razer-kishi-ultra-review',
@@ -7696,6 +7704,14 @@ for _seite, _quellen in _QUELLEN_JE_SEITE.items():
         if _quelle not in _ziele:
             err(f'§A6: {_seite} verlinkt die Quelle „{_quelle}" nicht mehr, die Aussagen dort stützen sich darauf')
 
+# ---------- §A1/§A6 · Gaming-Handy kaufen oder nachruesten (29.12.2026) ----------
+try:
+    with open(_gaminghandy.SEITE, encoding='utf-8') as _offen, open('assets/data/products.json', encoding='utf-8') as _kern:
+        for _satz in _gaminghandy.befunde(_offen.read(), json.load(_kern)):
+            err('§A1: ' + _satz)
+except Exception as _e:
+    err(f'§A1: scripts/gaminghandy.py brach ab, /gaming-phones/ ist UNGEPRUEFT: {type(_e).__name__}: {_e}')
+
 # ---------- §A6 · Welche Spiele laufen mit Controller (23.12.2026) ----------
 # Bis zum 23.12.2026 stand auf der Liste, Genshin Impact gehe unter Android nur mit Zusatz-App und Fortnite am iPhone nur
 # aus der Cloud. Beides stimmte seit Monaten nicht mehr, eine Quelle stand nicht dabei. Seitdem hat jedes Spiel eine
@@ -7763,9 +7779,24 @@ for _f in pages:
 # Die uebrigen Artikel nennen dort den Datenstand der Preise. Unter einem Artikel zu GTA 6 stand damit "Stand Oktober
 # 2026", das Spiel kam im November heraus. Wo es auf den Tag der Recherche ankommt, steht deshalb der Tag.
 _MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split()
+with open('sitemap.xml', encoding='utf-8') as _offen:
+    _GEAENDERT = {_a[34:] + 'index.html': _t for _a, _t in re.findall(r'<loc>\s*([^<\s]*)\s*</loc>(?:\s*<lastmod>(\d{4}-\d\d-\d\d)</lastmod>)?', _offen.read())}
+for _f, _t in _GEAENDERT.items():
+    if not _t:
+        err(f'§A5: sitemap.xml nennt zu {_f} keinen Tag. Die Zeile <lastmod>JJJJ-MM-TT</lastmod> gehoert direkt unter <loc>')
+# GitHub prueft nach Weltzeit, dort ist nach Mitternacht noch gestern
+_MORGEN = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
 for _f in pages:
     with open(_f, encoding='utf-8', errors='replace') as _offen:
         _h = _offen.read()
+    # Erschienen vor geaendert, und die Sitemap nennt keinen aelteren Tag als die Seite (30.12.2026)
+    _neu, _geaendert = (max(re.findall(rf'"{_feld}":\s*"(\d{{4}}-\d{{2}}-\d{{2}})', _h), default='') for _feld in ('datePublished', 'dateModified'))
+    if _neu and _geaendert and _neu > _geaendert:
+        err(f'§A5: {_f} ist laut Schema am {_neu} erschienen, aber schon am {_geaendert} geaendert worden')
+    if _geaendert > (_GEAENDERT.get(_f) or '9'):
+        err(f'§A5: sitemap.xml nennt zu {_f} den {_GEAENDERT[_f]}, im Schema steht dateModified {_geaendert}')
+    if max(_geaendert, _neu, _GEAENDERT.get(_f) or '') > _MORGEN:
+        err(f'§A5: {_f} traegt im Schema oder in sitemap.xml einen Tag, der noch nicht da war')
     _zeile = re.search(r'class="article-byline"[^>]*>(.*?)</div>', _h, re.S)
     _tag = _zeile and re.search(r'(\d{1,2})\.\s+(' + '|'.join(_MONATE) + r')\s+(\d{4})',
                                 html.unescape(re.sub(r'<[^>]+>', '', _zeile.group(1))))
@@ -8083,7 +8114,7 @@ except Exception as _e:                                       # pragma: no cover
     err(f'§A7: scripts/stil_pruefung.py brach ab, Kontrast und Kaskade sind UNGEPRUEFT: {type(_e).__name__}: {_e}')
 
 # "UVP" stand bis zum 22.12.2026 neben 39 Preisen. 38 davon sind Amazon-Preise (§A5), der 39.
-# (ROG Phone 9 Pro auf /gaming-phones/) hat keine Quelle. Eine Preisempfehlung des Herstellers
+# (ROG Phone 9 Pro auf /gaming-phones/, seit dem 29.12.2026 weg) hatte keine Quelle. Eine Preisempfehlung des Herstellers
 # haben wir nie erhoben.
 for _p in [*_zu_pruefen, *(p for p in ('404.html', 'assets/data/products.json') if os.path.exists(p))]:
     with open(_p, encoding='utf-8', errors='replace') as _datei:

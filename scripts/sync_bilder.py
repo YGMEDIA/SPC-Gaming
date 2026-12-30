@@ -52,6 +52,7 @@ RAHMEN = {
     'magazin-klein': '(max-width: 560px) 116px, (max-width: 1000px) 50vw, 290px',
     'emo-bild': '(max-width: 860px) 100vw, 520px',              # Startseite, blaues Band
     'streifen-bild': '(max-width: 700px) 50vw, 300px',          # Startseite, die zwei Streifen zu Samsung und iPhone
+    'band-bild': '(max-width: 640px) 100vw, 560px',             # /zubehoer/, der breite Streifen zum Gaming-Handy
 }
 KOPF_SIZES = '(max-width: 899px) 100vw, 420px'
 KOPF_BREITEN = (480, 800)          # mehr braucht der Rahmen nicht: 420 px, auf dem Handy flach

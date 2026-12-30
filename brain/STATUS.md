@@ -1,3 +1,17 @@
+## 30.12.2026 (Content): `/gaming-phones/` sagt jetzt, ob sich ein Gaming-Handy lohnt
+
+Protokoll: `05-protokoll/2026-12-29-content-gaming-handy-nachruesten.md`.
+
+Die Seite steht im Fuß jeder Seite und hatte keinen Kaufknopf. Jetzt stellt sie ein Gaming-Handy für 799 € neben Zubehör ab 27 €, sagt, was sich nicht nachrüsten lässt, und
+hat sechs Kaufknöpfe. Auf `/zubehoer/` führt ein breites Bildband dorthin.
+
+**Gate §A1:** `scripts/gaminghandy.py` hält Preise und Werte der Seite gegen Datenkern und Belege.
+
+**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+
+**Nächster geplanter Schritt:** Testlage für den abxylute S8 und den 8BitDo Ultimate Mobile, danach Kaufknöpfe auf `/black-friday/`. Nächste Messung ab Mitte Januar, Checkliste in
+`04-loops/gsc-loop.md`.
+
 ## 30.12.2026 (Content): Der abxylute S8 passt laut Angebot nicht an jedes Galaxy
 
 Protokoll: `05-protokoll/2026-12-30-content-abxylute-s8-ausschluss.md`.
@@ -21,8 +35,7 @@ und auf der iPhone-Übersicht, vorher hieß es ohne Ausnahme „iPhone ab 15".
 **Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld. Dazu Abzüge vom 8BitDo Ultimate
 Mobile in der Fassung für Xbox, der im Test am Duo gut saß, vom GameSir G8 Plus mit Bluetooth und vom Razer Prio.
 
-**Nächster geplanter Schritt:** Kaufknöpfe auf `/gaming-phones/` und `/black-friday/`, danach die Testlage für den abxylute S8 und den 8BitDo Ultimate Mobile. Nächste
-Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
+**Nächster geplanter Schritt:** erledigt, siehe oben.
 
 ## 29.12.2026 (Design): Trigger-Seite sagt oben, welcher zu wem passt
 

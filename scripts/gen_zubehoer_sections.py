@@ -190,6 +190,16 @@ KATEGORIEN = {
 HUB = 'zubehoer/index.html'
 # Reihenfolge und Namen der Kacheln auf /zubehoer/. Die vierte Kachel fuehrt zu den Mini-Gamepads: Deren Seite
 # baut gen_mini_hub.py, sie hat ein einziges Modell. verify.py vergleicht mit den ersten Karten der vier Seiten.
+# Fuehrt auf /gaming-phones/. Die WebP-Quelle schreibt sync_bilder.py genauso, dessen --check meldet jede Abweichung.
+BAND = '''  <section class="section-sm"><div class="container">
+    <a class="handy-streifen" href="/gaming-phones/">
+      <span class="streifen-bild band-bild"><picture><source type="image/webp" srcset="/assets/img/zeichnung/gaming-handy-nachruesten-480.webp 480w, /assets/img/zeichnung/gaming-handy-nachruesten-800.webp 800w, /assets/img/zeichnung/gaming-handy-nachruesten-1200.webp 1200w" sizes="(max-width: 640px) 100vw, 560px"><img src="/assets/img/zeichnung/gaming-handy-nachruesten.jpg" width="1600" height="900" alt="Illustration: Lüfter, zwei Auslöser und ein Akku fliegen auf ein Handy zu, auf dem ein Drache kämpft" loading="lazy"></picture></span>
+      <span class="streifen-text"><strong>Gaming-Handy kaufen oder nachrüsten?</strong>
+        <span>Lüfter, Auslöser und Akku steckst du auch an dein jetziges Handy. Was damit geht und was nur ein neues kann.</span>
+        <b>Vergleichen →</b></span>
+    </a>
+  </div></section>
+'''
 WAHL = (('finger-sleeves', 'Finger Sleeves'), ('trigger', 'Trigger'), ('kuehler', 'Handy-Kühler'))
 WAHL_MINI = ('abxylute-m4-snapon', 'Mini-Gamepad')
 
@@ -798,7 +808,7 @@ def wahl_block(alles, L):
             '    <p class="hub-regel"><strong>Trigger fürs Turnier?</strong> In offiziellen Turnieren von PUBG Mobile brauchen Zusatzgeräte eine '
             'Genehmigung. <a href="/blog/trigger-erlaubt-pubg/">Was die Regeln sagen</a></p>\n'
             '    <p class="kauf-notiz">Affiliate-Links · keine Zusatzkosten für dich</p>\n'
-            f'  </div></section>\n{WAHL_END}\n')
+            f'  </div></section>\n{BAND}{WAHL_END}\n')
 
 
 def hub_text(alles, L):

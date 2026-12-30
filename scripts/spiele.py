@@ -305,14 +305,15 @@ def _nennt(text):
     return genannt, rest
 
 
-# Andere Seiten, die Spiele mit Controller aufzaehlen -> (Seite, Anfang der Frage, Geraet)
-ANDERSWO = [('controller/ios/index.html', 'Welche iPhone-Spiele unterstützen Controller', 'iphone')]
+# Andere Seiten, die Spiele mit oder ohne Controller aufzaehlen: Seite, Anfang der Stelle, Geraete, Stufe laut Tabelle
+ANDERSWO = [('controller/ios/index.html', 'Welche iPhone-Spiele unterstützen Controller', ('iphone',), 'ja'),
+            ('gaming-phones/index.html', 'Dein Spiel muss ihn aber verstehen', ('iphone', 'android'), 'nein')]
 
 
 def _anderswo():
-    """Nennt eine andere Seite ein Spiel, das laut Tabelle auf diesem Geraet nicht auf "ja" steht?"""
+    """Nennt eine andere Seite ein Spiel, das laut Tabelle auf diesem Geraet auf einer anderen Stufe steht?"""
     aus = []
-    for seite, frage, geraet in ANDERSWO:
+    for seite, frage, geraete, stufe in ANDERSWO:
         with open(seite, encoding='utf-8') as f:
             s = re.sub(r'<script.*?</script>', '', f.read(), flags=re.S)
         ab = s.partition(frage)[2]
@@ -320,8 +321,8 @@ def _anderswo():
         genannt = [x for x in SPIELE if x.name in namen]
         if not genannt:
             aus.append(f'{seite}: Unter „{frage}“ steht kein Spiel aus SPIELE, die Aufzaehlung ist ungeprueft')
-        aus += [f'{seite}: nennt {x.name}, laut SPIELE steht es dort auf „{getattr(x, geraet)}“'
-                for x in genannt if getattr(x, geraet) != 'ja']
+        aus += [f'{seite}: Unter „{frage}“ steht {x.name}, laut SPIELE steht es bei {geraet} auf „{getattr(x, geraet)}“, nicht auf „{stufe}“'
+                for x in genannt for geraet in geraete if getattr(x, geraet) != stufe]
     return aus
 
 
