@@ -3132,12 +3132,18 @@ for _f in pages:
     _h = open(_f, encoding='utf-8').read()
     if 'http-equiv="refresh"' in _h:
         continue
+    _h = re.sub(r'<!--.*?-->', '', _h, flags=re.S)
     _fehlt = [_n for _n, _p in (('Impressum-Link', r'href="/impressum/"'),
                                 ('Datenschutz-Link', r'href="/datenschutz/"'),
-                                ('Affiliate-Hinweis', r'Transparenz-Hinweis'))
+                                ('Affiliate-Hinweis', r'Transparenz-Hinweis'),
+                                # Amazon verlangt ihn klar und deutlich auf der Website. Erlaubt ist auch ein frueher erlaubter aehnlicher Satz, wir nehmen
+                                # den heutigen. Wie gross er ist, prueft §C2 weiter unten bei style.css
+                                ('Amazons Pflichtsatz', r'<p class="foot-affiliate">\s*<strong>Als Amazon-Partner verdiene ich an qualifizierten Verkäufen\.</strong>'))
               if not re.search(_p, _h)]
     if _fehlt:
         err(f"§A2/§C2: {_f} zeigt ohne JavaScript nicht: {', '.join(_fehlt)}")
+    if _h.count('foot-affiliate') > 1:
+        err(f"§C2: {_f} nennt \"foot-affiliate\" noch einmal. Der Hinweis im Footer bekommt sein Aussehen nur aus style.css, sonst liesse er sich dort ausblenden")
 
 # §C2: An jedem Kaufknopf steht sichtbar „Affiliate-Link", nicht nur im Footer. Was zaehlt und was das nicht sieht, steht in scripts/kaufknopf.py.
 import kaufknopf as _kaufknopf
@@ -6446,6 +6452,18 @@ def _feste_hoehe(_wert):
         re.fullmatch(r'\d+(?:\.\d+)?px', _w) for _w, _ in _def)
 
 if _stil_regeln is not None:
+    # §C2: Amazons Pflichtsatz im Footer bleibt zu sehen und zu lesen, auf dem Handy wie am Rechner. Hier steht, was erlaubt ist. Eine Liste
+    # des Verbotenen uebersah den Absatz drumherum, genauere Selektoren und das Verschieben. Nicht gesehen: die Farbe und alles ueber dem Absatz
+    _satz_css = {'.foot-affiliate': {'font-size', 'color', 'line-height', 'padding'},
+                 '.foot-affiliate strong': {'display', 'margin-bottom', 'font-size', 'font-weight', 'color'}}
+    _px = [_w for _w, _ in _css_werte('.foot-affiliate strong', 'font-size')]
+    _klein = [_w for _w in _px if not re.fullmatch(r'\d+(?:\.\d+)?px', _w) or float(_w[:-2]) < 13]
+    _fremd = [f'{_x.strip()} {{ {_n}: {_w.strip()} }}' for _s, _d, _q, _bed in _stil_regeln for _x in _s.split(',') if 'foot-affiliate' in _x
+              for _n, _w in re.findall(r'([\w-]+)\s*:\s*([^;]+)', _d)
+              if _n not in _satz_css.get(_x.strip(), ()) or _n == 'display' and _w.strip() != 'block']
+    if not _px or _klein or _fremd:
+        err(f"§C2: Amazons Pflichtsatz im Footer muss sichtbar und mindestens 13 px gross sein, erlaubt ist in style.css nur, was hier in verify.py steht. "
+            f"Gefunden: {', '.join(_klein + _fremd) or '.foot-affiliate strong ohne font-size'}")
     for _sel in ('.trust-strip', '.header-main', '.nav-link'):
         _hoehen = _css_werte(_sel, 'height')
         if not any(not _b for _, _b in _hoehen) or not all(_feste_hoehe(_w) for _w, _ in _hoehen):

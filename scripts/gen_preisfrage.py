@@ -265,7 +265,7 @@ def baue(lesezeit=4):
   <meta name="twitter:title" content="{esc(voll_titel)}">
   <meta name="twitter:description" content="{esc(beschreibung)}">
   <meta name="twitter:image" content="https://smartphone-controller.com/assets/img/blog/was-kostet-ein-handy-controller.jpg">
-  <link rel="stylesheet" href="/assets/css/style.css?v=59a5e9d7">
+  <link rel="stylesheet" href="/assets/css/style.css?v=0fb5ca3e">
   <style>
 .pr-tabelle{{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}}
 .pr-tabelle th,.pr-tabelle td{{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
@@ -472,7 +472,7 @@ def baue(lesezeit=4):
     </div>
   </div>
   <p class="foot-affiliate">
-    Transparenz-Hinweis: Einige Links auf dieser Seite sind Affiliate-Links (Amazon PartnerNet). Kaufst du über einen solchen Link, erhalten wir eine kleine Provision, für dich ändert sich der Preis nicht. Das beeinflusst unsere Tests und Bewertungen nicht.
+    <strong>Als Amazon-Partner verdiene ich an qualifizierten Verkäufen.</strong> Transparenz-Hinweis: Einige Links auf dieser Seite sind Affiliate-Links (Amazon PartnerNet). Kaufst du über einen solchen Link, erhalten wir eine kleine Provision, für dich ändert sich der Preis nicht. Das beeinflusst unsere Tests und Bewertungen nicht.
   </p>
 </div>
 <div class="foot-bottom">
@@ -493,7 +493,7 @@ def baue(lesezeit=4):
   </div>
 </div>
 </footer>
-<script src="/assets/js/main.js?v=55ddfb46"></script>
+<script src="/assets/js/main.js?v=c4d889e5"></script>
 </body>
 </html>
 '''

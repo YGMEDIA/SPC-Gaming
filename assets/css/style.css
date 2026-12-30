@@ -1404,6 +1404,8 @@ ul, ol { list-style: none; }
   line-height: 1.6;
   padding: 0 0 24px;
 }
+/* Amazons Pflichtsatz: "klar und deutlich", deshalb groesser und heller als der Rest */
+.foot-affiliate strong { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: #dbe6f3; }
 .foot-pay { display: flex; gap: 6px; align-items: center; }
 .foot-amazon-badge {
   display: inline-flex;

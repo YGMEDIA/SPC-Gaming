@@ -135,6 +135,8 @@ Kennzeichnung sitewide (Footer + Affiliate-Hinweis-Seite + cta-note an Kaufboxen
 
 **Der Hinweis steht am Knopf [30.12.2026]:** Wer kaufen tippt, hat „Affiliate-Link" am Knopf oder in seinem Block gelesen. Der Footer allein reicht uns nicht. Gate: `scripts/kaufknopf.py` zählt nur einen sichtbaren Hinweis, der zu diesem Knopf gehört und höchstens 30 Wörter entfernt steht, und prüft auch Knöpfe, die JavaScript baut.
 
+**Amazons Pflichtsatz [30.12.2026]:** „Als Amazon-Partner verdiene ich an qualifizierten Verkäufen." steht im Footer jeder Seite, sichtbar und mindestens 13 px groß. Gate: `verify.py`. Bleibt das PartnerNet-Konto zu, muss er weg.
+
 ### §C3 · Bildrechte [bewiesen]
 Nur offizielle Amazon-CDN-URLs (SiteStripe/Rechtsklick), eigene Fotos oder, seit 22.12.2026, erzeugte Symbolbilder nach §A7. Keine Pressebilder, keine fremden Reviews-Fotos. PA-API nicht verfügbar (Konto ohne qualifizierte Verkäufe).
 
@@ -170,6 +172,7 @@ Impressum/Datenschutz sind fachlich solide aufgebaut, die juristische Prüfung s
 ## Änderungslog
 | Datum | Änderung |
 |---|---|
+| 2026-12-30 | v1.35: §C2: **Amazons Pflichtsatz steht auf jeder Seite**, unter Gate. Anlass: Er stand nur sinngemäß im Impressum. |
 | 2026-12-30 | v1.34: §A4: **Sterne von Amazon stehen in keinem Schema**, unter Gate. Anlass: Google will dort keine Bewertungen anderer Websites, sie standen auf allen 42 Produktseiten. |
 | 2026-12-30 | v1.33: §C2: **Der Affiliate-Hinweis steht am Kaufknopf.** Anlass: Auf 20 von 96 Seiten mit Kaufknopf stand er nur im Footer. |
 | 2026-12-30 | v1.32: §A5: **Eine Grenze gehört dem, der sie nennt.** Anlass: „nur für Android“ über den 8BitDo Ultimate Mobile, das sagt nur das Angebot. |

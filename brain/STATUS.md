@@ -1,3 +1,8 @@
+## 30.12.2026 (Recht): Amazons Pflichtsatz auf jeder Seite
+
+Protokoll: `05-protokoll/2026-12-30-recht-pflichtsatz-amazon.md`. „Als Amazon-Partner verdiene ich an qualifizierten Verkäufen." steht im Footer und auf `/affiliate-hinweis/`. **Gate §C2:** auf jeder Seite, sichtbar, mindestens 13 px.
+Bleibt das PartnerNet-Konto zu, muss der Satz wieder raus.
+
 ## 30.12.2026 (Content): PS5 am Android-Handy, erstmals mit Controllern zum Einspannen
 
 Protokoll: `05-protokoll/2026-12-30-content-ps5-android-ps-modus.md`.

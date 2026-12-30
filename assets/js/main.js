@@ -232,7 +232,7 @@
     </div>
   </div>
   <p class="foot-affiliate">
-    Transparenz-Hinweis: Einige Links auf dieser Seite sind Affiliate-Links (Amazon PartnerNet). Kaufst du über einen solchen Link, erhalten wir eine kleine Provision, für dich ändert sich der Preis nicht. Das beeinflusst unsere Tests und Bewertungen nicht.
+    <strong>Als Amazon-Partner verdiene ich an qualifizierten Verkäufen.</strong> Transparenz-Hinweis: Einige Links auf dieser Seite sind Affiliate-Links (Amazon PartnerNet). Kaufst du über einen solchen Link, erhalten wir eine kleine Provision, für dich ändert sich der Preis nicht. Das beeinflusst unsere Tests und Bewertungen nicht.
   </p>
 </div>
 <div class="foot-bottom">
