@@ -20,10 +20,10 @@
 6. **Die vier neuen Artikel** (GTA 6, PS5, Call of Duty Mobile, Samsung Galaxy): erste Impressionen?
 7. **Ende Januar:** `affiliate_click` vier Wochen vor und nach dem 23.12. Im Dezember waren es bis zum 28. zwei, beide am 03.12.
 
-8. **Sind die beantragten Seiten im Index?** Die Liste steht in LOOP-STATE unter dem 30.12.2026.
+8. **Sind die beantragten Seiten im Index?** Die Liste steht in LOOP-STATE unter dem 30. und 31.12.2026.
 9. **Rezensions-Snippets dürfen sinken.** Seit dem 30.12. steht `aggregateRating` auf keiner Seite mehr, damit fallen die Seiten unter `/produkte/` dort heraus. Die 13 Testseiten bleiben gültig. Ein Hinweis, dass `aggregateRating` fehlt, ist gewollt.
 
-**Aufnahme beantragen, so geht es:** Adresse oben ins Suchfeld, Enter, zehn Sekunden warten und prüfen, ob die richtige Adresse dasteht. „Indexierung beantragen“, rund 30 Sekunden warten, „Schließen“, drei Sekunden warten. Wer schneller tippt, trifft mit Enter „Noch einmal beantragen“. Am 30.12. war nach zehn Anträgen Schluss, das Kontingent gilt pro Tag.
+**Aufnahme beantragen, so geht es:** Adresse oben ins Suchfeld, Enter, zehn Sekunden warten und prüfen, ob die richtige Adresse dasteht. „Indexierung beantragen“, rund 30 Sekunden warten, „Schließen“, drei Sekunden warten. Wer schneller tippt, trifft mit Enter „Noch einmal beantragen“. Am 30.12. war nach zehn Anträgen Schluss (17:36 bis 17:46 Uhr). Am nächsten Morgen um 10:24 Uhr nahm Google noch einen an, den zweiten nicht mehr. Vor der nächsten Runde also volle 24 Stunden warten.
 
 **Checkliste Lauf 9, beantwortet am 21.12.:** „backbone vs gamesir" stand im Drei-Monats-Fenster auf 39,5, Titel sind dort noch egal. `/zubehoer/handy-kuehler/` ist aus dem 28-Tage-Fenster gefallen. Die Duelle `g8-galileo-vs-g8-plus` und `kishi-v3-vs-kishi-v3-pro` hat Google nie abgerufen, `g8-galileo-vs-kishi-v3` wieder verworfen. Die Startseite steht bei einer Impression. `/black-friday/` und `/geschenke/` hat Google nie abgerufen. „Gefunden, nicht indexiert" ist auf 38 gestiegen.
 Erwartet & kein Befund: Rechtstext-/Affiliate-Hinweis-Seiten mit 1-2 Impressionen = Brand-Suchen.

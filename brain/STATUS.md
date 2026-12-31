@@ -51,7 +51,7 @@ mindestens einmal mit „Amazon" daneben. Googles Testwerkzeug findet am G8 Gali
 
 **Gate §A4:** `testschema.py` meldet einen Durchschnitt aus Bewertungen auf jeder Seite. `verify.py` verlangt an jedem Product `offers` oder `review`.
 
-**Bei Google beantragt:** acht von zehn Seiten, mit Yasins Ja. Die letzten zwei am 31.12. (LOOP-STATE).
+**Bei Google beantragt:** neun von zehn Seiten, mit Yasins Ja. Die letzte am 01.01.2027 (LOOP-STATE).
 
 **Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
 
