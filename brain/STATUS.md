@@ -7,7 +7,7 @@ Die Zeile „PS5 am Handy?" sagt auf 18 Produktseiten, wann wir zuletzt nach Bel
 
 **Gates:** §A6 (Tag gegen die Belegdatei), §A5 (Feld `iPhone` an die ASIN gebunden), §C2 (`scripts/pflichtsatz.py` liest jede CSS-Regel, die Amazons Pflichtsatz treffen kann).
 
-**Braucht Yasin:** Zuerst das PartnerNet-Konto (LOOP-STATE, Braucht Yasin). Ohne Konto bringt kein Kaufknopf Geld.
+**Braucht Yasin:** Zuerst das PartnerNet-Konto. Es ist geschlossen, er muss sich neu bewerben (LOOP-STATE, Braucht Yasin). Bis dahin bringt kein Kaufknopf Geld.
 
 **Nächster geplanter Schritt:** Die Reste aus der Prüfung zum iPhone Duo (LOOP-STATE). Nächste Messung ab Mitte Januar, Checkliste in `04-loops/gsc-loop.md`.
 
