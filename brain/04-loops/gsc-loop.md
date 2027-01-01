@@ -2,7 +2,7 @@
 
 **Zweck:** Datenbasierte Steuerung — was rankt, entscheidet, was gebaut wird (Leitprinzip 1, P-8).
 **Input:** Seit Lauf 9 liest Claude selbst in Yasins Chrome: ansehen, nichts herunterladen. Beantragt wird nur, was Yasin freigibt. Ohne Zugang: Screenshots von Yasin.
-* **Search Console** (zweites Google-Konto, Pfad `/u/1/`): Leistung 7 und 28 Tage mit Positions-Spalte, Suchanfragen und Seiten, der Bericht „Generative KI", Indexierung mit Gründen, Links, Crawl-Statistik.
+* **Search Console** (zweites Google-Konto, Pfad `/u/1/`): Leistung 7 und 28 Tage mit Positions-Spalte, Suchanfragen und Seiten, der Bericht „Generative KI", Indexierung mit Gründen, Links, Crawl-Statistik. Zeigt der Pfad nur Googles Werbeseite „Bessere Leistung in der Google Suche“, ist das Konto in Chrome nicht angemeldet. Dann aufhören und Yasin fragen, anmelden kann nur er.
 * **GA4** (seit Lauf 10 Pflicht): Sitzungen nach „Quelle/Medium", Zielseiten je Quelle, `affiliate_click` nach Seite und Quelle. Ohne diesen Teil blieb ChatGPT seit September unbemerkt.
 * **Pinterest:** Impressionen, Klicks, Zielgruppe. Der voreingestellte Zeitraum hinkt zwölf Tage nach, deshalb „Letzte 14 Tage" wählen.
 * **Amazon PartnerNet:** Klicks und Bestellungen, sieht nur Yasin.
